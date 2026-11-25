@@ -7,8 +7,7 @@ import json
 import pytest
 from pathlib import Path
 
-from sldb.api.notations import load_spec as load
-
+from specir.visual.spec_models import load_spec as load
 from specir.visual.compilers import compile_ir
 from specir.visual.renderers import render
 from specir.visual.renderers.plantuml import PlantUMLRenderer

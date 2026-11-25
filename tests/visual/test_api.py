@@ -16,9 +16,8 @@ from pathlib import Path
 
 import pytest
 import sldb.api.notations as sldb_notations
-from sldb.api.notations import load_spec as load
-from sldb.api.notations import validate_spec as validate
-
+from specir.visual.spec_models import load_spec as load
+from specir.visual.spec_models import validate_spec as validate
 import specir.visual as visual
 from specir.visual import (
     ActivityDiagram,

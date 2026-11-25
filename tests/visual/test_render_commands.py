@@ -19,8 +19,7 @@ from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
-from sldb.api.notations import load_spec as load
-
+from specir.visual.spec_models import load_spec as load
 from specir.cli import main
 from specir.visual.compilers import compile_ir
 from specir.visual.render_file import provenance_header, render_to_file

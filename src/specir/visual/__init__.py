@@ -19,8 +19,8 @@ The public API of the layer (IR13d) covers what the `spec2viz` package exported:
 `render` (with `RENDERER_MAP`, `EXT_MAP` and `DEFAULT_RENDERER`), `render_to_file` and its provenance
 header (`with_provenance`, `provenance_header`, `provenance_text`), `json_schema` and
 `write_json_schema`, plus the mermaid linter (`lint_mermaid`, `assert_mermaid_ok`) and the catalog page
-(`render_catalog`, `build_catalog`, `AnnotationsTarget`). spec2viz's `load` and `validate` are sldb's
-`load_spec` and `validate_spec` (`sldb.api.notations`), used directly and not re-exported here. The
+(`render_catalog`, `build_catalog`, `AnnotationsTarget`). spec2viz's `load` and `validate` are specIR's
+`load_spec` and `validate_spec` (`specir.visual.spec_models`), not re-exported here. The
 `specir` command is `specir.cli`."""
 
 from specir.visual.catalog import AnnotationsTarget, build_catalog, render_catalog

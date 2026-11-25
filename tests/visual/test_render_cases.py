@@ -24,9 +24,8 @@ from pathlib import Path
 
 import pytest
 import yaml
-from sldb.api.notations import load_spec as load
-from sldb.api.notations import validate_spec as validate
-
+from specir.visual.spec_models import load_spec as load
+from specir.visual.spec_models import validate_spec as validate
 from specir.visual.compilers import compile_ir
 from specir.visual.exceptions import CompileError, RenderError, Spec2VizError
 from specir.visual.ir import ClassIR

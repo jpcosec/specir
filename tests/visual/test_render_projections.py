@@ -22,8 +22,7 @@ from specir.visual.renderers.mermaid import ANY_STATE_ID  # noqa: E402
 
 
 def test_vega_lists_the_kinds_in_order_of_first_appearance():
-    from sldb.api.notations import load_spec
-
+    from specir.visual.spec_models import load_spec
     from specir.visual.compilers import compile_ir
 
     ir = compile_ir(load_spec(HERE / "fixtures" / "spec2viz" / "examples" / "matrix" / "example.yml"))

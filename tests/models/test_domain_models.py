@@ -57,7 +57,10 @@ def test_install_registers_the_models_by_sldbs_registry_and_seeds_the_data(blog_
 def test_install_is_idempotent(blog_root: Path, blog) -> None:
     again = json.loads(install(blog_root).stdout)
     assert again["registered"] == [] and again["created"] == [] and again["rewritten"] == [] and again["conflicts"] == [], again
-    assert len(again["present"]) == 18
+    from specir.install import notation_seeds, relation_type_seeds, rule_seeds
+
+    assert len(again["present"]) == len(relation_type_seeds()) + len(rule_seeds()) + len(notation_seeds())
+    assert len(notation_seeds()) > 8
 
 
 def node(**fields) -> dict:

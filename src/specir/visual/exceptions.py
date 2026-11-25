@@ -1,7 +1,15 @@
 """Errors of specIR's visual layer, migrated from `spec2viz.exceptions` with their names.
 
-`ParseError`, `ValidationError` and its typed subclasses are sldb's (D3, `sldb.notations.exceptions`)
-and are not defined here. IR11 brought the root and `CompileError`; IR12 adds `RenderError`."""
+`ValidationError` and its typed subclasses are sldb's mechanism (re-exported by
+`specir.visual.notation_style`). `ParseError` is the one error of the spec classes that specIR owns
+now: a spec that cannot be read or does not meet the schema of its type; it is a `NotationError`, as
+before. IR11 brought the root and `CompileError`; IR12 adds `RenderError`."""
+
+from specir.visual.notation_style import NotationError
+
+
+class ParseError(NotationError):
+    """A spec that cannot be read or does not meet the schema of its diagram type."""
 
 
 class Spec2VizError(Exception):
@@ -17,4 +25,4 @@ class RenderError(Spec2VizError):
     its engine (`specir.visual.lint_mermaid.MermaidLintError`)."""
 
 
-__all__ = ["Spec2VizError", "CompileError", "RenderError"]
+__all__ = ["ParseError", "Spec2VizError", "CompileError", "RenderError"]

@@ -14,8 +14,7 @@ import sys
 from pathlib import Path
 
 import click
-from sldb.api.notations import load_spec
-
+from specir.visual.spec_models import load_spec
 from specir.visual.exceptions import Spec2VizError
 from specir.visual.notation_style import NotationError
 from specir.visual.render_file import render_to_file

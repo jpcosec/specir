@@ -10,12 +10,12 @@ import json
 
 import pytest
 
-from sldb.models.notation.diagram_specs.activity import StepModel
-from sldb.models.notation.diagram_specs.class_diagram import ClassDefinition
-from sldb.models.notation.diagram_specs.component import NodeModel
-from sldb.models.notation.diagram_specs.deployment import ArtifactModel, DeploymentNodeModel
-from sldb.models.notation.diagram_specs.sequence import ParticipantModel
-from sldb.models.notation.diagram_specs.state import StateData
+from specir.visual.diagram_specs.activity import StepModel
+from specir.visual.diagram_specs.class_diagram import ClassDefinition
+from specir.visual.diagram_specs.component import NodeModel
+from specir.visual.diagram_specs.deployment import ArtifactModel, DeploymentNodeModel
+from specir.visual.diagram_specs.sequence import ParticipantModel
+from specir.visual.diagram_specs.state import StateData
 from specir.visual import json_schema
 
 

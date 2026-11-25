@@ -18,7 +18,7 @@ from pathlib import Path
 
 import pytest
 import sldb.api as api
-from sldb.api.notations import load_spec, validate_spec
+from specir.visual.spec_models import load_spec, validate_spec
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "models"))  # blog.py, for conftest's blog fixtures
 

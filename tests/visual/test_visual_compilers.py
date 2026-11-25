@@ -7,8 +7,7 @@ sldb's `load_spec`/`validate_spec` (D3); fixtures are the spec2viz ones copied t
 from pathlib import Path
 
 import pytest
-from sldb.api.notations import load_spec as load, validate_spec as validate
-
+from specir.visual.spec_models import load_spec as load, validate_spec as validate
 from specir.visual import BaseDiagram, ClassIR, EnforcementArtifact, ReflectionDiagram, compile_ir
 from specir.visual.compilers.matrix import _contiguous
 from specir.visual.exceptions import CompileError, Spec2VizError

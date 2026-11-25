@@ -2,8 +2,8 @@
 
 - No class of specIR has the name of a visual vocabulary model of SLDB (the notation documents
   `sldb.api` exports and the notation and palette specs of `sldb.notations`).
-- No class of specIR has the name of a diagram spec model: the eight models (and every model they
-  are made of) are sldb's (D3) and `compile_ir` dispatches sldb's classes.
+- The diagram spec models (the eight and every model they are made of) are specIR's, defined only
+  in `specir.visual.diagram_specs` (moved from sldb, 2026-11-25), and `compile_ir` dispatches them.
 - spec2viz is imported by nobody, neither under tests/ nor under src/specir/ (tests/test_imports.py)."""
 
 from __future__ import annotations
@@ -16,8 +16,7 @@ from pathlib import Path
 import sldb.api as api
 import sldb.notations as notations
 from pydantic import BaseModel
-from sldb.api.notations import load_spec
-
+from specir.visual.spec_models import load_spec
 from specir.visual import compile_ir
 from specir.visual.spec_models import SPEC_MODELS, BaseDiagram, EnforcementArtifact, EnforcementFact
 
@@ -76,13 +75,13 @@ def test_no_class_has_the_name_of_a_visual_vocabulary_model_of_sldb() -> None:
 def test_no_class_has_the_name_of_a_diagram_spec_model() -> None:
     names = spec_model_names()
     assert EIGHT <= names and {"NodeModel", "EdgeModel", "EnforcementArtifact"} <= names
-    clashes = {name: where for name, where in specir_classes().items() if name in names}
+    clashes = {name: where for name, where in specir_classes().items() if name in names and "visual/diagram_specs/" not in where}
     assert not clashes, clashes
 
 
-def test_the_eight_spec_models_are_sldb_classes_and_compile() -> None:
+def test_the_eight_spec_models_are_specirs_classes_and_compile() -> None:
     assert {m.__name__ for m in SPEC_MODELS} == EIGHT
-    assert all(m.__module__.startswith("sldb.") for m in (*SPEC_MODELS, BaseDiagram, EnforcementArtifact, EnforcementFact))
+    assert all(m.__module__.startswith("specir.visual.diagram_specs") for m in (*SPEC_MODELS, BaseDiagram, EnforcementArtifact, EnforcementFact))
     examples = REPO / "tests" / "visual" / "fixtures" / "spec2viz" / "examples"
     diagrams = [load_spec(path) for path in sorted(examples.rglob("*.yml"))]
     assert {type(d) for d in diagrams} == set(SPEC_MODELS)

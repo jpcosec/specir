@@ -1,17 +1,15 @@
-"""The spec models of the eight diagram types, taken from SLDB (D3), never defined here.
+"""The spec models of the eight diagram types, owned by specIR (`specir.visual.diagram_specs`).
 
-The models, their loading and their validation live in sldb (`sldb.models.notation.diagram_specs`,
-with `load_spec` and `validate_spec` in `sldb.api.notations`). `sldb.api.notations` exports the two
-functions but not the model classes yet, so this module is the only one of specIR that reaches
-`sldb.models.notation.diagram_specs` (tests/test_imports.py allows it here and nowhere else). IR12
-adds the union of the eight types (`AnyDiagram`), `DiagramType` and the catalog envelope
-(`DiagramStoreEnvelope`), which the JSON Schema export needs. When
-sldb exports the classes from `sldb.api.notations`, only these imports change."""
+The models, their loading (`load_spec`) and their validation (`validate_spec`) moved here from sldb
+(decided 2026-11-25: sldb keeps the mechanism, specIR the content). IR12 adds the union of the eight
+types (`AnyDiagram`), `DiagramType` and the catalog envelope (`DiagramStoreEnvelope`), which the JSON
+Schema export needs."""
 
 from __future__ import annotations
 
-from sldb.api.notations import load_spec, validate_spec
-from sldb.models.notation.diagram_specs import (
+from pathlib import Path
+
+from specir.visual.diagram_specs import (
     ActivityDiagram,
     ClassDiagram,
     ComponentDiagram,
@@ -21,10 +19,22 @@ from sldb.models.notation.diagram_specs import (
     SequenceDiagram,
     StateDiagram,
 )
-from sldb.models.notation.diagram_specs.base import BaseDiagram, DiagramType
-from sldb.models.notation.diagram_specs.catalog import DiagramStoreEnvelope
-from sldb.models.notation.diagram_specs.loader import AnyDiagram
-from sldb.models.notation.diagram_specs.reflection import EnforcementArtifact, EnforcementFact
+from specir.visual.diagram_specs.base import BaseDiagram, DiagramType
+from specir.visual.diagram_specs.catalog import DiagramStoreEnvelope
+from specir.visual.diagram_specs.loader import AnyDiagram, load
+from specir.visual.diagram_specs.reflection import EnforcementArtifact, EnforcementFact
+from specir.visual.diagram_specs.validator import validate
+
+
+def load_spec(path: str | Path) -> BaseDiagram:
+    """The per-type model of a YAML spec (`ParseError` if it cannot be read or breaks the schema)."""
+    return load(path)
+
+
+def validate_spec(model: BaseDiagram) -> None:
+    """The semantic validation of a loaded spec (`ValidationError` and its subclasses)."""
+    validate(model)
+
 
 #: The eight diagram spec models, in the order spec2viz's `compile_ir` dispatched them.
 SPEC_MODELS = (

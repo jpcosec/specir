@@ -1,7 +1,7 @@
 """Render a spec file to an output file, with its provenance header (migrated from
 `spec2viz.render_to_file` and its helpers).
 
-The spec is loaded and validated by sldb (`sldb.api.notations.load_spec`/`validate_spec`, D3),
+The spec is loaded and validated by specIR's own spec classes (`specir.visual.spec_models`),
 compiled by specIR's compilers (IR11) and drawn by specIR's renderers. A text output carries a header
 that names its spec and the specIR command that validates it; a BPMN output is written twice, as
 `<stem>.bpmn` (the XML) and `<stem>.bpmn.html` (the offline bpmn-js viewer)."""
@@ -11,8 +11,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from sldb.api.notations import load_spec, validate_spec
-
+from specir.visual.spec_models import load_spec, validate_spec
 from specir.visual.compilers import compile_ir
 from specir.visual.renderers import DEFAULT_RENDERER, EXT_MAP, render
 from specir.visual.spec_models import BaseDiagram
