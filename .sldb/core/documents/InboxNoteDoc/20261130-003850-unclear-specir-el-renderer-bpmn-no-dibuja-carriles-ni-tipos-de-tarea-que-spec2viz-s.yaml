@@ -1,0 +1,19 @@
+name: 20261130-003850-unclear-specir-el-renderer-bpmn-no-dibuja-carriles-ni-tipos-de-tarea-que-spec2viz-s
+path: desk/inbox/20261130-003850-unclear-specir-el-renderer-bpmn-no-dibuja-carriles-ni-tipos-de-tarea-que-spec2viz-s.md
+source_hash: d212dba63c492a0d9bad3db008207229481d2671142d1e161698084cf7fdfe9a
+content_hash: 1189405aa1b4a34c81f39a99d08eff8f4a18a836d9ed3ebe9cee89060add8653
+field_hashes:
+  kind: 683144a12969e0fd85512737e57b4db93ed15ee760906165a5516d581a77889a
+  sender_project: 49dd79627e3243e8e87555525170fa5e0ddaec5c52fcf2b43276109105b58663
+  target_project: bedfd7658116eea0e9c6aa56c43288b769f14cc22546ef2cbac2588069909ad8
+  created_at: 405e404c0f96c7a61638963e400d95d8552d0c1ef4fe422b2146aa112882cf3c
+  status: 35ff74aeea25311f4fe759a6b762c8cd41a79adb23dd5615b92cf215175a63e5
+  ack_reason: 12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126
+  title: e8920fe1418fd685cc8b079b20578f6b1d568427f4ca27c8a058f1ff0c9fcbfb
+  body: ba244261dcdf1b981e5b359afc02c358b1268fc24057764be8718324856f9269
+semantic_tags:
+- representation.markdown
+- source.document.markdown
+- type.desk.inbox-note
+- workspace.desk.inbox
+provenance: null
