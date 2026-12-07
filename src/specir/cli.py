@@ -270,6 +270,27 @@ def extract_python_cli_cmd(root: Path, store: Path | None, paths: tuple[str, ...
         click.echo(f"  {item}")
 
 
+@extract_group.command("fastapi", short_help="Extract the routes, handlers, Pydantic fields, domain operations and policies of a FastAPI tree.")
+@click.argument("root", type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.option("--store", type=click.Path(path_type=Path), default=None, help="Store path. Default: <ROOT>/.sldb.")
+@click.option("--path", "paths", multiple=True, help="Only extract this path relative to ROOT (repeatable).")
+@click.option("--openapi", type=click.Path(exists=True, dir_okay=False, path_type=Path), default=None,
+              help="OpenAPI document, or a snapshot with it under 'openapi'. Default: the openapi*.json and *snapshot*.json under ROOT.")
+def extract_fastapi_cmd(root: Path, store: Path | None, paths: tuple[str, ...], openapi: Path | None):
+    """Run the FastAPI extraction over ROOT and print a summary. What the facts did not let a rule
+    derive is printed as `desconocido` with its reason and counted."""
+    from specir.extract import extract_fastapi
+
+    try:
+        report = extract_fastapi(root, store, list(paths) or None, openapi)
+    except ValueError as exc:
+        click.echo(f"Error extracting: {exc}", err=True)
+        sys.exit(1)
+    click.echo(f"created: {len(report.created)}, updated: {len(report.changed)}, unchanged: {len(report.unchanged)}, desconocidos: {len(report.not_derived)}")
+    for item in report.not_derived:
+        click.echo(f"  {item}")
+
+
 @extract_group.command("dependencies", short_help="Extract the pieces of a Python tree and the dependencies between them.")
 @click.argument("root", type=click.Path(exists=True, file_okay=False, path_type=Path))
 @click.option("--store", type=click.Path(path_type=Path), default=None, help="Store path. Default: <ROOT>/.sldb.")
