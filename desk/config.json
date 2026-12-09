@@ -20,7 +20,7 @@
     "suite_timeout": 5400,
     "tests_lock": "/dev/shm/sldb1-tests.lock"
   },
-  "project_identity": "IR",
+  "project_identity": "specir",
   "dispatch": {
     "project": "sldb-1",
     "workspace": "/mnt/ssd/proyectos/SLDB_1",
@@ -46,7 +46,13 @@
   },
   "queue_jobs": {
     "integrate": {
-      "run": ["deskops", "integrate", "--task-from-env", "--root", "."],
+      "run": [
+        "deskops",
+        "integrate",
+        "--task-from-env",
+        "--root",
+        "."
+      ],
       "timeout": 7200
     },
     "dispatch-executor": {
