@@ -1,0 +1,19 @@
+name: 20261130-011220-unclear-renderer-bpmn-de-specir-carriles-por-partition-y-tipos-de-tarea
+path: desk/inbox/20261130-011220-unclear-renderer-bpmn-de-specir-carriles-por-partition-y-tipos-de-tarea.md
+source_hash: 6e17b5e34bc504a0eae31a712c8b2837efe390b07b02253f04eb5ff918cd79e4
+content_hash: b01a8f41abb58210ff197226d539a9c2a88671acab0fdb09c63bbac33c95999d
+field_hashes:
+  kind: 683144a12969e0fd85512737e57b4db93ed15ee760906165a5516d581a77889a
+  sender_project: 49dd79627e3243e8e87555525170fa5e0ddaec5c52fcf2b43276109105b58663
+  target_project: bedfd7658116eea0e9c6aa56c43288b769f14cc22546ef2cbac2588069909ad8
+  created_at: fecadb69b958006473e89fb4870959d3c761718782acdd73fed513fdd3b3005a
+  status: 35ff74aeea25311f4fe759a6b762c8cd41a79adb23dd5615b92cf215175a63e5
+  ack_reason: 12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126
+  title: 3eb501d3fc068d084015697c831fbd4bc323f58c40c2f707c027e88c974dbe63
+  body: 3cff6e4b1bb640358b179dc573e0e390963ea6686afd8c19992d9ba73536aa16
+semantic_tags:
+- representation.markdown
+- source.document.markdown
+- type.desk.inbox-note
+- workspace.desk.inbox
+provenance: null

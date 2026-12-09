@@ -3,10 +3,10 @@ model_ref: deskops.models:InboxNoteDoc
 path: ''
 documents_index: .sldb/core/documents/InboxNoteDoc.yaml
 sections_index: .sldb/runtime/sections/InboxNoteDoc.yaml
-model_hash: 5cd6fe82ab4c2f6641d463232d4953cc662146fb7d922e1771ed0da5181bfe78
-roster_hash: 858e9d24e1cc435f47e88bc732cf09d69fb92211762763d0cc3628b7e43401af
+model_hash: dd75a1b72f9921eead1d5718636a20ef8043734e99ea2e26f5c8b06d1619b259
+roster_hash: f51adcf9626eefa179fc6300233d7d5f7c4763f9abe61e2a3731c363a3be87dd
 contract_hash: 923f97f6b3ed4ecde2d4880707b20bef4116f5de18e7aa2908f6b59e0b16bf47
-documents_count: 34
+documents_count: 38
 version: 1
 canonical: false
 family: null

@@ -1,0 +1,19 @@
+name: 20261130-134231-suggestion-bpmn-carriles-por-partition-tambi-n-dentro-de-los-subprocesos-grupos
+path: desk/inbox/20261130-134231-suggestion-bpmn-carriles-por-partition-tambi-n-dentro-de-los-subprocesos-grupos.md
+source_hash: 15e2ab0440563d0c5334bd06df1e2d5724fd8feae96add0b07e656afd779ce83
+content_hash: aef238433e086155b7fa9075ac3347875d0ced85123deb406982a7f2afc221ce
+field_hashes:
+  kind: f4accece99081750b6b8b5089a3f24b11d5ceba70797c3eb49000d84b98344fc
+  sender_project: a1d2aa8d7a8331c58d8882ddccee4d1b5fce006396c27d78fd6b349be90bc050
+  target_project: bedfd7658116eea0e9c6aa56c43288b769f14cc22546ef2cbac2588069909ad8
+  created_at: 9c7042dd706b5bdfc41176a1ea4371a2fb394717629af0f7146d2ae4e97bff3d
+  status: 35ff74aeea25311f4fe759a6b762c8cd41a79adb23dd5615b92cf215175a63e5
+  ack_reason: 12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126
+  title: cc41f57b76b2bb32247bd132ed56d48ee66a5c43de5513c111d0ed2b4f4c898f
+  body: aafa220b93e3974e1a126952bdc6f72062599a5336a70cfd2954e5d01bd37b6f
+semantic_tags:
+- representation.markdown
+- source.document.markdown
+- type.desk.inbox-note
+- workspace.desk.inbox
+provenance: null

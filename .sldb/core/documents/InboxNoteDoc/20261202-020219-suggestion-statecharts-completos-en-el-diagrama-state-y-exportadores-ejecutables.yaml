@@ -1,0 +1,19 @@
+name: 20261202-020219-suggestion-statecharts-completos-en-el-diagrama-state-y-exportadores-ejecutables
+path: desk/inbox/20261202-020219-suggestion-statecharts-completos-en-el-diagrama-state-y-exportadores-ejecutables.md
+source_hash: 31e6df003c0de73f43cc4d156b0f1ab356f3be8d1bec36d86c27fde242b498d2
+content_hash: d8d7e58e396c180cfd7b28fd775b10f7022ad65e3628ea6c3f9f1f12d532b141
+field_hashes:
+  kind: f4accece99081750b6b8b5089a3f24b11d5ceba70797c3eb49000d84b98344fc
+  sender_project: 3de70cf70279bf4007e59f692f29fcc3ecc50b263bdbbd26b8ff821d5f9c0aad
+  target_project: bedfd7658116eea0e9c6aa56c43288b769f14cc22546ef2cbac2588069909ad8
+  created_at: 6c2bc3e13f83bc262370d8fe627aad66f6326edd259f0103223aa60f8fceb09d
+  status: 35ff74aeea25311f4fe759a6b762c8cd41a79adb23dd5615b92cf215175a63e5
+  ack_reason: 12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126
+  title: 3e56a479768c97ae6c8c8e6c0d650dce8f34874457970ccb811f74a19f1abd77
+  body: 1168bb322e88d931d060363f9036eeaf48119b2df6867f683572f887dd894c31
+semantic_tags:
+- representation.markdown
+- source.document.markdown
+- type.desk.inbox-note
+- workspace.desk.inbox
+provenance: null

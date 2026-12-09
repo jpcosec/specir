@@ -1,0 +1,19 @@
+name: 20261201-222003-unclear-el-venv-de-ir-queda-con-un-sldb-viejo-0-1-13-sin-specview-specir-no-arranca
+path: desk/inbox/20261201-222003-unclear-el-venv-de-ir-queda-con-un-sldb-viejo-0-1-13-sin-specview-specir-no-arranca.md
+source_hash: 822f4e455ef535df65f81d16716406b214ada4433d0b4bf9bb6421a9c83eb770
+content_hash: 6c2a5b07663a8ca2f54f05a9573dd1175d314e1a5b179c55f90a59170737b29f
+field_hashes:
+  kind: 683144a12969e0fd85512737e57b4db93ed15ee760906165a5516d581a77889a
+  sender_project: bedfd7658116eea0e9c6aa56c43288b769f14cc22546ef2cbac2588069909ad8
+  target_project: bedfd7658116eea0e9c6aa56c43288b769f14cc22546ef2cbac2588069909ad8
+  created_at: dd27dd263542f22acf00b488d6033df0a87e236fc124858f4ae4eac83833cc4d
+  status: 35ff74aeea25311f4fe759a6b762c8cd41a79adb23dd5615b92cf215175a63e5
+  ack_reason: 12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126
+  title: e11ceeb5a1a664b7ad3725a8c3e0adaf22f2e7a78f49682513210ce380e0fddc
+  body: acdb022cd00c8efa87b29d111236968db230531608a7a791da683e1a5863b600
+semantic_tags:
+- representation.markdown
+- source.document.markdown
+- type.desk.inbox-note
+- workspace.desk.inbox
+provenance: null
