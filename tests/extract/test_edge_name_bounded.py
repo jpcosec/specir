@@ -8,7 +8,7 @@ import shutil
 from pathlib import Path
 
 from conftest import REPO
-from extraction import new_project
+from extraction import documents, new_project
 
 from specir.extract import extract, extract_frontend
 from specir.extract.plan import MAX_NAME_BYTES, Planned, bounded_name, edge_name
@@ -59,6 +59,8 @@ def test_extract_frontend_writes_a_component_in_a_deep_path(tmp_path: Path) -> N
     deep = root / "frontend" / "/".join(["d" * 28] * 3)
     shutil.copytree(FRONTEND, deep)
     extract_frontend(root)
-    names = [p.name for p in (root / ".sldb").rglob("*") if p.is_file()]
-    assert names and all(len(n.encode()) <= 255 for n in names)
-    assert any(re.search(r"-[0-9a-f]{12}\.yaml$", n) for n in names if n.startswith("edge-"))
+    files = [p.name for p in root.rglob("*") if p.is_file()]
+    assert files and all(len(n.encode()) <= 255 for n in files)
+    edges = [k.split(":", 1)[1] for k in documents(root) if k.startswith("RelationDoc:")]
+    assert edges and all(len(n.encode()) <= MAX_NAME_BYTES for n in edges)
+    assert any(re.search(r"-[0-9a-f]{12}$", n) for n in edges)

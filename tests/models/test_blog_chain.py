@@ -146,29 +146,14 @@ def test_an_agent_does_not_verify_through_the_mcp(blog) -> None:
     assert blog.call("read_document", ref="DomainEntityDoc:post")["payload"]["verificacion"] == "sin_verificar"
 
 
-def test_a_relation_between_types_not_allowed_is_reported_by_its_relation_type(blog) -> None:
-    wrong = {"action": "assert_edge", "name": "ir06-button-writes-table", "path": "blog/edges/ir06-button-writes-table.md",
-             "source": "InterfaceControlDoc:publish-button", "target": "TableDoc:posts", "relation_type": "writes",
-             "attributes": {"origen": "declarado", "verificacion": "sin_verificar"}}
-    answer = apply(blog, [wrong])
-    try:
-        assert answer["applied"] is True, answer
-        assert any("source_types" in f and "publish-button" in f for f in answer["edge_findings"]), answer["edge_findings"]
-        integrity = blog.call("check_integrity")
-        assert integrity["ok"] is False and any("publish-button" in f["what"] for f in integrity["findings"]["items"]), integrity
-    finally:
-        assert apply(blog, [{"action": "retract_edge", "name": wrong["name"]}])["applied"] is True
-    assert blog.call("check_integrity")["ok"] is True
-
-
-@pytest.mark.xfail(strict=True, reason="SLDB checks an edge against its RelationTypeDoc only after the write (check_edges); asked by note sldb:20261115-022655 (IR04), see the pending of sldb mcp (sldb.mcp.write.pending)")
 def test_a_relation_between_types_not_allowed_is_refused_before_writing(blog) -> None:
+    """sldb checks an edge against its RelationTypeDoc when the batch is proposed (560e5a1e0): a
+    control that `writes` a table is refused by its relation type and nothing is written."""
     wrong = {"action": "assert_edge", "name": "ir06-button-writes-table-refused", "path": "blog/edges/ir06-button-writes-table-refused.md",
              "source": "InterfaceControlDoc:publish-button", "target": "TableDoc:posts", "relation_type": "writes",
              "attributes": {"origen": "declarado", "verificacion": "sin_verificar"}}
-    answer = apply(blog, [wrong])
-    try:
-        assert answer["applied"] is False
-    finally:
-        if answer["applied"]:
-            apply(blog, [{"action": "retract_edge", "name": wrong["name"]}])
+    answer = blog.call("propose_changes", changes=[wrong])
+    assert answer["applied"] is False and answer["rejected"] == "edges" and answer["written"] is False, answer
+    assert "publish-button" in answer["explanation"], answer
+    assert blog.call("check_integrity")["ok"] is True
+

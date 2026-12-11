@@ -31,10 +31,26 @@ def last(name: str) -> str:
     return name.rsplit(".", 1)[-1]
 
 
+_ARGUMENT_KEYS = frozenset({"text", "value", "literal"})
+
+
+def _as_text(value: Any) -> Any:
+    """`value` with every call argument as its source text (`'posts'`), the form the rules read:
+    sldb describes an argument as `{text, value}` (a literal) or `{text, literal: false}`."""
+    if isinstance(value, dict):
+        if "text" in value and set(value) <= _ARGUMENT_KEYS:
+            return value["text"]
+        return {key: _as_text(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_as_text(item) for item in value]
+    return value
+
+
 class Facts:
     """The facts of a tree, indexed by id, by container and by owner."""
 
     def __init__(self, facts: list[Fact]) -> None:
+        facts = [{**fact, "attrs": _as_text(fact.get("attrs") or {})} for fact in facts]
         self.all = facts
         self.by_id = {f["id"]: f for f in facts}
         self.children: dict[str, list[Fact]] = {}
