@@ -168,7 +168,8 @@ def test_level_1_batch_of_create_edit_and_edge_is_undone_to_the_same_documents(c
         assert digest() != before
         undone = session.call("undo_changes", steps=1)
         print("UNDO", undone)
-        assert undone["applied"] is True and undone["undone"] == 1 and undone["remaining"] == 0, undone
+        # The write journal is the store's, not the session's: the seed batch of `copy_root` stays.
+        assert undone["applied"] is True and undone["undone"] == 1 and undone["remaining"] == 1, undone
     assert content() == mds
     after = checks(copy_root)
     print("CHECKS before", checked, "after", after)
@@ -188,11 +189,13 @@ def test_the_documents_and_the_store_have_the_same_content_after_the_undo(copy_r
 
 
 def foreign_edit(root: Path, description: str) -> None:
-    """Someone else writes over the operation, outside the MCP session: `sldb.api.apply_batch`."""
+    """Someone else writes over the operation, outside the MCP session and outside the store's
+    write journal (a batch would be journaled, and so be the newest batch to undo):
+    `sldb.api.save_document_payload`."""
     from sldb import api
 
     payload = api.serialize_document(api.runtime_document(root / ".sldb", None, f"DomainOperationDoc/{OP}"))["payload"]
-    api.apply_batch(root / ".sldb", [{"action": "update", "id": OP, "payload": {**payload, "description": description}}])
+    api.save_document_payload(root / ".sldb", "DomainOperationDoc", OP, {**payload, "description": description}, actor="someone-else")
 
 
 def test_a_stale_batch_is_refused_without_writing_and_undone_once_the_foreign_change_is_reverted(copy_root, digest, content) -> None:
@@ -206,18 +209,17 @@ def test_a_stale_batch_is_refused_without_writing_and_undone_once_the_foreign_ch
         assert refused["applied"] is False and refused["rejected"] == "stale" and refused["written"] is False, refused
         assert OP in str(refused["document"]), refused
         assert digest() == foreign_state, "a stale undo wrote something"
-        # The foreign change is reverted by another batch, from another session (its own stack),
-        # that returns the document to the content it had after the batch.
-        with served(copy_root, "--level", "1", "--actor", ACTOR) as other:
-            assert propose_apply(other, [{"action": "update", "model": "DomainOperationDoc", "name": OP, "fields": {"description": "Edited by the batch b."}}])["applied"] is True
-        # The batch stayed on the stack: it is undone now.
+        # The foreign change is reverted the same way, outside the journal, returning the document
+        # to the content it had after the batch (a journaled batch would be the newest to undo).
+        foreign_edit(copy_root, "Edited by the batch b.")
+        # The batch stayed in the journal: it is undone now.
         undone = session.call("undo_changes", steps=1)
         print("UNDO AFTER REVERT", undone)
         assert undone["applied"] is True and undone["undone"] == 1, undone
     assert content() == mds
 
 
-def test_two_batches_are_undone_newest_first_with_steps_and_an_empty_stack_refuses(copy_root, digest, content) -> None:
+def test_two_batches_are_undone_newest_first_with_steps_and_more_steps_than_the_journal_has_are_refused(copy_root, digest, content) -> None:
     before = content()
     with served(copy_root, "--level", "1", "--actor", ACTOR) as session:
         first = propose_apply(session, content_batch("d1"))
@@ -225,9 +227,10 @@ def test_two_batches_are_undone_newest_first_with_steps_and_an_empty_stack_refus
         assert first["applied"] and second["applied"]
         undone = session.call("undo_changes", steps=2)
         print("UNDO 2", undone)
-        assert undone["applied"] is True and undone["undone"] == 2 and undone["remaining"] == 0, undone
+        assert undone["applied"] is True and undone["undone"] == 2 and undone["remaining"] == 1, undone
         assert content() == before
-        nothing = session.call("undo_changes", steps=1)
+        # Only the seed batch of `copy_root` is left in the store's journal: two steps are refused.
+        nothing = session.call("undo_changes", steps=2)
         print("EMPTY", nothing)
         assert nothing["applied"] is False and nothing["rejected"] == "nothing_to_undo" and nothing["written"] is False, nothing
     assert content() == before
@@ -244,22 +247,23 @@ def test_level_0_serves_neither_write_tools_nor_undo_changes(copy_root, digest) 
     assert digest() == before
 
 
-def test_level_1_refuses_a_batch_of_rules_so_none_is_on_its_stack_and_a_level_2_batch_is_not_undone_from_it(copy_root, digest, content) -> None:
+def test_level_1_refuses_a_batch_of_rules_so_none_is_journaled_and_a_level_2_batch_is_not_undone_from_it(copy_root, digest, content) -> None:
     before = content()
     with served(copy_root, "--level", "1", "--actor", ACTOR) as session:
         refusal = session.error_of("propose_changes", changes=[*content_batch("e"), rule_change("e")])
         print("LEVEL 1 RULEDOC", refusal)
         assert "level" in refusal
-        nothing = session.call("undo_changes", steps=1)
-        assert nothing["applied"] is False and nothing["rejected"] == "nothing_to_undo", nothing
+        # The refused batch left nothing in the store's journal: only the seed batch of `copy_root` is there.
+        nothing = session.call("undo_changes", steps=2)
+        assert nothing["applied"] is False and nothing["rejected"] == "nothing_to_undo" and nothing["remaining"] == 1, nothing
     assert content() == before
     with served(copy_root, "--level", "2", "--actor", ACTOR) as rules:
         assert propose_apply(rules, [*content_batch("f"), rule_change("f")])["applied"] is True
         applied_state = content()
         with served(copy_root, "--level", "1", "--actor", ACTOR) as level_1:
-            nothing = level_1.call("undo_changes", steps=1)
-            print("LEVEL 1 OVER A LEVEL 2 BATCH", nothing)
-            assert nothing["applied"] is False and nothing["rejected"] == "nothing_to_undo", nothing
+            refused = level_1.error_of("undo_changes", steps=1)
+            print("LEVEL 1 OVER A LEVEL 2 BATCH", refused)
+            assert "LevelError" in refused and "write level 2" in refused, refused
         assert content() == applied_state
         undone = rules.call("undo_changes", steps=1)
         print("LEVEL 2 UNDO", undone)

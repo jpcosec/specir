@@ -51,13 +51,25 @@ EXTENSION = "specir.mcp_extension:register"
 
 
 def tree_digest(*roots: Path) -> dict[str, str]:
-    """sha256 of every file under `roots` (caches left out: they are regenerable)."""
+    """sha256 of every file under `roots` (caches left out: they are regenerable; so are SQLite's
+    shared-memory and write-ahead files, which a reader of the index opens too). A `.sqlite` is
+    hashed by its SQL dump: a checkpoint moves its bytes without changing what it holds."""
     digest: dict[str, str] = {}
     for root in roots:
         for path in sorted(root.rglob("*")):
-            if path.is_file() and CACHE not in path.parts:
-                digest[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
+            if path.is_file() and CACHE not in path.parts and not path.name.endswith(("-shm", "-wal")):
+                digest[str(path)] = file_digest(path)
     return digest
+
+
+def file_digest(path: Path) -> str:
+    """sha256 of a file, or of the SQL dump of a SQLite database (`.sqlite`)."""
+    if path.suffix != ".sqlite":
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    import sqlite3
+
+    with sqlite3.connect(f"{path.as_uri()}?mode=ro", uri=True) as connection:
+        return hashlib.sha256("\n".join(connection.iterdump()).encode()).hexdigest()
 
 
 def copy_store_project(source: Path, root: Path) -> Path:
@@ -79,9 +91,10 @@ def copy_store_project(source: Path, root: Path) -> Path:
 
 
 def linked_stores(root: Path) -> dict[str, Path]:
-    """The stores the store_index of the project at `root` links, by name, resolved from `root`."""
-    index = yaml.safe_load((root / ".sldb" / "core" / "store_index.yaml").read_text(encoding="utf-8"))
-    return {link["name"]: (root / link["path"]).resolve() for link in index.get("stores") or []}
+    """The stores the store of the project at `root` links, by name, resolved (`sldb.api.store_links`)."""
+    from sldb.api import store_links
+
+    return {link["name"]: Path(link["resolved"]).resolve() for link in store_links(root / ".sldb")}
 
 
 def remove_link(root: Path, name: str) -> subprocess.CompletedProcess:

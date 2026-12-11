@@ -21,7 +21,7 @@ from conftest import REPO, WORKSPACE, copy_digest, linked_stores, mount_copy, se
 SLDB_READ = {
     "list_models", "describe_model", "list_relation_types", "describe_relation_type",
     "read_document", "select_documents", "neighbors", "neighborhood",
-    "list_views", "resolve_view", "check_integrity", "list_signals",
+    "list_views", "resolve_view", "anchors_resolve", "check_integrity", "list_signals",
 }
 SLDB_WRITE = {"propose_changes", "apply_changes"}
 #: specIR's own tools (specir.mcp_extension).
@@ -69,16 +69,18 @@ def test_specir_types_over_a_store_without_them(tmp_path) -> None:
 
 
 def test_a_spec_of_the_linked_spec2viz_store_is_read_through_the_server(mcp, spec_store: Path) -> None:
+    from sldb import api
+
     store = spec_store
-    indexed = store / "core" / "documents" / "SpecDoc" / f"{SPEC}.yaml"
-    assert indexed.is_file(), f"the {SPEC_STORE} store has no SpecDoc {SPEC}: {indexed}"
+    tracked = api.tracked_documents(store, [f"SpecDoc/{SPEC}"])
+    assert tracked, f"the {SPEC_STORE} store has no SpecDoc {SPEC}"
+    hashes = api.store_fingerprint(store).documents[f"SpecDoc:{SPEC}"]
     export_id = f"{SPEC_STORE}:SpecDoc:{SPEC}"
     assert export_id in {v["view"] for v in every_page(mcp, "list_views") if v["kind"] == "spec"}
-    entry = yaml.safe_load(indexed.read_text(encoding="utf-8").split("\n---", 1)[0])
     document = mcp.call("read_document", ref=export_id)
     assert document["found"] and document["store"] == SPEC_STORE and document["address"] == f"sldb://document/{export_id}"
-    assert document["path"] == entry["path"] and document["version"] == entry["content_hash"]
-    assert (store.parent / entry["path"]).is_file()
+    assert document["path"] == tracked[f"SpecDoc/{SPEC}"].path and document["version"] == hashes.content_hash
+    assert (store.parent / document["path"]).is_file()
     #: The payload sldb extracts from the temporary store itself (the document's front matter also
     #: carries sldb's provenance block `sldb:`, which is not a field of the payload).
     expected = extract_document_payload(store, None, SPEC)
@@ -126,6 +128,7 @@ def test_reading_through_every_tool_leaves_every_store_untouched(mcp, store_copy
         ("list_views", {}),
         ("resolve_view", {"view": f"{SPEC_STORE}:SpecDoc:{SPEC}"}),
         ("resolve_view", {"view": "board"}),
+        ("anchors_resolve", {"document": task}),
         ("check_integrity", {}),
         ("list_signals", {}),
         ("specir_types", {}),
