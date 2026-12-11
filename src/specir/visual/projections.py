@@ -33,6 +33,8 @@ from typing import Any
 
 import sldb.api as api
 from sldb.api.notations import (
+    GraphFilter,
+    SpecHeader,
     component_spec_from_graph,
     evaluate_projection_view,
     list_projection_views,
@@ -120,8 +122,9 @@ def component_spec_of(graph: Graph, spec_id: str) -> dict[str, Any]:
     attrs = {nid: {"label": node["title"], "kind": node["model"]} for nid, node in graph["nodes"].items()}
     relations = sorted({r for _, _, r in graph["edges"]})
     return component_spec_from_graph(
-        nodes, graph["edges"], relations=relations, exclude_relations=() if not relations else None,
-        spec_id=spec_id, title=graph["title"], source=f"ViewDoc:{spec_id}", attrs=attrs,
+        nodes, graph["edges"],
+        graph_filter=GraphFilter(relations=relations, exclude_relations=() if not relations else None),
+        header=SpecHeader(spec_id=spec_id, title=graph["title"], source=f"ViewDoc:{spec_id}"), attrs=attrs,
     )
 
 

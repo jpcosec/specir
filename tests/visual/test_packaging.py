@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import sys
@@ -46,7 +47,9 @@ def test_the_script_is_the_command_of_specir_cli():
 
 
 def _run(command: list[str], **kwargs) -> subprocess.CompletedProcess:
-    return subprocess.run(["timeout", "600", *command], capture_output=True, text=True, **kwargs)
+    # a clean environment: the PYTHONPATH of whoever runs the suite would import this checkout's source
+    env = {key: value for key, value in os.environ.items() if key != "PYTHONPATH"}
+    return subprocess.run(["timeout", "600", *command], capture_output=True, text=True, env=env, **kwargs)
 
 
 @pytest.mark.skipif(shutil.which("uv") is None, reason="uv is not installed: no backend to build the wheel and the venv")

@@ -300,6 +300,8 @@ def _resolved_project(tmp_path, view_notation=None):
 
 def test_catalog_build_draws_graph_views_from_the_view_notation(tmp_path, monkeypatch):
     monkeypatch.setenv("TMPDIR", str(tmp_path / "scratch"))
+    # mmdc's Chrome cannot open its socket under a TMPDIR this deep; the mermaid check is not what this test is about
+    monkeypatch.setenv("SPECIR_MMDC", "0")
     (tmp_path / "scratch").mkdir()
     import tempfile
     monkeypatch.setattr(tempfile, "tempdir", None)
