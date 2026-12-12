@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T14:06:17Z'
+  at: '2026-12-12T14:50:50Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -12,7 +12,6 @@ scope: desk
 tasks:
 - desk/tasks/task-specir-install-siembra-la-notacion-bpmn-y-una-actividad-con-particiones-se-resuelve-con-eventos-tare.md
 - desk/tasks/task-el-modelo-de-specir-tiene-pantalla-y-navegacion-el-extract-las-llena-en-el-frontend-de-ejemplo-y-la.md
-- desk/tasks/task-el-diccionario-de-controles-de-sldb-surface-sale-de-specir-extract-con-el-localizador-de-cada-contro.md
 - desk/tasks/task-los-exportes-de-texto-leen-la-vista-que-resuelve-sldb-y-se-borra-la-representacion-paralela-de-speci.md
 - desk/tasks/task-se-borran-los-renderers-de-html-de-un-diagrama-de-specir-que-reemplaza-el-modo-lector-del-editor-de.md
 - desk/tasks/task-una-entidad-del-dominio-tiene-atributos-y-relaciones-con-otras-entidades-el-extract-las-llena-desde.md
@@ -53,7 +52,6 @@ _Generated from the task references above._
 
 - specir install siembra la notación BPMN, y una actividad con particiones se resuelve con eventos, tareas, compuertas y carriles sin huecos [draft] - Que un proceso guardado como actividad se vea en el editor de grafo con la notación BPMN, declarada como dato.
 - el modelo de specIR tiene pantalla y navegación, el extract las llena en el frontend de ejemplo y la notación IFML las muestra [draft] - Que specIR describa una interfaz como pantallas que contienen controles y acciones que navegan entre pantallas.
-- el diccionario de controles de sldb/surface sale de specir extract con el localizador de cada control, y una corrida de Playwright dice cuáles encuentra en la página [draft] - Que de una interfaz real salga la lista de sus controles con cómo ubicarlos, y que se pueda comprobar contra la página corriendo.
 - los exportes de texto leen la vista que resuelve sldb, y se borra la representación paralela de specir.visual [draft] - Que haya una sola representación de un diagrama, la vista resuelta de sldb, y que los exportes de texto partan de ella.
 - se borran los renderers de HTML de un diagrama de specIR, que reemplaza el modo lector del editor de grafo [draft] - Que el HTML de un diagrama salga solo del editor de grafo.
 - una entidad del dominio tiene atributos y relaciones con otras entidades, el extract las llena desde los modelos de Django y la notación ORCA las muestra [draft] - Que specIR describa los objetos de un sistema con sus atributos, sus relaciones y lo que se puede hacer con ellos.

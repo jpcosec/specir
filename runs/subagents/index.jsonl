@@ -92,3 +92,4 @@
 {"task_id": "task-el-fixture-que-monta-la-copia-del-store-de-specir-vincula-deskops-aunque-la-copia-no-lo-tenga-y-las", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-el-pool-del-bpmn-lleva-el-titulo-del-diagrama-y-los-eventos-con-nombre-dibujan-su-rotulo-debajo-como", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-specir-impact-entrega-para-los-archivos-de-un-cambio-las-decisiones-pills-y-tareas-que-apuntan-a-lo", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-el-diccionario-de-controles-de-sldb-surface-sale-de-specir-extract-con-el-localizador-de-cada-contro", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
