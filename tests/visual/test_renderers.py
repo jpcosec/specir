@@ -15,8 +15,6 @@ from specir.visual.renderers.plantuml import PlantUMLRenderer
 from specir.visual.renderers.vega import VegaRenderer
 from specir.visual.renderers.mermaid import MermaidRenderer
 from specir.visual.renderers.d2 import D2Renderer
-from specir.visual.renderers.antonia_html import AntoniaHtmlRenderer
-from specir.visual.renderers.graph_html import GraphRenderer
 from specir.visual.renderers import JsonRenderer
 from specir.visual.exceptions import RenderError
 from specir.visual.ir import DeploymentArtifact, DeploymentConnection, DeploymentIR, DeploymentNode, SequenceIR, MatrixIR
@@ -424,20 +422,6 @@ def test_json_renderer_handles_model_and_plain_dict():
     assert plain_payload == {"ok": True}
 
 
-def test_graph_html_renderer_is_standalone_and_depth_aware():
-    out = GraphRenderer().render(_ir("component.quotation.yml"))
-    assert "Hierarchical Tree" in out
-    assert "https://d3js.org" not in out
-    assert 'data-depth="${depth}"' in out
-    assert "const totalNodes = Object.keys(NODES).length;" in out
-    assert "const DEFAULT_EXPANDED_DEPTH = 2;" in out
-
-
-def test_graph_html_renderer_rejects_wrong_ir():
-    with pytest.raises(RenderError):
-        GraphRenderer().render(_ir("sequence.create-quotation.yml"))
-
-
 # ── Mermaid linter ─────────────────────────────────────────────────
 
 
@@ -509,62 +493,6 @@ def test_render_dispatch_without_default_renderer():
 
     with pytest.raises(RenderError):
         render(UnknownIR())
-
-
-def test_antonia_html_escapes_mermaid_source():
-    """Stereotypes like <<record>> must survive the HTML parser.
-
-    Unescaped, the browser reads `<<record>>` as a bogus tag and drops it,
-    so mermaid receives `<>` from the DOM and renders a syntax error.
-    """
-    ir = compile_ir(load(EXAMPLES / "class" / "runtime.yml"))
-    raw = MermaidRenderer().render(ir)
-    assert "<<record>>" in raw
-
-    html_out = AntoniaHtmlRenderer().render(ir)
-    assert "&lt;&lt;record&gt;&gt;" in html_out
-    assert "<<record>>" not in html_out
-
-
-def test_antonia_html_source_survives_the_dom():
-    """What the browser exposes as textContent must equal the mermaid source."""
-    from html.parser import HTMLParser
-
-    class PreText(HTMLParser):
-        def __init__(self):
-            super().__init__()
-            self.inside = False
-            self.text = []
-
-        def handle_starttag(self, tag, attrs):
-            if tag == "pre" and dict(attrs).get("class") == "mermaid":
-                self.inside = True
-
-        def handle_endtag(self, tag):
-            if tag == "pre":
-                self.inside = False
-
-        def handle_data(self, data):
-            if self.inside:
-                self.text.append(data)
-
-    ir = compile_ir(load(EXAMPLES / "class" / "runtime.yml"))
-    expected = MermaidRenderer().render(ir)
-
-    parser = PreText()
-    parser.feed(AntoniaHtmlRenderer().render(ir))
-    assert "".join(parser.text).strip() == expected.strip()
-
-
-def test_antonia_html_draws_after_the_fonts_load():
-    page = AntoniaHtmlRenderer().render(_ir("sequence.create-quotation.yml"))
-    assert "startOnLoad: false" in page
-    assert "startOnLoad: true" not in page
-    assert "document.fonts.ready" in page
-    assert 'document.fonts.load("14px Manrope")' in page
-    assert "mermaid.run()" in page
-    # mermaid.run() must come after the fonts are ready, not at page load.
-    assert page.index("document.fonts.ready") < page.index("mermaid.run()")
 
 
 def test_sequence_consecutive_group_renders_as_one_block():

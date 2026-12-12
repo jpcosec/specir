@@ -1,5 +1,6 @@
-"""Render dispatch: the nine renderers of spec2viz, by name, with their extensions and the default
-renderer per intermediate representation (migrated from `spec2viz.renderers`)."""
+"""Render dispatch: the six text renderers, by name, with their extensions and the default
+renderer per intermediate representation. HTML of a diagram comes only from graph_ui's reader
+(notation view `specs/notation`), never from specIR."""
 from __future__ import annotations
 import json
 from specir.visual.ir import SequenceIR, StateIR, ComponentIR, ActivityIR, DeploymentIR, MatrixIR
@@ -8,9 +9,6 @@ from specir.visual.renderers.plantuml import PlantUMLRenderer
 from specir.visual.renderers.vega     import VegaRenderer
 from specir.visual.renderers.mermaid  import MermaidRenderer
 from specir.visual.renderers.d2       import D2Renderer
-from specir.visual.renderers.antonia_html import AntoniaHtmlRenderer
-from specir.visual.renderers.tree     import TreeRenderer
-from specir.visual.renderers.graph_html import GraphRenderer
 from specir.visual.renderers.bpmn import BpmnRenderer
 from specir.visual.renderers.json_out import JsonRenderer
 from specir.visual.exceptions import RenderError
@@ -22,9 +20,6 @@ RENDERER_MAP = {
     "vega":     VegaRenderer,
     "mermaid":  MermaidRenderer,
     "d2":       D2Renderer,
-    "antonia-html": AntoniaHtmlRenderer,
-    "tree":     TreeRenderer,
-    "graph":    GraphRenderer,
     "bpmn":     BpmnRenderer,
     "json":     JsonRenderer,
 }
@@ -34,9 +29,6 @@ EXT_MAP = {
     "vega":     ".vega.json",
     "mermaid":  ".mmd",
     "d2":       ".d2",
-    "antonia-html": ".html",
-    "tree":     ".tree.html",
-    "graph":    ".graph.html",
     "bpmn":     ".bpmn",
     "json":     ".artifact.json",
 }
@@ -45,7 +37,7 @@ DEFAULT_RENDERER = {
     ClassIR:      "mermaid",
     SequenceIR:   "plantuml",
     StateIR:      "plantuml",
-    ComponentIR:  "graph",
+    ComponentIR:  "mermaid",
     ActivityIR:   "plantuml",
     DeploymentIR: "plantuml",
     MatrixIR:     "vega",

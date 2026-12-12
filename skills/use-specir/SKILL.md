@@ -27,7 +27,7 @@ Capability state, from that decision (2026-11-25):
 
 Use this skill when the task touches:
 
-- exporting a diagram spec to a text format (plantuml, mermaid, vega, d2, antonia-html, tree, graph, bpmn, json)
+- exporting a diagram spec to a text format (plantuml, mermaid, vega, d2, bpmn, json; HTML only from graph_ui's reader)
 - validating a spec, linting exported mermaid, or exporting the JSON Schema of specs or diagram stores
 - building the legacy catalog HTML from a `vistas.yml` registry (retiring, see below)
 - the Python API `specir.visual` (compile, render, render to file, schema, lint, catalog)
@@ -100,12 +100,15 @@ that names its spec and `sldb notations validate`: never edit it by hand, re-ren
 
 ## Renderer contract
 
-The nine renderer names (`RENDERER_MAP` in `src/specir/visual/renderers/__init__.py`):
+The six renderer names (`RENDERER_MAP` in `src/specir/visual/renderers/__init__.py`):
 
-- `plantuml`, `mermaid`, `vega`, `d2`, `antonia-html`, `tree`, `graph`, `bpmn`, `json`
+- `plantuml`, `mermaid`, `vega`, `d2`, `bpmn`, `json`
 
-The default per type: class `mermaid`; sequence, state, activity and deployment `plantuml`; component
-`graph`; matrix `vega`; reflection `json`. `bpmn` writes `<stem>.bpmn` and `<stem>.bpmn.html` (offline
+HTML of a diagram comes only from graph_ui's reader (notation view `specs/notation`); specIR
+does not offer an HTML renderer.
+
+The default per type: class and component `mermaid`; sequence, state, activity and deployment
+`plantuml`; matrix `vega`; reflection `json`. `bpmn` writes `<stem>.bpmn` and `<stem>.bpmn.html` (offline
 viewer). Do not document a renderer list that disagrees with `RENDERER_MAP`.
 
 ## Flow to the legacy catalog HTML
