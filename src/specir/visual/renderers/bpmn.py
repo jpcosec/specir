@@ -22,6 +22,13 @@ COLOR_NS = "http://www.omg.org/spec/BPMN/non-normative/color/1.0"
 NAMESPACES = {"bpmn": BPMN_NS, "bpmndi": BPMNDI_NS, "dc": DC_NS, "di": DI_NS, "color": COLOR_NS}
 
 GATEWAY_KINDS = {"decision", "merge"}
+# step kinds drawn as a BPMN task of a given type (spec2viz 255b27b); anything else is a plain task
+TASK_TAGS = {
+    "user": "userTask", "service": "serviceTask", "manual": "manualTask",
+    "send": "sendTask", "receive": "receiveTask", "script": "scriptTask",
+}
+# step kinds drawn as an intermediate catch event with an event definition
+EVENT_DEFINITIONS = {"timer": "timerEventDefinition", "message": "messageEventDefinition"}
 
 # geometry (px); the viewer draws text at TEXT_FONT_SIZE in Arial, so a character's width
 # depends on its class: uppercase, '_', 'm' and 'w' are wide, lowercase and digits medium,
@@ -43,9 +50,14 @@ COL_GAP = 190
 MIN_COL_GAP = 70
 NODE_GAP = 44
 DUMMY_GAP = 30
-PARALLEL_STEP = 36
 MARGIN = 60
 LANE_STEP = 10
+ENTRY_STEP = 14      # vertical distance between flows entering the same step from different sources
+POOL_HEADER = 30     # vertical title band of the pool on the left
+LANE_HEADER = 30     # vertical lane-name band on the left of each lane
+LANE_INNER = 24      # between the lane name band and the first column
+LANE_PAD = 24        # free space above and below the content of a lane
+LANE_RIGHT = 40      # free space right of the last column, inside the pool/lanes
 SUB_MIN_W = 150
 SUB_MIN_H = 80
 SHORT_LABEL = 42
@@ -129,6 +141,9 @@ class _Node:
     tone: str | None = None
     w: int = 0
     h: int = 0
+    tag: str = ""      # BPMN tag when it differs from the one implied by kind (userTask, ...)
+    event_def: str | None = None  # timerEventDefinition / messageEventDefinition for kind "event"
+    lane: int = 0      # lane index inside its plane (0 when the plane has no lanes)
     label_h: int = 0   # external label above (gateways)
     rank: int = 0
     x: int = 0
@@ -157,12 +172,26 @@ class _Edge:
 
 
 @dataclass
+class _LaneGeom:
+    id: str
+    name: str
+    x: int = 0
+    y: int = 0
+    w: int = 0
+    h: int = 0
+    nodes: list[str] = field(default_factory=list)  # real (non-dummy) node ids in this lane, in spec order
+    content_bottom: int = 0  # bottom of the lane content (back-edge corridors run below it)
+
+
+@dataclass
 class _Plane:
     """The BPMNDiagram of a collapsed subProcess: its own nodes, edges and layout."""
     id: str
     bpmn_element: str
     nodes: dict[str, _Node] = field(default_factory=dict)
     edges: list[_Edge] = field(default_factory=list)
+    lanes: list[str] = field(default_factory=list)  # lane names of this plane, in order (partition order)
+    lane_geoms: list[_LaneGeom] = field(default_factory=list)
 
 
 @dataclass
@@ -170,6 +199,9 @@ class _Diagram:
     nodes: dict[str, _Node]
     edges: list[_Edge]
     planes: list[_Plane] = field(default_factory=list)
+    lanes: list[str] = field(default_factory=list)  # top-plane lane names (empty: no pool)
+    lane_geoms: list[_LaneGeom] = field(default_factory=list)
+    pool: tuple[int, int, int, int] | None = None  # (x, y, w, h) of the Participant DI shape
 
 
 class BpmnRenderer:
@@ -179,15 +211,44 @@ class BpmnRenderer:
         if not isinstance(ir, ActivityIR):
             raise RenderError(f"BpmnRenderer cannot render {type(ir).__name__}")
         diagram = self._build(ir)
-        self._layout(diagram.nodes, diagram.edges)
+        diagram.lane_geoms, diagram.pool = self._layout(diagram.nodes, diagram.edges, diagram.lanes, pool=True)
         for plane in diagram.planes:
-            self._layout(plane.nodes, plane.edges)
+            suffix = plane.bpmn_element[len("SubProcess_"):] if plane.bpmn_element.startswith("SubProcess_") else "sub"
+            plane.lane_geoms, _ = self._layout(plane.nodes, plane.edges, plane.lanes, lane_prefix=f"Lane_{suffix}")
         return self._xml(ir, diagram)
+
+    @staticmethod
+    def _assign_lanes(nodes: dict[str, _Node], edges: list[_Edge],
+                      lane_of: dict[str, int | None], forced_none: frozenset[str] = frozenset()) -> bool:
+        """Give every node a lane: its own partition, else the lane of the step before it (generated
+        events, steps without partition), else the lane of the step after it. Returns False without
+        assigning when a node is forced to have no lane (a subProcess spanning several partitions:
+        it cannot sit in a single top-level lane, so the top plane gets no laneSet at all)."""
+        if forced_none:
+            return False
+        lane: dict[str, int | None] = {nid: lane_of.get(nid) for nid in nodes}
+        changed = True
+        while changed:
+            changed = False
+            for e in edges:
+                if lane[e.tgt] is None and lane[e.src] is not None:
+                    lane[e.tgt] = lane[e.src]
+                    changed = True
+            if changed:
+                continue
+            for e in edges:
+                if lane[e.src] is None and lane[e.tgt] is not None:
+                    lane[e.src] = lane[e.tgt]
+                    changed = True
+                    break
+        for nid, node in nodes.items():
+            node.lane = lane[nid] if lane[nid] is not None else 0
+        return True
 
     def _build(self, ir: ActivityIR) -> _Diagram:
         if not ir.groups:
-            nodes, edges = self._graph(ir)
-            return _Diagram(nodes, edges)
+            nodes, edges, lanes = self._graph(ir)
+            return _Diagram(nodes, edges, lanes=lanes)
         return self._grouped_graph(ir)
 
     @staticmethod
@@ -201,9 +262,13 @@ class BpmnRenderer:
             prefix = "StartEvent" if step.kind == "start" else "EndEvent"
             return _Node(uid(f"{prefix}_{_ncname(step.id)}"), step.kind, label, step.id, step.notes,
                          detail=step.detail, tone=step.tone, w=EVENT, h=EVENT)
+        if events and step.kind in EVENT_DEFINITIONS:
+            return _Node(uid(f"Event_{_ncname(step.id)}"), "event", label, step.id, step.notes,
+                         detail=step.detail, tone=step.tone, w=EVENT, h=EVENT,
+                         tag="intermediateCatchEvent", event_def=EVENT_DEFINITIONS[step.kind])
         w, h = _task_box(label)
         return _Node(uid(f"Task_{_ncname(step.id)}"), "task", label, step.id, step.notes,
-                     detail=step.detail, tone=step.tone, w=w, h=h)
+                     detail=step.detail, tone=step.tone, w=w, h=h, tag=TASK_TAGS.get(step.kind, "task"))
 
     @staticmethod
     def _short(text: str) -> str:
@@ -361,11 +426,56 @@ class BpmnRenderer:
                     name = end_node.name
                 add_edge(None, group_node[gid], dest, name)
 
-        return _Diagram(top_nodes, level_edges[None], list(planes.values()))
+        # lanes: one lane per partition in the plane of each subProcess, and in the top plane
+        # when every top node has a single partition (an ungrouped step's, or the only partition
+        # of its group: a uniform group stays inside that lane in the top plane)
+        def group_partition(gid: str) -> str | None:
+            parts = {s.partition for s in ir.steps if s.group == gid and s.partition}
+            return parts.pop() if len(parts) == 1 else None
+
+        for gid, plane in planes.items():
+            names = list(dict.fromkeys(s.partition for s in ir.steps if s.group == gid and s.partition))
+            plane.lanes = names
+            if names:
+                index = {name: i for i, name in enumerate(names)}
+                lane_of = {node_of[s.id]: (index[s.partition] if s.partition else None)
+                           for s in ir.steps if s.group == gid}
+                self._assign_lanes(plane.nodes, plane.edges, lane_of)
+
+        top_lanes: list[str] = []
+        for step in ir.steps:
+            name = step.partition if step.group is None else group_partition(step.group)
+            if name and name not in top_lanes:
+                top_lanes.append(name)
+        mixed = {group_node[gid] for gid in ir.groups if group_partition(gid) is None
+                 and any(s.partition for s in ir.steps if s.group == gid)}
+        if top_lanes and not mixed:
+            index = {name: i for i, name in enumerate(top_lanes)}
+
+            def top_partition_of(step) -> int | None:
+                name = step.partition if step.group is None else group_partition(step.group)
+                return index.get(name) if name else None
+
+            lane_of_top: dict[str, int | None] = {}
+            for step in ir.steps:
+                if step.group is None:
+                    lane_of_top[node_of[step.id]] = index.get(step.partition) if step.partition else None
+            for gid, nid in group_node.items():
+                name = group_partition(gid)
+                lane_of_top[nid] = index.get(name) if name else None
+            if top_start is not None and ir.start in by_step:
+                lane_of_top[top_start.id] = top_partition_of(by_step[ir.start])
+            if top_end is not None and ir.end in by_step:
+                lane_of_top[top_end.id] = top_partition_of(by_step[ir.end])
+            if not self._assign_lanes(top_nodes, level_edges[None], lane_of_top, frozenset(mixed)):
+                top_lanes = []
+        else:
+            top_lanes = []  # a mixed group cannot sit in one top lane: the top plane has no pool
+        return _Diagram(top_nodes, level_edges[None], list(planes.values()), lanes=top_lanes)
 
     # ── graph ────────────────────────────────────────────────────────────────
 
-    def _graph(self, ir: ActivityIR) -> tuple[dict[str, _Node], list[_Edge]]:
+    def _graph(self, ir: ActivityIR) -> tuple[dict[str, _Node], list[_Edge], list[str]]:
         used: set[str] = set()
 
         def uid(base: str) -> str:
@@ -387,19 +497,7 @@ class BpmnRenderer:
             nodes[start.id] = start
         by_step: dict[str, str] = {}
         for step in ir.steps:
-            label = step.label or step.id
-            if step.kind in GATEWAY_KINDS:
-                node = _Node(uid(f"Gateway_{_ncname(step.id)}"), "gateway", label, step.id, step.notes,
-                             tone=step.tone, w=GATEWAY, h=GATEWAY,
-                             label_h=_wrap(label, GATEWAY_LABEL_W) * LINE_H)
-            elif step.kind in ("start", "end"):
-                prefix = "StartEvent" if step.kind == "start" else "EndEvent"
-                node = _Node(uid(f"{prefix}_{_ncname(step.id)}"), step.kind, label, step.id, step.notes,
-                             tone=step.tone, w=EVENT, h=EVENT)
-            else:
-                w, h = _task_box(label)
-                node = _Node(uid(f"Task_{_ncname(step.id)}"), "task", label, step.id, step.notes,
-                             tone=step.tone, w=w, h=h)
+            node = self._step_node(uid, step)
             nodes[node.id] = node
             by_step[step.id] = node.id
         end = None
@@ -446,15 +544,31 @@ class BpmnRenderer:
         for src, tgt, label in pairs:
             base = f"Flow_{key[src]}__{key[tgt]}"
             edges.append(_Edge(uid(base), src, tgt, label))
-        return nodes, edges
+        lanes = list(dict.fromkeys(step.partition for step in ir.steps if step.partition))
+        if lanes:
+            index = {name: i for i, name in enumerate(lanes)}
+            lane_of = {by_step[s.id]: (index[s.partition] if s.partition else None) for s in ir.steps}
+            self._assign_lanes(nodes, edges, lane_of)
+        return nodes, edges, lanes
 
     # ── layout ───────────────────────────────────────────────────────────────
 
-    def _layout(self, nodes: dict[str, _Node], edges: list[_Edge]) -> None:
+    def _layout(self, nodes: dict[str, _Node], edges: list[_Edge], lane_names: list[str] | None = None,
+                pool: bool = False, lane_prefix: str = "Lane") -> tuple[list[_LaneGeom], tuple[int, int, int, int] | None]:
+        laned = bool(lane_names)
+        if not laned:
+            for node in nodes.values():
+                node.lane = 0
         real = list(nodes)
         out: dict[str, list[_Edge]] = {n: [] for n in real}
+        in_count = {n: 0 for n in real}
         for e in edges:
             out[e.src].append(e)
+            in_count[e.tgt] += 1
+        for nid, node in nodes.items():
+            # a step that many flows enter grows so that each arrow keeps its own entry point
+            if node.kind in ("task", "subprocess") and in_count[nid] > 1:
+                node.h = max(node.h, (in_count[nid] - 1) * ENTRY_STEP + 36)
 
         # back edges: DFS from the start event, then from any unvisited node, in spec order
         state: dict[str, int] = {}
@@ -520,20 +634,26 @@ class BpmnRenderer:
             if rt - rs > 1:
                 dummies = []
                 for r in range(rs + 1, rt):
-                    d = _Node(f"__dummy_{e.id}_{r}", "dummy", w=0, h=0, rank=r)
+                    d = _Node(f"__dummy_{e.id}_{r}", "dummy", w=0, h=0, rank=r, lane=nodes[e.src].lane)
                     all_nodes[d.id] = d
                     dummies.append(d.id)
                 e.chain = [e.src, *dummies, e.tgt]
 
-        # parallel flows between the same pair enter the target at different heights
-        groups: dict[tuple[str, str], list[_Edge]] = {}
+        # every flow into the same step enters at its own height (parallel flows between the
+        # same pair included): grouped by target, ordered by the height of their source
+        entry_groups: dict[str, list[_Edge]] = {}
         for e in edges:
             if not e.back:
-                groups.setdefault((e.src, e.tgt), []).append(e)
-        for group in groups.values():
+                entry_groups.setdefault(e.tgt, []).append(e)
+        for tgt, group in entry_groups.items():
+            group.sort(key=lambda e: nodes[e.src].cy if e.src in nodes else 0)
             k = len(group)
+            if k == 1:
+                group[0].entry_dy = 0
+                continue
+            span = min((k - 1) * ENTRY_STEP, max(0, nodes[tgt].h - 12))
             for i, e in enumerate(group):
-                e.entry_dy = int((i - (k - 1) / 2) * PARALLEL_STEP)
+                e.entry_dy = int(round((i - (k - 1) / 2) * span / (k - 1))) if k > 1 else 0
 
         # order inside each rank: discovery order, then barycenter sweeps
         disc = {n: i for i, n in enumerate(order)}
@@ -555,7 +675,10 @@ class BpmnRenderer:
         for nid, n in all_nodes.items():
             layers[n.rank].append(nid)
         for layer in layers:
-            layer.sort(key=lambda n: disc.get(n, dkey.get(n, 0.0)))
+            if laned:
+                layer.sort(key=lambda n: (all_nodes[n].lane, disc.get(n, dkey.get(n, 0.0))))
+            else:
+                layer.sort(key=lambda n: disc.get(n, dkey.get(n, 0.0)))
 
         def sweep(down: bool) -> None:
             rng = range(1, len(layers)) if down else range(len(layers) - 2, -1, -1)
@@ -568,7 +691,10 @@ class BpmnRenderer:
                     nb = [pos[m] for m in (pred[n] if down else succ[n]) if m in pos]
                     return sum(nb) / len(nb) if nb else float(cur[n])
 
-                layers[r].sort(key=lambda n: (bary(n), cur[n]))
+                if laned:
+                    layers[r].sort(key=lambda n: (all_nodes[n].lane, bary(n), cur[n]))
+                else:
+                    layers[r].sort(key=lambda n: (bary(n), cur[n]))
 
         for _ in range(4):
             sweep(True)
@@ -591,7 +717,8 @@ class BpmnRenderer:
             if r < len(gap_need):
                 gap_need[r] = max(gap_need[r], need)
         col_gap = [int(min(COL_GAP, max(MIN_COL_GAP, need))) for need in gap_need]
-        col_x, x = [], MARGIN
+        left = MARGIN + ((POOL_HEADER if pool else 0) + LANE_HEADER + LANE_INNER) if laned else MARGIN
+        col_x, x = [], left
         for i, w in enumerate(col_w):
             col_x.append(x)
             x += w + (col_gap[i] if i < len(col_gap) else COL_GAP)
@@ -639,11 +766,6 @@ class BpmnRenderer:
             for nid, f, off in zip(layer, fit, offs):
                 center[nid] = f + off
 
-        for _ in range(6):
-            for layer in layers[1:]:
-                place(layer, lambda n: pred[n])
-            for layer in reversed(layers[:-1]):
-                place(layer, lambda n: succ[n])
         def both(n: str) -> list[str]:
             # a long edge stays straight: its slots follow the neighbor slot of the same edge
             if all_nodes[n].kind == "dummy":
@@ -652,21 +774,114 @@ class BpmnRenderer:
                         return [m]
             return pred[n] + succ[n]
 
-        for _ in range(2):
-            for layer in layers:
-                place(layer, both)
+        lane_geoms: list[_LaneGeom] = []
+        pool_rect = None
+        if not laned:
+            for _ in range(6):
+                for layer in layers[1:]:
+                    place(layer, lambda n: pred[n])
+                for layer in reversed(layers[:-1]):
+                    place(layer, lambda n: succ[n])
+            for _ in range(2):
+                for layer in layers:
+                    place(layer, both)
+            shift = MARGIN - min(center[n] - head(all_nodes[n]) for n in all_nodes)
+            for nid, node in all_nodes.items():
+                node.y = int(round(center[nid] + shift - node.h / 2))
+        else:
+            # y per lane: each band stacks its own ranks, pulled only toward same-lane neighbors,
+            # so every shape stays inside its lane band
+            corridors = [0] * len(lane_names)
+            for e in edges:
+                if e.back:
+                    corridors[max(nodes[e.src].lane, nodes[e.tgt].lane)] += 1
+            for lane in range(len(lane_names)):
+                sublayers = [[n for n in layer if all_nodes[n].lane == lane] for layer in layers]
+                for layer in sublayers:
+                    for nid, off in zip(layer, offsets(layer)):
+                        center[nid] = off
+                pred_same = {n: [m for m in pred[n] if all_nodes[m].lane == lane] for n in all_nodes}
+                succ_same = {n: [m for m in succ[n] if all_nodes[m].lane == lane] for n in all_nodes}
 
-        shift = MARGIN - min(center[n] - head(all_nodes[n]) for n in all_nodes)
+                def both_lane(n: str, _p=pred_same, _s=succ_same) -> list[str]:
+                    if all_nodes[n].kind == "dummy":
+                        for m in _p[n] + _s[n]:
+                            if all_nodes[m].kind == "dummy":
+                                return [m]
+                    return _p[n] + _s[n]
+
+                for _ in range(6):
+                    for layer in sublayers[1:]:
+                        if layer:
+                            place(layer, lambda n, _p=pred_same: _p[n])
+                    for layer in reversed(sublayers[:-1]):
+                        if layer:
+                            place(layer, lambda n, _s=succ_same: _s[n])
+                for _ in range(2):
+                    for layer in sublayers:
+                        if layer:
+                            place(layer, both_lane)
+            right = col_x[-1] + col_w[-1] if col_x else left
+            lane_x0 = MARGIN + POOL_HEADER if pool else max(0, MARGIN - POOL_HEADER)
+            top = MARGIN
+            for lane, name in enumerate(lane_names):
+                members = [n for n in all_nodes if all_nodes[n].lane == lane]
+                if members:
+                    lo = min(center[n] - head(all_nodes[n]) for n in members)
+                    hi = max(center[n] + all_nodes[n].h / 2 for n in members)
+                    content = hi - lo
+                else:
+                    lo = content = 0.0
+                extra = corridors[lane] * 36
+                band_h = int(max(100, content + 2 * LANE_PAD + extra))
+                offset = top + LANE_PAD - lo
+                for nid in members:
+                    node = all_nodes[nid]
+                    node.y = int(round(center[nid] + offset - node.h / 2))
+                lane_geoms.append(_LaneGeom(
+                    f"{lane_prefix}_{lane + 1}", name, x=lane_x0, y=top,
+                    w=right + LANE_RIGHT - lane_x0, h=band_h,
+                    nodes=[nid for nid, n in nodes.items() if n.lane == lane],
+                    content_bottom=int(round(top + LANE_PAD + content)),
+                ))
+                top += band_h
+            if pool:
+                pool_rect = (MARGIN, MARGIN, right + LANE_RIGHT - MARGIN, top - MARGIN)
+            # a long flow runs straight at its source height when that corridor of its lane is free
+            for e in edges:
+                if e.back or len(e.chain) <= 2:
+                    continue
+                src, tgt = nodes[e.src], nodes[e.tgt]
+                candidates = [src.cy]
+                if tgt.lane == src.lane:
+                    ty = tgt.cy + max(-(tgt.h // 2) + 6, min(tgt.h // 2 - 6, e.entry_dy))
+                    candidates.append(ty)
+                for y in candidates:
+                    def free(d: str, _y=y, _lane=src.lane) -> bool:
+                        for m in layers[all_nodes[d].rank]:
+                            if m == d or all_nodes[m].lane != _lane:
+                                continue
+                            o = all_nodes[m]
+                            if o.kind == "dummy":
+                                if m not in e.chain and abs(o.y - _y) < 12:
+                                    return False
+                            elif o.y - (o.label_h + 6 if o.label_h else 0) - 6 <= _y <= o.y + o.h + 6:
+                                return False
+                        return True
+                    dummy_ids = e.chain[1:-1]
+                    if all(free(d) for d in dummy_ids):
+                        for d in dummy_ids:
+                            all_nodes[d].y = y
+                        break
         for r, layer in enumerate(layers):
             for nid in layer:
                 node = all_nodes[nid]
                 node.x = col_x[r] + (col_w[r] - node.w) // 2
-                node.y = int(round(center[nid] + shift - node.h / 2))
-
-        self._route(all_nodes, edges, col_x, col_w, col_gap)
+        self._route(all_nodes, edges, col_x, col_w, col_gap, lane_geoms)
+        return lane_geoms, pool_rect
 
     def _route(self, nodes: dict[str, _Node], edges: list[_Edge], col_x: list[int],
-               col_w: list[int], col_gap: list[int]) -> None:
+               col_w: list[int], col_gap: list[int], lane_geoms: list[_LaneGeom] | None = None) -> None:
         # hops in each gap that change height get a vertical lane: fan-outs near the source column,
         # fan-ins near the target column
         hops: list[tuple[_Edge, int, int, int, int]] = []  # edge, hop index, gap, y_from, y_to
@@ -738,11 +953,18 @@ class BpmnRenderer:
                 h = _wrap(e.name, w) * LINE_H
                 e.label = (x0 + 6, y - h - 3, w, h)
 
-        # back edges loop below everything
+        # back edges loop below everything; inside a lane, below that lane's content
         bottom = max(n.y + n.h for n in nodes.values() if n.kind != "dummy")
+        corridor_slot: dict[int, int] = {}
         for k, e in enumerate(x for x in edges if x.back):
             src, tgt = nodes[e.src], nodes[e.tgt]
-            yl = bottom + 40 + k * 20
+            if lane_geoms:
+                lane = max(src.lane, tgt.lane)
+                slot = corridor_slot.get(lane, 0)
+                corridor_slot[lane] = slot + 1
+                yl = lane_geoms[lane].content_bottom + 18 + slot * 18
+            else:
+                yl = bottom + 40 + k * 20
             e.points = _compress([
                 (src.x + src.w // 2, src.y + src.h), (src.x + src.w // 2, yl),
                 (tgt.x + tgt.w // 2, yl), (tgt.x + tgt.w // 2, tgt.y + tgt.h),
@@ -763,11 +985,24 @@ class BpmnRenderer:
             "targetNamespace": "http://specir/bpmn",
             "exporter": "specir",
         })
+        laned_top = bool(diagram.lanes)
+        if laned_top:
+            collab = ET.SubElement(defs, _q("bpmn", "collaboration"), {"id": "Collaboration_1"})
+            ET.SubElement(collab, _q("bpmn", "participant"), {"id": "Participant_1", "processRef": pid})
         proc = ET.SubElement(defs, _q("bpmn", "process"), {"id": pid, "name": ir.title, "isExecutable": "false"})
         tags = {
-            "start": "startEvent", "end": "endEvent", "task": "task",
+            "start": "startEvent", "end": "endEvent", "task": "task", "event": "intermediateCatchEvent",
             "gateway": "exclusiveGateway", "subprocess": "subProcess",
         }
+
+        def emit_lane_set(parent: ET.Element, geoms: list[_LaneGeom]) -> None:
+            if not geoms:
+                return
+            lane_set = ET.SubElement(parent, _q("bpmn", "laneSet"), {"id": f"{geoms[0].id.rsplit('_', 1)[0]}Set"})
+            for geom in geoms:
+                lane_el = ET.SubElement(lane_set, _q("bpmn", "lane"), {"id": geom.id, "name": geom.name})
+                for nid in geom.nodes:
+                    ET.SubElement(lane_el, _q("bpmn", "flowNodeRef")).text = nid
         planes_by_element = {plane.bpmn_element: plane for plane in diagram.planes}
 
         def indexes(nodes: dict[str, _Node], edges: list[_Edge]):
@@ -789,7 +1024,9 @@ class BpmnRenderer:
             attrs = {"id": n.id}
             if n.name:
                 attrs["name"] = n.name
-            el = ET.SubElement(parent, _q("bpmn", tags[n.kind]), attrs)
+            el = ET.SubElement(parent, _q("bpmn", n.tag or tags[n.kind]), attrs)
+            if n.event_def:
+                ET.SubElement(el, _q("bpmn", n.event_def))
             if n.doc:
                 ET.SubElement(el, _q("bpmn", "documentation")).text = n.doc
             if n.detail:
@@ -800,17 +1037,29 @@ class BpmnRenderer:
                 ET.SubElement(el, _q("bpmn", "outgoing")).text = f
             if n.kind == "subprocess":
                 plane = planes_by_element[n.id]
+                emit_lane_set(el, plane.lane_geoms)
                 inner_in, inner_out = indexes(plane.nodes, plane.edges)
                 for child in plane.nodes.values():
                     emit_element(el, child, inner_in, inner_out)
                 emit_flows(el, plane.edges)
 
+        emit_lane_set(proc, diagram.lane_geoms)
         top_in, top_out = indexes(diagram.nodes, diagram.edges)
         for n in diagram.nodes.values():
             emit_element(proc, n, top_in, top_out)
         emit_flows(proc, diagram.edges)
 
-        def emit_shapes(plane_el: ET.Element, nodes: dict[str, _Node], edges: list[_Edge]) -> None:
+        def emit_shapes(plane_el: ET.Element, nodes: dict[str, _Node], edges: list[_Edge],
+                        geoms: list[_LaneGeom] | None = None,
+                        pool_rect: tuple[int, int, int, int] | None = None) -> None:
+            if pool_rect is not None:
+                shape = ET.SubElement(plane_el, _q("bpmndi", "BPMNShape"),
+                                      {"id": "Participant_1_di", "bpmnElement": "Participant_1", "isHorizontal": "true"})
+                _bounds(shape, *pool_rect)
+            for geom in geoms or []:
+                shape = ET.SubElement(plane_el, _q("bpmndi", "BPMNShape"),
+                                      {"id": f"{geom.id}_di", "bpmnElement": geom.id, "isHorizontal": "true"})
+                _bounds(shape, geom.x, geom.y, geom.w, geom.h)
             gateway_border = {n.id: _tone_colors(n)[1] for n in nodes.values() if n.kind == "gateway"}
             for n in nodes.values():
                 attrs = {"id": f"{n.id}_di", "bpmnElement": n.id}
@@ -843,8 +1092,9 @@ class BpmnRenderer:
 
         top_diagram = ET.SubElement(defs, _q("bpmndi", "BPMNDiagram"), {"id": "BPMNDiagram_1"})
         top_plane = ET.SubElement(top_diagram, _q("bpmndi", "BPMNPlane"),
-                                  {"id": "BPMNPlane_1", "bpmnElement": pid})
-        emit_shapes(top_plane, diagram.nodes, diagram.edges)
+                                  {"id": "BPMNPlane_1", "bpmnElement": "Collaboration_1" if laned_top else pid})
+        emit_shapes(top_plane, diagram.nodes, diagram.edges, diagram.lane_geoms,
+                    diagram.pool if laned_top else None)
 
         for plane in diagram.planes:
             suffix = plane.id[len("BPMNPlane_"):]
@@ -852,7 +1102,7 @@ class BpmnRenderer:
                                         {"id": f"BPMNDiagram_{suffix}"})
             sub_plane = ET.SubElement(sub_diagram, _q("bpmndi", "BPMNPlane"),
                                       {"id": plane.id, "bpmnElement": plane.bpmn_element})
-            emit_shapes(sub_plane, plane.nodes, plane.edges)
+            emit_shapes(sub_plane, plane.nodes, plane.edges, plane.lane_geoms)
 
         ET.indent(defs, space="  ")
         body = ET.tostring(defs, encoding="unicode")

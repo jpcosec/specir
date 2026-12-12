@@ -18,7 +18,11 @@ from specir.visual.renderers.bpmn_palette import (
 BPMN_NS = "http://www.omg.org/spec/BPMN/20100524/MODEL"
 COLOR_NS = "http://www.omg.org/spec/BPMN/non-normative/color/1.0"
 VENDOR_DIR = Path(__file__).resolve().parent.parent / "templates" / "vendor" / "bpmn-js"
-NODE_TAGS = {"startEvent", "endEvent", "task", "exclusiveGateway", "subProcess"}
+NODE_TAGS = {
+    "startEvent", "endEvent", "task", "exclusiveGateway", "subProcess",
+    "userTask", "serviceTask", "manualTask", "sendTask", "receiveTask", "scriptTask",
+    "intermediateCatchEvent",
+}
 
 
 def _vendor(name: str) -> str:
@@ -54,6 +58,12 @@ def element_info(xml: str) -> dict[str, dict]:
         if tag in NODE_TAGS and el.get("id"):
             elements[el.get("id")] = el
     name = {eid: (el.get("name") or eid) for eid, el in elements.items()}
+    lane_of: dict[str, str] = {}
+    for el in root.iter():
+        if _local(el.tag) == "lane" and el.get("name"):
+            for ref in el:
+                if _local(ref.tag) == "flowNodeRef" and ref.text:
+                    lane_of[ref.text] = el.get("name") or ""
     flows = [el for el in root.iter() if _local(el.tag) == "sequenceFlow"]
     info: dict[str, dict] = {}
     for eid, el in elements.items():
@@ -71,6 +81,7 @@ def element_info(xml: str) -> dict[str, dict]:
             "detail": docs[-1] if docs else None,
             "branches": branches,
             "subprocess": _local(el.tag) == "subProcess",
+            "lane": lane_of.get(eid),
         }
     return info
 
@@ -223,9 +234,17 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     }
   });
   window.bpmnViewer = viewer;
-  var MIN_ZOOM = 0.6;  // the initial view never shows the diagram smaller than this
+  var PAD = 28;         // free margin around the diagram in the initial view
+  var MIN_ZOOM = 0.6;   // the initial view never shows the diagram smaller than this
   function fitViewport() {
-    viewer.get('canvas').zoom('fit-viewport', 'auto');
+    // like zoom('fit-viewport') but with a margin, so nothing sits against the border
+    var canvas = viewer.get('canvas');
+    canvas.zoom('fit-viewport', 'auto');
+    var vb = canvas.viewbox(), inner = vb.inner, outer = vb.outer;
+    if (!inner.width || !inner.height) { return; }
+    var scale = Math.min(1, (outer.width - 2 * PAD) / inner.width, (outer.height - 2 * PAD) / inner.height);
+    var w = outer.width / scale, h = outer.height / scale;
+    canvas.viewbox({ x: inner.x + inner.width / 2 - w / 2, y: inner.y + inner.height / 2 - h / 2, width: w, height: h });
   }
   function initialView() {
     fitViewport();
@@ -239,8 +258,16 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       })[0];
       if (start) {
         var box = canvas.getAbsoluteBBox(start);
-        var outer = canvas.viewbox().outer;
-        canvas.scroll({ dx: 40 - box.x, dy: Math.round(outer.height * 0.4) - box.y });
+        var vb = canvas.viewbox(), outer = vb.outer, zoom = canvas.zoom();
+        // vertically: the whole diagram centred when its height fits, its top edge when it does not;
+        // only if that leaves the start event out of view, anchor on the start event instead
+        var top = (vb.inner.y - vb.y) * zoom, height = vb.inner.height * zoom;
+        var dy = (height + 2 * PAD <= outer.height ? Math.round((outer.height - height) / 2) : PAD) - top;
+        if (box.y + box.height + dy > outer.height - PAD) { dy = Math.round(outer.height * 0.4) - box.y; }
+        // horizontally: the diagram's left edge (the pool header, when there is one) unless the start is far from it
+        var dx = PAD - (vb.inner.x - vb.x) * zoom;
+        if (box.x + dx > outer.width / 2) { dx = 60 - box.x; }
+        canvas.scroll({ dx: dx, dy: dy });
       }
     }
   }
@@ -261,6 +288,9 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       return;
     }
     body.appendChild(el('p', data.label, 'element-label'));
+    if (data.lane) {
+      body.appendChild(el('p', 'Carril: ' + data.lane, 'muted'));
+    }
     if (data.detail) {
       body.appendChild(el('h3', data.subprocess ? 'Detalle del grupo' : 'Detalle'));
       body.appendChild(el('p', data.detail));

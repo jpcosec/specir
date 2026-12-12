@@ -33,6 +33,10 @@ NS = {
     "di": "http://www.omg.org/spec/DD/20100524/DI",
 }
 NODE_TAGS = ("startEvent", "endEvent", "task", "exclusiveGateway")
+FLOW_NODE_TAGS = NODE_TAGS + (
+    "userTask", "serviceTask", "manualTask", "sendTask", "receiveTask", "scriptTask",
+    "intermediateCatchEvent", "subProcess",
+)
 
 
 def _parse(xml: str) -> ET.Element:
@@ -45,18 +49,24 @@ def _check_structure(root: ET.Element) -> dict[str, int]:
     processes = root.findall("bpmn:process", NS)
     assert len(processes) == 1
     proc = processes[0]
-    nodes = {el.get("id"): el for tag in NODE_TAGS for el in proc.findall(f"bpmn:{tag}", NS)}
-    flows = proc.findall("bpmn:sequenceFlow", NS)
-    ids = [el.get("id") for el in proc] + [proc.get("id")]
+    nodes = {el.get("id"): el for tag in FLOW_NODE_TAGS for el in proc.iter(f"{{{NS['bpmn']}}}{tag}")}
+    flows = list(proc.iter(f"{{{NS['bpmn']}}}sequenceFlow"))
+    ids = [el.get("id") for el in root.iter() if el.get("id")]
     assert len(ids) == len(set(ids)), "ids must be unique"
     for f in flows:
         assert f.get("sourceRef") in nodes and f.get("targetRef") in nodes
+    collab = root.find("bpmn:collaboration", NS)
     plane = root.find("bpmndi:BPMNDiagram/bpmndi:BPMNPlane", NS)
-    assert plane.get("bpmnElement") == proc.get("id")
-    shapes = {s.get("bpmnElement"): s for s in plane.findall("bpmndi:BPMNShape", NS)}
-    edges = {e.get("bpmnElement"): e for e in plane.findall("bpmndi:BPMNEdge", NS)}
-    assert set(shapes) == set(nodes), "every node has exactly one DI shape"
-    assert set(edges) == {f.get("id") for f in flows}, "every flow has exactly one DI edge"
+    assert plane.get("bpmnElement") == (collab.get("id") if collab is not None else proc.get("id"))
+    shapes = {s.get("bpmnElement"): s for s in plane.findall("bpmndi:BPMNShape", NS)
+              if s.get("bpmnElement") in nodes}
+    flow_ids = {f.get("id") for f in flows}
+    edges = {e.get("bpmnElement"): e for e in plane.findall("bpmndi:BPMNEdge", NS)
+             if e.get("bpmnElement") in flow_ids}
+    # every node *of this plane* has exactly one DI shape (subprocess children live in other planes)
+    top_nodes = {el.get("id") for tag in FLOW_NODE_TAGS for el in proc.findall(f"bpmn:{tag}", NS)}
+    assert set(shapes) == top_nodes, "every node has exactly one DI shape"
+    assert set(edges) == {f.get("id") for f in proc.findall("bpmn:sequenceFlow", NS)}, "every flow has exactly one DI edge"
     for s in shapes.values():
         b = s.find("dc:Bounds", NS)
         assert int(b.get("width")) > 0 and int(b.get("height")) > 0
@@ -566,3 +576,178 @@ def test_model_validates_groups_and_detail(tmp_path):
     data["steps"]["a"]["group"] = "missing"
     with pytest.raises(Exception, match="unknown group 'missing'"):
         validate_spec(load(_activity_spec(tmp_path, data)))
+
+
+# ── paridad con spec2viz tras la migración (255b27b/ca2d22a): carriles, kinds ──
+
+def _bounds(el):
+    b = el.find("dc:Bounds", NS)
+    return tuple(int(b.get(k)) for k in ("x", "y", "width", "height"))
+
+
+def _lane_refs(parent):
+    lane_set = parent.find("bpmn:laneSet", NS)
+    if lane_set is None:
+        return {}
+    return {
+        lane.get("name"): {r.text for r in lane.findall("bpmn:flowNodeRef", NS)}
+        for lane in lane_set.findall("bpmn:lane", NS)
+    }
+
+
+def _plane(root, element):
+    for p in root.findall("bpmndi:BPMNDiagram/bpmndi:BPMNPlane", NS):
+        if p.get("bpmnElement") == element:
+            return p
+    raise AssertionError(f"sin plano para {element}")
+
+
+def _assert_shapes_inside_lanes(root, element, lane_set_parent):
+    plane = _plane(root, element)
+    shapes = {s.get("bpmnElement"): s for s in plane.findall("bpmndi:BPMNShape", NS)}
+    for lane in lane_set_parent.find("bpmn:laneSet", NS).findall("bpmn:lane", NS):
+        lx, ly, lw, lh = _bounds(shapes[lane.get("id")])
+        for ref in lane.findall("bpmn:flowNodeRef", NS):
+            x, y, w, h = _bounds(shapes[ref.text])
+            assert lx < x and x + w < lx + lw and ly < y and y + h < ly + lh, f"{ref.text} fuera de su lane"
+
+
+def test_partition_es_un_pool_con_un_lane_por_partition():
+    # reproductor de la nota 20261130-011220 (hbc_latina)
+    steps = [
+        ActivityStep(id="a", label="Inicio", kind="start", partition="Cliente", next="b"),
+        ActivityStep(id="b", label="Revisa", kind="user", partition="Operación", next="c"),
+        ActivityStep(id="c", label="Fin", kind="end", partition="Operación"),
+    ]
+    root = _parse(BpmnRenderer().render(_ir(steps, start="a", end="c")))
+    _check_structure(root)
+    collab = root.find("bpmn:collaboration", NS)
+    assert collab is not None
+    assert collab.find("bpmn:participant", NS).get("processRef") == "Process_1"
+    proc = root.find("bpmn:process", NS)
+    refs = _lane_refs(proc)
+    assert list(refs) == ["Cliente", "Operación"]
+    assert refs["Cliente"] == {"StartEvent_a"}
+    assert refs["Operación"] == {"Task_b", "EndEvent_c"}
+    assert proc.find("bpmn:startEvent", NS).get("name") == "Inicio"
+    assert proc.find("bpmn:endEvent", NS).get("name") == "Fin"
+    assert proc.find("bpmn:userTask[@id='Task_b']", NS) is not None
+    plane = _plane(root, collab.get("id"))
+    shapes = {s.get("bpmnElement"): s for s in plane.findall("bpmndi:BPMNShape", NS)}
+    assert shapes["Participant_1"].get("isHorizontal") == "true"
+    _assert_shapes_inside_lanes(root, collab.get("id"), proc)
+
+
+def test_task_and_event_kinds_segun_kind():
+    chain = [
+        ("a", "user"), ("b", "service"), ("c", "manual"), ("d", "send"),
+        ("e", "receive"), ("f", "script"), ("g", "timer"), ("h", "message"),
+    ]
+    steps = []
+    for i, (sid, kind) in enumerate(chain):
+        nxt = chain[i + 1][0] if i + 1 < len(chain) else "end"
+        steps.append(ActivityStep(id=sid, label=f"Paso {sid}", kind=kind, next=nxt))
+    steps.append(ActivityStep(id="z", label="Raro", kind="whatever", next="end"))
+    root = _parse(BpmnRenderer().render(_ir(steps, start="a", end="end")))
+    _check_structure(root)
+    proc = root.find("bpmn:process", NS)
+    for sid, tag in [("a", "userTask"), ("b", "serviceTask"), ("c", "manualTask"),
+                     ("d", "sendTask"), ("e", "receiveTask"), ("f", "scriptTask")]:
+        assert proc.find(f"bpmn:{tag}[@id='Task_{sid}']", NS) is not None, sid
+    timer = proc.find("bpmn:intermediateCatchEvent[@id='Event_g']", NS)
+    assert timer is not None and timer.get("name") == "Paso g"
+    assert timer.find("bpmn:timerEventDefinition", NS) is not None
+    message = proc.find("bpmn:intermediateCatchEvent[@id='Event_h']", NS)
+    assert message is not None and message.find("bpmn:messageEventDefinition", NS) is not None
+    # un kind desconocido sigue siendo una task genérica
+    assert proc.find("bpmn:task[@id='Task_z']", NS) is not None
+
+
+def test_lanes_tambien_dentro_de_cada_subprocess():
+    # nota 20261130-134231 (mepu_ocs_dev): laneSet en el plano de cada subProcess
+    steps = [
+        ActivityStep(id="a", label="A", partition="Etapa 1", group="g1", next="b"),
+        ActivityStep(id="b", label="B", kind="user", partition="Orquestación", group="g1", next="c"),
+        ActivityStep(id="c", label="C", kind="service", partition="Etapa 1", group="g1", next="d"),
+        ActivityStep(id="d", label="D", partition="Equipo", group="g2", next="e"),
+        ActivityStep(id="e", label="E", partition="Equipo", group="g2"),
+    ]
+    ir = ActivityIR(title="T", start="a", end="fin", steps=steps, groups={
+        "g1": ActivityGroup(id="g1", label="Modulo uno"),
+        "g2": ActivityGroup(id="g2", label="Modulo dos"),
+    })
+    root = _parse(BpmnRenderer().render(ir))
+    _check_structure(root)
+    proc = root.find("bpmn:process", NS)
+    subs = {el.get("id"): el for el in proc.findall("bpmn:subProcess", NS)}
+    refs1 = _lane_refs(subs["SubProcess_g1"])
+    assert list(refs1) == ["Etapa 1", "Orquestación"]
+    assert refs1["Orquestación"] == {"Task_b"}
+    assert {"Task_a", "Task_c"} <= refs1["Etapa 1"]
+    refs2 = _lane_refs(subs["SubProcess_g2"])
+    assert list(refs2) == ["Equipo"]
+    assert {"Task_d", "Task_e"} <= refs2["Equipo"]
+    _assert_shapes_inside_lanes(root, "SubProcess_g1", subs["SubProcess_g1"])
+    _assert_shapes_inside_lanes(root, "SubProcess_g2", subs["SubProcess_g2"])
+    # en el plano principal el grupo mezclado no cabe en un carril: sin pool (sus planos sí tienen)
+    assert _lane_refs(proc) == {}
+    assert root.find("bpmn:collaboration", NS) is None
+
+
+def test_grupo_uniforme_queda_en_ese_lane_en_el_plano_principal():
+    steps = [
+        ActivityStep(id="a", label="A", partition="Cliente", group="g1", next="c"),
+        ActivityStep(id="c", label="C", partition="Operación", group="g2"),
+    ]
+    ir = ActivityIR(title="T", start="a", end="fin", steps=steps, groups={
+        "g1": ActivityGroup(id="g1", label="Uno"),
+        "g2": ActivityGroup(id="g2", label="Dos"),
+    })
+    root = _parse(BpmnRenderer().render(ir))
+    _check_structure(root)
+    proc = root.find("bpmn:process", NS)
+    refs = _lane_refs(proc)
+    assert list(refs) == ["Cliente", "Operación"]
+    assert refs["Cliente"] >= {"SubProcess_g1", "StartEvent_a"}
+    assert refs["Operación"] >= {"SubProcess_g2", "EndEvent_fin"}
+    collab = root.find("bpmn:collaboration", NS)
+    _assert_shapes_inside_lanes(root, collab.get("id"), proc)
+
+
+def test_las_flechas_a_un_mismo_fin_entran_separadas():
+    # ftcourier (nota 20261122-215815): varias flechas a un mismo fin no comparten el punto de entrada
+    steps = [ActivityStep(id="s", label="S", next="g"),
+             ActivityStep(id="g", label="G", kind="decision",
+                          branches={f"a{i}": f"t{i}" for i in range(1, 7)})]
+    steps += [ActivityStep(id=f"t{i}", label=f"T{i}", next="fin") for i in range(1, 7)]
+    steps.append(ActivityStep(id="fin", label="Fin", kind="end"))
+    xml = BpmnRenderer().render(_ir(steps, start="s", end="fin"))
+    root = _parse(xml)
+    _check_structure(root)
+    plane = _plane(root, "Process_1")
+    ends_y = []
+    proc = root.find("bpmn:process", NS)
+    for f in proc.findall("bpmn:sequenceFlow", NS):
+        if f.get("targetRef") == "EndEvent_fin":
+            edge = plane.find(f"bpmndi:BPMNEdge[@bpmnElement='{f.get('id')}']", NS)
+            pts = [(int(w.get("x")), int(w.get("y"))) for w in edge.findall("di:waypoint", NS)]
+            ends_y.append(pts[-1][1])
+    assert len(ends_y) == 6
+    assert len(set(ends_y)) == 6, f"puntos de entrada compartidos: {ends_y}"
+
+
+def test_la_vista_inicial_muestra_el_alto_y_el_borde_izquierdo_y_el_panel_sabe_el_lane():
+    # ca2d22a: con zoom mínimo, centrar el alto si cabe / partir del borde superior si no,
+    # y alinear el borde izquierdo (el pool) en vez del 40 % del alto
+    steps = [
+        ActivityStep(id="a", label="Inicio", kind="start", partition="Cliente", next="b"),
+        ActivityStep(id="b", label="Revisa", kind="user", partition="Operación", next="c"),
+        ActivityStep(id="c", label="Fin", kind="end", partition="Operación"),
+    ]
+    xml = BpmnRenderer().render(_ir(steps, start="a", end="c"))
+    page = render_bpmn_html(xml, "T", None)
+    assert "var PAD = 28" in page
+    assert "height + 2 * PAD <= outer.height" in page
+    assert "(vb.inner.x - vb.x) * zoom" in page
+    info = json.loads(re.search(r"var info = (\{.*?\});\n", page, re.S).group(1))
+    assert info["Task_b"]["lane"] == "Operación"
