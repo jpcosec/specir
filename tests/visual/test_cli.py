@@ -73,7 +73,7 @@ def _render(*args: str):
         ("state.quotation.yml", "state.quotation.puml"),
         ("activity.validation.yml", "activity.validation.puml"),
         ("deployment.runtime.yml", "deployment.runtime.puml"),
-        ("component.quotation.yml", "component.quotation.graph.html"),
+        ("component.quotation.yml", "component.quotation.mmd"),
     ],
 )
 def test_render_each_type(tmp_path, name, output):
@@ -113,10 +113,10 @@ def test_render_d2(tmp_path):
     assert (tmp_path / "component.quotation.d2").exists()
 
 
-def test_render_antonia_html(tmp_path):
-    r = _render(str(FIXTURES / "sequence.create-quotation.yml"), "--out", str(tmp_path), "--renderer", "antonia-html")
-    assert r.exit_code == 0
-    assert (tmp_path / "sequence.create-quotation.html").exists()
+def test_render_removed_html_renderers_are_rejected(tmp_path):
+    for name in ("antonia-html", "tree", "graph"):
+        r = _render(str(FIXTURES / "sequence.create-quotation.yml"), "--out", str(tmp_path), "--renderer", name)
+        assert r.exit_code != 0, name
 
 
 def test_render_json_reflection_artifact(tmp_path):
@@ -126,7 +126,7 @@ def test_render_json_reflection_artifact(tmp_path):
 
 
 def test_the_render_alias_writes_what_diagram_render_writes(tmp_path):
-    for renderer in ("plantuml", "mermaid", "d2", "graph"):
+    for renderer in ("plantuml", "mermaid", "d2"):
         a, b = tmp_path / f"alias-{renderer}", tmp_path / f"group-{renderer}"
         spec = str(FIXTURES / "component.quotation.yml")
         assert runner.invoke(main, ["render", spec, "--out", str(a), "--renderer", renderer]).exit_code == 0
@@ -197,8 +197,9 @@ def test_help_mentions_taxonomy_groups_and_renderers():
 
     r = runner.invoke(main, ["render", "--help"])
     assert r.exit_code == 0
-    for name in ["plantuml", "mermaid", "vega", "d2", "antonia-html", "json"]:
+    for name in ["plantuml", "mermaid", "vega", "d2", "bpmn", "json"]:
         assert name in r.output
+    assert "antonia-html" not in r.output
 
     r = runner.invoke(main, ["diagram", "--help"])
     assert r.exit_code == 0

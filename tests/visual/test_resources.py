@@ -86,14 +86,6 @@ def test_bpmn_viewer_opens_without_external_resources(tmp_path):
     assert js[:200] in page and len(page) > len(js)
 
 
-@pytest.mark.parametrize("renderer, spec", [("graph", "component.quotation.yml"), ("tree", "component.quotation.yml")])
-def test_component_html_opens_without_external_resources(tmp_path, renderer, spec):
-    page = render_to_file(FIXTURES / spec, out=tmp_path, renderer=renderer).read_text(encoding="utf-8")
-    assert page.lstrip().lower().startswith("<!doctype html")
-    assert not EXTERNAL.search(page), EXTERNAL.search(page)
-    assert "QuotationFlow" in page
-
-
 # ── tests/test_packaging.py ─────────────────────────────────────────────────────────────────────
 
 
