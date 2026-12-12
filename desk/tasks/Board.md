@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T10:14:57Z'
+  at: '2026-12-12T10:17:19Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -20,6 +20,7 @@ tasks:
 - desk/tasks/task-specir-install-siembra-la-composicion-de-la-pantalla-del-catalogo-como-documento-del-store.md
 - desk/tasks/task-se-borran-la-pagina-del-catalogo-de-specir-y-catalogannotationsdoc-que-reemplaza-la-composicion-en-s.md
 - desk/tasks/task-el-exporte-bpmn-de-specir-alcanza-lo-que-spec2viz-hacia-despues-de-la-migracion-carriles-por-partiti.md
+- desk/tasks/task-antonia-html-espera-las-fuentes-antes-de-dibujar-mermaid-como-hacia-spec2viz.md
 # List of pill-xxx paths
 pills:
 - desk/contexts/pills.md
@@ -63,3 +64,4 @@ _Generated from the task references above._
 - specir install siembra la composición de la pantalla del catálogo como documento del store [draft] - Que la pantalla del catálogo de specIR exista como dato que surface arma, sin interfaz en specIR.
 - se borran la página del catálogo de specIR y CatalogAnnotationsDoc, que reemplaza la composición en surface [draft] - Que el catálogo se vea y se exporte solo desde surface.
 - El exporte BPMN de specir alcanza lo que spec2viz hacía después de la migración: carriles por partition (también dentro de subprocesos), tipos de paso y rutas [draft] - specir diagram render <spec activity> --renderer bpmn dibuja un pool con un lane por partition en el plano principal y en el de cada subProcess, y cada paso con su kind (start/end como evento con nombre, user, service, manual, send, receive, script, timer, message).
+- antonia-html espera las fuentes antes de dibujar mermaid, como hacía spec2viz [draft] - Que el HTML de antonia-html inicialice mermaid con startOnLoad false y llame a mermaid.run() cuando las fuentes (Manrope 14px) estén cargadas.
