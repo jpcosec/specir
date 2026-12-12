@@ -1,14 +1,14 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T21:45:00Z'
+  at: '2026-12-12T21:45:05Z'
   authority: generated
   via: create_document
 id: task-specir-exporta-un-statechart-a-scxml-y-a-python-statemachine
-status: draft
+status: deferred
 summary: ''
 tags: []
-current_node: ritual-execution
+current_node: ''
 history: []
 references: []
 depends_on: []
