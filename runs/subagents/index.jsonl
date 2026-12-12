@@ -83,3 +83,4 @@
 {"task_id": "task-se-borra-el-registro-del-retiro-de-spec2viz-src-specir-visual-retirement-py-y-el-comando-specir-reti", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-activityir-y-los-renderers-de-specir-aceptan-actividades-sin-start-ni-end-lazos", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-specir-install-siembra-la-notacion-de-capas-de-specir-y-una-vista-del-blog-de-ejemplo-sale-con-un-gl", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-una-actividad-cuyo-start-y-end-nombran-pasos-de-tipo-start-end-se-dibuja-como-en-spec2viz-sin-nodos", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
