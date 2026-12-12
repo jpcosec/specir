@@ -57,9 +57,9 @@ def test_install_registers_the_models_by_sldbs_registry_and_seeds_the_data(blog_
 def test_install_is_idempotent(blog_root: Path, blog) -> None:
     again = json.loads(install(blog_root).stdout)
     assert again["registered"] == [] and again["created"] == [] and again["rewritten"] == [] and again["conflicts"] == [], again
-    # 23 of relation types, rules and views, plus the 98 documents of the nine owned notations
-    # (eight UML and `specir-layers`: NotationDoc/GlyphDoc/LinkDoc and their relation types).
-    assert len(again["present"]) == 121
+    # 23 of relation types, rules and views, plus the 107 documents of the ten owned notations
+    # (eight UML, `bpmn` and `specir-layers`: NotationDoc/GlyphDoc/LinkDoc and their relation types).
+    assert len(again["present"]) == 130
 
 
 def node(**fields) -> dict:
