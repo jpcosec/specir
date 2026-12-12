@@ -8,11 +8,13 @@
 - The relation types, rules and views specIR distributes (`specir/data/*.yaml`) are SLDB document
   seeds, written and tracked by `sldb.api.scaffold_store` in `managed` mode, the mechanism
   deskops uses for its lifecycle graph: a store's copy that differs is restored and reported.
-- The layers notation specIR distributes (`specir/data/notations/specir-layers.yml`, one glyph
-  per domain type and one link per relation of the chain) is loaded and validated by SLDB's own
-  loader and seeded the same way: one `NotationDoc`, its `GlyphDoc` and `LinkDoc` documents and
-  the `RelationTypeDoc` of its relations, with the payloads SLDB's `sync_notation` writes
-  (`sldb.api.notations`), in the same single scaffold transaction.
+- The notations specIR distributes (`specir/data/notations/*.yml`: its layers notation,
+  one glyph per domain type, and the eight UML notations it owns) are loaded and validated by
+  SLDB's own loader and seeded the same way: one `NotationDoc`, its `GlyphDoc` and `LinkDoc`
+  documents and the `RelationTypeDoc` of its relations, with the payloads SLDB's
+  `sync_notation` writes (`sldb.api.notations`), in the same single scaffold transaction.
+  The diagram spec classes stay in SLDB (see `specir.visual.spec_models`): SLDB's own
+  `load_spec`/`validate_spec` union is bound to them, so specIR only re-exports them.
 
 Nothing here validates, renders or tracks a document: SLDB does. Running it twice changes
 nothing the second time.
@@ -51,7 +53,7 @@ VIEWS_DIR = "specir/views"
 SLDB_MODELS = {
     "RuleDoc": "sldb.models.rule_doc:RuleDoc",
     "ViewDoc": "sldb.models.notation_models:ViewDoc",
-    # The layers notation (`specir-layers`) is seeded as NotationDoc/GlyphDoc/LinkDoc documents.
+    # The owned notations (`specir-layers` and the eight UML ones) are seeded as NotationDoc/GlyphDoc/LinkDoc documents.
     **{name: MODEL_REFS[name] for name in ("NotationDoc", "GlyphDoc", "LinkDoc", "PaletteDoc")},
     # The acceptance test of a capability is one of deskops's materializations (`accepted_by`).
     "MaterializationContractDoc": "deskops.models:MaterializationContractDoc",
@@ -96,9 +98,24 @@ def view_seeds() -> list[api.Seed]:
     return [api.Seed(path=f"{VIEWS_DIR}/{spec['name']}.md", mode="managed", document={"model": "ViewDoc", "name": spec["name"], "payload": spec}, track=True) for spec in _data("views.yaml")]
 
 
+def notations_dir() -> Path:
+    """The directory of the notations specIR distributes (`specir/data/notations/`)."""
+    return Path(str(resources.files("specir").joinpath("data", "notations")))
+
+
+def notation_paths() -> list[Path]:
+    """Every notation specIR owns (the eight UML ones and `specir-layers`), in file order."""
+    return sorted(notations_dir().glob("*.yml"))
+
+
+def owned_notations():
+    """The owned notations, loaded and validated by SLDB's loader."""
+    return [load_notation(path) for path in notation_paths()]
+
+
 def layers_notation_path() -> Path:
     """The path of the layers notation specIR distributes (`specir/data/notations/specir-layers.yml`)."""
-    return Path(str(resources.files("specir").joinpath("data", "notations", "specir-layers.yml")))
+    return notations_dir() / "specir-layers.yml"
 
 
 def layers_notation():
@@ -107,32 +124,33 @@ def layers_notation():
 
 
 def notation_seeds() -> list[api.Seed]:
-    """Managed document seeds of the layers notation, with SLDB's `sync_notation` payloads."""
+    """Managed document seeds of every owned notation, with SLDB's `sync_notation` payloads."""
     seeds: dict[str, api.Seed] = {}
 
     def add(model: str, name: str, path: Path, payload: dict[str, Any], mode: str = "managed") -> None:
-        seeds[f"{model}:{name}"] = api.Seed(path=path.as_posix(), mode=mode, document={"model": model, "name": name, "payload": payload}, track=True)
+        seeds.setdefault(f"{model}:{name}", api.Seed(path=path.as_posix(), mode=mode, document={"model": model, "name": name, "payload": payload}, track=True))
 
-    notation = layers_notation()
-    palette = notation_palette(notation, layers_notation_path().parent)
-    if palette is not None:
-        add("PaletteDoc", palette.name, PALETTES_DIR / f"{palette.name}.md", palette_payload(palette))
     # specIR's own relation types (`relation_types.yaml`, seeded as `type-*` with source and target
-    # types) already declare most of these relations; seeding SLDB's empty `reltype-*` beside them
+    # types) already declare some of these relations; seeding SLDB's empty `reltype-*` beside them
     # would shadow them in the edge check, which allows any types. Only a relation specIR does not
     # declare gets one here, and never over SLDB's own (`init_relations` seeds `references`).
     declared = {spec["name"] for spec in _data("relation_types.yaml")}
-    for relation in notation.relations:
-        if relation in declared:
-            continue
-        description = f"Relacion `{relation}` declarada por la notacion `{notation.name}`."
-        add("RelationTypeDoc", f"reltype-{relation}", NOTATION_RELATION_TYPES_DIR / f"{relation}.md", relation_type_payload(relation, description), mode="if_missing")
-    out = NOTATIONS_DIR / notation.name
-    for glyph in notation.glyphs:
-        add("GlyphDoc", f"{notation.name}.{glyph.id}", out / "glyphs" / f"{glyph.id}.md", glyph_payload(notation, glyph))
-    for link in notation.links:
-        add("LinkDoc", f"{notation.name}.{link.id}", out / "links" / f"{link.id}.md", link_payload(notation, link))
-    add("NotationDoc", notation.name, out / "notation.md", notation_payload(notation, palette))
+    for path in notation_paths():
+        notation = load_notation(path)
+        palette = notation_palette(notation, path.parent)
+        if palette is not None:
+            add("PaletteDoc", palette.name, PALETTES_DIR / f"{palette.name}.md", palette_payload(palette))
+        for relation in notation.relations:
+            if relation in declared:
+                continue
+            description = f"Relacion `{relation}` declarada por la notacion `{notation.name}`."
+            add("RelationTypeDoc", f"reltype-{relation}", NOTATION_RELATION_TYPES_DIR / f"{relation}.md", relation_type_payload(relation, description), mode="if_missing")
+        out = NOTATIONS_DIR / notation.name
+        for glyph in notation.glyphs:
+            add("GlyphDoc", f"{notation.name}.{glyph.id}", out / "glyphs" / f"{glyph.id}.md", glyph_payload(notation, glyph))
+        for link in notation.links:
+            add("LinkDoc", f"{notation.name}.{link.id}", out / "links" / f"{link.id}.md", link_payload(notation, link))
+        add("NotationDoc", notation.name, out / "notation.md", notation_payload(notation, palette))
     return list(seeds.values())
 
 
@@ -148,7 +166,7 @@ class InstallReport:
 
 
 def install(store: str | Path) -> InstallReport:
-    """Register specIR's models and SLDB's models it needs, and seed its relation types, rules, views and layers notation."""
+    """Register specIR's models and SLDB's models it needs, and seed its relation types, rules, views and notations."""
     location = api.open_store(Path(store))
     store_path, pythonpath = location.store_path, package_pythonpath()
     report = InstallReport(store=str(store_path))
@@ -164,7 +182,7 @@ def install(store: str | Path) -> InstallReport:
             api.add_model(store_path, ref, pythonpath=pythonpath)
             report.registered.append(name)
     declaration = api.StoreDeclaration(seeds=[*relation_type_seeds(), *rule_seeds(), *view_seeds(), *notation_seeds()])
-    report.notations = [layers_notation().name]
+    report.notations = sorted(notation.name for notation in owned_notations())
     scaffold = api.scaffold_store(store_path, declaration=declaration, apply=True)
     if scaffold.rewritten:
         # SLDB's scaffold writes a restored file without rehashing it (as deskops.workspace notes).
@@ -174,7 +192,7 @@ def install(store: str | Path) -> InstallReport:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="specir-install", description="Install specIR's domain models, relation types, rules, views and layers notation in an SLDB store.")
+    parser = argparse.ArgumentParser(prog="specir-install", description="Install specIR's domain models, relation types, rules, views and notations in an SLDB store.")
     parser.add_argument("--store", required=True, help="The store (its .sldb directory or its project).")
     args = parser.parse_args(argv)
     report = install(args.store)
