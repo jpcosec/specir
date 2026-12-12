@@ -17,6 +17,10 @@ _DEFAULT_COMPONENT_KIND_STYLES = {
 
 class PlantUMLRenderer:
     def render(self, ir) -> str:
+        if isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.notations.resolve_view`)
+            from specir.visual.renderers.view_plantuml import view_to_plantuml
+
+            return view_to_plantuml(ir)
         match ir:
             case ClassIR():
                 return render_plantuml_class(ir)
