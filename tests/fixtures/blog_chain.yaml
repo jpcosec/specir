@@ -18,6 +18,9 @@ batches:
          payload: {title: PublishButton, origen: declarado, kind: button, component: null,
                    desconocidos: {component: *unknown_code},
                    description: The button of the post editor that publishes the post.}}
+      - {action: create, model: InterfaceScreenDoc, name: publish-screen, path: blog/interface/publish-screen.md,
+         payload: {title: PostEditor, origen: declarado, route: '/posts/{id}', component: PublishButton,
+                   description: The screen of the post editor that shows the publish button.}}
       - {action: create, model: InterfaceActionDoc, name: publish-action, path: blog/interface/publish-action.md,
          payload: {title: PublishAction, origen: declarado, event: click,
                    description: What the editor does when the user publishes the post it shows.}}
@@ -53,6 +56,8 @@ batches:
 
   - name: edges
     changes:
+      - {action: assert_edge, name: publish-button-belongs-to-publish-screen, path: blog/edges/publish-button-belongs-to-publish-screen.md,
+         source: 'InterfaceControlDoc:publish-button', target: 'InterfaceScreenDoc:publish-screen', relation_type: belongs_to, attributes: *edge}
       - {action: assert_edge, name: publish-button-triggers-publish-action, path: blog/edges/publish-button-triggers-publish-action.md,
          source: 'InterfaceControlDoc:publish-button', target: 'InterfaceActionDoc:publish-action', relation_type: triggers, attributes: *edge}
       - {action: assert_edge, name: publish-action-invokes-publish-post-endpoint, path: blog/edges/publish-action-invokes-publish-post-endpoint.md,

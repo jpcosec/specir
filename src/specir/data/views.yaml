@@ -13,3 +13,14 @@
     - key: tests
       select: {model: MaterializationContractDoc, path_glob: 'specir/capabilities/*'}
       fields: [title, target_identity, source_atoms]
+- name: view-specir-screens
+  id: view-specir-screens
+  title: Pantallas y navegacion IFML de la interfaz
+  nodes:
+    - {model: InterfaceScreenDoc}
+    - {model: InterfaceControlDoc}
+    - {model: InterfaceFieldDoc}
+    - {model: InterfaceActionDoc}
+  relations: [belongs_to, triggers, navigates_to]
+  notation: 'NotationDoc:ifml'
+  direction: both

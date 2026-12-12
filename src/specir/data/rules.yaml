@@ -3,6 +3,13 @@
 # `sldb.api.rules_check`, the MCP's `check_integrity`): `on_check` rules over the whole store,
 # `on_write` rules on every write (`apply_batch` refuses an `error`). Language:
 # sldb docs/architecture/rules-language.md.
+- name: rule-specir-control-belongs-to-a-screen
+  title: An interface control belongs to a screen
+  subject: model <= InterfaceControlDoc
+  condition: 'any(rel:belongs_to: model <= InterfaceScreenDoc)'
+  severity: alert
+  moment: on_check
+  message: The interface control belongs to no screen.
 - name: rule-specir-action-invokes-an-api-operation
   title: An interface action invokes an operation of the API
   subject: model <= InterfaceActionDoc
@@ -62,7 +69,7 @@
 - name: rule-specir-edges-carry-their-provenance
   title: A specIR edge carries its provenance
   subject: model <= RelationDoc
-  where: relation_type in ["triggers", "invokes", "handled_by", "executes", "governed_by", "transitions", "writes", "persisted_in", "bound_to", "field_of", "depends_on"]
+  where: relation_type in ["triggers", "invokes", "handled_by", "executes", "governed_by", "transitions", "writes", "persisted_in", "bound_to", "field_of", "depends_on", "belongs_to", "navigates_to"]
   condition: attributes.origen in ["observado", "derivado", "inferido", "declarado"] and attributes.verificacion in ["sin_verificar", "verificado", "refutado"]
   severity: error
   moment: on_write

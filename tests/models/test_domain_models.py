@@ -19,7 +19,7 @@ from specir.models import DOMAIN_MODELS, SpecIRNodeDoc
 #: The visual vocabulary of SLDB (sldb.models.notation_models), served by sldb.api.
 SLDB_VISUAL = (api.SpecDoc, api.SpecNodeDoc, api.NotationDoc, api.GlyphDoc, api.LinkDoc, api.PaletteDoc, api.ViewDoc)
 DATA = REPO / "src" / "specir" / "data"
-KINDS = {"InterfaceControlDoc", "InterfaceActionDoc", "InterfaceFieldDoc", "ApiOperationDoc", "ApiFieldDoc", "HandlerDoc", "DomainOperationDoc", "CapabilityDoc", "PolicyDoc", "StateDoc", "DomainEntityDoc", "TableDoc", "PieceDoc"}
+KINDS = {"InterfaceScreenDoc", "InterfaceControlDoc", "InterfaceActionDoc", "InterfaceFieldDoc", "ApiOperationDoc", "ApiFieldDoc", "HandlerDoc", "DomainOperationDoc", "CapabilityDoc", "PolicyDoc", "StateDoc", "DomainEntityDoc", "TableDoc", "PieceDoc"}
 
 
 def test_the_model_classes_live_in_the_specir_package() -> None:
@@ -46,7 +46,7 @@ def test_install_registers_the_models_by_sldbs_registry_and_seeds_the_data(blog_
     for name in ("RuleDoc", "ViewDoc", "RelationDoc", "RelationTypeDoc"):
         assert by_name[name]["model_ref"].startswith("sldb."), by_name[name]
     types = {d["name"] for d in yaml.safe_load((DATA / "relation_types.yaml").read_text(encoding="utf-8"))}
-    assert types == {"triggers", "invokes", "handled_by", "executes", "governed_by", "transitions", "writes", "persisted_in", "bound_to", "field_of", "accepted_by", "depends_on"}
+    assert types == {"belongs_to", "navigates_to", "triggers", "invokes", "handled_by", "executes", "governed_by", "transitions", "writes", "persisted_in", "bound_to", "field_of", "accepted_by", "depends_on"}
     declared = {t["name"] for t in blog.call("list_relation_types", limit=200)["items"]}
     assert types <= declared, types - declared
     rules = {d["name"] for d in yaml.safe_load((DATA / "rules.yaml").read_text(encoding="utf-8"))}
@@ -57,9 +57,9 @@ def test_install_registers_the_models_by_sldbs_registry_and_seeds_the_data(blog_
 def test_install_is_idempotent(blog_root: Path, blog) -> None:
     again = json.loads(install(blog_root).stdout)
     assert again["registered"] == [] and again["created"] == [] and again["rewritten"] == [] and again["conflicts"] == [], again
-    # 23 of relation types, rules and views, plus the 107 documents of the ten owned notations
-    # (eight UML, `bpmn` and `specir-layers`: NotationDoc/GlyphDoc/LinkDoc and their relation types).
-    assert len(again["present"]) == 130
+    # 27 of relation types, rules and views, plus the 115 documents of the eleven owned notations
+    # (eight UML, `specir-layers`, `bpmn` and `ifml`: NotationDoc/GlyphDoc/LinkDoc and their relation types).
+    assert len(again["present"]) == 142
 
 
 def node(**fields) -> dict:

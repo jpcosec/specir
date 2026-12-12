@@ -1,5 +1,5 @@
 (ns specir.onto
-  "Compiled Ring 1 declarations from Pydantic StructuredNLDoc models: SpecIRNodeDoc, ApiFieldDoc, ApiOperationDoc, DomainOperationDoc, CapabilityDoc, DomainEntityDoc, HandlerDoc, InterfaceActionDoc, InterfaceControlDoc, InterfaceFieldDoc, PieceDoc, PolicyDoc, StateDoc, TableDoc."
+  "Compiled Ring 1 declarations from Pydantic StructuredNLDoc models: SpecIRNodeDoc, ApiFieldDoc, ApiOperationDoc, DomainOperationDoc, CapabilityDoc, DomainEntityDoc, HandlerDoc, InterfaceActionDoc, InterfaceControlDoc, InterfaceFieldDoc, InterfaceScreenDoc, PieceDoc, PolicyDoc, StateDoc, TableDoc."
   {:iri "urn:kimun:pkg:specir:onto:" :vocab vocab.rdf :how :declared :by "sldb-compiler"}
   (:require [vocab.rdf :as rdf]
             [vocab.rdfs :as rdfs]
@@ -11,6 +11,7 @@
 (relation accepted-by "The materialization contract names the test that accredits the capability (target_identity `<path>::<test name>`). A capability is met when that test passes; no field says so." {:kind :object})
 (relation accessible-name "Its accessible name as declared staticly (aria-label, or title when there is no aria-label)." {:kind :property})
 (relation audience "Who the capability is for, at least one: 'agente', 'JP', 'graph_ui'." {:kind :property})
+(relation belongs-to "The interface control is shown on the interface screen (an IFML view container). A control belongs to exactly one screen." {:kind :object})
 (relation bound-to "The interface field shows or sends the API field. An interface field bound to no API field has no serializer attribute behind it." {:kind :object})
 (relation columns "The columns the model knows of." {:kind :property})
 (relation component "The interface component that renders it (e.g. a React component name)." {:kind :property})
@@ -28,6 +29,7 @@
 (relation invokes "The interface action calls the API operation. An action that invokes no operation of the API does nothing the backend knows of." {:kind :object})
 (relation kind "What kind of control it is: button, menu_item, form, link." {:kind :property})
 (relation method "The HTTP method (GET, POST, ...)." {:kind :property})
+(relation navigates-to "The interface action changes the route to the target screen (an IFML navigation flow). An action that navigates to no screen stays on its screen." {:kind :object})
 (relation origen "How the claim was obtained (IR05 D1-B): observado, derivado, inferido or declarado." {:kind :property})
 (relation persisted-in "The domain entity is stored in the table." {:kind :object})
 (relation role "Its role for get_by_role: the explicit role attribute, or the implicit role of a native HTML element." {:kind :property})
@@ -113,6 +115,13 @@
 (semantic-facet specir.onto/InterfaceFieldDoc "type:interface_field")
 (semantic-facet specir.onto/InterfaceFieldDoc "type:node")
 (semantic-facet specir.onto/InterfaceFieldDoc "type:specir")
+(rdf/type specir.onto/InterfaceScreenDoc rdfs/Class)
+(rdfs/subClassOf specir.onto/InterfaceScreenDoc specir.onto/SpecIRNodeDoc)
+(has-template specir.onto/InterfaceScreenDoc "---\norigen: ⸢rev•origen⸥\nverificacion: ⸢rev•verificacion⸥\nverificado_por: ⸢rev•verificado_por⸥\nevidencia: ⸢rev•evidencia⸥\ndesconocidos: ⸢rev,dict•desconocidos⸥\nroute: ⸢optrev•route⸥\ncomponent: ⸢optrev•component⸥\n---\n# ⸢rev•title⸥\n\n## Description\n\n⸢rev,markdown•description⸥")
+(semantic-facet specir.onto/InterfaceScreenDoc "layer:interface")
+(semantic-facet specir.onto/InterfaceScreenDoc "type:interface_screen")
+(semantic-facet specir.onto/InterfaceScreenDoc "type:node")
+(semantic-facet specir.onto/InterfaceScreenDoc "type:specir")
 (rdf/type specir.onto/PieceDoc rdfs/Class)
 (rdfs/subClassOf specir.onto/PieceDoc specir.onto/SpecIRNodeDoc)
 (has-template specir.onto/PieceDoc "---\norigen: ⸢rev•origen⸥\nverificacion: ⸢rev•verificacion⸥\nverificado_por: ⸢rev•verificado_por⸥\nevidencia: ⸢rev•evidencia⸥\ndesconocidos: ⸢rev,dict•desconocidos⸥\n\n---\n# ⸢rev•title⸥\n\n## Description\n\n⸢rev,markdown•description⸥")
@@ -246,6 +255,17 @@
                 {sh/path specir.onto/description sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path specir.onto/evidencia sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path specir.onto/origen sh/minCount 1 sh/maxCount 1 sh/in ["declarado" "derivado" "inferido" "observado"]}
+                {sh/path specir.onto/title sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
+                {sh/path specir.onto/verificacion sh/maxCount 1 sh/in ["refutado" "sin_verificar" "verificado"]}
+                {sh/path specir.onto/verificado-por sh/maxCount 1 sh/datatype xsd/string}]})
+(sh/NodeShape specir.onto/InterfaceScreenDocShape
+  {sh/targetClass specir.onto/InterfaceScreenDoc
+   sh/property [{sh/path specir.onto/component sh/maxCount 1}
+                {sh/path specir.onto/desconocidos sh/maxCount 1}
+                {sh/path specir.onto/description sh/maxCount 1 sh/datatype xsd/string}
+                {sh/path specir.onto/evidencia sh/maxCount 1 sh/datatype xsd/string}
+                {sh/path specir.onto/origen sh/minCount 1 sh/maxCount 1 sh/in ["declarado" "derivado" "inferido" "observado"]}
+                {sh/path specir.onto/route sh/maxCount 1}
                 {sh/path specir.onto/title sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path specir.onto/verificacion sh/maxCount 1 sh/in ["refutado" "sin_verificar" "verificado"]}
                 {sh/path specir.onto/verificado-por sh/maxCount 1 sh/datatype xsd/string}]})

@@ -4,6 +4,20 @@
 # the store, not code: a store may add its own. The chain they draw is the one of
 # fundamentos_modelado_semantico_mcp.md §4 (control -> action -> API -> handler -> operation ->
 # data), with the operation's policy and the state it leads to.
+- name: belongs_to
+  title: Belongs to
+  axis: WHERE
+  cardinality: many_to_one
+  source_types: [InterfaceControlDoc]
+  target_types: [InterfaceScreenDoc]
+  description: The interface control is shown on the interface screen (an IFML view container). A control belongs to exactly one screen.
+- name: navigates_to
+  title: Navigates to
+  axis: WHEN
+  cardinality: many_to_many
+  source_types: [InterfaceActionDoc]
+  target_types: [InterfaceScreenDoc]
+  description: The interface action changes the route to the target screen (an IFML navigation flow). An action that navigates to no screen stays on its screen.
 - name: triggers
   title: Triggers
   axis: HOW

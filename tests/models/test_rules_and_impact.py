@@ -31,7 +31,7 @@ def node(model: str) -> dict[str, Any]:
 
 
 def named(name: str) -> dict[str, Any]:
-    return next(c for c in changes_of("nodes") if c["name"] == name)
+    return next(c for batch in blog_chain()["batches"] for c in batch["changes"] if c["name"] == name)
 
 
 def edge(name: str) -> dict[str, Any]:
@@ -44,6 +44,7 @@ def delete(change: dict[str, Any]) -> dict[str, Any]:
 
 #: rule, severity, the subject it reports, and the element of the chain whose absence seeds the gap.
 GAPS = [
+    ("rule-specir-control-belongs-to-a-screen", "alert", "InterfaceControlDoc:publish-button", "publish-button-belongs-to-publish-screen"),
     ("rule-specir-control-triggers-an-action", "alert", "InterfaceControlDoc:publish-button", "publish-action"),
     ("rule-specir-action-invokes-an-api-operation", "error", "InterfaceActionDoc:publish-action", "publish-post-endpoint"),
     ("rule-specir-api-operation-is-handled", "alert", "ApiOperationDoc:publish-post-endpoint", "publish-handler"),
