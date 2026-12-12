@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "specIR: cross-layer domain types over an SLDB store, built on sldb.api, and its tools on the MCP server of sldb (sldb mcp --extension specir.mcp_extension:register)"
 requires-python = ">=3.12"
 dependencies = [
-    "structuredLanguageDB",
+    "structuredLanguageDB>=0.1.16",
     "pyyaml>=6.0",
     "click>=8.1",
 ]
@@ -12,7 +12,7 @@ dependencies = [
 [project.optional-dependencies]
 # The extension (specir.mcp_extension) runs on the MCP server of sldb.
 mcp = [
-    "structuredLanguageDB[mcp]",
+    "structuredLanguageDB[mcp]>=0.1.16",
 ]
 playwright = [
     "playwright>=1.40",
@@ -20,7 +20,7 @@ playwright = [
 test = [
     # `code` brings tree-sitter, which sldb's Python AST spec generator (D2) needs (IR13a's tests).
     # `postgres` brings pglast, with which sldb reads the SQL constraint facts the extractor (IR08) maps.
-    "structuredLanguageDB[mcp,code,postgres]",
+    "structuredLanguageDB[mcp,code,postgres]>=0.1.16",
     "pytest>=8",
     "pyyaml>=6.0",
 ]
