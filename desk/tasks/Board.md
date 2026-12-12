@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T13:31:44Z'
+  at: '2026-12-12T14:06:17Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -10,7 +10,6 @@ id: board-001
 scope: desk
 # List of task-xxx paths
 tasks:
-- desk/tasks/task-specir-impact-entrega-para-los-archivos-de-un-cambio-las-decisiones-pills-y-tareas-que-apuntan-a-lo.md
 - desk/tasks/task-specir-install-siembra-la-notacion-bpmn-y-una-actividad-con-particiones-se-resuelve-con-eventos-tare.md
 - desk/tasks/task-el-modelo-de-specir-tiene-pantalla-y-navegacion-el-extract-las-llena-en-el-frontend-de-ejemplo-y-la.md
 - desk/tasks/task-el-diccionario-de-controles-de-sldb-surface-sale-de-specir-extract-con-el-localizador-de-cada-contro.md
@@ -52,7 +51,6 @@ Estado al 2026-11-21 (09:40 UTC): IR13, gate de retiro de spec2viz. specir retir
 
 _Generated from the task references above._
 
-- specir impact entrega, para los archivos de un cambio, las decisiones, pills y tareas que apuntan a lo afectado [draft] - Que el impacto de un cambio incluya los documentos de otros stores que apuntan a los nodos afectados, con la vía por la que llega cada uno.
 - specir install siembra la notación BPMN, y una actividad con particiones se resuelve con eventos, tareas, compuertas y carriles sin huecos [draft] - Que un proceso guardado como actividad se vea en el editor de grafo con la notación BPMN, declarada como dato.
 - el modelo de specIR tiene pantalla y navegación, el extract las llena en el frontend de ejemplo y la notación IFML las muestra [draft] - Que specIR describa una interfaz como pantallas que contienen controles y acciones que navegan entre pantallas.
 - el diccionario de controles de sldb/surface sale de specir extract con el localizador de cada control, y una corrida de Playwright dice cuáles encuentra en la página [draft] - Que de una interfaz real salga la lista de sus controles con cómo ubicarlos, y que se pueda comprobar contra la página corriendo.
