@@ -6,6 +6,10 @@ from specir.visual.renderers.mermaid import ANY_STATE_ID
 
 class D2Renderer:
     def render(self, ir) -> str:
+        if isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.notations.resolve_view`)
+            from specir.visual.renderers.view_d2 import view_to_d2
+
+            return view_to_d2(ir)
         match ir:
             case SequenceIR():   return self._sequence(ir)
             case StateIR():      return self._state(ir)
