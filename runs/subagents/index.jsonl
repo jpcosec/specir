@@ -100,3 +100,4 @@
 {"task_id": "task-se-borran-los-renderers-de-html-de-un-diagrama-de-specir-que-reemplaza-el-modo-lector-del-editor-de", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-specir-da-el-html-de-un-diagrama-como-un-solo-archivo-sin-red-desde-el-modo-lector-de-graph-ui-para", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-el-extract-de-pantallas-usa-los-facts-de-rutas-y-enlaces-de-sldb-cada-pantalla-trae-su-ruta-y-link-n", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-una-entidad-del-dominio-tiene-atributos-y-relaciones-con-otras-entidades-el-extract-las-llena-desde", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
