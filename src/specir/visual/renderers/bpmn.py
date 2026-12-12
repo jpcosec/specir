@@ -45,6 +45,7 @@ TASK_MIN_H = 64
 GATEWAY = 50
 EVENT = 36
 GATEWAY_LABEL_W = 190
+EVENT_LABEL_W = 120
 EDGE_LABEL_W = 150
 COL_GAP = 190
 MIN_COL_GAP = 70
@@ -113,6 +114,15 @@ def _note_box(text: str) -> tuple[int, int]:
     return w + 14, _wrap(text, w - 4) * LINE_H + 14
 
 
+def _label_block(text: str, max_w: int) -> tuple[int, int]:
+    """Width and height of an external label wrapped at `max_w`."""
+    if not text:
+        return 0, 0
+    w = int(min(max_w, _text_w(text) + 8))
+    w = max(w, int(min(max_w, max((_text_w(word) for word in text.split()), default=0) + 8)))
+    return w, _wrap(text, w - 4) * LINE_H
+
+
 def _sub_box(label: str) -> tuple[int, int]:
     """A collapsed subprocess: compact by default, growing with its label."""
     natural = _text_w(label) + TASK_PAD
@@ -154,7 +164,8 @@ class _Node:
     tag: str = ""      # BPMN tag when it differs from the one implied by kind (userTask, ...)
     event_def: str | None = None  # timerEventDefinition / messageEventDefinition for kind "event"
     lane: int = 0      # lane index inside its plane (0 when the plane has no lanes)
-    label_h: int = 0   # external label above (gateways)
+    label_w: int = 0   # external label: above a gateway, below an event
+    label_h: int = 0
     note: str | None = None  # step notes, drawn as a textAnnotation above the shape
     note_w: int = 0
     note_h: int = 0
@@ -165,14 +176,24 @@ class _Node:
     @property
     def top_h(self) -> int:
         """Space taken above the shape: a gateway's label and the note's text annotation."""
-        h = self.label_h + 6 if self.label_h else 0
+        h = self.label_h + 6 if (self.label_h and self.kind == "gateway") else 0
         if self.note:
             h += self.note_h + NOTE_GAP
         return h
 
     @property
+    def bottom_h(self) -> int:
+        """Space taken below the shape: an event's label."""
+        return self.label_h + 6 if (self.label_h and self.kind in ("start", "end", "event")) else 0
+
+    @property
     def slot_h(self) -> int:
-        return self.h + self.top_h
+        return self.h + self.top_h + self.bottom_h
+
+    @property
+    def span_w(self) -> int:
+        """Width of the shape with its label and annotation, centered on the shape."""
+        return max(self.w, self.label_w, self.note_w)
 
     @property
     def cx(self) -> int:
@@ -182,11 +203,18 @@ class _Node:
     def cy(self) -> int:
         return self.y + self.h // 2
 
+    def label_box(self) -> tuple[int, int, int, int] | None:
+        if not self.label_h:
+            return None
+        if self.kind == "gateway":
+            return (self.cx - self.label_w // 2, self.y - self.label_h - 6, self.label_w, self.label_h)
+        return (self.cx - self.label_w // 2, self.y + self.h + 6, self.label_w, self.label_h)
+
     def note_box(self) -> tuple[int, int, int, int] | None:
         """The annotation's box: centered on the shape, above its label when it has one."""
         if not self.note:
             return None
-        above = self.label_h + 6 if self.label_h else 0
+        above = self.label_h + 6 if (self.label_h and self.kind == "gateway") else 0
         return (self.cx - self.note_w // 2, self.y - above - NOTE_GAP - self.note_h,
                 self.note_w, self.note_h)
 
@@ -290,15 +318,20 @@ class BpmnRenderer:
         if step.kind in GATEWAY_KINDS:
             node = _Node(uid(f"Gateway_{_ncname(step.id)}"), "gateway", label, step.id,
                          detail=step.detail, tone=step.tone, w=GATEWAY, h=GATEWAY,
+                         label_w=GATEWAY_LABEL_W,
                          label_h=_wrap(label, GATEWAY_LABEL_W) * LINE_H)
         elif events and step.kind in ("start", "end"):
             prefix = "StartEvent" if step.kind == "start" else "EndEvent"
+            lw, lh = _label_block(label, EVENT_LABEL_W)
             node = _Node(uid(f"{prefix}_{_ncname(step.id)}"), step.kind, label, step.id,
-                         detail=step.detail, tone=step.tone, w=EVENT, h=EVENT)
+                         detail=step.detail, tone=step.tone, w=EVENT, h=EVENT,
+                         label_w=lw, label_h=lh)
         elif events and step.kind in EVENT_DEFINITIONS:
+            lw, lh = _label_block(label, EVENT_LABEL_W)
             node = _Node(uid(f"Event_{_ncname(step.id)}"), "event", label, step.id,
                          detail=step.detail, tone=step.tone, w=EVENT, h=EVENT,
-                         tag="intermediateCatchEvent", event_def=EVENT_DEFINITIONS[step.kind])
+                         tag="intermediateCatchEvent", event_def=EVENT_DEFINITIONS[step.kind],
+                         label_w=lw, label_h=lh)
         else:
             w, h = _task_box(label)
             node = _Node(uid(f"Task_{_ncname(step.id)}"), "task", label, step.id,
@@ -433,7 +466,9 @@ class BpmnRenderer:
                         suffix = tgt_level or (by_step[ref].id if ref in by_step else "fin")
                         end_id = uid(f"EndEvent_{_ncname(src_level)}__{_ncname(suffix)}")
                         name = target_label(ref, tgt_level) if ref is not None else "fin"
-                        end_node = _Node(end_id, "end", self._short(name), w=EVENT, h=EVENT)
+                        short = self._short(name)
+                        lw, lh = _label_block(short, EVENT_LABEL_W)
+                        end_node = _Node(end_id, "end", short, w=EVENT, h=EVENT, label_w=lw, label_h=lh)
                         level_nodes[src_level][end_id] = end_node
                         external_out[src_level][key] = (tgt_level, tgt, end_id)
                     add_edge(src_level, node_of[step.id], external_out[src_level][key][2], label)
@@ -741,8 +776,9 @@ class BpmnRenderer:
 
         # x per column, y per slot (each column centered on the tallest)
         # a gateway's column is as wide as its label, so the label never reaches into a gap
-        col_w = [max((max(GATEWAY_LABEL_W if all_nodes[n].label_h else all_nodes[n].w,
-                         all_nodes[n].note_w) for n in layer), default=0) or EVENT
+        col_w = [max((max(all_nodes[n].span_w,
+                         GATEWAY_LABEL_W if (all_nodes[n].kind == "gateway" and all_nodes[n].label_h) else 0)
+                      for n in layer), default=0) or EVENT
                  for layer in layers]
         # the gap between two columns is only as wide as the longest edge label crossing it,
         # so a mostly linear plan stays compact instead of paying COL_GAP at every column
@@ -774,7 +810,7 @@ class BpmnRenderer:
             for i, nid in enumerate(layer):
                 if i:
                     a, b = all_nodes[layer[i - 1]], all_nodes[nid]
-                    acc += a.h / 2 + gap(a, b) + head(b)
+                    acc += a.h / 2 + a.bottom_h + gap(a, b) + head(b)
                 offs.append(acc)
             return offs
 
@@ -867,7 +903,7 @@ class BpmnRenderer:
                 members = [n for n in all_nodes if all_nodes[n].lane == lane]
                 if members:
                     lo = min(center[n] - head(all_nodes[n]) for n in members)
-                    hi = max(center[n] + all_nodes[n].h / 2 for n in members)
+                    hi = max(center[n] + all_nodes[n].h / 2 + all_nodes[n].bottom_h for n in members)
                     content = hi - lo
                 else:
                     lo = content = 0.0
@@ -904,7 +940,7 @@ class BpmnRenderer:
                             if o.kind == "dummy":
                                 if m not in e.chain and abs(o.y - _y) < 12:
                                     return False
-                            elif o.y - o.top_h - 6 <= _y <= o.y + o.h + 6:
+                            elif o.y - o.top_h - 6 <= _y <= o.y + o.h + o.bottom_h + 6:
                                 return False
                         return True
                     dummy_ids = e.chain[1:-1]
@@ -993,7 +1029,7 @@ class BpmnRenderer:
                 e.label = (x0 + 6, y - h - 3, w, h)
 
         # back edges loop below everything; inside a lane, below that lane's content
-        bottom = max(n.y + n.h for n in nodes.values() if n.kind != "dummy")
+        bottom = max(n.y + n.h + n.bottom_h for n in nodes.values() if n.kind != "dummy")
         corridor_slot: dict[int, int] = {}
         for k, e in enumerate(x for x in edges if x.back):
             src, tgt = nodes[e.src], nodes[e.tgt]
@@ -1027,7 +1063,10 @@ class BpmnRenderer:
         laned_top = bool(diagram.lanes)
         if laned_top:
             collab = ET.SubElement(defs, _q("bpmn", "collaboration"), {"id": "Collaboration_1"})
-            ET.SubElement(collab, _q("bpmn", "participant"), {"id": "Participant_1", "processRef": pid})
+            participant = {"id": "Participant_1", "processRef": pid}
+            if ir.title:
+                participant["name"] = ir.title
+            ET.SubElement(collab, _q("bpmn", "participant"), participant)
         proc = ET.SubElement(defs, _q("bpmn", "process"), {"id": pid, "name": ir.title, "isExecutable": "false"})
         tags = {
             "start": "startEvent", "end": "endEvent", "task": "task", "event": "intermediateCatchEvent",
@@ -1130,10 +1169,10 @@ class BpmnRenderer:
                     attrs[_q("color", "border-color")] = colors[1]
                 shape = ET.SubElement(plane_el, _q("bpmndi", "BPMNShape"), attrs)
                 _bounds(shape, n.x, n.y, n.w, n.h)
-                if n.kind == "gateway":
-                    lw = GATEWAY_LABEL_W
+                box = n.label_box()
+                if box:
                     label = ET.SubElement(shape, _q("bpmndi", "BPMNLabel"))
-                    _bounds(label, n.x + n.w // 2 - lw // 2, n.y - n.label_h - 6, lw, n.label_h)
+                    _bounds(label, *box)
             for e in edges:
                 attrs = {"id": f"{e.id}_di", "bpmnElement": e.id}
                 border = gateway_border.get(e.src)
@@ -1156,7 +1195,7 @@ class BpmnRenderer:
                 edge = ET.SubElement(plane_el, _q("bpmndi", "BPMNEdge"),
                                      {"id": f"{assoc_id}_di", "bpmnElement": assoc_id})
                 bx, by, bw, bh = box
-                top = n.y - (n.label_h + 6 if n.label_h else 0)
+                top = n.y - (n.label_h + 6 if (n.label_h and n.kind == "gateway") else 0)
                 for x, y in ((n.cx, by + bh), (n.cx, top)):
                     ET.SubElement(edge, _q("di", "waypoint"), {"x": str(x), "y": str(y)})
 

@@ -638,6 +638,82 @@ def test_partition_es_un_pool_con_un_lane_por_partition():
     _assert_shapes_inside_lanes(root, collab.get("id"), proc)
 
 
+def _label_bounds(plane, nid):
+    shape = next(s for s in plane.findall("bpmndi:BPMNShape", NS) if s.get("bpmnElement") == nid)
+    label = shape.find("bpmndi:BPMNLabel", NS)
+    return _bounds(label) if label is not None else None
+
+
+def _assert_label_debajo(plane, nid):
+    # el rótulo del evento cuelga centrado bajo su forma, como el de spec2viz (255b27b)
+    shape = next(s for s in plane.findall("bpmndi:BPMNShape", NS) if s.get("bpmnElement") == nid)
+    x, y, w, h = _bounds(shape)
+    box = _label_bounds(plane, nid)
+    assert box is not None, f"{nid}: el evento con nombre no tiene BPMNLabel"
+    lx, ly, lw, lh = box
+    assert ly == y + h + 6, f"{nid}: el rótulo no está debajo del evento"
+    assert lx + lw // 2 == x + w // 2, f"{nid}: el rótulo no está centrado"
+    return lx, ly, lw, lh
+
+
+def test_el_pool_lleva_el_titulo_y_los_eventos_con_nombre_su_rotulo_debajo():
+    # ftcourier: el participant llevaba el título del diagrama y spec2viz dibujaba el
+    # rótulo de los eventos con nombre debajo; sin pool, sin nombre y sin rótulos
+    steps = [
+        ActivityStep(id="a", label="Cada 2 horas, de lunes a viernes", kind="start",
+                     partition="Cliente", next="b"),
+        ActivityStep(id="b", label="Revisa", kind="user", partition="Operación", next="c"),
+        ActivityStep(id="c", label="El cliente recibe el aviso", kind="end", partition="Operación"),
+    ]
+    ir = ActivityIR(title="Flujo de datos: de Bejerman al aviso", start="a", end="c", steps=steps)
+    root = _parse(BpmnRenderer().render(ir))
+    _check_structure(root)
+    collab = root.find("bpmn:collaboration", NS)
+    assert collab.find("bpmn:participant", NS).get("name") == "Flujo de datos: de Bejerman al aviso"
+    plane = _plane(root, collab.get("id"))
+    shapes = {s.get("bpmnElement"): s for s in plane.findall("bpmndi:BPMNShape", NS)}
+    # también dentro de su lane, como la forma
+    lane_of = {nid: name for name, nids in _lane_refs(root.find("bpmn:process", NS)).items() for nid in nids}
+    lane_id_of = {l.get("name"): l.get("id")
+                  for l in root.find("bpmn:process", NS).find("bpmn:laneSet", NS).findall("bpmn:lane", NS)}
+    for nid in ("StartEvent_a", "EndEvent_c"):
+        lx, ly, lw, lh = _assert_label_debajo(plane, nid)
+        lx_lane, ly_lane, lw_lane, lh_lane = _bounds(shapes[lane_id_of[lane_of[nid]]])
+        assert lx_lane < lx and lx + lw < lx_lane + lw_lane
+        assert ly_lane < ly and ly + lh < ly_lane + lh_lane, f"el rótulo de {nid} fuera de su lane"
+
+
+def test_los_eventos_con_nombre_tambien_llevan_rotulo_en_el_subproceso():
+    steps = [
+        ActivityStep(id="a", label="A", partition="Uno", group="g1", next="t"),
+        ActivityStep(id="t", label="Cada dos horas", kind="timer", partition="Uno", group="g1", next="b"),
+        ActivityStep(id="b", label="B", partition="Dos"),
+    ]
+    ir = ActivityIR(title="T", start="a", end="fin", steps=steps, groups={
+        "g1": ActivityGroup(id="g1", label="Modulo uno"),
+    })
+    root = _parse(BpmnRenderer().render(ir))
+    _check_structure(root)
+    plane = _plane(root, "SubProcess_g1")
+    _assert_label_debajo(plane, "Event_t")
+    # el fin externo del subproceso lleva de name el destino: también dibuja su rótulo
+    _assert_label_debajo(plane, "EndEvent_g1__b")
+    # el evento inicial interno se genera sin nombre: sin rótulo
+    assert _label_bounds(plane, "StartEvent_g1__in") is None
+
+
+def test_los_eventos_sinteticos_sin_nombre_no_llevan_rotulo():
+    steps = [
+        ActivityStep(id="a", label="A", next="b"),
+        ActivityStep(id="b", label="B"),
+    ]
+    root = _parse(BpmnRenderer().render(_ir(steps, start="a", end="end")))
+    _check_structure(root)
+    plane = _plane(root, "Process_1")
+    assert _label_bounds(plane, "StartEvent_a") is None
+    assert _label_bounds(plane, "EndEvent_end") is None
+
+
 def test_task_and_event_kinds_segun_kind():
     chain = [
         ("a", "user"), ("b", "service"), ("c", "manual"), ("d", "send"),
