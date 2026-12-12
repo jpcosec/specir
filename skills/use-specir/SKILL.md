@@ -108,8 +108,8 @@ HTML of a diagram comes only from graph_ui's reader (notation view `specs/notati
 does not offer an HTML renderer.
 
 The default per type: class and component `mermaid`; sequence, state, activity and deployment
-`plantuml`; matrix `vega`; reflection `json`. `bpmn` writes `<stem>.bpmn` and `<stem>.bpmn.html` (offline
-viewer). Do not document a renderer list that disagrees with `RENDERER_MAP`.
+`plantuml`; matrix `vega`; reflection `json`. `bpmn` writes only `<stem>.bpmn`.
+Do not document a renderer list that disagrees with `RENDERER_MAP`.
 
 ## Flow to the legacy catalog HTML
 

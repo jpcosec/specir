@@ -12,7 +12,6 @@ from specir.visual.renderers.bpmn_palette import (
     START_TONE,
     TONE_PALETTE,
 )
-from specir.visual.renderers.bpmn_viewer import render_bpmn_html, with_xml_provenance
 
 BPMN_NS = "http://www.omg.org/spec/BPMN/20100524/MODEL"
 BPMNDI_NS = "http://www.omg.org/spec/BPMN/20100524/DI"
@@ -1251,4 +1250,17 @@ def _compress(pts: list[tuple[int, int]]) -> list[tuple[int, int]]:
     return out
 
 
-__all__ = ["BpmnRenderer", "render_bpmn_html", "with_xml_provenance", "NAMESPACES", "BPMN_NS"]
+def provenance_comment(text: str) -> str:
+    """`text` as an XML comment (`--` is not allowed inside one)."""
+    return "<!-- " + text.replace("--", "- -") + " -->\n"
+
+
+def with_xml_provenance(xml: str, header: str) -> str:
+    """The XML with a provenance comment right after its declaration."""
+    decl, sep, rest = xml.partition("\n")
+    if not decl.startswith("<?xml"):
+        return provenance_comment(header) + xml
+    return decl + sep + provenance_comment(header) + rest
+
+
+__all__ = ["BpmnRenderer", "with_xml_provenance", "NAMESPACES", "BPMN_NS"]

@@ -1,4 +1,4 @@
-"""BPMN renderer: XML structure, DI coverage and the offline bpmn-js viewer page.
+"""BPMN renderer: XML structure and DI coverage.
 
 `tests/test_bpmn.py` of spec2viz (revision 2de1056) ported case by case to specIR (SV-C06 to SV-C08),
 over the same fixtures (`fixtures/spec2viz/`), loading with sldb (`load_spec`, D3). The two cases
@@ -23,7 +23,7 @@ from specir.visual.exceptions import RenderError
 from specir.visual.ir import ActivityGroup, ActivityIR, ActivityStep, ComponentIR
 from specir.visual.render_file import render_to_file
 from specir.visual.renderers import render
-from specir.visual.renderers.bpmn import BpmnRenderer, render_bpmn_html
+from specir.visual.renderers.bpmn import BpmnRenderer
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "spec2viz" / "tests" / "fixtures"
 NS = {
@@ -186,43 +186,27 @@ def test_rejects_other_ir():
         BpmnRenderer().render(ComponentIR(title="x", nodes=[], edges=[]))
 
 
-def test_viewer_html_inlines_bpmn_js_and_the_xml():
-    xml = render(compile_ir(load(FIXTURES / "activity.validation.yml")), "bpmn")
-    page = render_bpmn_html(xml, "T <1>", {"description": "Desc & more", "preguntas_abiertas": ["¿Q1 <b>?"]})
-    assert "bpmn-js - bpmn-navigated-viewer v" in page
-    assert ".djs-container" in page  # diagram-js.css
-    assert "new BpmnJS(" in page and "fit-viewport" in page
-    # nothing is loaded from outside the file
-    assert "<script src=" not in page and "<link" not in page
-    assert not re.search(r"url\(['\"]?https?:|@import", page)
-    assert "T &lt;1&gt;" in page and "Desc &amp; more" in page and "¿Q1 &lt;b&gt;?" in page
-    literal = re.search(r"var xml = (\".*?\");\n", page, re.S).group(1)
-    assert json.loads(literal) == xml
-    assert "</bpmn:" not in page  # the XML is inside a JSON string with `<` escaped
-
-
-def test_cli_render_writes_bpmn_and_html(tmp_path):
+def test_cli_render_writes_only_bpmn(tmp_path):
     result = CliRunner().invoke(
         main,
         ["diagram", "render", str(FIXTURES / "activity.mepu-decision.yml"), "--out", str(tmp_path), "--renderer", "bpmn"],
     )
     assert result.exit_code == 0, result.output
     bpmn = tmp_path / "activity.mepu-decision.bpmn"
-    page = tmp_path / "activity.mepu-decision.bpmn.html"
-    assert bpmn.exists() and page.exists()
+    assert bpmn.exists()
+    assert not (tmp_path / "activity.mepu-decision.bpmn.html").exists()
+    assert [p.name for p in tmp_path.iterdir()] == ["activity.mepu-decision.bpmn"]
     text = bpmn.read_text(encoding="utf-8")
     assert text.startswith('<?xml version="1.0" encoding="UTF-8"?>\n<!-- specir: generated from')
     _check_structure(_parse(text))
-    html = page.read_text(encoding="utf-8")
-    assert "Preguntas abiertas" in html and "R2 parcial" in html
-    assert "MEPU · Cómo se decide una línea" in html
-    assert str(page) in result.output
+    assert str(bpmn) in result.output
 
 
 def test_render_to_file_returns_the_bpmn_path(tmp_path):
-    out = render_to_file(FIXTURES / "activity.complex.yml", out=tmp_path, renderer="bpmn")
-    assert out.name == "activity.complex.bpmn"
-    assert (tmp_path / "activity.complex.bpmn.html").exists()
+    # una actividad con carriles: el renderer bpmn escribe solo `<stem>.bpmn` (sin visor HTML)
+    out = render_to_file(FIXTURES / "activity.lanes.yml", out=tmp_path, renderer="bpmn")
+    assert out.name == "activity.lanes.bpmn"
+    assert [p.name for p in tmp_path.iterdir()] == ["activity.lanes.bpmn"]
 
 
 COLOR_NS = "http://www.omg.org/spec/BPMN/non-normative/color/1.0"
@@ -399,72 +383,6 @@ def test_tone_field_is_validated_by_the_model(tmp_path):
         load(_activity_spec(tmp_path, {"start": "a", "end": "end", "steps": steps}))
 
 
-def test_viewer_has_a_compact_header_full_height_canvas_and_collapsed_meta():
-    xml = render(compile_ir(load(FIXTURES / "activity.validation.yml")), "bpmn")
-    page = render_bpmn_html(xml, "T", {"description": "Desc", "preguntas_abiertas": ["¿Q?"]})
-    # title, buttons and legend stay in the bar; description and questions are collapsed
-    assert "<details class=\"meta\">" in page and "<summary>Descripción y preguntas abiertas</summary>" in page
-    assert " open" not in page.split("<details")[1].split(">")[0]
-    assert 'class="legend"' in page and "white-space: nowrap" in page
-    # the canvas takes whatever the bar leaves, on a full-viewport flex column
-    assert "height: 100vh" in page and "flex-direction: column" in page
-    assert "#canvas { flex: 1 1 auto" in page
-    assert "<header>" in page
-
-
-def test_viewer_font_size_and_initial_zoom():
-    xml = render(compile_ir(load(FIXTURES / "activity.validation.yml")), "bpmn")
-    page = render_bpmn_html(xml, "T", None)
-    assert "textRenderer" in page and "defaultStyle" in page and "externalStyle" in page
-    assert "fontSize: 14" in page
-    assert "MIN_ZOOM = 0.6" in page and "canvas.zoom(MIN_ZOOM)" in page
-    # Fit really fits, it does not re-apply the minimum-zoom initial view
-    assert "function fitViewport()" in page
-    assert "document.getElementById('fit').addEventListener('click', fitViewport)" in page
-    assert ".zoom('fit-viewport', 'auto')" in page
-    assert "getAbsoluteBBox(start)" in page  # the initial view is anchored on the start event
-    # entering a subprocess applies the same rule as the initial view
-    assert "viewer.on('root.set', function () { try { initialView(); }" in page
-
-
-def test_legend_shows_only_used_tones_with_generic_spanish_labels():
-    xml = BpmnRenderer().render(_ir([
-        ActivityStep(id="a", label="A", tone="success", next="bad"),
-        ActivityStep(id="bad", label="Bad", tone="danger", next="d"),
-        ActivityStep(id="d", label="Decide", kind="decision", branches={"x": "end"}),
-    ], start="a"))
-    page = render_bpmn_html(xml, "T", None)
-    assert ">favorable</span>" in page and ">rechazo</span>" in page
-    assert ">gateway por defecto</span>" in page
-    # start/end events never take a legend colour
-    assert ">inicio</span>" not in page and ">fin</span>" not in page
-    # unused tones are not in the legend
-    for unused in ("atención", "informativo", "neutro", "regla 1", "regla 5"):
-        assert f">{unused}</span>" not in page
-
-
-def test_legend_reads_custom_labels_from_metadata():
-    xml = BpmnRenderer().render(_ir([
-        ActivityStep(id="a", label="A", tone="rule2", next="ok"),
-        ActivityStep(id="ok", label="OK", tone="success", next="end"),
-    ], start="a"))
-    page = render_bpmn_html(xml, "T", {"legend": {"rule2": "R2 · Stock", "success": "Aceptar"}})
-    assert ">R2 · Stock</span>" in page and ">Aceptar</span>" in page
-    assert ">regla 2</span>" not in page
-
-
-def test_cli_render_takes_legend_and_questions_from_the_metadata_model(tmp_path):
-    spec = tmp_path / "leyenda.yml"
-    raw = yaml.safe_load((FIXTURES / "activity.mepu-decision.yml").read_text(encoding="utf-8"))
-    raw["metadata"]["preguntas_abiertas"] = "¿Una sola pregunta?"
-    raw["metadata"]["legend"] = {"gateway": "Decisión de negocio"}
-    spec.write_text(yaml.safe_dump(raw, allow_unicode=True, sort_keys=False), encoding="utf-8")
-    result = CliRunner().invoke(main, ["diagram", "render", str(spec), "--out", str(tmp_path), "--renderer", "bpmn"])
-    assert result.exit_code == 0, result.output
-    page = (tmp_path / "leyenda.bpmn.html").read_text(encoding="utf-8")
-    assert "<li>¿Una sola pregunta?</li>" in page and ">Decisión de negocio</span>" in page
-
-
 def _group_ir() -> ActivityIR:
     return ActivityIR(
         title="Grupos", start="a", end="e",
@@ -530,22 +448,6 @@ def test_groups_are_collapsed_subprocesses_with_their_own_planes():
     # the inner flows reach those end events
     inner = {(f.get("sourceRef"), f.get("targetRef")) for f in subs["SubProcess_g1"].findall("bpmn:sequenceFlow", NS)}
     assert ("Gateway_b", "Task_c") in inner and ("Task_c", "EndEvent_g1__g2") in inner
-
-
-def test_group_and_step_detail_reach_the_viewer_json():
-    xml = BpmnRenderer().render(_group_ir())
-    page = render_bpmn_html(xml, "T", None)
-    literal = re.search(r"var info = (\{.*?\});\n", page, re.S).group(1)
-    info = json.loads(literal)
-    assert info["Task_a"]["detail"] == "Texto largo de a."
-    assert info["SubProcess_g1"]["detail"] == "Detalle del grupo uno."
-    assert info["SubProcess_g1"]["label"] == "Grupo uno"
-    assert info["SubProcess_g1"]["subprocess"] is True
-    assert info["Gateway_b"]["branches"] == [
-        {"label": "ok", "target": "Cierre interno"},
-        {"label": "no", "target": "Afuera"},
-    ]
-    assert "id=\"panel\"" in page and "340px" in page and "toggle-panel" in page
 
 
 def test_spec_without_groups_produces_one_plane_and_no_subprocess():
@@ -812,23 +714,6 @@ def test_las_flechas_a_un_mismo_fin_entran_separadas():
     assert len(set(ends_y)) == 6, f"puntos de entrada compartidos: {ends_y}"
 
 
-def test_la_vista_inicial_muestra_el_alto_y_el_borde_izquierdo_y_el_panel_sabe_el_lane():
-    # ca2d22a: con zoom mínimo, centrar el alto si cabe / partir del borde superior si no,
-    # y alinear el borde izquierdo (el pool) en vez del 40 % del alto
-    steps = [
-        ActivityStep(id="a", label="Inicio", kind="start", partition="Cliente", next="b"),
-        ActivityStep(id="b", label="Revisa", kind="user", partition="Operación", next="c"),
-        ActivityStep(id="c", label="Fin", kind="end", partition="Operación"),
-    ]
-    xml = BpmnRenderer().render(_ir(steps, start="a", end="c"))
-    page = render_bpmn_html(xml, "T", None)
-    assert "var PAD = 28" in page
-    assert "height + 2 * PAD <= outer.height" in page
-    assert "(vb.inner.x - vb.x) * zoom" in page
-    info = json.loads(re.search(r"var info = (\{.*?\});\n", page, re.S).group(1))
-    assert info["Task_b"]["lane"] == "Operación"
-
-
 def _annotations(root, parent=None):
     scope = parent if parent is not None else root
     return {el.get("id"): el.find("bpmn:text", NS).text
@@ -902,12 +787,6 @@ def test_las_notas_de_los_pasos_son_textannotation_en_su_lane():
         assert pts[0][0] == nx + nw // 2 and pts[-1][0] == nx + nw // 2
     # la nota larga envuelve: su caja crece en alto respecto de una de una línea
     assert _bounds(shapes["TextAnnotation_b"])[3] > _bounds(shapes["TextAnnotation_a"])[3]
-    # el panel del visor muestra la nota junto al detalle
-    page = render_bpmn_html(xml, "T", None)
-    info = json.loads(re.search(r"var info = (\{.*?\});\n", page, re.S).group(1))
-    assert info["Task_b"]["notes"] == [nota_larga]
-    assert info["Gateway_d"]["notes"] == ["nota del gateway"]
-    assert "(data.notes || [])" in page and "'Nota'" in page
 
 
 def test_las_notas_tambien_van_dentro_de_los_subprocesos():

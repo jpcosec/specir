@@ -7,7 +7,7 @@ servidor: la vista se puede resolver en un store temporal que este módulo crea
 con ``SpecSync`` (el mismo camino que ``catalog.views._scratch_view``) y el
 script de node lee la vista por stdin y escribe el HTML por stdout. Este
 renderer hace exactamente eso, sin servir nada: es el reemplazo del visor BPMN
-autocontenido (``bpmn_viewer``) para quien publica ``rendered/*.html``.
+autocontenido retirado para quien publica ``rendered/*.html``.
 
 El script se busca, en orden: en el directorio que se pase (``graph_ui_dir``),
 en ``$SPECIR_GRAPH_UI_DIR``/``$GRAPH_UI_DIR``, en el paquete ``mindmap``

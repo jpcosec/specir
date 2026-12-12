@@ -303,9 +303,8 @@ def test_the_store_after_an_undo_passes_the_checks_and_the_registered_domain_val
 
 def test_specir_defines_no_undo() -> None:
     """(f): an own implementation is a `def`, a registered tool or a structure keeping batches; docstring
-    mentions and calls to sldb's tool do not count. Today the only hit is the vendored, minified bpmn-js."""
+    mentions and calls to sldb's tool do not count."""
     done = subprocess.run(["grep", "-rnE", "undo_changes|inverse", "src/specir"], cwd=REPO, capture_output=True, text=True)
     print("GREP", [line[:120] for line in done.stdout.splitlines()])
     own_code = [line for line in done.stdout.splitlines() if "/vendor/" not in line.split(":", 1)[0]]
     assert own_code == [], own_code
-    assert all(line.startswith("src/specir/visual/templates/vendor/bpmn-js/") for line in done.stdout.splitlines())

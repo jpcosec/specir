@@ -1,4 +1,4 @@
-"""BPMN in Color palette shared by the renderer and the offline viewer page."""
+"""BPMN in Color palette used by the BPMN renderer."""
 
 TONE_PALETTE: dict[str, tuple[str, str]] = {
     "success": ("#E3F4E6", "#2E7D32"),
@@ -15,20 +15,4 @@ TONE_PALETTE: dict[str, tuple[str, str]] = {
 GATEWAY_TONE = ("#F4F0FB", "#7E57C2")
 START_TONE = ("#E3F4E6", "#2E7D32")
 END_TONE = ("#FBE3E3", "#8B1A1A")
-DEFAULT_LEGEND_LABELS = {
-    "success": "favorable",
-    "warning": "atención",
-    "danger": "rechazo",
-    "info": "informativo",
-    "neutral": "neutro",
-    "rule1": "regla 1",
-    "rule2": "regla 2",
-    "rule3": "regla 3",
-    "rule4": "regla 4",
-    "rule5": "regla 5",
-    "gateway": "gateway por defecto",
-    "start": "inicio",
-    "end": "fin",
-}
-
-__all__ = ["TONE_PALETTE", "GATEWAY_TONE", "START_TONE", "END_TONE", "DEFAULT_LEGEND_LABELS"]
+__all__ = ["TONE_PALETTE", "GATEWAY_TONE", "START_TONE", "END_TONE"]

@@ -32,7 +32,7 @@ Pendientes declarados (la vista no los trae enteros; se piden a sldb, ver la not
   cuando migre BPMN, que comparte el recorrido.
 - `component_view_matrix` (Vega/matriz) y `bpmn`: la matriz deriva filas/profundidades de
   varios `view` por etapa y BPMN usa ademas `groups` con `tone`/`detail`, que la vista no
-  trae como nodos. `bpmn.py`/`bpmn_viewer.py` no se migran en esta pasada.
+  trae como nodos. `bpmn.py` no se migra en esta pasada.
 """
 
 from __future__ import annotations

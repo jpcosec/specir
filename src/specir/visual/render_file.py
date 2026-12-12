@@ -3,8 +3,8 @@
 
 The spec is loaded and validated by sldb (`sldb.api.notations.load_spec`/`validate_spec`, D3),
 compiled by specIR's compilers (IR11) and drawn by specIR's renderers. A text output carries a header
-that names its spec and the specIR command that validates it; a BPMN output is written twice, as
-`<stem>.bpmn` (the XML) and `<stem>.bpmn.html` (the offline bpmn-js viewer).
+that names its spec and the specIR command that validates it; a BPMN output is written only as
+`<stem>.bpmn` (the XML) — the HTML of a diagram comes from graph_ui's reader mode.
 
 For `component`, `state`, `deployment` and `sequence` with a text renderer (`plantuml`, `mermaid`,
 `d2`) the renderer reads sldb's resolved view instead of the IR: the view is resolved in a scratch
@@ -27,7 +27,6 @@ from sldb.api.notations import SpecSync, load_spec, resolve_view, validate_spec
 from specir.visual.compilers import compile_ir
 from specir.visual.ir import ComponentIR, DeploymentIR, SequenceIR, StateIR
 from specir.visual.renderers import DEFAULT_RENDERER, EXT_MAP, render
-from specir.visual.spec_models import BaseDiagram
 
 #: Diagram types whose resolved view the text renderers read (see the module docstring).
 _VIEW_DIAGRAM_TYPES = {ComponentIR: "component", StateIR: "state", DeploymentIR: "deployment", SequenceIR: "sequence"}
@@ -90,7 +89,7 @@ def render_to_file(
 
     result, from_view = _render_text(path, ir, renderer_name)
     if renderer_name == "bpmn":
-        return _write_bpmn(path, output_path, result, diagram)
+        return _write_bpmn(path, output_path, result)
     if isinstance(result, dict):
         output_path.write_text(json.dumps(result, indent=2))
     else:
@@ -106,15 +105,11 @@ def render_to_file(
     return output_path
 
 
-def _write_bpmn(spec_path: Path, output_path: Path, xml: str, diagram: BaseDiagram) -> Path:
-    """`<stem>.bpmn` (the XML) and `<stem>.bpmn.html` (the offline bpmn-js viewer)."""
-    from specir.visual.renderers.bpmn import render_bpmn_html, with_xml_provenance
+def _write_bpmn(spec_path: Path, output_path: Path, xml: str) -> Path:
+    """`<stem>.bpmn` only (the XML, with its provenance header)."""
+    from specir.visual.renderers.bpmn import with_xml_provenance
 
     output_path.write_text(with_xml_provenance(xml, provenance_text(spec_path)), encoding="utf-8")
-    # description, preguntas_abiertas and legend are typed fields of the metadata model
-    metadata = diagram.metadata.model_dump() if diagram.metadata else None
-    page = render_bpmn_html(xml, diagram.title, metadata)
-    output_path.with_name(output_path.name + ".html").write_text(page, encoding="utf-8")
     return output_path
 
 

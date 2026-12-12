@@ -2,8 +2,8 @@
 
 `diagram render|lint|schema` and `catalog schema` keep spec2viz's arguments, options (`--renderer`
 with its alias `--backend` and its seven values) and output. HTML of a diagram comes from graph_ui's reader (notation
-view `specs/notation`); `reader-html` asks that reader for a single offline file. `bpmn` still
-writes its offline `.bpmn.html` viewer alongside the XML. Validating a spec is
+view `specs/notation`); `reader-html` asks that reader for a single offline file. `bpmn` writes
+only the XML (`.bpmn`). Validating a spec is
 `sldb notations validate` (SV-K16), which the provenance header of a projection names.
 The `specir` command is `specir.cli` (IR13d): it mounts these two groups, adds `catalog build`, the
 top-level aliases and `about`. The helpers `_render_paths`, `_lint_paths` and
@@ -37,8 +37,6 @@ def _render_paths(paths: list[Path], out: Path, renderer: str | None):
         try:
             output = render_to_file(path, out=out, renderer=renderer)
             click.echo(f"Rendered {path.name} -> {output}")
-            if renderer == "bpmn":
-                click.echo(f"Rendered {path.name} -> {output.with_name(output.name + '.html')}")
         except ERRORS as exc:
             click.echo(f"Error: {exc}", err=True)
             sys.exit(1)
