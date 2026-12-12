@@ -2370,6 +2370,7 @@ include:
   - desk/tasks/task-el-diccionario-de-controles-de-sldb-surface-sale-de-specir-extract-con-el-localizador-de-cada-contro.md
   - desk/tasks/task-una-entidad-del-dominio-tiene-atributos-y-relaciones-con-otras-entidades-el-extract-las-llena-desde.md
   - desk/tasks/task-specir-install-siembra-la-composicion-de-la-pantalla-del-catalogo-como-documento-del-store.md
+  - desk/tasks/task-el-pool-del-bpmn-lleva-el-titulo-del-diagrama-y-los-eventos-con-nombre-dibujan-su-rotulo-debajo-como.md
 - model: CapabilityDoc
   paths:
   - specir/capabilities/capacidad-1-ver-los-8-tipos-de-diagrama.md
