@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-09T20:32:12Z'
+  at: '2026-12-12T07:52:31Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -21,6 +21,7 @@ tasks:
 - desk/tasks/task-specir-install-siembra-la-composicion-de-la-pantalla-del-catalogo-como-documento-del-store.md
 - desk/tasks/task-se-borran-la-pagina-del-catalogo-de-specir-y-catalogannotationsdoc-que-reemplaza-la-composicion-en-s.md
 - desk/tasks/task-el-exporte-bpmn-de-specir-alcanza-lo-que-spec2viz-hacia-despues-de-la-migracion-carriles-por-partiti.md
+- desk/tasks/task-activityir-y-los-renderers-de-specir-aceptan-actividades-sin-start-ni-end-lazos.md
 # List of pill-xxx paths
 pills:
 - desk/contexts/pills.md
@@ -65,3 +66,4 @@ _Generated from the task references above._
 - specir install siembra la composición de la pantalla del catálogo como documento del store [draft] - Que la pantalla del catálogo de specIR exista como dato que surface arma, sin interfaz en specIR.
 - se borran la página del catálogo de specIR y CatalogAnnotationsDoc, que reemplaza la composición en surface [draft] - Que el catálogo se vea y se exporte solo desde surface.
 - El exporte BPMN de specir alcanza lo que spec2viz hacía después de la migración: carriles por partition (también dentro de subprocesos), tipos de paso y rutas [draft] - specir diagram render <spec activity> --renderer bpmn dibuja un pool con un lane por partition en el plano principal y en el de cada subProcess, y cada paso con su kind (start/end como evento con nombre, user, service, manual, send, receive, script, timer, message).
+- ActivityIR y los renderers de specIR aceptan actividades sin start ni end (lazos) [draft] - Que ActivityIR acepte start y end ausentes y que los renderers mermaid, d2, plantuml y bpmn omitan los nodos inicial y final cuando faltan.
