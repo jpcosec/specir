@@ -1,5 +1,6 @@
-"""Render dispatch: the nine renderers of spec2viz, by name, with their extensions and the default
-renderer per intermediate representation (migrated from `spec2viz.renderers`)."""
+"""Render dispatch: the nine renderers of spec2viz plus `reader-html` (the self-contained
+reader-mode HTML of graph_ui, drawn from the resolved view, not an IR), by name, with their 
+extensions and the default renderer per intermediate representation (migrated from `spec2viz.renderers`)."""
 from __future__ import annotations
 import json
 from specir.visual.ir import SequenceIR, StateIR, ComponentIR, ActivityIR, DeploymentIR, MatrixIR
@@ -13,6 +14,7 @@ from specir.visual.renderers.tree     import TreeRenderer
 from specir.visual.renderers.graph_html import GraphRenderer
 from specir.visual.renderers.bpmn import BpmnRenderer
 from specir.visual.renderers.json_out import JsonRenderer
+from specir.visual.renderers.reader_html import ReaderHtmlRenderer
 from specir.visual.exceptions import RenderError
 from specir.visual.ir import ClassIR
 
@@ -26,6 +28,7 @@ RENDERER_MAP = {
     "tree":     TreeRenderer,
     "graph":    GraphRenderer,
     "bpmn":     BpmnRenderer,
+    "reader-html": ReaderHtmlRenderer,
     "json":     JsonRenderer,
 }
 
@@ -38,6 +41,7 @@ EXT_MAP = {
     "tree":     ".tree.html",
     "graph":    ".graph.html",
     "bpmn":     ".bpmn",
+    "reader-html": ".reader.html",
     "json":     ".artifact.json",
 }
 
