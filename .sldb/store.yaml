@@ -2367,7 +2367,6 @@ include:
   - desk/tasks/task-specir-install-siembra-la-composicion-de-la-pantalla-del-catalogo-como-documento-del-store.md
   - desk/tasks/task-los-exportes-d2-y-plantuml-respetan-la-contencion-de-boundary-los-colores-neutrales-de-style-kinds-y.md
   - desk/tasks/task-los-exportes-de-un-diagrama-state-no-fallan-en-json-y-dibujan-compuestos-acciones-e-inicial-interna.md
-  - desk/tasks/task-el-render-de-mermaid-pasa-a-mmdc-una-configuracion-de-puppeteer-sin-gpu.md
 - model: CapabilityDoc
   paths:
   - specir/capabilities/capacidad-1-ver-los-8-tipos-de-diagrama.md
