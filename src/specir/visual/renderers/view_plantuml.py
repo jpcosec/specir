@@ -1,0 +1,232 @@
+"""PlantUML desde una vista resuelta (`sldb.api.notations.resolve_view` / `resolve_documents`).
+
+Es el primer exporte de texto migrado a la vista resuelta de sldb (el precedente es
+`view_mermaid`): la notacion ya eligio rotulo, keyword, estilo y anidamiento de cada nodo y
+cada link trae su relacion y su rotulo renderizado, asi que aqui solo se traduce a sintaxis
+PlantUML; nada se recalcula y no se usa `specir.visual.ir`.
+
+Cubre los tipos que la vista trae enteros, medido sobre las vistas que sldb resuelve de los
+specs de fixture:
+
+- `component`: `element`/`label`/`kind`/`style` (tema claro) de cada nodo, el anidamiento por
+  los links `draw=nest` y las aristas con `relation` y `label` renderizado. El color de borde
+  y la fuente de `style.kinds` no llegan: la vista solo resuelve `fill`/`stroke`, y aqui solo
+  el `fill` se vuelca como color de fondo PlantUML.
+- `state`: `element`/`label`, el inicial por `data.initial` (o el marker `initial`), el
+  anidamiento por `nest` y las transiciones con `data.on/guard/action` y el `label` ya
+  compuesto por la notacion. Sin estado de origen anonimo: eso (`ANY_STATE`) solo existe en
+  la proyeccion grafo->IR, no en la vista de un SpecDoc.
+- `deployment`: nodos y artefactos (`collection`), el anidamiento por `nest` y las conexiones
+  con `relation` (`connects`/`deploy`/`manifest`) y el `label` renderizado (protocolo y
+  estereotipo incluidos).
+- `sequence`: participantes por `kind` (o por `shape` si el kind viene vacio) y mensajes en
+  orden, con la flecha segun `relation`/`data.kind`, `data.message`, `link.condition` y
+  `data.group`. Su layout es `lanes`, pero un `sequenceDiagram` no es un grafo: no aplica.
+
+Pendientes declarados (la vista no los trae enteros; se piden a sldb, ver la nota de la tarea):
+
+- `class`: los compartimentos llegan sin `visibility`/`static`/`abstract` y sin los defaults
+  del compilador, que el texto PlantUML si emite.
+- `activity`: el recorrido `start`/`if-else`/`stop` con carriles se puede reconstruir de
+  `data.next/branches/partition`, pero es un paseo con manejo de ciclos propio; queda para
+  cuando migre BPMN, que comparte el recorrido.
+- `component_view_matrix` (Vega/matriz) y `bpmn`: la matriz deriva filas/profundidades de
+  varios `view` por etapa y BPMN usa ademas `groups` con `tone`/`detail`, que la vista no
+  trae como nodos. `bpmn.py`/`bpmn_viewer.py` no se migran en esta pasada.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+_SUPPORTED = ("component", "state", "deployment", "sequence")
+_COMPONENT_KW = {"boundary": "rectangle", "database": "database"}
+_DEPLOYMENT_KW = {"database": "database"}
+_PARTICIPANT_KW = {"actor": "actor", "boundary": "boundary", "database": "database"}
+_SHAPE_PARTICIPANT_KW = {"stick-figure": "actor", "boundary-lifeline": "boundary"}
+_SEQ_ARROW = {"sync": "->", "async": "->>", "return": "<--"}
+_SEQ_RELATION_ARROW = {"sends_async": "->>", "returns": "<--"}
+
+
+def _esc(text: Any) -> str:
+    """Rotulo entrecomillado de PlantUML: sin comillas dobles literales."""
+    return str(text or "").replace('"', "'")
+
+
+def _id(node: dict[str, Any]) -> str:
+    return node.get("element") or str(node.get("doc", "")).split(":", 1)[-1].rsplit(".", 1)[-1]
+
+
+def _label(node: dict[str, Any]) -> str:
+    return node.get("label") or node.get("title") or _id(node)
+
+
+def _index(view: dict[str, Any]):
+    nodes = list(view.get("nodes") or [])
+    ids = {node["doc"]: _id(node) for node in nodes if node.get("doc")}
+    by_doc = {node["doc"]: node for node in nodes if node.get("doc")}
+    parent: dict[str, str] = {}
+    children: dict[str, list[str]] = {}
+    for link in view.get("links") or []:
+        if link.get("draw") == "nest" and link.get("source") in ids and link.get("target") in ids:
+            parent.setdefault(link["target"], link["source"])
+            children.setdefault(link["source"], []).append(link["target"])
+    edges = [
+        link for link in view.get("links") or []
+        if link.get("draw") != "nest" and link.get("source") in ids and link.get("target") in ids
+    ]
+    return nodes, ids, by_doc, parent, children, edges
+
+
+def _fill_suffix(node: dict[str, Any]) -> str:
+    """El `fill` resuelto (tema claro) como color de fondo PlantUML; sin fill, nada."""
+    light = ((node.get("style") or {}).get("fill") or {}).get("light")
+    return f" #{light}" if light else ""
+
+
+def _stereotype(node: dict[str, Any]) -> str:
+    return f" <<{node['kind']}>>" if node.get("kind") else ""
+
+
+def _component(view: dict[str, Any]) -> str:
+    nodes, ids, by_doc, parent, children, edges = _index(view)
+    lines = ["@startuml"]
+
+    def emit(doc: str, indent: str) -> None:
+        node = by_doc[doc]
+        if doc in children:
+            lines.append(f'{indent}package "{_esc(_label(node))}" as {ids[doc]}{_stereotype(node)}{_fill_suffix(node)} {{')
+            for child in children[doc]:
+                emit(child, indent + "  ")
+            lines.append(f"{indent}}}")
+            return
+        kw = _COMPONENT_KW.get(node.get("kind") or "", "component")
+        lines.append(f'{indent}{kw} "{_esc(_label(node))}" as {ids[doc]}{_stereotype(node)}{_fill_suffix(node)}')
+
+    for node in nodes:
+        if node["doc"] not in parent:
+            emit(node["doc"], "")
+    lines.append("")
+    for link in edges:
+        arrow = "..>" if link.get("line") in ("dashed", "dotted") else "---" if link.get("target_end") == "none" else "-->"
+        text = link.get("label") or link.get("relation") or ""
+        lines.append(f"{ids[link['source']]} {arrow} {ids[link['target']]}" + (f" : {_esc(text)}" if text else ""))
+    lines.append("@enduml")
+    return "\n".join(lines)
+
+
+def _state(view: dict[str, Any]) -> str:
+    nodes, ids, by_doc, parent, children, edges = _index(view)
+    lines = ["@startuml"]
+
+    def emit(doc: str, indent: str) -> None:
+        node = by_doc[doc]
+        if doc in children:
+            lines.append(f'{indent}state "{_esc(_label(node))}" as {ids[doc]} {{')
+            for child in children[doc]:
+                emit(child, indent + "  ")
+            lines.append(f"{indent}}}")
+        elif node.get("label") and node["label"] != _id(node):
+            lines.append(f'{indent}state "{_esc(node["label"])}" as {ids[doc]}')
+
+    for node in nodes:
+        if node["doc"] not in parent:
+            emit(node["doc"], "")
+    for node in nodes:
+        data = node.get("data") or {}
+        if data.get("initial") or any(m.get("id") == "initial" for m in node.get("markers") or []):
+            lines.append(f"[*] --> {ids[node['doc']]}")
+            break
+    lines.append("")
+    for link in edges:
+        data = link.get("data") or {}
+        text = link.get("label") or data.get("on") or ""
+        if data.get("guard") and f"[{data['guard']}]" not in text:
+            text = f"{text} [{data['guard']}]".strip()
+        if data.get("action") and data["action"] not in text:
+            text = f"{text} / {data['action']}".strip(" /")
+        lines.append(f"{ids[link['source']]} --> {ids[link['target']]} : {_esc(text)}")
+    lines.append("@enduml")
+    return "\n".join(lines)
+
+
+def _deployment(view: dict[str, Any]) -> str:
+    nodes, ids, by_doc, parent, children, edges = _index(view)
+    lines = ["@startuml"]
+
+    def emit(doc: str, indent: str) -> None:
+        node = by_doc[doc]
+        if node.get("collection") == "artifacts" and doc not in children:
+            lines.append(f'{indent}artifact "{_esc(_label(node))}" as {ids[doc]}')
+            return
+        kw = _DEPLOYMENT_KW.get(node.get("kind") or "", "node")
+        if doc in children:
+            lines.append(f'{indent}{kw} "{_esc(_label(node))}" as {ids[doc]} {{')
+            for child in children[doc]:
+                emit(child, indent + "  ")
+            lines.append(f"{indent}}}")
+        else:
+            lines.append(f'{indent}{kw} "{_esc(_label(node))}" as {ids[doc]}')
+
+    for node in nodes:
+        if node["doc"] not in parent:
+            emit(node["doc"], "")
+    lines.append("")
+    for link in edges:
+        arrow = "..>" if link.get("relation") in ("deploy", "manifest") else "-->"
+        text = link.get("label") or ""
+        lines.append(f"{ids[link['source']]} {arrow} {ids[link['target']]}" + (f" : {_esc(text)}" if text else ""))
+    lines.append("@enduml")
+    return "\n".join(lines)
+
+
+def _sequence(view: dict[str, Any]) -> str:
+    nodes, ids, by_doc, _parent, _children, edges = _index(view)
+    lines = ["@startuml"]
+    for node in nodes:
+        kw = _PARTICIPANT_KW.get(node.get("kind") or "") or _SHAPE_PARTICIPANT_KW.get(node.get("shape") or "", "participant")
+        lines.append(f"{kw} {ids[node['doc']]}")
+    lines.append("")
+    current = None
+    for link in edges:
+        data = link.get("data") or {}
+        group = data.get("group")
+        if group != current:
+            if current is not None:
+                lines.append("end")
+            if group is not None:
+                lines.append(f"group {group}")
+            current = group
+        arrow = _SEQ_ARROW.get(str(data.get("kind") or "")) or _SEQ_RELATION_ARROW.get(link.get("relation") or "", "->")
+        text = data.get("message") or link.get("label") or ""
+        line = f"{ids[link['source']]} {arrow} {ids[link['target']]}: {text}"
+        if link.get("condition"):
+            line += f"  [{link['condition']}]"
+        lines.append(line)
+    if current is not None:
+        lines.append("end")
+    lines.append("@enduml")
+    return "\n".join(lines)
+
+
+_RENDERERS = {"component": _component, "state": _state, "deployment": _deployment, "sequence": _sequence}
+
+
+def view_to_plantuml(view: dict[str, Any]) -> str:
+    """PlantUML desde una vista resuelta de sldb (`resolve_view`).
+
+    Cubre `component`, `state`, `deployment` y `sequence` (ver el docstring del modulo);
+    cualquier otro `diagram_type` lanza `ValueError` y queda declarado pendiente.
+    """
+    kind = view.get("diagram_type") or ""
+    render = _RENDERERS.get(kind)
+    if render is None:
+        raise ValueError(
+            f"diagram_type {kind!r} has no PlantUML-from-view exporter yet "
+            f"(supported: {', '.join(_SUPPORTED)}); class, activity, component_view_matrix "
+            "and bpmn stay on the IR renderers until sldb's view carries what they need"
+        )
+    return render(view)
+
+
+__all__ = ["view_to_plantuml"]
