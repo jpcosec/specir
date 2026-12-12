@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T15:12:59Z'
+  at: '2026-12-12T15:17:26Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -18,6 +18,7 @@ tasks:
 - desk/tasks/task-specir-install-siembra-la-composicion-de-la-pantalla-del-catalogo-como-documento-del-store.md
 - desk/tasks/task-se-borran-la-pagina-del-catalogo-de-specir-y-catalogannotationsdoc-que-reemplaza-la-composicion-en-s.md
 - desk/tasks/task-specir-resuelve-sus-notaciones-por-nombre-desde-specir-data-notations-sin-builtin-notations-ni-defau.md
+- desk/tasks/task-specir-da-el-html-de-un-diagrama-como-un-solo-archivo-sin-red-desde-el-modo-lector-de-graph-ui-para.md
 # List of pill-xxx paths
 pills:
 - desk/contexts/pills.md
@@ -59,3 +60,4 @@ _Generated from the task references above._
 - specir install siembra la composición de la pantalla del catálogo como documento del store [draft] - Que la pantalla del catálogo de specIR exista como dato que surface arma, sin interfaz en specIR.
 - se borran la página del catálogo de specIR y CatalogAnnotationsDoc, que reemplaza la composición en surface [draft] - Que el catálogo se vea y se exporte solo desde surface.
 - specIR resuelve sus notaciones por nombre desde specir/data/notations, sin builtin_notations ni DEFAULT_NOTATIONS de sldb [draft] - Que specIR nombre y encuentre sus notaciones (las de src/specir/data/notations/) sin depender de que sldb traiga notaciones propias.
+- specir da el HTML de un diagrama como un solo archivo sin red desde el modo lector de graph_ui, para retirar el visor BPMN [draft] - Que specir render (o el comando que corresponda) dé, a partir de un spec YAML de actividad con particiones, un HTML de un solo archivo que funcione sin red y lo dibuje con el modo lector de graph_ui, sin levantar un servidor.

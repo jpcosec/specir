@@ -2369,6 +2369,7 @@ include:
   - desk/tasks/task-una-entidad-del-dominio-tiene-atributos-y-relaciones-con-otras-entidades-el-extract-las-llena-desde.md
   - desk/tasks/task-specir-install-siembra-la-composicion-de-la-pantalla-del-catalogo-como-documento-del-store.md
   - desk/tasks/task-specir-resuelve-sus-notaciones-por-nombre-desde-specir-data-notations-sin-builtin-notations-ni-defau.md
+  - desk/tasks/task-specir-da-el-html-de-un-diagrama-como-un-solo-archivo-sin-red-desde-el-modo-lector-de-graph-ui-para.md
 - model: CapabilityDoc
   paths:
   - specir/capabilities/capacidad-1-ver-los-8-tipos-de-diagrama.md

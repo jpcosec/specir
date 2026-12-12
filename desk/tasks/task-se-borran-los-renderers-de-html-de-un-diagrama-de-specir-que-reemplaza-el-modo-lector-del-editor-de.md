@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-11-25T22:51:24Z'
+  at: '2026-12-12T15:17:25Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-se-borran-los-renderers-de-html-de-un-diagrama-de-specir-que-reemplaza-el-modo-lector-del-editor-de
 status: draft
 summary: ''
@@ -45,7 +45,7 @@ Dentro: esos cuatro renderers, su registro en renderers/__init__.py, las opcione
 
 _Outline the expected implementation route or affected surface._
 
-Antes de borrar, comprobar con un diagrama de cada tipo que el modo lector de graph_ui lo exporta. Lo que el modo lector no cubra se informa a graph_ui por su inbox y ese renderer no se borra todavía.
+Antes de borrar, comprobar con un diagrama de cada tipo que el modo lector de graph_ui lo exporta. Lo que el modo lector no cubra se informa a graph_ui por su inbox y ese renderer no se borra todavía. Aclaración 2026-12-12 (ftcourier, con OK de JP): ftcourier ya no usa antonia-html (ftcourier#118, 281a2e0), así que antonia-html, graph_html y tree se borran. bpmn_viewer NO se borra en esta tarea: el panel de ftcourier lo publica en producción (rendered/*.bpmn.html autocontenido y sin red); su retiro es otra tarea que primero da un reemplazo de un solo archivo sin red.
 
 ## Validation
 
