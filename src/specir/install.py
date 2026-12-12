@@ -9,7 +9,7 @@
   seeds, written and tracked by `sldb.api.scaffold_store` in `managed` mode, the mechanism
   deskops uses for its lifecycle graph: a store's copy that differs is restored and reported.
 - The notations specIR distributes (`specir/data/notations/*.yml`: its layers notation,
-  one glyph per domain type, and the eight UML notations it owns) are loaded and validated by
+  one glyph per domain type, the eight UML notations it owns and `ifml`) are loaded and validated by
   SLDB's own loader and seeded the same way: one `NotationDoc`, its `GlyphDoc` and `LinkDoc`
   documents and the `RelationTypeDoc` of its relations, with the payloads SLDB's
   `sync_notation` writes (`sldb.api.notations`), in the same single scaffold transaction.
@@ -53,7 +53,7 @@ VIEWS_DIR = "specir/views"
 SLDB_MODELS = {
     "RuleDoc": "sldb.models.rule_doc:RuleDoc",
     "ViewDoc": "sldb.models.notation_models:ViewDoc",
-    # The owned notations (`specir-layers` and the eight UML ones) are seeded as NotationDoc/GlyphDoc/LinkDoc documents.
+    # The owned notations (`specir-layers`, `ifml` and the eight UML ones) are seeded as NotationDoc/GlyphDoc/LinkDoc documents.
     **{name: MODEL_REFS[name] for name in ("NotationDoc", "GlyphDoc", "LinkDoc", "PaletteDoc")},
     # The acceptance test of a capability is one of deskops's materializations (`accepted_by`).
     "MaterializationContractDoc": "deskops.models:MaterializationContractDoc",
@@ -104,7 +104,7 @@ def notations_dir() -> Path:
 
 
 def notation_paths() -> list[Path]:
-    """Every notation specIR owns (the eight UML ones and `specir-layers`), in file order."""
+    """Every notation specIR owns (the eight UML ones, `specir-layers` and `ifml`), in file order."""
     return sorted(notations_dir().glob("*.yml"))
 
 

@@ -102,6 +102,17 @@ class InterfaceControlDoc(SpecIRNodeDoc):
     component: str | None = Field(default=None, description="The interface component that renders it (e.g. a React component name).")
 
 
+class InterfaceScreenDoc(SpecIRNodeDoc):
+    """A screen of a user interface (an IFML view container): what a control belongs to and
+    what an action navigates to. `route` is its path when the source declares one."""
+
+    __semantics__ = {"type": ["specir", "node", "interface_screen"], "layer": ["interface"]}
+    __template__ = _template([("route", "optrev"), ("component", "optrev")])
+
+    route: str | None = Field(default=None, description="The route of the screen, e.g. /posts/{id}.")
+    component: str | None = Field(default=None, description="The interface component that renders the screen.")
+
+
 class InterfaceActionDoc(SpecIRNodeDoc):
     """What the interface does when a control is used: the action, apart from the control that triggers it."""
 
@@ -228,6 +239,7 @@ class PieceDoc(SpecIRNodeDoc):
 
 #: The domain types, registered in a store by `specir.install`. The base is not.
 DOMAIN_MODELS: tuple[type[SpecIRNodeDoc], ...] = (
+    InterfaceScreenDoc,
     InterfaceControlDoc,
     InterfaceActionDoc,
     InterfaceFieldDoc,

@@ -1,0 +1,22 @@
+# Notacion IFML (OMG Interaction Flow Modeling Language) sobre los tipos de interfaz de specIR:
+# la pantalla es el contenedor de vista, el control y el campo son componentes de vista, la
+# accion es el evento y la navegacion es el flujo entre contenedores. Sin codigo por notacion:
+# solo este yml, que `specir install` siembra como hace con el resto de notations propias.
+name: ifml
+title: IFML, flujo de interaccion
+diagram_type: component
+level: instances
+projection: all
+layout: {kind: graph, direction: TB}
+standard: {name: IFML, version: "1.0"}
+
+glyphs:
+  - {id: view-container, title: Contenedor de vista (pantalla), model: InterfaceScreenDoc, shape: boundary-box, keyword: "«view container»", label: "{title}", function: view_container}
+  - {id: view-component, title: Componente de vista (control), model: InterfaceControlDoc, shape: box, keyword: "«view component»", label: "{title}", function: view_component}
+  - {id: view-component-data, title: Componente de vista de datos (campo), model: InterfaceFieldDoc, shape: box, keyword: "«view component»", label: "{title}", function: view_component_data}
+  - {id: event, title: Evento (accion de interfaz), model: InterfaceActionDoc, shape: rounded-box, keyword: "«event»", label: "{title}", function: event}
+
+links:
+  - {id: belongs-to, title: Pertenece a la pantalla, relation: belongs_to, draw: nest, label: "belongs to"}
+  - {id: triggers, title: Dispara el evento, relation: triggers, draw: line, line: solid, target_end: open-arrow, label: "triggers"}
+  - {id: navigates-to, title: Flujo de navegacion, relation: navigates_to, draw: line, line: solid, target_end: filled-arrow, label: "navigates to"}
