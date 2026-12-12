@@ -1,8 +1,8 @@
 """The render, lint and schema commands of the visual layer, migrated from `spec2viz.cli`.
 
 `diagram render|lint|schema` and `catalog schema` keep spec2viz's arguments, options (`--renderer`
-with its alias `--backend` and its six values) and output. HTML of a diagram does not come
-from here: it comes from graph_ui's reader (notation view `specs/notation`). `bpmn` still
+with its alias `--backend` and its seven values) and output. HTML of a diagram comes from graph_ui's reader (notation
+view `specs/notation`); `reader-html` asks that reader for a single offline file. `bpmn` still
 writes its offline `.bpmn.html` viewer alongside the XML. Validating a spec is
 `sldb notations validate` (SV-K16), which the provenance header of a projection names.
 The `specir` command is `specir.cli` (IR13d): it mounts these two groups, adds `catalog build`, the
@@ -25,7 +25,7 @@ from specir.visual.renderers import RENDERER_MAP
 from specir.visual.schema import json_schema, write_json_schema
 
 #: The values of `--renderer`, in spec2viz's order (the keys of the render dispatch).
-DIAGRAM_RENDERERS = ["plantuml", "mermaid", "vega", "d2", "bpmn", "json"]
+DIAGRAM_RENDERERS = ["plantuml", "mermaid", "vega", "d2", "bpmn", "reader-html", "json"]
 assert set(DIAGRAM_RENDERERS) == set(RENDERER_MAP)
 
 #: What a spec, a render or a lint can fail with: specIR's visual errors and sldb's notation errors.

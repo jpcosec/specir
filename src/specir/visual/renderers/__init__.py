@@ -1,6 +1,6 @@
-"""Render dispatch: the six text renderers, by name, with their extensions and the default
-renderer per intermediate representation. HTML of a diagram comes only from graph_ui's reader
-(notation view `specs/notation`), never from specIR."""
+"""Render dispatch: the six text renderers plus `reader-html` (the self-contained reader-mode
+HTML of graph_ui, drawn from the resolved view, not an IR), by name, with their extensions and the
+default renderer per intermediate representation. HTML of a diagram comes only from graph_ui's reader."""
 from __future__ import annotations
 import json
 from specir.visual.ir import SequenceIR, StateIR, ComponentIR, ActivityIR, DeploymentIR, MatrixIR
@@ -11,6 +11,7 @@ from specir.visual.renderers.mermaid  import MermaidRenderer
 from specir.visual.renderers.d2       import D2Renderer
 from specir.visual.renderers.bpmn import BpmnRenderer
 from specir.visual.renderers.json_out import JsonRenderer
+from specir.visual.renderers.reader_html import ReaderHtmlRenderer
 from specir.visual.exceptions import RenderError
 from specir.visual.ir import ClassIR
 
@@ -21,6 +22,7 @@ RENDERER_MAP = {
     "mermaid":  MermaidRenderer,
     "d2":       D2Renderer,
     "bpmn":     BpmnRenderer,
+    "reader-html": ReaderHtmlRenderer,
     "json":     JsonRenderer,
 }
 
@@ -30,6 +32,7 @@ EXT_MAP = {
     "mermaid":  ".mmd",
     "d2":       ".d2",
     "bpmn":     ".bpmn",
+    "reader-html": ".reader.html",
     "json":     ".artifact.json",
 }
 

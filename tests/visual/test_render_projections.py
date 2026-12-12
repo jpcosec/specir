@@ -2,7 +2,7 @@
 and a transition whose source state is not named (`ANY_STATE`, the state projection of IR11).
 
 - `vega` lists the kinds in order of first appearance.
-- The selector has six renderers (HTML comes from graph_ui's reader, not specIR).
+- The selector has seven renderers (HTML comes from graph_ui's reader: `reader-html`).
 - A transition whose source state is not named leaves one dashed pseudostate labelled `*` in mermaid,
   plantuml and d2; it is never the initial state, and a state IR without an initial state draws no
   initial arrow."""
@@ -33,13 +33,13 @@ def test_vega_lists_the_kinds_in_order_of_first_appearance():
     assert scale["domain"] == list(dict.fromkeys(span.kind for span in ir.spans))
 
 
-def test_the_selector_has_the_six_renderers():
+def test_the_selector_has_the_seven_renderers():
     from specir.visual.commands import DIAGRAM_RENDERERS
     from specir.visual.exceptions import RenderError
 
-    six = ("plantuml", "mermaid", "vega", "d2", "bpmn", "json")
-    assert tuple(DIAGRAM_RENDERERS) == six
-    assert set(RENDERER_MAP) == set(EXT_MAP) == set(six)
+    seven = ("plantuml", "mermaid", "vega", "d2", "bpmn", "reader-html", "json")
+    assert tuple(DIAGRAM_RENDERERS) == seven
+    assert set(RENDERER_MAP) == set(EXT_MAP) == set(seven)
     for removed in ("antonia-html", "tree", "graph"):
         with pytest.raises(RenderError):
             render(_any_state_ir(), removed)

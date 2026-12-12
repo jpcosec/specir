@@ -37,6 +37,14 @@ def render_to_file(
     ext = EXT_MAP[renderer_name]
     output_path = out_dir / (path.stem + ext)
 
+    if renderer_name == "reader-html":
+        # El modo lector de graph_ui se dibuja desde la vista resuelta del spec en un store
+        # temporal (resolve_view + notation-export.mjs vía node, sin servidor), no desde la IR.
+        from specir.visual.renderers.reader_html import render_reader_html
+
+        output_path.write_text(render_reader_html(path), encoding="utf-8")
+        return output_path
+
     result = render(ir, renderer_name)
     if renderer_name == "bpmn":
         return _write_bpmn(path, output_path, result, diagram)

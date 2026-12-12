@@ -1,0 +1,35 @@
+# Spec sintético de actividad con carriles para la prueba del HTML de un solo
+# archivo del modo lector de graph_ui: dos particiones, un paso con nota, una
+# decisión con dos ramas que se juntan en un merge y eventos de inicio/fin.
+id: activity.reader-carriles
+title: "Actividad: carriles y notas (lector)"
+type: activity
+version: "0.1"
+data:
+  start: redactar
+  steps:
+    redactar:
+      label: redactar el informe
+      next: revisar
+      partition: Autora
+      notes: "La nota va junto al paso que redacta."
+    revisar:
+      label: ¿pasa la revisión?
+      kind: decision
+      branches:
+        "sí": publicar
+        "no": corregir
+      partition: Revisor
+    corregir:
+      label: corregir el informe
+      next: revisar
+      partition: Autora
+    publicar:
+      label: publicar el informe
+      next: unir
+      partition: Revisor
+    unir:
+      label: ""
+      kind: merge
+      next: cerrar
+  end: cerrar
