@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T18:24:28Z'
+  at: '2026-12-12T18:31:00Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -15,6 +15,7 @@ tasks:
 - desk/tasks/task-specir-install-siembra-la-composicion-de-la-pantalla-del-catalogo-como-documento-del-store.md
 - desk/tasks/task-se-borran-la-pagina-del-catalogo-de-specir-y-catalogannotationsdoc-que-reemplaza-la-composicion-en-s.md
 - desk/tasks/task-el-extract-de-pantallas-usa-los-facts-de-rutas-y-enlaces-de-sldb-cada-pantalla-trae-su-ruta-y-link-n.md
+- desk/tasks/task-se-retira-bpmn-viewer-el-renderer-bpmn-escribe-solo-el-bpmn-el-html-de-un-diagrama-es-reader-html.md
 # List of pill-xxx paths
 pills:
 - desk/contexts/pills.md
@@ -53,3 +54,4 @@ _Generated from the task references above._
 - specir install siembra la composición de la pantalla del catálogo como documento del store [draft] - Que la pantalla del catálogo de specIR exista como dato que surface arma, sin interfaz en specIR.
 - se borran la página del catálogo de specIR y CatalogAnnotationsDoc, que reemplaza la composición en surface [draft] - Que el catálogo se vea y se exporte solo desde surface.
 - el extract de pantallas usa los facts de rutas y enlaces de sldb: cada pantalla trae su ruta y Link/NavLink navegan [draft] - Que la pantalla de un componente lleve la ruta que la sirve y que un Link/NavLink con to literal dé navigates_to hacia la pantalla de esa ruta, sin pantallas duplicadas por ruta.
+- se retira bpmn_viewer: el renderer bpmn escribe solo el .bpmn, el HTML de un diagrama es reader-html [draft] - Que specIR no tenga visor BPMN propio: --renderer bpmn escribe el .bpmn y nada más.
