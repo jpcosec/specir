@@ -48,8 +48,13 @@ def test_bpmn_notation_declares_standard_and_partition_lanes() -> None:
     assert notation.standard.name == "BPMN"
     assert notation.standard.version == "2.0"
     assert notation.layout == {"kind": "partition-lanes", "by": "partition", "direction": "LR"}
-    assert [glyph.id for glyph in notation.glyphs] == ["start-event", "end-event", "decision-gateway", "merge-gateway", "task"]
+    assert [glyph.id for glyph in notation.glyphs] == [
+        "start-event", "end-event", "timer-event", "message-event", "decision-gateway", "merge-gateway",
+        "user-task", "service-task", "manual-task", "send-task", "receive-task", "script-task", "task",
+    ]
     assert notation.relations == ["next", "branch"]
+    # BPMN 2.0: el evento de inicio es un circulo hueco (shape `circle`), no relleno
+    assert notation.glyphs[0].shape == "circle"
 
 
 def test_activity_with_partitions_resolves_with_bpmn_and_no_gaps(tmp_path: Path) -> None:
@@ -61,7 +66,7 @@ def test_activity_with_partitions_resolves_with_bpmn_and_no_gaps(tmp_path: Path)
     assert "bpmn" in report.notations
     seeded = root / "sldb" / "notations" / "bpmn"
     assert (seeded / "notation.md").is_file()
-    assert len(list((seeded / "glyphs").glob("*.md"))) == 5
+    assert len(list((seeded / "glyphs").glob("*.md"))) == 13
     assert len(list((seeded / "links").glob("*.md"))) == 2
     assert "standard:" in (seeded / "notation.md").read_text(encoding="utf-8")
 
@@ -84,6 +89,73 @@ def test_activity_with_partitions_resolves_with_bpmn_and_no_gaps(tmp_path: Path)
 
     partitions = {node["data"]["partition"] for node in view["nodes"] if node["data"].get("partition")}
     assert {"Dev", "Approver"} <= partitions
+
+
+#: step `kind` (el campo que distingue tipos el exporte BPMN, `renderers/bpmn.py`)
+#: -> (glifo BPMN, forma, icono) para eventos intermedios y tareas tipadas
+TYPED_STEPS = {
+    "wait": ("timer", "timer-event", "circle", "inbox"),
+    "notify": ("message", "message-event", "circle", "mail"),
+    "review": ("user", "user-task", "rounded-box", "user"),
+    "deploy": ("service", "service-task", "rounded-box", "server"),
+    "handle": ("manual", "manual-task", "rounded-box", "laptop"),
+    "send_out": ("send", "send-task", "rounded-box", "message-square"),
+    "receive_in": ("receive", "receive-task", "rounded-box", "inbox"),
+    "run_script": ("script", "script-task", "rounded-box", "file-text"),
+}
+
+
+def _typed_activity_spec() -> str:
+    steps = list(TYPED_STEPS)
+    lines = [
+        "id: typed.flow",
+        "title: Typed flow",
+        "type: activity",
+        'version: "0.1"',
+        "data:",
+        f"  start: {steps[0]}",
+        "  steps:",
+    ]
+    for index, element in enumerate(steps):
+        kind = TYPED_STEPS[element][0]
+        lines.append(f"    {element}:")
+        lines.append(f"      label: {element.replace('_', ' ').title()}")
+        lines.append(f"      kind: {kind}")
+        if index + 1 < len(steps):
+            lines.append(f"      next: {steps[index + 1]}")
+    lines.append("  end: done")
+    return "\n".join(lines) + "\n"
+
+
+def test_typed_events_and_tasks_each_get_their_glyph_by_kind(tmp_path: Path) -> None:
+    """Una actividad con un evento timer, uno message y tareas tipadas (user, service,
+    manual, send, receive, script) se resuelve strict y sin huecos con la notacion bpmn,
+    y cada paso cae en su glifo por su `kind`; el inicio usa el circulo hueco."""
+    root = tmp_path / "scratch"
+    import sldb.api as api
+    from sldb.api.notations import SpecSync, resolve_view
+
+    api.init_store(root)
+    report = install(root / ".sldb")
+    assert "bpmn" in report.notations
+    (root / "docs").mkdir()
+    spec = root / "docs" / "typed.flow.yml"
+    spec.write_text(_typed_activity_spec(), encoding="utf-8")
+    synced = SpecSync(root / ".sldb").sync(spec, notation="bpmn")
+    view = resolve_view(root / ".sldb", synced.spec_id, strict=True)
+
+    assert view["gaps"] == []
+    nodes = {node["element"]: node for node in view["nodes"]}
+    assert nodes["__initial"]["glyph"] == "GlyphDoc:bpmn.start-event"
+    assert nodes["__initial"]["shape"] == "circle"
+    assert nodes["done"]["glyph"] == "GlyphDoc:bpmn.end-event"
+    for element, (_kind, glyph_id, shape, icon) in TYPED_STEPS.items():
+        node = nodes[element]
+        assert node["glyph"] == f"GlyphDoc:bpmn.{glyph_id}", element
+        assert node["shape"] == shape, element
+        assert node["style"]["icon"] == icon, element
+    expected_glyphs = {glyph_id for _kind, glyph_id, _shape, _icon in TYPED_STEPS.values()}
+    assert len(expected_glyphs) == len(TYPED_STEPS)
 
 
 def test_same_activity_still_resolves_with_the_uml_activity_notation(tmp_path: Path) -> None:

@@ -2,9 +2,14 @@
 # un proceso guardado como actividad se dibuja con eventos, tareas y compuertas BPMN.
 # `diagram sync` marca el paso inicial con `data.initial` y el final con `data.final`;
 # `kind: decision` es una compuerta exclusiva y `kind: merge` su compuerta de unión;
-# todo lo demás es una tarea. La partición (`data.partition`) de cada paso sale como
-# carril por el layout `partition-lanes`. Los tonos salen de la paleta del renderer
-# BPMN (`renderers/bpmn_palette.py`): inicio, fin, compuerta y tarea neutra.
+# los eventos intermedios y las tareas tipadas se distinguen por el `kind` del paso, el
+# mismo campo que usa el exporte BPMN XML (`renderers/bpmn.py`: timer/message son eventos
+# intermedios y user/service/manual/send/receive/script son tipos de tarea), y cada uno
+# tiene su glifo, declarado antes del genérico. Todo lo demás es una tarea. La partición
+# (`data.partition`) de cada paso sale como carril por el layout `partition-lanes`. Los
+# tonos salen de la paleta del renderer BPMN (`renderers/bpmn_palette.py`): inicio, fin,
+# compuerta y tarea neutra. El evento de inicio es un círculo hueco (`circle`, solo el
+# trazo), como en BPMN 2.0, y los eventos intermedios comparten forma e icono por tipo.
 name: bpmn
 title: BPMN process
 diagram_type: activity
@@ -18,9 +23,8 @@ glyphs:
     title: Start event
     model: SpecNodeDoc
     where: has(initial)
-    shape: filled-circle
+    shape: circle
     label: ""
-    fill: "#E3F4E6"
     stroke: "#2E7D32"
     function: start_event
   - id: end-event
@@ -32,6 +36,24 @@ glyphs:
     fill: "#FBE3E3"
     stroke: "#8B1A1A"
     function: end_event
+  - id: timer-event
+    title: Timer intermediate event
+    model: SpecNodeDoc
+    where: kind = "timer"
+    shape: circle
+    label: "{title}"
+    stroke: "#2E7D32"
+    icon: inbox
+    function: timer_event
+  - id: message-event
+    title: Message intermediate event
+    model: SpecNodeDoc
+    where: kind = "message"
+    shape: circle
+    label: "{title}"
+    stroke: "#2E7D32"
+    icon: mail
+    function: message_event
   - id: decision-gateway
     title: Decision gateway
     model: SpecNodeDoc
@@ -50,6 +72,66 @@ glyphs:
     fill: "#F4F0FB"
     stroke: "#7E57C2"
     function: merge_gateway
+  - id: user-task
+    title: User task
+    model: SpecNodeDoc
+    where: kind = "user"
+    shape: rounded-box
+    label: "{title}"
+    fill: "#EEF0F3"
+    stroke: "#6B7280"
+    icon: user
+    function: user_task
+  - id: service-task
+    title: Service task
+    model: SpecNodeDoc
+    where: kind = "service"
+    shape: rounded-box
+    label: "{title}"
+    fill: "#EEF0F3"
+    stroke: "#6B7280"
+    icon: server
+    function: service_task
+  - id: manual-task
+    title: Manual task
+    model: SpecNodeDoc
+    where: kind = "manual"
+    shape: rounded-box
+    label: "{title}"
+    fill: "#EEF0F3"
+    stroke: "#6B7280"
+    icon: laptop
+    function: manual_task
+  - id: send-task
+    title: Send task
+    model: SpecNodeDoc
+    where: kind = "send"
+    shape: rounded-box
+    label: "{title}"
+    fill: "#EEF0F3"
+    stroke: "#6B7280"
+    icon: message-square
+    function: send_task
+  - id: receive-task
+    title: Receive task
+    model: SpecNodeDoc
+    where: kind = "receive"
+    shape: rounded-box
+    label: "{title}"
+    fill: "#EEF0F3"
+    stroke: "#6B7280"
+    icon: inbox
+    function: receive_task
+  - id: script-task
+    title: Script task
+    model: SpecNodeDoc
+    where: kind = "script"
+    shape: rounded-box
+    label: "{title}"
+    fill: "#EEF0F3"
+    stroke: "#6B7280"
+    icon: file-text
+    function: script_task
   - id: task
     title: Task
     model: SpecNodeDoc
