@@ -30,6 +30,16 @@ class Post(models.Model):
         self.save(update_fields=["status", "published_at"])
 
 
+class Comment(models.Model):
+    """A comment on a post."""
+
+    post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="comments")
+    body = models.TextField()
+
+    class Meta:
+        db_table = "comments"
+
+
 def can_publish(user, post: Post) -> bool:
     """Who may publish a post: its author, or an editor."""
     return user == post.author or user.has_perm("blog.change_post")

@@ -52,6 +52,13 @@
   severity: alert
   moment: on_check
   message: The domain entity is persisted in no table.
+- name: rule-specir-entity-has-attributes
+  title: A domain entity has attributes
+  subject: model <= DomainEntityDoc
+  condition: 'any(rel:has_attribute: model <= EntityAttributeDoc)'
+  severity: alert
+  moment: on_check
+  message: The domain entity has no attribute; nothing says what it carries.
 - name: rule-specir-policy-reaches-the-interface
   title: A policy is represented in the interface
   subject: model <= PolicyDoc
@@ -69,7 +76,7 @@
 - name: rule-specir-edges-carry-their-provenance
   title: A specIR edge carries its provenance
   subject: model <= RelationDoc
-  where: relation_type in ["triggers", "invokes", "handled_by", "executes", "governed_by", "transitions", "writes", "persisted_in", "bound_to", "field_of", "depends_on", "belongs_to", "navigates_to"]
+  where: relation_type in ["triggers", "invokes", "handled_by", "executes", "governed_by", "transitions", "writes", "persisted_in", "bound_to", "field_of", "depends_on", "belongs_to", "navigates_to", "has_attribute", "relates_to"]
   condition: attributes.origen in ["observado", "derivado", "inferido", "declarado"] and attributes.verificacion in ["sin_verificar", "verificado", "refutado"]
   severity: error
   moment: on_write

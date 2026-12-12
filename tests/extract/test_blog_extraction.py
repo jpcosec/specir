@@ -24,7 +24,7 @@ from specir.extract.facts import Facts
 from specir.install import package_pythonpath
 
 GOLDEN = yaml.safe_load((REPO / "tests" / "fixtures" / "blog_chain.yaml").read_text(encoding="utf-8"))
-GOLDEN_RELATIONS = {"handled_by", "executes", "governed_by", "writes", "persisted_in"}
+GOLDEN_RELATIONS = {"handled_by", "executes", "governed_by", "writes", "persisted_in", "has_attribute", "relates_to"}
 
 
 @pytest.fixture(scope="module")
