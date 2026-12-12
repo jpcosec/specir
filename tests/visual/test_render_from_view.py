@@ -1,0 +1,90 @@
+"""`render_to_file` (y por el CLI, que pasa por el) lee la vista resuelta de sldb para
+`component`, `state`, `deployment` y `sequence` con `plantuml`/`mermaid`/`d2`, y la IR solo
+para los tipos no cubiertos (`class`, `activity`, matriz, bpmn).
+
+La aceptacion: el archivo escrito es el texto del renderer-de-vista sobre la vista que
+`SpecSync`+`resolve_view` resuelven del mismo spec (con su cabecera de procedencia), nombra
+nodos y relaciones, y los tipos no cubiertos siguen saliendo de la IR.
+"""
+
+from __future__ import annotations
+
+import shutil
+from pathlib import Path
+
+import sldb.api as sldb_api
+from sldb.api.notations import SpecSync, resolve_view
+
+from specir.visual.render_file import render_to_file, with_provenance
+from specir.visual.renderers.view_d2 import view_to_d2
+from specir.visual.renderers.view_mermaid import view_to_mermaid
+from specir.visual.renderers.view_plantuml import view_to_plantuml
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures" / "spec2viz" / "tests" / "fixtures"
+_VIEW = {"plantuml": view_to_plantuml, "mermaid": view_to_mermaid, "d2": view_to_d2}
+
+
+def resolved_view(tmp_path: Path, spec: Path) -> dict:
+    root = tmp_path / "scratch"
+    sldb_api.init_store(root)
+    (root / "docs").mkdir()
+    copy = Path(shutil.copy(spec, root / "docs" / spec.name))
+    report = SpecSync(root / ".sldb").sync(copy)
+    return resolve_view(root / ".sldb", report.spec_id)
+
+
+def _rendered(tmp_path: Path, fixture: str, renderer: str) -> str:
+    spec = FIXTURES / fixture
+    return render_to_file(spec, out=tmp_path, renderer=renderer).read_text(encoding="utf-8")
+
+
+def test_render_to_file_component_mermaid_comes_from_the_view(tmp_path):
+    spec = FIXTURES / "component.kinds.yml"
+    text = _rendered(tmp_path, spec.name, "mermaid")
+    expected = with_provenance("mermaid", spec, view_to_mermaid(resolved_view(tmp_path, spec)))
+    assert text == expected
+    assert '["API"]' in text and '-->|"calls"|' in text
+
+
+def test_render_to_file_state_plantuml_comes_from_the_view(tmp_path):
+    spec = FIXTURES / "state.quotation.yml"
+    text = _rendered(tmp_path, spec.name, "plantuml")
+    expected = with_provenance("plantuml", spec, view_to_plantuml(resolved_view(tmp_path, spec)))
+    assert text == expected
+    assert "[*] --> browsing" in text
+
+
+def test_render_to_file_deployment_d2_comes_from_the_view(tmp_path):
+    spec = FIXTURES / "deployment.nested.yml"
+    text = _rendered(tmp_path, spec.name, "d2")
+    expected = with_provenance("d2", spec, view_to_d2(resolved_view(tmp_path, spec)))
+    assert text == expected
+    assert 'vpc.subnet.cluster.api_service: "«container» api service"' in text
+
+
+def test_render_to_file_sequence_mermaid_comes_from_the_view(tmp_path):
+    spec = FIXTURES / "sequence.create-quotation.yml"
+    text = _rendered(tmp_path, spec.name, "mermaid")
+    expected = with_provenance("mermaid", spec, view_to_mermaid(resolved_view(tmp_path, spec)))
+    assert text == expected
+    assert "sequenceDiagram" in text and "User->>QuotationFlow: open quotation flow" in text
+
+
+def test_render_to_file_default_renderer_also_uses_the_view(tmp_path):
+    # sin renderer explicito: el default de component es mermaid y debe salir de la vista
+    text = _rendered(tmp_path, "component.kinds.yml", "mermaid")
+    default = render_to_file(FIXTURES / "component.kinds.yml", out=tmp_path / "o").read_text(encoding="utf-8")
+    assert default == text
+
+
+def test_render_to_file_class_stays_on_the_ir(tmp_path):
+    # `class` no esta cubierto por la vista: el mermaid es el de la IR (classDiagram),
+    # no el flowchart-de-vista.
+    text = _rendered(tmp_path, "class.packages.yml", "mermaid")
+    assert "classDiagram" in text
+    assert "flowchart" not in text
+
+
+def test_render_to_file_activity_stays_on_the_ir(tmp_path):
+    text = _rendered(tmp_path, "activity.validation.yml", "plantuml")
+    assert "@startuml" in text and "start" in text  # recorrido propio de la IR, no de la vista

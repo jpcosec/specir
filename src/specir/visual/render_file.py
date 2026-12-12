@@ -4,21 +4,64 @@
 The spec is loaded and validated by sldb (`sldb.api.notations.load_spec`/`validate_spec`, D3),
 compiled by specIR's compilers (IR11) and drawn by specIR's renderers. A text output carries a header
 that names its spec and the specIR command that validates it; a BPMN output is written twice, as
-`<stem>.bpmn` (the XML) and `<stem>.bpmn.html` (the offline bpmn-js viewer)."""
+`<stem>.bpmn` (the XML) and `<stem>.bpmn.html` (the offline bpmn-js viewer).
+
+For `component`, `state`, `deployment` and `sequence` with a text renderer (`plantuml`, `mermaid`,
+`d2`) the renderer reads sldb's resolved view instead of the IR: the view is resolved in a scratch
+store (`SpecSync` + `resolve_view`, as in `catalog.views._scratch_view`, the repository is not
+touched) and handed to the renderer as a dict. `class`, `activity`, `component_view_matrix` and
+`bpmn` stay on the IR (the view does not carry what they need yet, declared in
+`renderers/view_plantuml.py` / `view_d2.py`). If the scratch view cannot be resolved for a covered
+type, the IR renderer is used as a fallback so a renderable spec never stops rendering."""
 
 from __future__ import annotations
 
 import json
+import shutil
+import tempfile
 from pathlib import Path
 
-from sldb.api.notations import load_spec, validate_spec
+import sldb.api as sldb_api
+from sldb.api.notations import SpecSync, load_spec, resolve_view, validate_spec
 
 from specir.visual.compilers import compile_ir
+from specir.visual.ir import ComponentIR, DeploymentIR, SequenceIR, StateIR
 from specir.visual.renderers import DEFAULT_RENDERER, EXT_MAP, render
 from specir.visual.spec_models import BaseDiagram
 
+#: Diagram types whose resolved view the text renderers read (see the module docstring).
+_VIEW_DIAGRAM_TYPES = {ComponentIR: "component", StateIR: "state", DeploymentIR: "deployment", SequenceIR: "sequence"}
+_VIEW_RENDERERS = frozenset(("plantuml", "mermaid", "d2"))
+
 #: The command that names the projections it writes (spec2viz wrote `spec2viz`).
 COMMAND = "specir"
+
+
+def _resolved_view(spec_path: Path) -> dict:
+    """La vista resuelta de sldb para `spec_path`, sincronizado en un store temporal (el del
+    proyecto no se toca); mismo camino que `catalog.views._scratch_view` sin notacion elegida
+    (la builtin del tipo)."""
+    root = Path(tempfile.mkdtemp(prefix="specir-render-"))
+    try:
+        sldb_api.init_store(root)
+        report = SpecSync(root / ".sldb", out_dir=root / "sldb" / "specs").sync(spec_path)
+        return resolve_view(root / ".sldb", report.spec_id)
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def _render_text(path: Path, ir, renderer_name: str):
+    """El texto del renderer para `ir`: desde la vista resuelta si el tipo y el renderer estan
+    cubiertos (ver el docstring del modulo), con fallback a la IR si la vista no se resuelve.
+    Devuelve `(texto, from_view)`."""
+    if renderer_name in _VIEW_RENDERERS and type(ir) in _VIEW_DIAGRAM_TYPES:
+        try:
+            view = _resolved_view(path)
+            if (view.get("diagram_type") or "") == _VIEW_DIAGRAM_TYPES[type(ir)]:
+                return render(view, renderer_name), True
+        except Exception:
+            pass  # declarado: sin vista resoluble se dibuja desde la IR, como hasta ahora
+    return render(ir, renderer_name), False
 
 
 def render_to_file(
@@ -37,7 +80,7 @@ def render_to_file(
     ext = EXT_MAP[renderer_name]
     output_path = out_dir / (path.stem + ext)
 
-    result = render(ir, renderer_name)
+    result, from_view = _render_text(path, ir, renderer_name)
     if renderer_name == "bpmn":
         return _write_bpmn(path, output_path, result, diagram)
     if isinstance(result, dict):
@@ -47,7 +90,9 @@ def render_to_file(
         if renderer_name == "mermaid":
             from specir.visual.lint_mermaid import assert_mermaid_ok
 
-            assert_mermaid_ok(result, source=path.name)
+            # la vista emite `<br/>` a proposito como separador de rotulos del flowchart
+            # (con htmlLabels se dibuja); el catalogo ya la linta con check_html=False.
+            assert_mermaid_ok(result, source=path.name, check_html=not from_view)
         output_path.write_text(result)
 
     return output_path
