@@ -83,4 +83,5 @@ def test_extract_writes_the_locator_of_each_control(project: Path) -> None:
 
 
 def test_extract_counts_the_controls_with_and_without_a_locator(project: Path) -> None:
-    assert locator_counts(list(_controls(project).values())) == (1, 1)
+    # the Link control of PublishButton carries no static locator attribute in the facts either
+    assert locator_counts(list(_controls(project).values())) == (1, 2)

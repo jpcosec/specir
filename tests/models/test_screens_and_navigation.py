@@ -39,6 +39,9 @@ def test_a_control_without_a_screen_is_reported_by_the_rule() -> None:
     assert "rel:belongs_to" in rule["condition"] and "InterfaceScreenDoc" in rule["condition"]
     provenance = rules["rule-specir-edges-carry-their-provenance"]["where"]
     assert "belongs_to" in provenance and "navigates_to" in provenance
+    # an action that only navigates (a Link) does not invoke an API operation and is not a breach
+    invokes = rules["rule-specir-action-invokes-an-api-operation"]
+    assert "rel:invokes" in invokes["condition"] and "rel:navigates_to" in invokes["condition"]
 
 
 def test_navigation_route_reads_only_literal_routing_calls() -> None:

@@ -13,10 +13,10 @@
 - name: rule-specir-action-invokes-an-api-operation
   title: An interface action invokes an operation of the API
   subject: model <= InterfaceActionDoc
-  condition: 'any(rel:invokes: model <= ApiOperationDoc)'
+  condition: 'any(rel:invokes: model <= ApiOperationDoc) or any(rel:navigates_to: model <= InterfaceScreenDoc)'
   severity: error
   moment: on_check
-  message: An interface action invokes no existing API operation.
+  message: An interface action invokes no existing API operation and navigates to no screen.
 - name: rule-specir-api-operation-is-handled
   title: An API operation has a handler
   subject: model <= ApiOperationDoc
