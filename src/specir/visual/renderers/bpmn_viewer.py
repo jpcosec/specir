@@ -47,16 +47,29 @@ def _local(tag: str) -> str:
 
 
 def element_info(xml: str) -> dict[str, dict]:
-    """label/detail/branches indexed by BPMN element id, read from the generated XML."""
+    """label/detail/notes/branches indexed by BPMN element id, read from the generated XML."""
     try:
         root = ET.fromstring(xml.encode("utf-8"))
     except ET.ParseError:
         return {}
     elements: dict[str, ET.Element] = {}
+    annotations: dict[str, str] = {}
+    associations: list[ET.Element] = []
     for el in root.iter():
         tag = _local(el.tag)
         if tag in NODE_TAGS and el.get("id"):
             elements[el.get("id")] = el
+        elif tag == "textAnnotation" and el.get("id"):
+            annotations[el.get("id")] = "".join(t.text or "" for t in el if _local(t.tag) == "text")
+        elif tag == "association":
+            associations.append(el)
+    notes: dict[str, list[str]] = {}
+    for assoc in associations:
+        src, tgt = assoc.get("sourceRef"), assoc.get("targetRef")
+        if annotations.get(tgt):
+            notes.setdefault(src, []).append(annotations[tgt])
+        elif annotations.get(src):
+            notes.setdefault(tgt, []).append(annotations[src])
     name = {eid: (el.get("name") or eid) for eid, el in elements.items()}
     lane_of: dict[str, str] = {}
     for el in root.iter():
@@ -79,6 +92,7 @@ def element_info(xml: str) -> dict[str, dict]:
         info[eid] = {
             "label": el.get("name") or eid,
             "detail": docs[-1] if docs else None,
+            "notes": notes.get(eid, []),
             "branches": branches,
             "subprocess": _local(el.tag) == "subProcess",
             "lane": lane_of.get(eid),
@@ -295,6 +309,10 @@ HTML_TEMPLATE = """<!DOCTYPE html>
       body.appendChild(el('h3', data.subprocess ? 'Detalle del grupo' : 'Detalle'));
       body.appendChild(el('p', data.detail));
     }
+    (data.notes || []).forEach(function (note) {
+      body.appendChild(el('h3', 'Nota'));
+      body.appendChild(el('p', note));
+    });
     body.appendChild(el('h3', 'Ramas salientes'));
     if (!data.branches.length) {
       body.appendChild(el('p', 'Sin ramas.', 'muted'));

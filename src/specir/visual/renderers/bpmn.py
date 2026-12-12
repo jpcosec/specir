@@ -58,6 +58,8 @@ LANE_HEADER = 30     # vertical lane-name band on the left of each lane
 LANE_INNER = 24      # between the lane name band and the first column
 LANE_PAD = 24        # free space above and below the content of a lane
 LANE_RIGHT = 40      # free space right of the last column, inside the pool/lanes
+NOTE_MAX_W = 190     # widest a step's notes annotation grows; longer notes wrap
+NOTE_GAP = 16        # between a text annotation and the step (or its label) it annotates
 SUB_MIN_W = 150
 SUB_MIN_H = 80
 SHORT_LABEL = 42
@@ -103,6 +105,14 @@ def _task_box(label: str) -> tuple[int, int]:
     return w, max(TASK_MIN_H, lines * LINE_H + 24)
 
 
+def _note_box(text: str) -> tuple[int, int]:
+    """(width, height) of a text annotation: wrapped at NOTE_MAX_W, never narrower than its
+    longest word, plus room for the annotation bracket and its padding on each side."""
+    w = int(min(NOTE_MAX_W, _text_w(text) + 8))
+    w = max(w, int(min(NOTE_MAX_W, max((_text_w(word) for word in text.split()), default=0) + 8)))
+    return w + 14, _wrap(text, w - 4) * LINE_H + 14
+
+
 def _sub_box(label: str) -> tuple[int, int]:
     """A collapsed subprocess: compact by default, growing with its label."""
     natural = _text_w(label) + TASK_PAD
@@ -145,17 +155,40 @@ class _Node:
     event_def: str | None = None  # timerEventDefinition / messageEventDefinition for kind "event"
     lane: int = 0      # lane index inside its plane (0 when the plane has no lanes)
     label_h: int = 0   # external label above (gateways)
+    note: str | None = None  # step notes, drawn as a textAnnotation above the shape
+    note_w: int = 0
+    note_h: int = 0
     rank: int = 0
     x: int = 0
     y: int = 0
 
     @property
+    def top_h(self) -> int:
+        """Space taken above the shape: a gateway's label and the note's text annotation."""
+        h = self.label_h + 6 if self.label_h else 0
+        if self.note:
+            h += self.note_h + NOTE_GAP
+        return h
+
+    @property
     def slot_h(self) -> int:
-        return self.h + (self.label_h + 6 if self.label_h else 0)
+        return self.h + self.top_h
+
+    @property
+    def cx(self) -> int:
+        return self.x + self.w // 2
 
     @property
     def cy(self) -> int:
         return self.y + self.h // 2
+
+    def note_box(self) -> tuple[int, int, int, int] | None:
+        """The annotation's box: centered on the shape, above its label when it has one."""
+        if not self.note:
+            return None
+        above = self.label_h + 6 if self.label_h else 0
+        return (self.cx - self.note_w // 2, self.y - above - NOTE_GAP - self.note_h,
+                self.note_w, self.note_h)
 
 
 @dataclass
@@ -255,20 +288,25 @@ class BpmnRenderer:
     def _step_node(uid, step, events: bool = True) -> _Node:
         label = step.label or step.id
         if step.kind in GATEWAY_KINDS:
-            return _Node(uid(f"Gateway_{_ncname(step.id)}"), "gateway", label, step.id, step.notes,
+            node = _Node(uid(f"Gateway_{_ncname(step.id)}"), "gateway", label, step.id,
                          detail=step.detail, tone=step.tone, w=GATEWAY, h=GATEWAY,
                          label_h=_wrap(label, GATEWAY_LABEL_W) * LINE_H)
-        if events and step.kind in ("start", "end"):
+        elif events and step.kind in ("start", "end"):
             prefix = "StartEvent" if step.kind == "start" else "EndEvent"
-            return _Node(uid(f"{prefix}_{_ncname(step.id)}"), step.kind, label, step.id, step.notes,
+            node = _Node(uid(f"{prefix}_{_ncname(step.id)}"), step.kind, label, step.id,
                          detail=step.detail, tone=step.tone, w=EVENT, h=EVENT)
-        if events and step.kind in EVENT_DEFINITIONS:
-            return _Node(uid(f"Event_{_ncname(step.id)}"), "event", label, step.id, step.notes,
+        elif events and step.kind in EVENT_DEFINITIONS:
+            node = _Node(uid(f"Event_{_ncname(step.id)}"), "event", label, step.id,
                          detail=step.detail, tone=step.tone, w=EVENT, h=EVENT,
                          tag="intermediateCatchEvent", event_def=EVENT_DEFINITIONS[step.kind])
-        w, h = _task_box(label)
-        return _Node(uid(f"Task_{_ncname(step.id)}"), "task", label, step.id, step.notes,
-                     detail=step.detail, tone=step.tone, w=w, h=h, tag=TASK_TAGS.get(step.kind, "task"))
+        else:
+            w, h = _task_box(label)
+            node = _Node(uid(f"Task_{_ncname(step.id)}"), "task", label, step.id,
+                         detail=step.detail, tone=step.tone, w=w, h=h, tag=TASK_TAGS.get(step.kind, "task"))
+        if step.notes:
+            node.note = step.notes
+            node.note_w, node.note_h = _note_box(step.notes)
+        return node
 
     @staticmethod
     def _short(text: str) -> str:
@@ -703,7 +741,8 @@ class BpmnRenderer:
 
         # x per column, y per slot (each column centered on the tallest)
         # a gateway's column is as wide as its label, so the label never reaches into a gap
-        col_w = [max((GATEWAY_LABEL_W if all_nodes[n].label_h else all_nodes[n].w for n in layer), default=0) or EVENT
+        col_w = [max((max(GATEWAY_LABEL_W if all_nodes[n].label_h else all_nodes[n].w,
+                         all_nodes[n].note_w) for n in layer), default=0) or EVENT
                  for layer in layers]
         # the gap between two columns is only as wide as the longest edge label crossing it,
         # so a mostly linear plan stays compact instead of paying COL_GAP at every column
@@ -725,7 +764,7 @@ class BpmnRenderer:
         # y: each rank starts stacked, then every slot is pulled toward the median of its neighbors
         # in the next/previous rank; the order and minimum gaps hold (isotonic regression per rank)
         def head(n: _Node) -> float:  # slot top -> center
-            return (n.label_h + 6 if n.label_h else 0) + n.h / 2
+            return n.top_h + n.h / 2
 
         def gap(a: _Node, b: _Node) -> int:
             return DUMMY_GAP if (a.kind == "dummy" and b.kind == "dummy") else NODE_GAP
@@ -865,7 +904,7 @@ class BpmnRenderer:
                             if o.kind == "dummy":
                                 if m not in e.chain and abs(o.y - _y) < 12:
                                     return False
-                            elif o.y - (o.label_h + 6 if o.label_h else 0) - 6 <= _y <= o.y + o.h + 6:
+                            elif o.y - o.top_h - 6 <= _y <= o.y + o.h + 6:
                                 return False
                         return True
                     dummy_ids = e.chain[1:-1]
@@ -1013,6 +1052,21 @@ class BpmnRenderer:
                 incoming[e.tgt].append(e.id)
             return incoming, outgoing
 
+        def annotation_ids(n: _Node) -> tuple[str, str]:
+            # from the node id (uid-made unique), not the raw step id: TextAnnotation_<step>
+            base = n.id.split("_", 1)[1] if "_" in n.id else n.id
+            return f"TextAnnotation_{base}", f"Association_{base}"
+
+        def emit_annotations(parent: ET.Element, nodes: dict[str, _Node]) -> None:
+            for n in nodes.values():
+                if not n.note:
+                    continue
+                ann_id, assoc_id = annotation_ids(n)
+                ann = ET.SubElement(parent, _q("bpmn", "textAnnotation"), {"id": ann_id})
+                ET.SubElement(ann, _q("bpmn", "text")).text = n.note
+                ET.SubElement(parent, _q("bpmn", "association"),
+                              {"id": assoc_id, "sourceRef": n.id, "targetRef": ann_id})
+
         def emit_flows(parent: ET.Element, edges: list[_Edge]) -> None:
             for e in edges:
                 attrs = {"id": e.id, "sourceRef": e.src, "targetRef": e.tgt}
@@ -1042,12 +1096,14 @@ class BpmnRenderer:
                 for child in plane.nodes.values():
                     emit_element(el, child, inner_in, inner_out)
                 emit_flows(el, plane.edges)
+                emit_annotations(el, plane.nodes)
 
         emit_lane_set(proc, diagram.lane_geoms)
         top_in, top_out = indexes(diagram.nodes, diagram.edges)
         for n in diagram.nodes.values():
             emit_element(proc, n, top_in, top_out)
         emit_flows(proc, diagram.edges)
+        emit_annotations(proc, diagram.nodes)
 
         def emit_shapes(plane_el: ET.Element, nodes: dict[str, _Node], edges: list[_Edge],
                         geoms: list[_LaneGeom] | None = None,
@@ -1089,6 +1145,20 @@ class BpmnRenderer:
                 if e.label:
                     label = ET.SubElement(edge, _q("bpmndi", "BPMNLabel"))
                     _bounds(label, *e.label)
+            for n in nodes.values():
+                box = n.note_box()
+                if not box:
+                    continue
+                ann_id, assoc_id = annotation_ids(n)
+                shape = ET.SubElement(plane_el, _q("bpmndi", "BPMNShape"),
+                                      {"id": f"{ann_id}_di", "bpmnElement": ann_id})
+                _bounds(shape, *box)
+                edge = ET.SubElement(plane_el, _q("bpmndi", "BPMNEdge"),
+                                     {"id": f"{assoc_id}_di", "bpmnElement": assoc_id})
+                bx, by, bw, bh = box
+                top = n.y - (n.label_h + 6 if n.label_h else 0)
+                for x, y in ((n.cx, by + bh), (n.cx, top)):
+                    ET.SubElement(edge, _q("di", "waypoint"), {"x": str(x), "y": str(y)})
 
         top_diagram = ET.SubElement(defs, _q("bpmndi", "BPMNDiagram"), {"id": "BPMNDiagram_1"})
         top_plane = ET.SubElement(top_diagram, _q("bpmndi", "BPMNPlane"),

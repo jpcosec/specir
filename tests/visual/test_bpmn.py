@@ -751,3 +751,130 @@ def test_la_vista_inicial_muestra_el_alto_y_el_borde_izquierdo_y_el_panel_sabe_e
     assert "(vb.inner.x - vb.x) * zoom" in page
     info = json.loads(re.search(r"var info = (\{.*?\});\n", page, re.S).group(1))
     assert info["Task_b"]["lane"] == "Operación"
+
+
+def _annotations(root, parent=None):
+    scope = parent if parent is not None else root
+    return {el.get("id"): el.find("bpmn:text", NS).text
+            for el in scope.findall("bpmn:textAnnotation", NS)}
+
+
+def _associations(scope):
+    return {el.get("targetRef"): el.get("sourceRef")
+            for el in scope.findall("bpmn:association", NS)}
+
+
+def _assert_annotations_sin_solapes(plane, annot_ids):
+    shapes = {s.get("bpmnElement"): s for s in plane.findall("bpmndi:BPMNShape", NS)}
+    # flow-node and annotation shapes only: lanes and the pool contain them by design
+    boxes = {eid: _bounds(shapes[eid]) for eid in shapes
+             if not eid.startswith(("Lane_", "Participant_"))}
+    items = list(boxes.items())
+    for i, (eid, (x, y, w, h)) in enumerate(items):
+        for eid2, (x2, y2, w2, h2) in items[i + 1:]:
+            assert x + w <= x2 or x2 + w2 <= x or y + h <= y2 or y2 + h2 <= y, f"{eid} se solapa con {eid2}"
+    return shapes
+
+
+def test_las_notas_de_los_pasos_son_textannotation_en_su_lane():
+    # ftcourier: spec2viz dibujaba una TextAnnotation por paso con notes; specir no las emitía
+    nota_larga = "Una nota bastante larga que no entra en una sola línea y debe envolverse dentro de su caja"
+    steps = [
+        ActivityStep(id="a", label="Inicio", kind="start", partition="Cliente",
+                     notes="nota de a", next="b"),
+        ActivityStep(id="b", label="Revisa", kind="user", partition="Operación",
+                     notes=nota_larga, next="d"),
+        ActivityStep(id="d", label="¿Sigue?", kind="decision", partition="Operación",
+                     notes="nota del gateway", branches={"ok": "fin"}),
+        ActivityStep(id="fin", label="Fin", kind="end", partition="Operación"),
+    ]
+    xml = BpmnRenderer().render(_ir(steps, start="a", end="fin"))
+    root = _parse(xml)
+    _check_structure(root)
+    proc = root.find("bpmn:process", NS)
+    anns = _annotations(root, proc)
+    assert anns == {
+        "TextAnnotation_a": "nota de a",
+        "TextAnnotation_b": nota_larga,
+        "TextAnnotation_d": "nota del gateway",
+    }
+    assocs = _associations(proc)
+    assert assocs == {
+        "TextAnnotation_a": "StartEvent_a",
+        "TextAnnotation_b": "Task_b",
+        "TextAnnotation_d": "Gateway_d",
+    }
+    plane = _plane(root, "Collaboration_1")
+    shapes = _assert_annotations_sin_solapes(plane, set(anns))
+    # cada anotación cuelga sobre su paso (y sobre la etiqueta, en un gateway) dentro de su lane
+    refs = _lane_refs(proc)
+    lane_of = {nid: name for name, nids in refs.items() for nid in nids}
+    lane_id_of = {l.get("name"): l.get("id") for l in proc.find("bpmn:laneSet", NS).findall("bpmn:lane", NS)}
+    for ann_id, node_id in assocs.items():
+        ax, ay, aw, ah = _bounds(shapes[ann_id])
+        nx, ny, nw, nh = _bounds(shapes[node_id])
+        assert ay + ah <= ny, f"{ann_id} no está sobre {node_id}"
+        assert aw <= 190 + 14
+        lane_id = lane_id_of[lane_of[node_id]]
+        lx, ly, lw, lh = _bounds(shapes[lane_id])
+        assert lx < ax and ax + aw < lx + lw and ly < ay and ay + ah < ly + lh, f"{ann_id} fuera de su lane"
+        suffix = ann_id.removeprefix("TextAnnotation_")
+        edge = plane.find(f"bpmndi:BPMNEdge[@bpmnElement='Association_{suffix}']", NS)
+        assert edge is not None
+        pts = [(int(w.get("x")), int(w.get("y"))) for w in edge.findall("di:waypoint", NS)]
+        assert len(pts) >= 2
+        assert pts[0][0] == nx + nw // 2 and pts[-1][0] == nx + nw // 2
+    # la nota larga envuelve: su caja crece en alto respecto de una de una línea
+    assert _bounds(shapes["TextAnnotation_b"])[3] > _bounds(shapes["TextAnnotation_a"])[3]
+    # el panel del visor muestra la nota junto al detalle
+    page = render_bpmn_html(xml, "T", None)
+    info = json.loads(re.search(r"var info = (\{.*?\});\n", page, re.S).group(1))
+    assert info["Task_b"]["notes"] == [nota_larga]
+    assert info["Gateway_d"]["notes"] == ["nota del gateway"]
+    assert "(data.notes || [])" in page and "'Nota'" in page
+
+
+def test_las_notas_tambien_van_dentro_de_los_subprocesos():
+    steps = [
+        ActivityStep(id="a", label="A", partition="Etapa 1", group="g1",
+                     notes="nota interna de a", next="b"),
+        ActivityStep(id="b", label="B", partition="Orquestación", group="g1",
+                     notes="nota interna de b", next="c"),
+        ActivityStep(id="c", label="C", partition="Cliente", notes="nota de c", next="d"),
+        ActivityStep(id="d", label="D", partition="Equipo", group="g2", notes="nota interna de d"),
+    ]
+    ir = ActivityIR(title="T", start="a", end="fin", steps=steps, groups={
+        "g1": ActivityGroup(id="g1", label="Modulo uno"),
+        "g2": ActivityGroup(id="g2", label="Modulo dos"),
+    })
+    root = _parse(BpmnRenderer().render(ir))
+    _check_structure(root)
+    proc = root.find("bpmn:process", NS)
+    subs = {el.get("id"): el for el in proc.findall("bpmn:subProcess", NS)}
+    # cada anotación vive en el elemento de su plano: adentro del subProcess o en el proceso
+    assert _annotations(root, subs["SubProcess_g1"]) == {
+        "TextAnnotation_a": "nota interna de a", "TextAnnotation_b": "nota interna de b"}
+    assert _annotations(root, subs["SubProcess_g2"]) == {"TextAnnotation_d": "nota interna de d"}
+    assert _annotations(root, proc) == {"TextAnnotation_c": "nota de c"}
+    assert _associations(subs["SubProcess_g1"]) == {
+        "TextAnnotation_a": "Task_a", "TextAnnotation_b": "Task_b"}
+    # DI en el plano de cada subproceso, dentro de la lane de su paso y sin solapes
+    for sub_id, expects in (("SubProcess_g1", {"Task_a": "Etapa 1", "Task_b": "Orquestación"}),
+                            ("SubProcess_g2", {"Task_d": "Equipo"})):
+        plane = _plane(root, sub_id)
+        ann_ids = {aid for aid in _annotations(root, subs[sub_id])}
+        shapes = _assert_annotations_sin_solapes(plane, ann_ids)
+        for ann_id in ann_ids:
+            assert f"Association_{ann_id.removeprefix('TextAnnotation_')}_di" in {
+                e.get("id") for e in plane.findall("bpmndi:BPMNEdge", NS)}
+        refs = _lane_refs(subs[sub_id])
+        lane_id_of = {l.get("name"): l.get("id") for l in subs[sub_id].find("bpmn:laneSet", NS).findall("bpmn:lane", NS)}
+        for node_id, lane_name in expects.items():
+            ann_id = f"TextAnnotation_{node_id.removeprefix('Task_')}"
+            ax, ay, aw, ah = _bounds(shapes[ann_id])
+            lx, ly, lw, lh = _bounds(shapes[lane_id_of[lane_name]])
+            assert refs[lane_name] >= {node_id}
+            assert lx < ax and ax + aw < lx + lw and ly < ay and ay + ah < ly + lh, f"{ann_id} fuera de su lane"
+    # el paso de afuera dibuja su anotación en el plano principal
+    top = _plane(root, "Process_1")
+    assert "TextAnnotation_c" in {s.get("bpmnElement") for s in top.findall("bpmndi:BPMNShape", NS)}
