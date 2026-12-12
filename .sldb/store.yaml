@@ -2398,6 +2398,7 @@ include:
   - desk/tasks/task-los-exportes-de-texto-leen-la-vista-que-resuelve-sldb-y-se-borra-la-representacion-paralela-de-speci.md
   - desk/tasks/task-se-borran-los-renderers-de-html-de-un-diagrama-de-specir-que-reemplaza-el-modo-lector-del-editor-de.md
   - desk/tasks/task-se-borran-la-pagina-del-catalogo-de-specir-y-catalogannotationsdoc-que-reemplaza-la-composicion-en-s.md
+  - desk/tasks/task-specir-importa-de-sldb-api-notations-lo-que-hoy-toma-de-sldb-notations-y-sldb-models-notation.md
 graph_backend: networkx
 policy: {}
 tag_models:

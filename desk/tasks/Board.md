@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T10:56:35Z'
+  at: '2026-12-12T11:08:00Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -21,6 +21,7 @@ tasks:
 - desk/tasks/task-se-borran-la-pagina-del-catalogo-de-specir-y-catalogannotationsdoc-que-reemplaza-la-composicion-en-s.md
 - desk/tasks/task-antonia-html-espera-las-fuentes-antes-de-dibujar-mermaid-como-hacia-spec2viz.md
 - desk/tasks/task-el-bpmn-de-una-actividad-dibuja-las-notas-de-los-pasos-como-textannotation-como-hacia-spec2viz.md
+- desk/tasks/task-specir-importa-de-sldb-api-notations-lo-que-hoy-toma-de-sldb-notations-y-sldb-models-notation.md
 # List of pill-xxx paths
 pills:
 - desk/contexts/pills.md
@@ -65,3 +66,4 @@ _Generated from the task references above._
 - se borran la página del catálogo de specIR y CatalogAnnotationsDoc, que reemplaza la composición en surface [draft] - Que el catálogo se vea y se exporte solo desde surface.
 - antonia-html espera las fuentes antes de dibujar mermaid, como hacía spec2viz [draft] - Que el HTML de antonia-html inicialice mermaid con startOnLoad false y llame a mermaid.run() cuando las fuentes (Manrope 14px) estén cargadas.
 - El BPMN de una actividad dibuja las notas de los pasos como TextAnnotation, como hacía spec2viz [draft] - Que cada paso con notes produzca una bpmn:textAnnotation asociada (association) con su forma en el diagrama, en el plano principal y dentro de subprocesos y lanes.
+- specIR importa de sldb.api.notations lo que hoy toma de sldb.notations y sldb.models.notation [draft] - Que src/specir no importe de sldb.notations ni de sldb.models.notation, solo de sldb.api.
