@@ -227,6 +227,28 @@ def check_store(root: Path) -> None:
         pytest.fail(f"stores check --store .sldb failed ({done.returncode}):\n{done.stdout}\n{done.stderr}")
 
 
+def point_declared_link(root: Path, alias: str, store: Path) -> None:
+    """Point the copy's declared link `alias` at `store`, adding the declaration if the copy has
+    none under that name. It runs before the first `sldb` call on the copy: opening a store with
+    no built index rebuilds it from `.sldb/store.yaml`, and a declared link whose target is absent
+    (the copied `../deskops/.sldb`) is left unlinked, so inheriting its models then fails with
+    "No store is linked as 'deskops'" before `stores add` itself can record the link. A copy
+    without a declaration is left as it is for `stores add` to link."""
+    declaration = root / ".sldb" / "store.yaml"
+    if not declaration.is_file():
+        return
+    declared = yaml.safe_load(declaration.read_text(encoding="utf-8")) or {}
+    links = declared.setdefault("links", [])
+    for link in links:
+        if link.get("name") == alias:
+            if link.get("path") != str(store):
+                link["path"] = str(store)
+                declaration.write_text(yaml.safe_dump(declared, sort_keys=False, allow_unicode=True), encoding="utf-8")
+            return
+    links.append({"name": alias, "path": str(store)})
+    declaration.write_text(yaml.safe_dump(declared, sort_keys=False, allow_unicode=True), encoding="utf-8")
+
+
 def mount_copy(tmp_path_factory: pytest.TempPathFactory, name: str, spec_store: Path, federated: dict[str, Path]) -> Path:
     """The project root of a new isolated copy of this repo's store, mounted and checked, with
     the `federated` stores (the deskops copy) and the specs store `spec_store` (as `spec2viz`) linked."""
@@ -241,6 +263,8 @@ def mount_copy(tmp_path_factory: pytest.TempPathFactory, name: str, spec_store: 
         target = root / run_doc.relative_to(REPO)
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(run_doc, target)
+    for alias, store in federated.items():
+        point_declared_link(root, alias, store)
     sldb("stores", "add", str(federated["deskops"]), "--name", "deskops", "--replace", "--store", ".sldb", cwd=root)
     sldb("stores", "add", str(spec_store), "--name", "spec2viz", "--store", ".sldb", cwd=root)
     sldb("stores", "update", "--store", ".sldb", cwd=root)
