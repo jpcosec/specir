@@ -102,3 +102,4 @@
 {"task_id": "task-el-extract-de-pantallas-usa-los-facts-de-rutas-y-enlaces-de-sldb-cada-pantalla-trae-su-ruta-y-link-n", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-una-entidad-del-dominio-tiene-atributos-y-relaciones-con-otras-entidades-el-extract-las-llena-desde", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-se-retira-bpmn-viewer-el-renderer-bpmn-escribe-solo-el-bpmn-el-html-de-un-diagrama-es-reader-html", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-la-notacion-bpmn-de-specir-dibuja-el-evento-de-inicio-como-circulo-hueco-y-da-glifo-propio-a-eventos", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}

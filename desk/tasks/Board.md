@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T20:05:35Z'
+  at: '2026-12-12T20:05:47Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -13,7 +13,6 @@ tasks:
 - desk/tasks/task-los-exportes-de-texto-leen-la-vista-que-resuelve-sldb-y-se-borra-la-representacion-paralela-de-speci.md
 - desk/tasks/task-specir-install-siembra-la-composicion-de-la-pantalla-del-catalogo-como-documento-del-store.md
 - desk/tasks/task-se-borran-la-pagina-del-catalogo-de-specir-y-catalogannotationsdoc-que-reemplaza-la-composicion-en-s.md
-- desk/tasks/task-la-notacion-bpmn-de-specir-dibuja-el-evento-de-inicio-como-circulo-hueco-y-da-glifo-propio-a-eventos.md
 # List of pill-xxx paths
 pills:
 - desk/contexts/pills.md
@@ -50,4 +49,3 @@ _Generated from the task references above._
 - los exportes de texto leen la vista que resuelve sldb, y se borra la representación paralela de specir.visual [draft] - Que haya una sola representación de un diagrama, la vista resuelta de sldb, y que los exportes de texto partan de ella.
 - specir install siembra la composición de la pantalla del catálogo como documento del store [draft] - Que la pantalla del catálogo de specIR exista como dato que surface arma, sin interfaz en specIR.
 - se borran la página del catálogo de specIR y CatalogAnnotationsDoc, que reemplaza la composición en surface [draft] - Que el catálogo se vea y se exporte solo desde surface.
-- la notación BPMN de specIR dibuja el evento de inicio como círculo hueco y da glifo propio a eventos intermedios y tareas tipadas [draft] - Que la notación BPMN de specIR se acerque a BPMN 2.0: inicio como círculo hueco y un glifo por tipo de evento intermedio y de tarea, solo con datos en bpmn.yml.
