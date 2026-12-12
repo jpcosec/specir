@@ -107,3 +107,4 @@
 {"task_id": "task-un-diagrama-de-anillos-concentricos-por-ejes-se-declara-como-notacion-o-vista-y-lo-dibuja-graph-ui", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "deferred", "commit": null}
 {"task_id": "task-specir-exporta-un-statechart-a-scxml-y-a-python-statemachine", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "deferred", "commit": null}
 {"task_id": "task-el-render-de-mermaid-pasa-a-mmdc-una-configuracion-de-puppeteer-sin-gpu", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-los-exportes-d2-y-plantuml-respetan-la-contencion-de-boundary-los-colores-neutrales-de-style-kinds-y", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
