@@ -87,3 +87,4 @@
 {"task_id": "task-el-exporte-bpmn-de-specir-alcanza-lo-que-spec2viz-hacia-despues-de-la-migracion-carriles-por-partiti", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-antonia-html-espera-las-fuentes-antes-de-dibujar-mermaid-como-hacia-spec2viz", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-specir-importa-de-sldb-api-notations-lo-que-hoy-toma-de-sldb-notations-y-sldb-models-notation", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-el-bpmn-de-una-actividad-dibuja-las-notas-de-los-pasos-como-textannotation-como-hacia-spec2viz", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}

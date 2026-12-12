@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T12:19:03Z'
+  at: '2026-12-12T12:19:15Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -19,7 +19,6 @@ tasks:
 - desk/tasks/task-una-entidad-del-dominio-tiene-atributos-y-relaciones-con-otras-entidades-el-extract-las-llena-desde.md
 - desk/tasks/task-specir-install-siembra-la-composicion-de-la-pantalla-del-catalogo-como-documento-del-store.md
 - desk/tasks/task-se-borran-la-pagina-del-catalogo-de-specir-y-catalogannotationsdoc-que-reemplaza-la-composicion-en-s.md
-- desk/tasks/task-el-bpmn-de-una-actividad-dibuja-las-notas-de-los-pasos-como-textannotation-como-hacia-spec2viz.md
 - desk/tasks/task-la-extension-mcp-de-specir-importa-de-sldb-api-mcp-y-anota-herramientas-con-extend-tool-description.md
 # List of pill-xxx paths
 pills:
@@ -63,5 +62,4 @@ _Generated from the task references above._
 - una entidad del dominio tiene atributos y relaciones con otras entidades, el extract las llena desde los modelos de Django y la notación ORCA las muestra [draft] - Que specIR describa los objetos de un sistema con sus atributos, sus relaciones y lo que se puede hacer con ellos.
 - specir install siembra la composición de la pantalla del catálogo como documento del store [draft] - Que la pantalla del catálogo de specIR exista como dato que surface arma, sin interfaz en specIR.
 - se borran la página del catálogo de specIR y CatalogAnnotationsDoc, que reemplaza la composición en surface [draft] - Que el catálogo se vea y se exporte solo desde surface.
-- El BPMN de una actividad dibuja las notas de los pasos como TextAnnotation, como hacía spec2viz [draft] - Que cada paso con notes produzca una bpmn:textAnnotation asociada (association) con su forma en el diagrama, en el plano principal y dentro de subprocesos y lanes.
 - La extensión MCP de specIR importa de sldb.api.mcp y anota herramientas con extend_tool_description, sin tocar _tool_manager [draft] - Que specIR llegue a la API MCP de sldb solo por sldb.api.mcp, sin atributos privados.
