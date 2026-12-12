@@ -51,10 +51,10 @@ def _run_kimun(cwd: Path, *args: str) -> dict:
 
 def test_specir_onto_compilation_matches_committed_and_tracks_lost() -> None:
     models = discover_specir_models()
-    assert len(models) == 14
+    assert len(models) == 15
 
     rel_types = load_specir_relation_types()
-    assert len(rel_types) == 12
+    assert len(rel_types) == 14
 
     p1 = compile_specir_onto()
     p2 = compile_specir_onto()
@@ -67,6 +67,8 @@ def test_specir_onto_compilation_matches_committed_and_tracks_lost() -> None:
     assert ':default-prefix "specir"' in p1.pkg_edn
 
     for expected_rel in (
+        "belongs-to",
+        "navigates-to",
         "triggers",
         "invokes",
         "handled-by",

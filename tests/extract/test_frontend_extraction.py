@@ -28,7 +28,7 @@ from blog import blog_chain  # noqa: E402
 
 FRONTEND = REPO / "tests" / "fixtures" / "blog_frontend"
 GAPS = REPO / "tests" / "fixtures" / "blog_frontend_gaps"
-INTERFACE = ("InterfaceControlDoc", "InterfaceActionDoc")
+INTERFACE = ("InterfaceControlDoc", "InterfaceActionDoc", "InterfaceScreenDoc")
 
 
 @pytest.fixture(scope="module")
@@ -50,7 +50,7 @@ def gaps(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, ExtractionRepo
 
 
 def mine(root: Path) -> dict:
-    return {k: d for k, d in documents(root).items() if d.model_name in INTERFACE or (d.model_name == "RelationDoc" and d.payload["relation_type"] in ("triggers", "invokes"))}
+    return {k: d for k, d in documents(root).items() if d.model_name in INTERFACE or (d.model_name == "RelationDoc" and d.payload["relation_type"] in ("triggers", "invokes", "belongs_to", "navigates_to"))}
 
 
 def golden(model: str) -> list[dict]:
@@ -81,7 +81,7 @@ def test_types_and_relations_are_those_of_the_hand_made_chain(project) -> None:
     root, _ = project
     chain = [c for b in blog_chain()["batches"] for c in b["changes"]]
     want = {(c["source"].split(":")[0], c["relation_type"], c["target"].split(":")[0]) for c in chain if c.get("relation_type") in ("triggers", "invokes")}
-    got = {(d.payload["source_id"].split(":")[0], d.payload["relation_type"], d.payload["target_id"].split(":")[0]) for d in mine(root).values() if d.model_name == "RelationDoc"}
+    got = {(d.payload["source_id"].split(":")[0], d.payload["relation_type"], d.payload["target_id"].split(":")[0]) for d in mine(root).values() if d.model_name == "RelationDoc" and d.payload["relation_type"] in ("triggers", "invokes")}
     assert want == got
     assert golden("InterfaceControlDoc") and golden("InterfaceActionDoc")
     assert {d.model_name for d in mine(root).values()} >= set(INTERFACE)
@@ -113,6 +113,33 @@ def test_provenance_is_observed_or_derived_and_never_verified(project) -> None:
         assert fields["origen"] == ("derivado" if doc.model_name == "RelationDoc" else "observado"), export_id
     invokes = next(d for d in mine(root).values() if d.model_name == "RelationDoc" and d.payload["relation_type"] == "invokes")
     assert "http-call-resolves-to-api-operation" in invokes.payload["notes"]
+
+
+def test_each_component_with_controls_is_a_screen_and_the_control_belongs_to_exactly_one(project) -> None:
+    root, _ = project
+    found = mine(root)
+    screens = {k: d.payload for k, d in found.items() if d.model_name == "InterfaceScreenDoc"}
+    by_route = {p.get("route"): k for k, p in screens.items() if p.get("route")}
+    module_screen = next(k for k, p in screens.items() if p.get("component") == "PublishButton")
+    assert screens[module_screen]["title"] == "PublishButton"
+    assert screens[module_screen].get("route") is None and "route" in screens[module_screen]["desconocidos"]
+    destination = by_route["/posts"]
+    assert screens[destination].get("component") is None and "component" in screens[destination]["desconocidos"]
+    edges = [(d.payload["source_id"], d.payload["target_id"]) for d in found.values() if d.model_name == "RelationDoc" and d.payload["relation_type"] == "belongs_to"]
+    (control_id,) = [k for k, d in found.items() if d.model_name == "InterfaceControlDoc"]
+    assert edges == [(control_id, module_screen)]
+
+
+def test_the_action_that_changes_route_navigates_to_the_destination_screen(project) -> None:
+    root, _ = project
+    found = mine(root)
+    (action_id,) = [k for k, d in found.items() if d.model_name == "InterfaceActionDoc"]
+    navigates = [d.payload for d in found.values() if d.model_name == "RelationDoc" and d.payload["relation_type"] == "navigates_to"]
+    assert len(navigates) == 1 and navigates[0]["source_id"] == action_id
+    target = found[navigates[0]["target_id"]].payload
+    assert target["route"] == "/posts"
+    assert "react-action-navigates-to-screen" in navigates[0]["notes"]
+    assert navigates[0]["attributes"]["origen"] == "derivado" and navigates[0]["attributes"]["verificacion"] == "sin_verificar"
 
 
 def test_a_non_literal_url_creates_no_relation_and_is_a_declared_gap(gaps) -> None:

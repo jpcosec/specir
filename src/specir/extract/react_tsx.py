@@ -5,7 +5,13 @@ component (name, first_arg, canonical). One mapping for the four extensions: it 
 What a rule reads as it stands is `observado` (the control a handler sits on, the action a handler
 is); what it assembles is `derivado` (`triggers` control -> action, `invokes` action -> API operation).
 Nothing here is `inferido` or `declarado`. A call that cannot be resolved is returned as not derived:
-a declared gap (the facts do not show the method or the URL) or a breach (no operation in the graph)."""
+a declared gap (the facts do not show the method or the URL) or a breach (no operation in the graph).
+
+Screens and navigation: a component that renders controls is a screen (`InterfaceScreenDoc`,
+route unknown: the facts carry no route-to-component mapping), each of its controls `belongs_to`
+it, and a handler call that changes the route (`navigate`, `router.push`/`replace`,
+`history.push`/`replace`, `window.location.assign`) with a literal `/` route gets a
+`navigates_to` edge to the screen of that route, created when no screen carries it."""
 
 from __future__ import annotations
 
@@ -21,6 +27,9 @@ CONTROL = "react-jsx-handler-element"
 ACTION = "react-jsx-handler-function"
 TRIGGERS = "react-handler-triggers-action"
 INVOKES = "http-call-resolves-to-api-operation"
+SCREEN = "react-component-is-screen"
+BELONGS_TO = "react-control-belongs-to-screen"
+NAVIGATES_TO = "react-action-navigates-to-screen"
 
 
 def normalize(route: str) -> tuple[str, ...]:
@@ -36,6 +45,49 @@ def http_method(call: dict) -> str | None:
     if call.get("canonical") and last(call["name"]).lower() in HTTP_VERBS and isinstance(first, str) and first.startswith("/"):
         return last(call["name"]).upper()
     return None
+
+
+def navigation_route(call: dict) -> str | None:
+    """The literal route a routing call changes to, else None: `navigate('/x')`,
+    `router.push('/x')`/`router.replace('/x')`, `history.push('/x')`, `window.location.assign('/x')`."""
+    first = call.get("first_arg")
+    if not (call.get("canonical") and isinstance(first, str) and first.startswith("/")):
+        return None
+    name, seg = call["name"], last(call["name"])
+    if seg == "navigate" and "." not in name:
+        return first
+    if seg in ("push", "replace") and any(token in name for token in ("router", "history")):
+        return first
+    if name == "window.location.assign":
+        return first
+    return None
+
+
+def _is_navigation_name(call: dict) -> bool:
+    """A routing call by name whose route is not a literal (a variable, `navigate(-1)`): a declared gap."""
+    name, seg = call["name"], last(call["name"])
+    return seg == "navigate" and "." not in name or seg in ("push", "replace") and any(t in name for t in ("router", "history")) or name == "window.location.assign"
+
+
+def _screen(plan: Plan, component: Fact) -> Planned:
+    """The screen of a component: one per component that renders controls. Its route is not in
+    the facts (no route-to-component mapping), so it is null and named in `desconocidos`."""
+    return plan.node(Planned("InterfaceScreenDoc", node_name("InterfaceScreenDoc", component["id"]), {
+        "title": component["qualified_name"], "route": None, "component": component["qualified_name"],
+        "desconocidos": {"route": "los facts no dan la ruta de la pantalla (sin mapeo ruta-componente)"},
+        "description": sentence(SCREEN, [component], derived=False)}, "observado", SCREEN, [component]))
+
+
+def _destination_screen(plan: Plan, component: Fact, owner: Fact, route: str) -> Planned:
+    wanted = normalize(route)
+    for node in plan.nodes.values():
+        if node.model == "InterfaceScreenDoc" and node.fields.get("route") and normalize(node.fields["route"]) == wanted:
+            return node
+    facts = [owner] if owner is component else [component, owner]
+    return plan.node(Planned("InterfaceScreenDoc", node_name("InterfaceScreenDoc", f"route:{route}"), {
+        "title": route, "route": route, "component": None,
+        "desconocidos": {"component": "la ruta de destino no se mapea a un componente en los facts"},
+        "description": sentence(SCREEN, facts, derived=False)}, "observado", SCREEN, facts))
 
 
 def _is_hole(call: dict) -> bool:
@@ -88,6 +140,8 @@ def _handler(plan, facts, functions, operations, component, entry, index, total)
     action = plan.node(Planned("InterfaceActionDoc", node_name("InterfaceActionDoc", f"{component['id']}.{name}"), {
         "title": name, "event": event, "description": sentence(ACTION, used, derived=False)}, "observado", ACTION, used))
     plan.edge("triggers", control, action, TRIGGERS, [component], f"El elemento {element} liga {attribute} a {name} (línea {component['span']['start_line']}).")
+    screen = _screen(plan, component)
+    plan.edge("belongs_to", control, screen, BELONGS_TO, [component], f"El control {element} se muestra en la pantalla {component['qualified_name']}.")
     if handler is not None:
         calls, owner = handler["attrs"].get("calls") or [], handler
     elif not own and total == 1:
@@ -102,6 +156,17 @@ def _handler(plan, facts, functions, operations, component, entry, index, total)
 
 def _call(plan, facts, functions, operations, action, component, owner, call, depth) -> None:
     here = f"{owner['path']}:{call['line']}"
+    route = navigation_route(call)
+    if route is not None:
+        destination = _destination_screen(plan, component, owner, route)
+        facts = [owner] if owner is component else [component, owner]
+        plan.edge("navigates_to", action, destination, NAVIGATES_TO, facts, f"La llamada {call['name']} (línea {call['line']}) cambia la ruta a {route}, la pantalla de destino.")
+        return
+    if last(call["name"]) == "useNavigate":
+        return  # declares the navigate hook; it calls nothing the interface does
+    if _is_navigation_name(call):
+        plan.not_derived.append(f"{here} {call['name']}: la llamada de navegación no da una ruta literal con / inicial (hueco declarado: variable o navegación sin destino); no se sabe la pantalla de destino")
+        return
     method = http_method(call)
     if method is not None:
         _resolve(plan, operations, action, component, owner, call, method, here)
