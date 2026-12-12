@@ -25,6 +25,7 @@ import pytest
 from click.testing import CliRunner
 
 from specir.cli import ALIASES, main
+from specir.install import notation_paths
 from specir.visual.catalog import AnnotationsTarget, render_catalog
 
 HERE = Path(__file__).resolve().parent
@@ -566,8 +567,12 @@ def test_every_equivalent_of_the_table_answers_its_help():
         equivalent = re.match(r"`([^`]+)`", row[3]).group(1)
         if equivalent.startswith("sldb.notations."):
             function = getattr(notations, equivalent.rsplit(".", 1)[1])
-            builtins = notations.builtin_notations() if function is notations.load_notation else notations.builtin_palettes()
-            assert builtins and all(function(name) for name in builtins), equivalent
+            if function is notations.load_notation:
+                own_paths = notation_paths()  # specIR's own notations, loaded by path: sldb brings none
+                assert own_paths and all(function(path) for path in own_paths), equivalent
+            else:
+                builtins = notations.builtin_palettes()
+                assert builtins and all(function(name) for name in builtins), equivalent
         else:
             words, options = _command_and_options(equivalent)
             _assert_answers_help(words, options)
