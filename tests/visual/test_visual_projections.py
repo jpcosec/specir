@@ -24,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "models"))  # blog.
 
 from blog import apply  # noqa: E402
 from conftest import sldb, tree_digest  # noqa: E402
+from specir.own_notations import default_notation_for_spec  # noqa: E402
 from specir.visual import ANY_STATE, compile_ir, component_from_view, differences, from_spec_doc, state_from_view  # noqa: E402
 from specir.visual.projections import SPEC_DOC_GAPS  # noqa: E402
 
@@ -120,12 +121,15 @@ def spec_store(tmp_path_factory: pytest.TempPathFactory) -> Path:
     root = tmp_path_factory.mktemp("specir-specdoc") / "project"
     (root / "specs").mkdir(parents=True)
     sldb("stores", "init", "--path", str(root), cwd=root)
-    synced = []
     for rel in SYNCED:
         target = root / "specs" / rel.replace("/", "__")
         shutil.copy2(SPEC2VIZ / rel, target)
-        synced += ["--spec", str(target.relative_to(root))]
-    sldb("notations", "sync", *synced, "--store", ".sldb", cwd=root)
+        # sldb ya no trae notaciones builtin: cada spec se sincroniza con la notación propia
+        # de specIR para su tipo, pasada por ruta (una invocación por spec: `--notation` es único)
+        notation = default_notation_for_spec(target)
+        assert notation is not None, rel
+        sldb("notations", "sync", "--spec", str(target.relative_to(root)), "--notation", str(notation),
+             "--store", ".sldb", cwd=root)
     return root
 
 

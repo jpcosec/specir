@@ -27,6 +27,7 @@ import yaml
 from sldb.api.notations import load_spec as load
 from sldb.api.notations import validate_spec as validate
 
+from specir.own_notations import default_notation_for_spec
 from specir.visual.compilers import compile_ir
 from specir.visual.exceptions import CompileError, RenderError, Spec2VizError
 from specir.visual.ir import ClassIR
@@ -250,7 +251,7 @@ def resolved_view(tmp_path: Path, spec: Path = NESTED, notation: Path | None = N
     sldb_api.init_store(root)
     (root / "docs").mkdir()
     copy = Path(shutil.copy(spec, root / "docs" / spec.name))
-    report = SpecSync(root / ".sldb").sync(copy, notation=notation)
+    report = SpecSync(root / ".sldb").sync(copy, notation=notation if notation is not None else default_notation_for_spec(copy))
     return resolve_view(root / ".sldb", report.spec_id)
 
 

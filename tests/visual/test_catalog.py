@@ -51,14 +51,38 @@ def sldb_cli(*args, cwd: Path | None = None) -> tuple[int, str]:
     return done.returncode, done.stdout + done.stderr
 
 
+def _own_notation_config(config: Path) -> Path:
+    """Copia de `config` en el mismo directorio con las notaciones propias de specIR nombradas
+    en una vista convertidas a su ruta (`own_notation_path`): sldb ya no trae notaciones builtin,
+    así que el nombre se lo resuelve specIR y a sldb le llega la ruta. Un nombre que specIR no
+    posee pasa intacto (puede estar sembrado en el store). Sin nombres propios, el archivo tal cual."""
+    from specir.own_notations import own_notation_path
+
+    data = yaml.safe_load(Path(config).read_text(encoding="utf-8")) or {}
+    changed = False
+    for vista in data.get("vistas") or []:
+        if not isinstance(vista, dict):
+            continue
+        text = vista.get("notation")
+        if isinstance(text, str) and "/" not in text and "\\" not in text and not text.endswith((".yml", ".yaml")):
+            if (own := own_notation_path(text)) is not None:
+                vista["notation"] = str(own)
+                changed = True
+    if not changed:
+        return config
+    rewritten = Path(config).with_suffix(".own.yml")
+    rewritten.write_text(yaml.safe_dump(data, allow_unicode=True), encoding="utf-8")
+    return rewritten
+
+
 def check(config: Path, store: Path | None = None) -> tuple[int, str]:
     """`catalog validate` of spec2viz: `sldb notations sync --catalog <config> --check`."""
-    return sldb_cli("notations", "sync", "--catalog", config, "--check", *(["--store", store] if store else []))
+    return sldb_cli("notations", "sync", "--catalog", _own_notation_config(config), "--check", *(["--store", store] if store else []))
 
 
 def sync(config: Path, store: Path) -> tuple[int, str]:
     """`catalog sync` of spec2viz: `sldb notations sync --catalog <config> --store <store>`."""
-    return sldb_cli("notations", "sync", "--catalog", config, "--store", store)
+    return sldb_cli("notations", "sync", "--catalog", _own_notation_config(config), "--store", store)
 
 
 def spec_docs(store: Path) -> list:
@@ -330,21 +354,9 @@ def test_own_notations_resolve_by_name_and_default_by_diagram_type():
     assert own_notation_path("no-such-notation") is None
 
 
-def test_catalog_resolves_the_default_notation_without_sldb_builtins(tmp_path, monkeypatch):
-    """With sldb's builtin notations emptied, the catalog still resolves a view through specIR's own notation."""
-    import sldb.api.notations as notations_api
-    import sldb.notations as sldb_notations
-
-    monkeypatch.setattr(sldb_notations, "builtin_notations", lambda: {})
-    monkeypatch.setattr(notations_api, "builtin_notations", lambda: {}, raising=False)
-    monkeypatch.setattr(sldb_notations, "DEFAULT_NOTATIONS", {})
-    monkeypatch.setattr(notations_api, "DEFAULT_NOTATIONS", {}, raising=False)
-    import specir.visual.catalog.views as catalog_views
-    import specir.visual.notation_style as notation_style
-    monkeypatch.setattr(notation_style, "builtin_notations", lambda: {}, raising=False)
-    monkeypatch.setattr(notation_style, "DEFAULT_NOTATIONS", {}, raising=False)
-    monkeypatch.setattr(catalog_views, "builtin_notations", lambda: {}, raising=False)
-    monkeypatch.setattr(catalog_views, "DEFAULT_NOTATIONS", {}, raising=False)
+def test_catalog_resolves_the_default_notation_without_sldb_builtins(tmp_path):
+    """sldb ya no trae notaciones builtin: el catálogo resuelve la vista con la notación propia
+    de specIR para el tipo del spec, pasada por ruta, sin parchar nada de sldb."""
     root, arch = _resolved_project(tmp_path)
     page = render_catalog(arch / "vistas.yml")
     assert 'data-notation="NotationDoc:deployment"' in page and "«database»" in page
