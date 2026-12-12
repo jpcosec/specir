@@ -1,5 +1,49 @@
 from __future__ import annotations
+import json
+import re
 from specir.visual.ir import SequenceIR, StateIR, ComponentIR, ActivityIR, DeploymentIR
+
+_UNSAFE_ID = re.compile(r"[^A-Za-z0-9_-]")
+
+
+def _safe_segment(raw: str, taken: set[str]) -> str:
+    base = _UNSAFE_ID.sub("_", str(raw)) or "node"
+    candidate, num = base, 2
+    while candidate in taken:
+        candidate, num = f"{base}_{num}", num + 1
+    taken.add(candidate)
+    return candidate
+
+
+def _kind_colors(style_kinds: dict) -> dict[str, dict[str, str]]:
+    """Colores por kind desde `style.kinds`: las claves neutrales `fill`/`stroke` (las que usa
+    mermaid, resueltas con la misma precedencia de sldb) y, encima, los overrides `plantuml`
+    (`background`/`border`/`font`) si los hay. Sin claves ni overrides, el kind no sale."""
+    colors: dict[str, dict[str, str]] = {}
+    for kind, config in (style_kinds or {}).items():
+        if not isinstance(config, dict):
+            continue
+        entry: dict[str, str] = {}
+        neutral = {p: config[p] for p in ("fill", "stroke") if config.get(p)}
+        if neutral:
+            try:
+                from specir.visual.notation_style import resolve_style
+                resolved = resolve_style(None, kind, {kind: neutral}, None)
+                for prop in ("fill", "stroke"):
+                    value = (resolved.get(prop) or {}).get("light")
+                    if value:
+                        entry[prop] = str(value)
+            except Exception:
+                entry.update({p: str(v) for p, v in neutral.items() if isinstance(v, str)})
+        plantuml = config.get("plantuml")
+        if isinstance(plantuml, dict):
+            for src, dst in (("background", "fill"), ("border", "stroke"), ("font", "font-color")):
+                value = plantuml.get(src)
+                if isinstance(value, str) and value:
+                    entry[dst] = value
+        if entry:
+            colors[kind] = entry
+    return colors
 from specir.visual.exceptions import RenderError
 from specir.visual.ir import ANY_STATE
 from specir.visual.renderers.mermaid import ANY_STATE_ID
@@ -41,14 +85,44 @@ class D2Renderer:
 
     def _component(self, ir: ComponentIR) -> str:
         lines = ["direction: right"]
+        node_map = {node.id: node for node in ir.nodes}
+        # ids seguros para D2 (un `.` en el id crearia un nivel falso): se desambiguan y el
+        # rotulo conserva el texto original
+        taken: set[str] = set()
+        safe_ids = {node.id: _safe_segment(node.id, taken) for node in ir.nodes}
+        contained = {child for node in ir.nodes for child in node.contains if child in node_map}
+        kind_colors = _kind_colors(ir.style_kinds)
+        path: dict[str, str] = {}
+        emitted: set[str] = set()
+
+        def emit(node, prefix: str) -> None:
+            if node.id in emitted:
+                return
+            emitted.add(node.id)
+            ref = f"{prefix}{safe_ids[node.id]}"
+            path[node.id] = ref
+            lines.append(f"{ref}: {json.dumps(node.label or node.id, ensure_ascii=False)}")
+            for prop, color in kind_colors.get(node.kind, {}).items():
+                lines.append(f"{ref}.style.{prop}: {json.dumps(color, ensure_ascii=False)}")
+            for child_id in node.contains:
+                child = node_map.get(child_id)
+                if child is not None:
+                    emit(child, f"{ref}.")
+                else:
+                    # miembro sin nodo propio: se declara dentro, una sola vez, con su ruta
+                    seg = _safe_segment(child_id, taken)
+                    path.setdefault(child_id, f"{ref}.{seg}")
+                    lines.append(f"{ref}.{seg}: {json.dumps(str(child_id), ensure_ascii=False)}")
+
         for node in ir.nodes:
-            label = node.label or node.id
-            lines.append(f"{node.id}: \"{label}\"")
-            for child in node.contains:
-                lines.append(f"{node.id}.{child}: \"{child}\"")
+            if node.id not in contained:
+                emit(node, "")
+        for node in ir.nodes:  # huerfanos de un ciclo de `contains`
+            emit(node, "")
         for edge in ir.edges:
             label = edge.label or edge.relation
-            lines.append(f"{edge.from_} -> {edge.to}: \"{label}\"")
+            src, dst = path.get(edge.from_, safe_ids.get(edge.from_, edge.from_)), path.get(edge.to, safe_ids.get(edge.to, edge.to))
+            lines.append(f"{src} -> {dst}: {json.dumps(label, ensure_ascii=False)}")
         return "\n".join(lines)
 
     def _activity(self, ir: ActivityIR) -> str:

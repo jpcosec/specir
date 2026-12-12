@@ -9,9 +9,10 @@ Cubre los tipos que la vista trae enteros, medido sobre las vistas que sldb resu
 specs de fixture:
 
 - `component`: `element`/`label`/`kind`/`style` (tema claro) de cada nodo, el anidamiento por
-  los links `draw=nest` y las aristas con `relation` y `label` renderizado. El color de borde
-  y la fuente de `style.kinds` no llegan: la vista solo resuelve `fill`/`stroke`, y aqui solo
-  el `fill` se vuelca como color de fondo PlantUML.
+  los links `draw=nest` y las aristas con `relation` y `label` renderizado. El `fill` resuelto
+  se vuelca como fondo (`#…`) y el `stroke` como borde (`##…`) de cada elemento. Los ids con
+  caracteres que PlantUML no acepta en un alias (`-`, `.`, …) se sanitizan (`ZONA-afuera` ->
+  `ZONA_afuera`, desambiguando colisiones): el texto original queda en el rotulo entrecomillado.
 - `state`: `element`/`label`, el inicial por `data.initial` (o el marker `initial`), el
   anidamiento por `nest` y las transiciones con `data.on/guard/action` y el `label` ya
   compuesto por la notacion. Sin estado de origen anonimo: eso (`ANY_STATE`) solo existe en
@@ -37,6 +38,7 @@ Pendientes declarados (la vista no los trae enteros; se piden a sldb, ver la not
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 _SUPPORTED = ("component", "state", "deployment", "sequence")
@@ -46,6 +48,7 @@ _PARTICIPANT_KW = {"actor": "actor", "boundary": "boundary", "database": "databa
 _SHAPE_PARTICIPANT_KW = {"stick-figure": "actor", "boundary-lifeline": "boundary"}
 _SEQ_ARROW = {"sync": "->", "async": "->>", "return": "<--"}
 _SEQ_RELATION_ARROW = {"sends_async": "->>", "returns": "<--"}
+_UNSAFE_ID = re.compile(r"[^A-Za-z0-9_]")
 
 
 def _esc(text: Any) -> str:
@@ -61,9 +64,27 @@ def _label(node: dict[str, Any]) -> str:
     return node.get("label") or node.get("title") or _id(node)
 
 
+def _safe_ids(nodes: list[dict[str, Any]]) -> dict[str, str]:
+    """Alias PlantUML validos: sin `-`/`.`/…, desambiguados con sufijo numerico (el rotulo
+    conserva el id original). Mismo criterio que las ids seguras de mermaid/D2."""
+    mapping: dict[str, str] = {}
+    taken: set[str] = set()
+    for node in nodes:
+        doc = node.get("doc")
+        if not doc or doc in mapping:
+            continue
+        base = _UNSAFE_ID.sub("_", _id(node)) or "node"
+        candidate, num = base, 2
+        while candidate in taken:
+            candidate, num = f"{base}_{num}", num + 1
+        taken.add(candidate)
+        mapping[doc] = candidate
+    return mapping
+
+
 def _index(view: dict[str, Any]):
     nodes = list(view.get("nodes") or [])
-    ids = {node["doc"]: _id(node) for node in nodes if node.get("doc")}
+    ids = _safe_ids(nodes)
     by_doc = {node["doc"]: node for node in nodes if node.get("doc")}
     parent: dict[str, str] = {}
     children: dict[str, list[str]] = {}
@@ -78,10 +99,27 @@ def _index(view: dict[str, Any]):
     return nodes, ids, by_doc, parent, children, edges
 
 
-def _fill_suffix(node: dict[str, Any]) -> str:
-    """El `fill` resuelto (tema claro) como color de fondo PlantUML; sin fill, nada."""
-    light = ((node.get("style") or {}).get("fill") or {}).get("light")
-    return f" #{light}" if light else ""
+def _light(node: dict[str, Any], prop: str) -> str:
+    value = (node.get("style") or {}).get(prop)
+    if isinstance(value, dict):
+        return str(value.get("light") or "")
+    return str(value or "")
+
+
+def _color_suffix(node: dict[str, Any]) -> str:
+    """`fill` (tema claro) como fondo PlantUML (`#color`) y `stroke` como borde (`##color`).
+
+    El token de color va sin el `#` inicial si lo trae: `#aabbcc` de fondo y `##112233` de
+    borde (volcar el fill con su `#` a continuacion del marcador daba `##aabbcc`, es decir
+    borde en vez de fondo y el elemento salia con el fondo por defecto)."""
+    parts = []
+    fill = _light(node, "fill")
+    if fill:
+        parts.append(f"#{fill.lstrip('#')}")
+    stroke = _light(node, "stroke")
+    if stroke:
+        parts.append(f"##{stroke.lstrip('#')}")
+    return " " + " ".join(parts) if parts else ""
 
 
 def _stereotype(node: dict[str, Any]) -> str:
@@ -95,13 +133,13 @@ def _component(view: dict[str, Any]) -> str:
     def emit(doc: str, indent: str) -> None:
         node = by_doc[doc]
         if doc in children:
-            lines.append(f'{indent}package "{_esc(_label(node))}" as {ids[doc]}{_stereotype(node)}{_fill_suffix(node)} {{')
+            lines.append(f'{indent}package "{_esc(_label(node))}" as {ids[doc]}{_stereotype(node)}{_color_suffix(node)} {{')
             for child in children[doc]:
                 emit(child, indent + "  ")
             lines.append(f"{indent}}}")
             return
         kw = _COMPONENT_KW.get(node.get("kind") or "", "component")
-        lines.append(f'{indent}{kw} "{_esc(_label(node))}" as {ids[doc]}{_stereotype(node)}{_fill_suffix(node)}')
+        lines.append(f'{indent}{kw} "{_esc(_label(node))}" as {ids[doc]}{_stereotype(node)}{_color_suffix(node)}')
 
     for node in nodes:
         if node["doc"] not in parent:

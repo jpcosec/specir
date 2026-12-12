@@ -1,5 +1,25 @@
 from __future__ import annotations
+import re
 from specir.visual.ir import SequenceIR, StateIR, ComponentIR, ActivityIR, DeploymentIR
+
+_UNSAFE_ID = re.compile(r"[^A-Za-z0-9_]")
+
+
+def _safe_ids(raw_ids) -> dict[str, str]:
+    """Alias PlantUML validos: un id con `-`/`.` rompe el alias (`as ZONA-afuera`); se sustituye
+    lo no seguro por `_` y se desambigua con sufijo numerico (el rotulo conserva el original)."""
+    mapping: dict[str, str] = {}
+    taken: set[str] = set()
+    for raw in raw_ids:
+        if raw in mapping:
+            continue
+        base = _UNSAFE_ID.sub("_", str(raw)) or "node"
+        candidate, num = base, 2
+        while candidate in taken:
+            candidate, num = f"{base}_{num}", num + 1
+        taken.add(candidate)
+        mapping[raw] = candidate
+    return mapping
 from specir.visual.exceptions import RenderError
 from specir.visual.ir import ANY_STATE, ClassIR
 from specir.visual.renderers.mermaid import ANY_STATE_ID
@@ -87,6 +107,7 @@ class PlantUMLRenderer:
             lines.extend(self._emit_component_kind_styles(style_kinds))
             lines.append("")
         node_map = {node.id: node for node in ir.nodes}
+        safe_ids = _safe_ids([node.id for node in ir.nodes])
         contained = {
             child_id
             for node in ir.nodes
@@ -96,10 +117,12 @@ class PlantUMLRenderer:
         for node in ir.nodes:
             if node.id in contained:
                 continue
-            self._emit_component_node(lines, node, node_map, indent="")
+            self._emit_component_node(lines, node, node_map, indent="", safe_ids=safe_ids)
         lines.append("")
         for edge in ir.edges:
-            lines.append(f"{edge.from_} --> {edge.to} : {edge.label or edge.relation}")
+            src = safe_ids.get(edge.from_, edge.from_)
+            dst = safe_ids.get(edge.to, edge.to)
+            lines.append(f"{src} --> {dst} : {edge.label or edge.relation}")
         lines.append("@enduml")
         return "\n".join(lines)
 
@@ -109,22 +132,25 @@ class PlantUMLRenderer:
         node,
         node_map: dict[str, object],
         indent: str,
+        safe_ids: dict[str, str] | None = None,
     ) -> None:
+        safe_ids = safe_ids if safe_ids is not None else _safe_ids([n.id for n in node_map.values()])
+        alias = safe_ids.get(node.id, node.id)
         if node.contains:
             lines.append(
-                f'{indent}package "{node.label}" as {node.id} <<{node.kind}>> {{'
+                f'{indent}package "{node.label}" as {alias} <<{node.kind}>> {{'
             )
             for child_id in node.contains:
                 child = node_map.get(child_id)
                 if child is None:
                     lines.append(f"{indent}  [{child_id}]")
                     continue
-                self._emit_component_node(lines, child, node_map, indent=f"{indent}  ")
+                self._emit_component_node(lines, child, node_map, indent=f"{indent}  ", safe_ids=safe_ids)
             lines.append(f"{indent}}}")
             return
 
         kw = self._component_keyword(node.kind)
-        lines.append(f'{indent}{kw} "{node.label}" as {node.id} <<{node.kind}>>')
+        lines.append(f'{indent}{kw} "{node.label}" as {alias} <<{node.kind}>>')
 
     def _component_keyword(self, kind: str) -> str:
         if kind == "boundary":
@@ -141,15 +167,32 @@ class PlantUMLRenderer:
             for kind, values in _DEFAULT_COMPONENT_KIND_STYLES.items()
         }
         for kind, config in ir.style_kinds.items():
-            plantuml = config.get("plantuml") if isinstance(config, dict) else None
-            if not isinstance(plantuml, dict):
+            if not isinstance(config, dict):
                 continue
-            current = styles.get(kind, {})
-            merged = dict(current)
-            for key in ("background", "border", "font"):
-                value = plantuml.get(key)
-                if isinstance(value, str) and value:
-                    merged[key] = value
+            merged = dict(styles.get(kind, {}))
+            # claves neutrales `fill`/`stroke` (las que usa mermaid), resueltas con la misma
+            # precedencia de sldb: fill -> fondo, stroke -> borde. Sin esto, un kind que solo
+            # trae neutrales (o que no esta en los defaults) salia gris en el PNG/SVG.
+            neutral = {p: config[p] for p in ("fill", "stroke") if config.get(p)}
+            if neutral:
+                try:
+                    from specir.visual.notation_style import resolve_style
+                    resolved = resolve_style(None, kind, {kind: neutral}, None)
+                    for prop, key in (("fill", "background"), ("stroke", "border")):
+                        value = (resolved.get(prop) or {}).get("light")
+                        if value:
+                            merged[key] = str(value)
+                except Exception:
+                    if isinstance(neutral.get("fill"), str):
+                        merged["background"] = neutral["fill"]
+                    if isinstance(neutral.get("stroke"), str):
+                        merged["border"] = neutral["stroke"]
+            plantuml = config.get("plantuml")
+            if isinstance(plantuml, dict):
+                for key in ("background", "border", "font"):
+                    value = plantuml.get(key)
+                    if isinstance(value, str) and value:
+                        merged[key] = value
             if merged:
                 styles[kind] = merged
         used_kinds = {node.kind for node in ir.nodes}

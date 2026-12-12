@@ -290,6 +290,51 @@ def test_plantuml_state_transition_with_action():
     assert " / doSomething" in out
 
 
+def _synthetic_boundary_ir():
+    # spec sintetico en IR: boundary con contains, style.kinds solo con claves neutrales
+    # fill/stroke (kind `zona` fuera de los defaults) e id con guion
+    from specir.visual.ir import ComponentIR, ComponentNode, ComponentEdge
+    return ComponentIR(
+        title="Synthetic",
+        nodes=[
+            ComponentNode(id="ZONA-afuera", label="Zona Afuera", kind="zona", contains=["dentro"]),
+            ComponentNode(id="dentro", label="Dentro", kind="core"),
+            ComponentNode(id="externo", label="Externo", kind="core"),
+        ],
+        edges=[ComponentEdge(from_="externo", to="dentro", relation="calls", label="llama")],
+        style_kinds={
+            "zona": {"fill": "#aabbcc", "stroke": "#112233"},
+            "core": {"fill": "#ddeeff", "stroke": "#445566"},
+        },
+    )
+
+
+def test_d2_component_boundary_member_once_inside_with_neutral_colors():
+    out = D2Renderer().render(_synthetic_boundary_ir())
+    assert out.count('"Dentro"') == 1
+    assert 'ZONA-afuera.dentro: "Dentro"' in out
+    assert '\ndentro: "Dentro"' not in out  # no suelto: la flecha y el miembro van anidados
+    assert 'externo -> ZONA-afuera.dentro: "llama"' in out
+    assert 'ZONA-afuera.style.fill: "#aabbcc"' in out
+    assert 'ZONA-afuera.style.stroke: "#112233"' in out
+    assert 'ZONA-afuera.dentro.style.fill: "#ddeeff"' in out
+
+
+def test_puml_component_boundary_hyphen_id_and_neutral_kind_styles():
+    out = PlantUMLRenderer().render(_synthetic_boundary_ir())
+    # alias valido para PlantUML, rotulo intacto, miembro una sola vez dentro del package
+    assert 'package "Zona Afuera" as ZONA_afuera <<zona>>' in out
+    assert "as ZONA-afuera" not in out
+    assert out.count('"Dentro"') == 1
+    assert "externo --> dentro : llama" in out
+    # las claves neutrales fill/stroke mandan sobre el gris por defecto, tambien en kinds
+    # que no estan en los defaults del renderer
+    assert "skinparam package<<zona>> BackgroundColor #aabbcc" in out
+    assert "skinparam package<<zona>> BorderColor #112233" in out
+    assert "skinparam component<<core>> BackgroundColor #ddeeff" in out
+    assert "skinparam component<<core>> BorderColor #445566" in out
+
+
 def test_plantuml_component_style_kinds_non_dict_plantuml():
     from specir.visual.ir import ComponentIR, ComponentNode, ComponentEdge
     ir = ComponentIR(

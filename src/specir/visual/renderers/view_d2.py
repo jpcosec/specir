@@ -8,7 +8,9 @@ recalcula y no se usa `specir.visual.ir`.
 Cubre los mismos cuatro tipos que la vista trae enteros:
 
 - `component`: nodos por su ruta de contenedores (`padre.hijo`) con su rotulo y las aristas
-  con el `label` ya renderizado por la notacion.
+  con el `label` ya renderizado por la notacion. Cada miembro se emite una sola vez, dentro
+  de su contenedor (las aristas usan esa ruta), y el `fill`/`stroke` resueltos de la vista
+  (de `style.kinds` del spec) se vuelcan como `style.fill`/`style.stroke` de D2.
 - `state`: estados por ruta, las transiciones con el `label` compuesto (evento, `[guard]` y
   `/ accion` si la vista no los trae ya en el rotulo) y el inicial como un circulo que apunta
   a su estado, dentro del composito si el inicial es subestado. Sin estado de origen anonimo:
@@ -85,11 +87,24 @@ def _index(view: dict[str, Any]):
     return nodes, ids, by_doc, parent, children, edges, path
 
 
+def _light(node: dict[str, Any], prop: str) -> str:
+    value = (node.get("style") or {}).get(prop)
+    if isinstance(value, dict):
+        return str(value.get("light") or "")
+    return str(value or "")
+
+
 def _graph(view: dict[str, Any], *, dashed_relations: tuple[str, ...] = ()) -> str:
     nodes, _ids, _by_doc, _parent, _children, edges, path = _index(view)
     lines = ["direction: right"]
     for node in nodes:
         lines.append(f"{path(node['doc'])}: {_q(_label(node))}")
+    # colores ya resueltos por la vista (tema claro), tras declarar los nodos
+    for node in nodes:
+        for prop in ("fill", "stroke"):
+            color = _light(node, prop)
+            if color:
+                lines.append(f"{path(node['doc'])}.style.{prop}: {_q(color)}")
     for link in edges:
         text = link.get("label") or link.get("relation") or ""
         dashed = " {style.stroke-dash: 3}" if link.get("line") in ("dashed", "dotted") or link.get("relation") in dashed_relations else ""

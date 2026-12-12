@@ -70,6 +70,43 @@ def test_d2_renderer_accepts_a_resolved_view_dict(tmp_path):
     assert D2Renderer().render(view) == view_to_d2(view)
 
 
+def _synthetic_boundary_view() -> dict:
+    # spec sintetico: boundary con contains, style.kinds neutral (fill/stroke) e id con guion
+    def node(element, label, kind, fill=None, stroke=None):
+        style = {}
+        if fill:
+            style["fill"] = {"light": fill, "dark": fill}
+        if stroke:
+            style["stroke"] = {"light": stroke, "dark": stroke}
+        return {"doc": f"SpecNodeDoc:synthetic.{element}", "element": element, "label": label, "kind": kind, "style": style}
+
+    zona = node("ZONA-afuera", "Zona Afuera", "zona", "#aabbcc", "#112233")
+    dentro = node("dentro", "Dentro", "core", "#ddeeff", "#445566")
+    externo = node("externo", "Externo", "core", "#ddeeff", "#445566")
+    return {
+        "diagram_type": "component",
+        "nodes": [zona, dentro, externo],
+        "links": [
+            {"source": zona["doc"], "target": dentro["doc"], "draw": "nest", "relation": "contains"},
+            {"source": externo["doc"], "target": dentro["doc"], "draw": "line", "relation": "calls", "label": "llama"},
+        ],
+    }
+
+
+def test_d2_from_view_boundary_member_once_inside_with_neutral_colors():
+    out = view_to_d2(_synthetic_boundary_view())
+    # cada miembro una sola vez, dentro de su contenedor; la flecha va a la ruta anidada
+    assert out.count('"Dentro"') == 1
+    assert 'ZONA-afuera.dentro: "Dentro"' in out
+    assert '\ndentro: "Dentro"' not in out
+    assert 'externo -> ZONA-afuera.dentro: "llama"' in out
+    # colores neutrales de style.kinds (fill/stroke ya resueltos en la vista)
+    assert 'ZONA-afuera.style.fill: "#aabbcc"' in out
+    assert 'ZONA-afuera.style.stroke: "#112233"' in out
+    assert 'ZONA-afuera.dentro.style.fill: "#ddeeff"' in out
+    assert 'ZONA-afuera.dentro.style.stroke: "#445566"' in out
+
+
 def test_d2_from_view_refuses_types_the_view_does_not_cover(tmp_path):
     view = resolved_view(tmp_path, FIXTURES / "class.packages.yml")
     with pytest.raises(ValueError, match="class.*no D2-from-view"):
