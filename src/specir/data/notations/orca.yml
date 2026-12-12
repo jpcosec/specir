@@ -1,0 +1,29 @@
+# Notacion ORCA de specIR (objetos, relaciones, llamadas a la accion, atributos) sobre los tipos
+# del dominio: la entidad es el objeto, su atributo es el atributo, la operacion de dominio (y la
+# accion de interfaz que la alcanza por la cadena invokes/handled_by/executes) es la llamada a la
+# accion, y relates_to es la relacion entre objetos. Sin codigo por notacion: solo este yml, que
+# `specir install` siembra como hace con el resto de notations propias.
+name: orca
+title: ORCA, objetos y relaciones
+diagram_type: component
+level: instances
+projection: all
+layout: {kind: graph, direction: LR}
+
+glyphs:
+  - {id: object, title: Objeto (entidad del dominio), model: DomainEntityDoc, shape: class-box, keyword: "«object»", label: "{title}", function: object}
+  - {id: attribute, title: Atributo de la entidad, model: EntityAttributeDoc, shape: box, keyword: "«attribute»", label: "{title}", function: attribute}
+  - {id: action, title: Operacion de dominio (accion sobre el objeto), model: DomainOperationDoc, shape: rounded-box, keyword: "«action»", label: "{title}", function: action}
+  - {id: call-to-action, title: Accion de interfaz (llamada a la accion), model: InterfaceActionDoc, shape: rounded-box, keyword: "«call to action»", label: "{title}", function: call_to_action}
+  - {id: api-operation, title: Operacion de API, model: ApiOperationDoc, shape: boundary-box, keyword: "«api»", label: "{title}", function: api_operation}
+  - {id: handler, title: Handler, model: HandlerDoc, shape: box, keyword: "«handler»", label: "{title}", function: handler}
+  - {id: table, title: Tabla, model: TableDoc, shape: cylinder, label: "{title}", compartments: [columns], function: table}
+
+links:
+  - {id: has-attribute, title: Tiene el atributo, relation: has_attribute, draw: line, line: solid, target_end: open-arrow, label: "has attribute"}
+  - {id: relates-to, title: Se relaciona con, relation: relates_to, draw: line, line: solid, target_end: filled-arrow, label: "relates to"}
+  - {id: persisted-in, title: Se guarda en, relation: persisted_in, draw: line, line: dashed, target_end: open-arrow, label: "persisted in"}
+  - {id: writes, title: Escribe, relation: writes, draw: line, line: solid, target_end: filled-arrow, label: "writes"}
+  - {id: invokes, title: Invoca, relation: invokes, draw: line, line: solid, target_end: filled-arrow, label: "invokes"}
+  - {id: handled-by, title: La recibe, relation: handled_by, draw: line, line: solid, target_end: open-arrow, label: "handled by"}
+  - {id: executes, title: Ejecuta, relation: executes, draw: line, line: solid, target_end: filled-arrow, label: "executes"}

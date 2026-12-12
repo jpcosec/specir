@@ -1,4 +1,4 @@
-"""`specir.install` seeds the notations specIR owns (the eight UML ones, `specir-layers` and `ifml`)
+"""`specir.install` seeds the notations specIR owns (the eight UML ones, `specir-layers`, `ifml` and `orca`)
 in a new store, like the relation types and the rules: managed SLDB document seeds, idempotently."""
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ import pytest
 from specir.install import install, notation_paths, owned_notations
 
 UML_NOTATIONS = ["activity", "component", "component-view-matrix", "deployment", "reflection", "statechart", "uml-class", "uml-sequence"]
-ALL_NOTATIONS = sorted([*UML_NOTATIONS, "specir-layers", "ifml"])
+ALL_NOTATIONS = sorted([*UML_NOTATIONS, "specir-layers", "ifml", "orca"])
 
 
 @pytest.fixture(scope="module")
@@ -29,7 +29,7 @@ def cli(root: Path, *args: str) -> subprocess.CompletedProcess:
 
 
 def test_owned_notations_are_the_eight_uml_and_layers() -> None:
-    assert {p.stem for p in notation_paths()} == {*UML_NOTATIONS, "specir-layers", "ifml"}
+    assert {p.stem for p in notation_paths()} == {*UML_NOTATIONS, "specir-layers", "ifml", "orca"}
     assert sorted(n.name for n in owned_notations()) == ALL_NOTATIONS
 
 

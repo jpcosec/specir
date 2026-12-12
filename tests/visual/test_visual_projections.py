@@ -61,7 +61,7 @@ def test_component_projection_shows_post_and_writes_nothing(blog_store: Path, bl
     post = next(n for n in ir.nodes if n.label == "Post")
     assert (post.id, post.kind) == ("document_DomainEntityDoc_post", "DomainEntityDoc")
     assert ("persisted_in", "document_TableDoc_posts") in {(e.relation, e.to) for e in ir.edges if e.from_ == post.id}
-    assert len(ir.nodes) == 7 and len(ir.edges) == 6
+    assert len(ir.nodes) == 9 and len(ir.edges) == 7
     assert tree_digest(blog_root) == before
     assert documents_named_post(blog_root) == [POST]
 
@@ -105,8 +105,8 @@ def test_a_composed_view_projects_like_a_projection_view(blog, blog_store: Path,
     try:
         from_sections = component_from_view(blog_store, f"ViewDoc:{COMPOSED}")
         from_projection = component_from_view(blog_store, f"ViewDoc:{COMPOSED}-projection")
-        assert {n.label for n in from_sections.nodes} == {"Post", "posts"}
-        assert [(e.from_, e.to, e.relation) for e in from_sections.edges] == [("document_DomainEntityDoc_post", "document_TableDoc_posts", "persisted_in")]
+        assert {n.label for n in from_sections.nodes} == {"Post", "posts", "Comment", "comments"}
+        assert {(e.from_, e.to, e.relation) for e in from_sections.edges} == {("document_DomainEntityDoc_post", "document_TableDoc_posts", "persisted_in"), ("document_DomainEntityDoc_comment", "document_TableDoc_comments", "persisted_in")}
         assert differences(from_sections, from_projection) == []
     finally:
         removed = apply(blog, [{"action": "delete", "model": "ViewDoc", "name": name} for name in (COMPOSED, f"{COMPOSED}-projection")])

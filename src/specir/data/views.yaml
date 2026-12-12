@@ -13,6 +13,20 @@
     - key: tests
       select: {model: MaterializationContractDoc, path_glob: 'specir/capabilities/*'}
       fields: [title, target_identity, source_atoms]
+- name: view-specir-orca
+  id: view-specir-orca
+  title: Objetos, atributos, relaciones y acciones (ORCA) del sistema
+  nodes:
+    - {model: DomainEntityDoc}
+    - {model: EntityAttributeDoc}
+    - {model: DomainOperationDoc}
+    - {model: InterfaceActionDoc}
+    - {model: ApiOperationDoc}
+    - {model: HandlerDoc}
+    - {model: TableDoc}
+  relations: [has_attribute, relates_to, persisted_in, writes, invokes, handled_by, executes]
+  notation: 'NotationDoc:orca'
+  direction: both
 - name: view-specir-screens
   id: view-specir-screens
   title: Pantallas y navegacion IFML de la interfaz

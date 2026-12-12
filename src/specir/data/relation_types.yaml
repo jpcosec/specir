@@ -67,6 +67,20 @@
   source_types: [DomainOperationDoc]
   target_types: [DomainEntityDoc, TableDoc]
   description: The domain operation changes the entity or the table. Only a domain operation writes; an interface control or a handler that writes directly skips the operation and its policy.
+- name: has_attribute
+  title: Has attribute
+  axis: WHAT
+  cardinality: one_to_many
+  source_types: [DomainEntityDoc]
+  target_types: [EntityAttributeDoc]
+  description: The domain entity carries the attribute (a field its model declares). TableDoc.columns is the database's view of the same fields and does not replace this edge, which stays at the entity's own names and field types.
+- name: relates_to
+  title: Relates to
+  axis: WHAT
+  cardinality: many_to_many
+  source_types: [DomainEntityDoc]
+  target_types: [DomainEntityDoc]
+  description: A relational attribute of the source entity points at the target entity. The edge carries the field in attributes.field and its cardinality in attributes.cardinality (one_to_one, many_to_one or many_to_many, as the declaring field dictates); the relation type itself allows any multiplicity because each field decides.
 - name: persisted_in
   title: Persisted in
   axis: WHERE

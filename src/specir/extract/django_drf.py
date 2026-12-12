@@ -3,7 +3,7 @@
 
 Each rule names the facts it reads. What a rule reads as it stands is `observado` (a class, a
 method, a table); what it assembles from several facts is `derivado` (a route from `register` and
-`@action`, `handled_by`, `executes`, `governed_by`, `writes`, `persisted_in`). Nothing here is
+`@action`, `handled_by`, `executes`, `governed_by`, `writes`, `persisted_in`, `has_attribute`, `relates_to`). Nothing here is
 `inferido` or `declarado`. What the facts do not show is returned as not derived, never invented."""
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 
 from specir.extract import sql
 from specir.extract.facts import Fact, Facts, last, literal, literal_list
-from specir.extract.plan import Planned, edge_name, node_name, sentence
+from specir.extract.plan import Planned, bounded_name, edge_name, node_name, sentence, slug
 
 PREDICATE_PREFIXES = ("can_", "is_", "has_", "may_")
 CHOICES = ("TextChoices", "IntegerChoices", "Choices")
@@ -20,6 +20,11 @@ VERBS = {"get", "post", "put", "patch", "delete", "head", "options"}
 ENTITY = "django-model"
 STATE = "django-textchoices-state"
 TABLE_OF = "django-meta-db-table"
+FIELD = "django-model-field"
+HAS_ATTRIBUTE = "django-entity-has-attribute"
+RELATES = "django-field-relates-entity"
+#: The relational Django fields and the cardinality each declares, source entity to target.
+RELATIONAL = {"ForeignKey": "many_to_one", "OneToOneField": "one_to_one", "ManyToManyField": "many_to_many"}
 ROUTE = "drf-router-register-action"
 EXECUTES = "drf-handler-calls-model-method"
 GOVERNED = "django-method-calls-predicate"
@@ -39,15 +44,18 @@ class Plan:
         kept.facts.extend(f for f in planned.facts if f not in kept.facts)
         return kept
 
-    def edge(self, relation: str, source: Planned, target: Planned, rule: str, facts: list[Fact], what: str) -> Planned:
+    def edge(self, relation: str, source: Planned, target: Planned, rule: str, facts: list[Fact], what: str, attributes: dict | None = None) -> Planned:
         name = edge_name(source, relation, target)
+        if attributes and attributes.get("field"):
+            # Two relational fields of one entity may point at the same entity: the field distinguishes the edges.
+            name = bounded_name(f"{name}--{slug(str(attributes['field']))}")
         used = list(facts)
         fields = {
             "title": f"{source.fields['title']} {relation} {target.fields['title']}", "source_id": source.export_id,
             "target_id": target.export_id, "relation_type": relation, "condition": "",
             "notes": f"{sentence(rule, used, derived=True)} {what}".strip(),
         }
-        return self.edges.setdefault(f"RelationDoc:{name}", Planned("RelationDoc", name, fields, "derivado", rule, used))
+        return self.edges.setdefault(f"RelationDoc:{name}", Planned("RelationDoc", name, fields, "derivado", rule, used, dict(attributes or {})))
 
 
 def interpret(facts: Facts) -> Plan:
@@ -59,6 +67,7 @@ def interpret(facts: Facts) -> Plan:
     table_of = {cid: _persist(plan, facts, facts.by_id[cid], entity, tables) for cid, entity in entities.items()}
     for cid, entity in entities.items():
         _states(plan, facts, facts.by_id[cid], entity)
+        _attributes(plan, facts, facts.by_id[cid], entity, entities)
     operations = _routes(plan, facts, entities, table_of)
     _policies_writes_transitions(plan, facts, operations, entities, table_of)
     return plan
@@ -107,6 +116,57 @@ def _states(plan: Plan, facts: Facts, cls: Fact, entity: Planned) -> None:
             fields = {"title": title, "entity": entity.export_id, "description": sentence(STATE, used, derived=False)}
             state = plan.node(Planned("StateDoc", node_name("StateDoc", member["qualified_name"]), fields, "observado", STATE, used))
             plan.members[state.export_id] = last(member["qualified_name"])
+
+
+def _relational_target(assignment: Fact, entity: Planned, entities: dict[str, Planned]) -> tuple[Planned | None, str]:
+    """The entity a relational field assignment points at, and the destination as the fact
+    writes it: the `to` kwarg or the first argument, a string literal, `self`, or a bare or
+    qualified model name. A swappable reference (`settings.AUTH_USER_MODEL`) resolves to no
+    extracted entity: the facts carry no resolution from the setting to its model class."""
+    call = assignment.get("attrs", {}).get("call") or {}
+    raw = (call.get("kwargs") or {}).get("to") or ((call.get("args") or [None])[0])
+    if raw is None:
+        return None, "<sin destino>"
+    if raw == "self" or literal(raw) == "self":
+        return entity, raw
+    written = literal(raw) or raw
+    if written.startswith("settings."):
+        return None, raw
+    for candidate in entities.values():
+        if candidate.fields.get("symbol") in (written, last(written)) or last(candidate.fields.get("symbol") or "") == last(written):
+            return candidate, raw
+    return None, raw
+
+
+def _attributes(plan: Plan, facts: Facts, cls: Fact, entity: Planned, entities: dict[str, Planned]) -> None:
+    """One `EntityAttributeDoc` per model field assignment (a class-level assignment whose
+    call is a `*Field`, or `ForeignKey`), linked by `has_attribute`; a relational field (`ForeignKey`,
+    `OneToOneField`, `ManyToManyField`) also links its entity to the target entity by
+    `relates_to`, the edge carrying the field and the cardinality the field class declares.
+    A relational destination the facts do not resolve to an extracted entity is reported as
+    not derived, never invented. `TableDoc.columns` (the SQL view) is not read here."""
+    for assignment in facts.members(cls, "assignment"):
+        call = assignment.get("attrs", {}).get("call") or {}
+        field_type = last(call.get("func") or "")
+        if not (field_type.endswith("Field") or field_type in RELATIONAL):
+            continue
+        fields = {"title": assignment["qualified_name"], "entity": entity.export_id, "field_type": field_type,
+                  "description": sentence(FIELD, [assignment], derived=False)}
+        attribute = plan.node(Planned("EntityAttributeDoc", node_name("EntityAttributeDoc", assignment["qualified_name"]), fields, "observado", FIELD, [assignment]))
+        plan.edge("has_attribute", entity, attribute, HAS_ATTRIBUTE, [assignment], f"El modelo declara el campo {assignment['qualified_name']} como {field_type}.")
+        if field_type not in RELATIONAL:
+            continue
+        target, written = _relational_target(assignment, entity, entities)
+        if target is None:
+            plan.not_derived.append(
+                f"{entity.export_id} relates_to: el campo relacional {assignment['qualified_name']} apunta a {written}, "
+                f"que no es una entidad extraída de los facts (p. ej. settings.AUTH_USER_MODEL es intercambiable). "
+                f"Nota para sldb: falta un hecho que resuelva el destino simbólico o intercambiable de un ForeignKey/OneToOneField/ManyToManyField "
+                f"a la clase de modelo destino; sin ese hecho la relación no se deriva y no se inventa.")
+            continue
+        plan.edge("relates_to", entity, target, RELATES, [assignment],
+                  f"El campo {assignment['qualified_name']} ({field_type}) apunta a {target.fields['title']}.",
+                  {"field": assignment["qualified_name"], "cardinality": RELATIONAL[field_type]})
 
 
 # -- routes: urlpatterns, router.register, @action ------------------------------------------------

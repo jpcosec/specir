@@ -51,10 +51,10 @@ def _run_kimun(cwd: Path, *args: str) -> dict:
 
 def test_specir_onto_compilation_matches_committed_and_tracks_lost() -> None:
     models = discover_specir_models()
-    assert len(models) == 15
+    assert len(models) == 16
 
     rel_types = load_specir_relation_types()
-    assert len(rel_types) == 14
+    assert len(rel_types) == 16
 
     p1 = compile_specir_onto()
     p2 = compile_specir_onto()
@@ -69,6 +69,8 @@ def test_specir_onto_compilation_matches_committed_and_tracks_lost() -> None:
     for expected_rel in (
         "belongs-to",
         "navigates-to",
+        "has-attribute",
+        "relates-to",
         "triggers",
         "invokes",
         "handled-by",

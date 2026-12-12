@@ -107,7 +107,7 @@ def test_every_node_and_edge_carries_the_decided_provenance(blog) -> None:
     documents = blog_documents(blog)
     nodes = [d for d in documents if d["model"] not in ("RelationDoc", "ViewDoc")]
     edges = [d for d in documents if d["model"] == "RelationDoc"]
-    assert len(nodes) == 11 and len(edges) == 9
+    assert len(nodes) == 20 and len(edges) == 18
     for document in documents:
         assert document["found"] and document["provenance"]["by"] == BLOG_WRITER, document
     for node in nodes:

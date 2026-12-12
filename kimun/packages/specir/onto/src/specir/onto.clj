@@ -1,5 +1,5 @@
 (ns specir.onto
-  "Compiled Ring 1 declarations from Pydantic StructuredNLDoc models: SpecIRNodeDoc, ApiFieldDoc, ApiOperationDoc, DomainOperationDoc, CapabilityDoc, DomainEntityDoc, HandlerDoc, InterfaceActionDoc, InterfaceControlDoc, InterfaceFieldDoc, InterfaceScreenDoc, PieceDoc, PolicyDoc, StateDoc, TableDoc."
+  "Compiled Ring 1 declarations from Pydantic StructuredNLDoc models: SpecIRNodeDoc, ApiFieldDoc, ApiOperationDoc, DomainOperationDoc, CapabilityDoc, DomainEntityDoc, EntityAttributeDoc, HandlerDoc, InterfaceActionDoc, InterfaceControlDoc, InterfaceFieldDoc, InterfaceScreenDoc, PieceDoc, PolicyDoc, StateDoc, TableDoc."
   {:iri "urn:kimun:pkg:specir:onto:" :vocab vocab.rdf :how :declared :by "sldb-compiler"}
   (:require [vocab.rdf :as rdf]
             [vocab.rdfs :as rdfs]
@@ -17,20 +17,23 @@
 (relation depends-on "The piece imports code of the target piece (an absolute import of its top-level package; a relative import stays inside the piece, a conditional or nested one counts). It is the fact an architecture invariant forbids or requires, such as \"graph_ui does not depend on pron\". The edge lists where each import is in `attributes.sitios`." {:kind :object})
 (relation desconocidos "Fields whose value is not known (null), each with the reason (IR05 D2-B)." {:kind :property})
 (relation description "Markdown section describing the element." {:kind :property})
-(relation entity "Export id of the DomainEntityDoc this is a state of (DomainEntityDoc:<name>)." {:kind :object})
+(relation entity "Export id of the DomainEntityDoc this is an attribute of (DomainEntityDoc:<name>)." {:kind :object})
 (relation event "The interface event the action answers (click, submit)." {:kind :property})
 (relation evidencia "What the verification rests on (a test, an anchored observation); empty while sin_verificar." {:kind :property})
 (relation executes "The handler runs the domain operation. The operation is the capability; the handler is one of the ways to reach it." {:kind :object})
 (relation field-of "The API field is part of what the API operation receives or returns." {:kind :object})
+(relation field-type "The field class that declares the attribute (e.g. CharField, ForeignKey)." {:kind :property})
 (relation framework "The framework the handler is written in (e.g. django-rest-framework)." {:kind :property})
 (relation governed-by "The domain operation may run only as the policy allows." {:kind :object})
 (relation handled-by "The API operation is received by the backend handler. An operation has one handler; a handler may receive several operations." {:kind :object})
+(relation has-attribute "The domain entity carries the attribute (a field its model declares). TableDoc.columns is the database's view of the same fields and does not replace this edge, which stays at the entity's own names and field types." {:kind :object})
 (relation invokes "The interface action calls the API operation. An action that invokes no operation of the API does nothing the backend knows of." {:kind :object})
 (relation kind "What kind of control it is: button, menu_item, form, link." {:kind :property})
 (relation method "The HTTP method (GET, POST, ...)." {:kind :property})
 (relation navigates-to "The interface action changes the route to the target screen (an IFML navigation flow). An action that navigates to no screen stays on its screen." {:kind :object})
 (relation origen "How the claim was obtained (IR05 D1-B): observado, derivado, inferido or declarado." {:kind :property})
 (relation persisted-in "The domain entity is stored in the table." {:kind :object})
+(relation relates-to "A relational attribute of the source entity points at the target entity. The edge carries the field in attributes.field and its cardinality in attributes.cardinality (one_to_one, many_to_one or many_to_many, as the declaring field dictates); the relation type itself allows any multiplicity because each field decides." {:kind :object})
 (relation route "The route template, e.g. /posts/{id}/publish." {:kind :property})
 (relation schema-name "The database schema the table lives in." {:kind :property})
 (relation serializer "The serializer or schema that declares it." {:kind :property})
@@ -84,6 +87,13 @@
 (semantic-facet specir.onto/DomainEntityDoc "type:domain_entity")
 (semantic-facet specir.onto/DomainEntityDoc "type:node")
 (semantic-facet specir.onto/DomainEntityDoc "type:specir")
+(rdf/type specir.onto/EntityAttributeDoc rdfs/Class)
+(rdfs/subClassOf specir.onto/EntityAttributeDoc specir.onto/SpecIRNodeDoc)
+(has-template specir.onto/EntityAttributeDoc "---\norigen: ⸢rev•origen⸥\nverificacion: ⸢rev•verificacion⸥\nverificado_por: ⸢rev•verificado_por⸥\nevidencia: ⸢rev•evidencia⸥\ndesconocidos: ⸢rev,dict•desconocidos⸥\nentity: ⸢rev•entity⸥\nfield_type: ⸢optrev•field_type⸥\n---\n# ⸢rev•title⸥\n\n## Description\n\n⸢rev,markdown•description⸥")
+(semantic-facet specir.onto/EntityAttributeDoc "layer:domain")
+(semantic-facet specir.onto/EntityAttributeDoc "type:entity_attribute")
+(semantic-facet specir.onto/EntityAttributeDoc "type:node")
+(semantic-facet specir.onto/EntityAttributeDoc "type:specir")
 (rdf/type specir.onto/HandlerDoc rdfs/Class)
 (rdfs/subClassOf specir.onto/HandlerDoc specir.onto/SpecIRNodeDoc)
 (has-template specir.onto/HandlerDoc "---\norigen: ⸢rev•origen⸥\nverificacion: ⸢rev•verificacion⸥\nverificado_por: ⸢rev•verificado_por⸥\nevidencia: ⸢rev•evidencia⸥\ndesconocidos: ⸢rev,dict•desconocidos⸥\nframework: ⸢optrev•framework⸥\nsymbol: ⸢optrev•symbol⸥\n---\n# ⸢rev•title⸥\n\n## Description\n\n⸢rev,markdown•description⸥")
@@ -207,6 +217,17 @@
                 {sh/path specir.onto/evidencia sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path specir.onto/origen sh/minCount 1 sh/maxCount 1 sh/in ["declarado" "derivado" "inferido" "observado"]}
                 {sh/path specir.onto/symbol sh/maxCount 1}
+                {sh/path specir.onto/title sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
+                {sh/path specir.onto/verificacion sh/maxCount 1 sh/in ["refutado" "sin_verificar" "verificado"]}
+                {sh/path specir.onto/verificado-por sh/maxCount 1 sh/datatype xsd/string}]})
+(sh/NodeShape specir.onto/EntityAttributeDocShape
+  {sh/targetClass specir.onto/EntityAttributeDoc
+   sh/property [{sh/path specir.onto/desconocidos sh/maxCount 1}
+                {sh/path specir.onto/description sh/maxCount 1 sh/datatype xsd/string}
+                {sh/path specir.onto/entity sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
+                {sh/path specir.onto/evidencia sh/maxCount 1 sh/datatype xsd/string}
+                {sh/path specir.onto/field-type sh/maxCount 1}
+                {sh/path specir.onto/origen sh/minCount 1 sh/maxCount 1 sh/in ["declarado" "derivado" "inferido" "observado"]}
                 {sh/path specir.onto/title sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path specir.onto/verificacion sh/maxCount 1 sh/in ["refutado" "sin_verificar" "verificado"]}
                 {sh/path specir.onto/verificado-por sh/maxCount 1 sh/datatype xsd/string}]})

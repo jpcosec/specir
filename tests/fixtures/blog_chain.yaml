@@ -49,6 +49,35 @@ batches:
       - {action: create, model: StateDoc, name: post-published, path: blog/domain/post-published.md,
          payload: {title: Published, origen: declarado, entity: 'DomainEntityDoc:post',
                    description: The post is visible to readers.}}
+      - {action: create, model: DomainEntityDoc, name: comment, path: blog/domain/comment.md,
+         payload: {title: Comment, origen: declarado, symbol: null,
+                   desconocidos: {symbol: *unknown_code},
+                   description: A comment on a post.}}
+      - {action: create, model: EntityAttributeDoc, name: attr-post-title, path: blog/domain/attr-post-title.md,
+         payload: {title: 'Post.title', origen: declarado, entity: 'DomainEntityDoc:post', field_type: CharField,
+                   description: The title of the post.}}
+      - {action: create, model: EntityAttributeDoc, name: attr-post-body, path: blog/domain/attr-post-body.md,
+         payload: {title: 'Post.body', origen: declarado, entity: 'DomainEntityDoc:post', field_type: TextField,
+                   description: The body of the post.}}
+      - {action: create, model: EntityAttributeDoc, name: attr-post-status, path: blog/domain/attr-post-status.md,
+         payload: {title: 'Post.status', origen: declarado, entity: 'DomainEntityDoc:post', field_type: CharField,
+                   description: The state of the post.}}
+      - {action: create, model: EntityAttributeDoc, name: attr-post-published-at, path: blog/domain/attr-post-published-at.md,
+         payload: {title: 'Post.published_at', origen: declarado, entity: 'DomainEntityDoc:post', field_type: DateTimeField,
+                   description: When the post was published.}}
+      - {action: create, model: EntityAttributeDoc, name: attr-post-author, path: blog/domain/attr-post-author.md,
+         payload: {title: 'Post.author', origen: declarado, entity: 'DomainEntityDoc:post', field_type: ForeignKey,
+                   description: Who writes the post.}}
+      - {action: create, model: EntityAttributeDoc, name: attr-comment-post, path: blog/domain/attr-comment-post.md,
+         payload: {title: 'Comment.post', origen: declarado, entity: 'DomainEntityDoc:comment', field_type: ForeignKey,
+                   description: The post the comment is on.}}
+      - {action: create, model: EntityAttributeDoc, name: attr-comment-body, path: blog/domain/attr-comment-body.md,
+         payload: {title: 'Comment.body', origen: declarado, entity: 'DomainEntityDoc:comment', field_type: TextField,
+                   description: The body of the comment.}}
+      - {action: create, model: TableDoc, name: comments, path: blog/data/comments.md,
+         payload: {title: comments, origen: declarado, schema_name: null, columns: [id, body, post_id],
+                   desconocidos: {schema_name: *unknown_code},
+                   description: The table the comments are stored in.}}
       - {action: create, model: TableDoc, name: posts, path: blog/data/posts.md,
          payload: {title: posts, origen: declarado, schema_name: null, columns: [status],
                    desconocidos: {schema_name: fundamentos §4 names the table and its status column only},
@@ -74,6 +103,25 @@ batches:
          source: 'DomainOperationDoc:publish-post', target: 'TableDoc:posts', relation_type: writes, attributes: *edge}
       - {action: assert_edge, name: post-persisted-in-posts, path: blog/edges/post-persisted-in-posts.md,
          source: 'DomainEntityDoc:post', target: 'TableDoc:posts', relation_type: persisted_in, attributes: *edge}
+      - {action: assert_edge, name: comment-persisted-in-comments, path: blog/edges/comment-persisted-in-comments.md,
+         source: 'DomainEntityDoc:comment', target: 'TableDoc:comments', relation_type: persisted_in, attributes: *edge}
+      - {action: assert_edge, name: post-has-title, path: blog/edges/post-has-title.md,
+         source: 'DomainEntityDoc:post', target: 'EntityAttributeDoc:attr-post-title', relation_type: has_attribute, attributes: *edge}
+      - {action: assert_edge, name: post-has-body, path: blog/edges/post-has-body.md,
+         source: 'DomainEntityDoc:post', target: 'EntityAttributeDoc:attr-post-body', relation_type: has_attribute, attributes: *edge}
+      - {action: assert_edge, name: post-has-status, path: blog/edges/post-has-status.md,
+         source: 'DomainEntityDoc:post', target: 'EntityAttributeDoc:attr-post-status', relation_type: has_attribute, attributes: *edge}
+      - {action: assert_edge, name: post-has-published-at, path: blog/edges/post-has-published-at.md,
+         source: 'DomainEntityDoc:post', target: 'EntityAttributeDoc:attr-post-published-at', relation_type: has_attribute, attributes: *edge}
+      - {action: assert_edge, name: post-has-author, path: blog/edges/post-has-author.md,
+         source: 'DomainEntityDoc:post', target: 'EntityAttributeDoc:attr-post-author', relation_type: has_attribute, attributes: *edge}
+      - {action: assert_edge, name: comment-has-post, path: blog/edges/comment-has-post.md,
+         source: 'DomainEntityDoc:comment', target: 'EntityAttributeDoc:attr-comment-post', relation_type: has_attribute, attributes: *edge}
+      - {action: assert_edge, name: comment-has-body, path: blog/edges/comment-has-body.md,
+         source: 'DomainEntityDoc:comment', target: 'EntityAttributeDoc:attr-comment-body', relation_type: has_attribute, attributes: *edge}
+      - {action: assert_edge, name: comment-relates-to-post, path: blog/edges/comment-relates-to-post.md,
+         source: 'DomainEntityDoc:comment', target: 'DomainEntityDoc:post', relation_type: relates_to,
+         attributes: {origen: declarado, verificacion: sin_verificar, field: Comment.post, cardinality: many_to_one}}
 
   - name: views
     changes:

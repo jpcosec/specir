@@ -211,12 +211,31 @@ class StateDoc(SpecIRNodeDoc):
 
 
 class DomainEntityDoc(SpecIRNodeDoc):
-    """A thing of the domain, with one identity however many views or layers show it."""
+    """A thing of the domain, with one identity however many views or layers show it. What it
+    carries is not a field of it: each attribute is an `EntityAttributeDoc` linked by
+    `has_attribute`, and a relational attribute links to the related entity by `relates_to`
+    (the edge carries the field and its cardinality). The table it is stored in stays the
+    `persisted_in` edge to its `TableDoc`, whose columns are the database's view, not the
+    entity's attributes."""
 
     __semantics__ = {"type": ["specir", "node", "domain_entity"], "layer": ["domain"]}
     __template__ = _template([("symbol", "optrev")])
 
     symbol: str | None = Field(default=None, description="The class that models it in the code (e.g. a Django model).")
+
+
+class EntityAttributeDoc(SpecIRNodeDoc):
+    """An attribute of a domain entity: a field the entity's model declares (e.g. a Django
+    model field). `field_type` is the declaring field class as written (`CharField`,
+    `ForeignKey`); whether it relates to another entity, and with what cardinality, is the
+    `relates_to` edge from its entity, not a field here."""
+
+    __semantics__ = {"type": ["specir", "node", "entity_attribute"], "layer": ["domain"]}
+    __references__ = ["entity"]
+    __template__ = _template([("entity", "rev"), ("field_type", "optrev")])
+
+    entity: str = Field(description="Export id of the DomainEntityDoc this is an attribute of (DomainEntityDoc:<name>).")
+    field_type: str | None = Field(default=None, description="The field class that declares the attribute (e.g. CharField, ForeignKey).")
 
 
 class TableDoc(SpecIRNodeDoc):
@@ -251,6 +270,7 @@ DOMAIN_MODELS: tuple[type[SpecIRNodeDoc], ...] = (
     PolicyDoc,
     StateDoc,
     DomainEntityDoc,
+    EntityAttributeDoc,
     TableDoc,
     PieceDoc,
 )

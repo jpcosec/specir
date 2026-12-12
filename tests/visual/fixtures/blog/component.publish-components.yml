@@ -23,6 +23,10 @@ data:
       {label: Post, kind: DomainEntityDoc, refs: ["DomainEntityDoc:post"]}
     document_TableDoc_posts:
       {label: posts, kind: TableDoc, refs: ["TableDoc:posts"]}
+    document_DomainEntityDoc_comment:
+      {label: Comment, kind: DomainEntityDoc, refs: ["DomainEntityDoc:comment"]}
+    document_TableDoc_comments:
+      {label: comments, kind: TableDoc, refs: ["TableDoc:comments"]}
   edges:
     - {from: document_InterfaceControlDoc_publish_button, to: document_InterfaceActionDoc_publish_action, relation: triggers}
     - {from: document_InterfaceActionDoc_publish_action, to: document_ApiOperationDoc_publish_post_endpoint, relation: invokes}
@@ -30,3 +34,4 @@ data:
     - {from: document_HandlerDoc_publish_handler, to: document_DomainOperationDoc_publish_post, relation: executes}
     - {from: document_DomainOperationDoc_publish_post, to: document_TableDoc_posts, relation: writes}
     - {from: document_DomainEntityDoc_post, to: document_TableDoc_posts, relation: persisted_in}
+    - {from: document_DomainEntityDoc_comment, to: document_TableDoc_comments, relation: persisted_in}
