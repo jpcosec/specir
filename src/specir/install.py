@@ -9,7 +9,7 @@
   seeds, written and tracked by `sldb.api.scaffold_store` in `managed` mode, the mechanism
   deskops uses for its lifecycle graph: a store's copy that differs is restored and reported.
 - The notations specIR distributes (`specir/data/notations/*.yml`: its layers notation,
-  one glyph per domain type, the eight UML notations it owns `ifml` and the BPMN notation over
+  one glyph per domain type, the eight UML notations it owns, `ifml` and the BPMN notation over
   activity specs) are loaded and validated by
   SLDB's own loader and seeded the same way: one `NotationDoc`, its `GlyphDoc` and `LinkDoc`
   documents and the `RelationTypeDoc` of its relations, with the payloads SLDB's
@@ -43,6 +43,7 @@ from sldb.api.notations.sync_constants import MODEL_REFS, NOTATIONS_DIR, PALETTE
 from sldb.api.notations.sync_constants import RELATION_TYPES_DIR as NOTATION_RELATION_TYPES_DIR
 
 from specir.models.domain import DOMAIN_MODELS
+from specir.own_notations import DEFAULT_NOTATIONS_BY_TYPE, default_notation_path, notations_dir, notation_paths, own_notation_path, own_notations
 from specir.visual.notation_style import load_notation, notation_palette
 
 #: Where the seeds land in the store's project, relative to its root.
@@ -97,16 +98,6 @@ def rule_seeds() -> list[api.Seed]:
 def view_seeds() -> list[api.Seed]:
     """One managed document seed per view of `views.yaml` (the view's name is also its payload's `name`)."""
     return [api.Seed(path=f"{VIEWS_DIR}/{spec['name']}.md", mode="managed", document={"model": "ViewDoc", "name": spec["name"], "payload": spec}, track=True) for spec in _data("views.yaml")]
-
-
-def notations_dir() -> Path:
-    """The directory of the notations specIR distributes (`specir/data/notations/`)."""
-    return Path(str(resources.files("specir").joinpath("data", "notations")))
-
-
-def notation_paths() -> list[Path]:
-    """Every notation specIR owns (the eight UML ones, `specir-layers`, `bpmn` and `ifml`), in file order."""
-    return sorted(notations_dir().glob("*.yml"))
 
 
 def owned_notations():
