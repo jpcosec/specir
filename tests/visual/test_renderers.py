@@ -556,6 +556,17 @@ def test_antonia_html_source_survives_the_dom():
     assert "".join(parser.text).strip() == expected.strip()
 
 
+def test_antonia_html_draws_after_the_fonts_load():
+    page = AntoniaHtmlRenderer().render(_ir("sequence.create-quotation.yml"))
+    assert "startOnLoad: false" in page
+    assert "startOnLoad: true" not in page
+    assert "document.fonts.ready" in page
+    assert 'document.fonts.load("14px Manrope")' in page
+    assert "mermaid.run()" in page
+    # mermaid.run() must come after the fonts are ready, not at page load.
+    assert page.index("document.fonts.ready") < page.index("mermaid.run()")
+
+
 def test_sequence_consecutive_group_renders_as_one_block():
     from specir.visual.ir import Participant, Message
     ir = SequenceIR(
