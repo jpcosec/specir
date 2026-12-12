@@ -66,6 +66,24 @@ def mcp(store: Path, level: int | None, actor: str | None):
     serve(store, level=level, actor=actor)
 
 
+@main.command("impact", short_help="Work documents pointing at the nodes a file change reaches.")
+@click.argument("files", nargs=-1, required=True)
+@click.option("--store", "stores", multiple=True, required=True, type=click.Path(path_type=Path), help="The specIR store (first) and any other stores to consult (repeatable); the desks' .sldb stores next to specIR's project are consulted by default too.")
+@click.option("--other-store", "other_stores", multiple=True, type=click.Path(path_type=Path), help="An other store to consult, in addition to --store and the defaults.")
+@click.option("--pythonpath", default=None, help="Path added when sldb loads the other stores' models (anchors_resolve).")
+def impact(files: tuple[str, ...], stores: tuple[Path, ...], other_stores: tuple[Path, ...], pythonpath: str | None):
+    """For each file, the specIR nodes anchored to it and the work documents (decisions, pills,
+    tasks) of the other stores that point at one of those nodes or at its layer, each as
+    {doc, model, via, node} sorted by doc; via is direct or tag:<tag>. A file without nodes
+    yields an empty answer, not an error. Changes nothing."""
+    import json
+
+    from specir.impact import work_documents_for_files
+
+    answer = work_documents_for_files(stores[0], list(files), stores=[*stores[1:], *other_stores], pythonpath=pythonpath)
+    click.echo(json.dumps({"files": answer["files"], "nodes": answer["nodes"], "documents": answer["documents"]}, indent=2, ensure_ascii=False))
+
+
 @main.command("about", short_help="Where diagrams live and how the flow reaches HTML.")
 def about():
     """Point to where the diagrams live and the full spec -> HTML flow, with sldb's commands for the store."""

@@ -13,7 +13,10 @@ adds only what is its own, over its domain types (`specir.models.domain`, IR06):
 - `specir_impact` (every level, read-only): the nodes of the other layers a change to one node
   (a field, an endpoint, a rule, a table) affects, each with the explained path sldb gives
   (`sldb.api.graph.graph_path`) and the provenance of every hop; a path through an `inferido`
-  relation says so. It proposes no change.
+  relation says so. With `files` instead of `node` it is the `specir impact <files...>` command:
+  the work documents (decisions, pills, tasks) of the other stores that point at a node anchored
+  to one of those files (or at its layer), each `{doc, model, via, node}` with `via` `direct` or
+  `tag:<tag>`. It proposes no change.
 - From level 1, a batch validator (`context.add_batch_validator` of sldb) refuses a change that
   writes `verificacion: verificado` (IR05 D2-E: an agent does not verify through the MCP; only a
   human outside it or a deterministic check does). sldb runs it on `propose_changes` (over the
@@ -33,7 +36,7 @@ from sldb.api.mcp import AssertEdge, BatchChange, CreateDocument, UpdateDocument
 from sldb.api.mcp import DEFAULT_LIMIT, page
 from sldb.api.mcp import READ_ONLY
 
-from specir.impact import affected, export_id
+from specir.impact import affected, export_id, work_documents_for_files
 from specir.models.domain import DOMAIN_MODELS, PROVENANCE_FIELDS, Origen, SpecIRNodeDoc, Verificacion
 
 RULE_PREFIX = "rules/rule-specir-"
@@ -153,10 +156,13 @@ class DomainTools:
 
     def specir_impact(
         self,
-        node: str,
+        node: str | None = None,
         field: str | None = None,
         direction: Literal["dependents", "dependencies"] = "dependents",
         layer: Literal["interface", "api", "backend", "domain", "data"] | None = None,
+        files: list[str] | None = None,
+        stores: list[str] | None = None,
+        pythonpath: str | None = None,
         offset: int = 0,
         limit: int = DEFAULT_LIMIT,
     ) -> dict[str, Any]:
@@ -167,7 +173,20 @@ class DomainTools:
         node (a column of a TableDoc, a field of the document) and must exist. Each affected node
         carries the explained path from sldb: every hop with its relation, direction and
         provenance (origen, verificacion, evidencia); `inferred` is true when a hop is `inferido`.
-        It reports what is affected and why, never a change to make."""
+        It reports what is affected and why, never a change to make.
+
+        With `files` (and no `node`) it answers the `specir impact <files...>` contract instead:
+        the specIR nodes anchored to those files and the work documents of the other stores
+        (`stores`, plus the desks' stores by default) that point at one of those nodes or at its
+        layer (`pointers`: `doc:<node>` or `code:<path>::` is `direct`, `tag:<layer>` is
+        `tag:<layer>`), each `{doc, model, via, node}` sorted by doc, as a page; a file without
+        nodes contributes nothing."""
+        if files is not None:
+            answer = work_documents_for_files(self.store_path, list(files), stores=list(stores or []), pythonpath=pythonpath)
+            page_rows = page(answer["documents"], offset, limit, None if answer["documents"] else "no work document points at a node anchored to those files")
+            return {"changed": {"files": list(files)}, "nodes": answer["nodes"], **page_rows}
+        if node is None:
+            return {**page([], offset, limit), "explanation": "specir_impact takes a node (Model:name) or files (paths); specir_nodes lists the nodes"}
         ref = export_id(node)
         model_name = ref.split(":", 1)[0]
         if model_name not in KINDS or not api.is_model_registered(self.store_path, model_name):

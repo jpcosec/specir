@@ -12,7 +12,9 @@ justifies it, never what to edit."""
 
 from __future__ import annotations
 
+import re
 from importlib import resources
+from pathlib import Path
 from typing import Any, Literal
 
 import sldb.api as api
@@ -84,3 +86,214 @@ def affected(store_path: Any, node: str, direction: Direction = "dependents", ki
             payload = api.serialize_document(api.runtime_document(store_path, None, f"{row['model']}/{row['name']}"))["payload"]
             rows.append({"export_id": row["export_id"], "address": candidate, "type": row["model"], "layer": layer_of(model), "title": payload.get("title"), "path": _explained(store_path, found)})
     return rows
+
+
+# --- work documents that point at the affected nodes -------------------------------------------
+#
+# `specir impact <files...>`: the nodes a file change starts from are the specIR nodes whose code
+# anchor (`CodeAnchorDoc`, named in the node's description by the extractor) anchors that file;
+# sldb answers which anchors cover a file (`sldb.api.anchors_resolve`), specIR does not re-derive
+# it. On top of the nodes, the work documents of the *other* stores (decisions, pills, tasks)
+# that point at an affected node or at its layer are delivered too: their `pointers` are deskops'
+# `doc:`/`tag:`/`code:` addresses (`deskops.models.pointers`), read through sldb's index
+# (`indexed_payloads`, which resolves a model family through its bases without importing the
+# other desk's classes), and the documents sldb itself reports as covering the file
+# (`anchors_resolve` by target and by tag) are included with the `via` sldb gives. Read-only.
+
+#: The work-document families delivered: decisions (`AtomAdrDoc`), pills and tasks, subtypes included.
+WORK_MODEL_BASES = ("AtomAdrDoc", "PillDoc", "TaskDoc")
+
+#: The desks whose `.sldb` stores are consulted by default, relative to the workspace root that
+#: holds the specIR project (plus the passed `--store`s): deskops, sldb, the graph UI and specIR
+#: itself, and `IR` where that older layout still exists.
+DEFAULT_DESKS = ("deskops", "sldb", "UIs/graph_ui", "specir", "IR")
+
+_ANCHOR_NAME = re.compile(r"\[(anchor-[0-9a-f]{16})\]|\[(anchor-[^\]]+)\]")
+
+
+def _store_path(store: Any) -> Path:
+    try:
+        return Path(api.open_store(store, mode="readonly").store_path)
+    except Exception:
+        return Path(store)
+
+
+def default_other_stores(store_path: Any) -> list[Path]:
+    """The default other stores for `store_path`: the `.sldb` of each default desk in the workspace
+    that holds this store's project, when that store exists. Derived from the store's own location
+    (never from a fixed machine path), so a store outside that workspace simply has no defaults."""
+    path = _store_path(store_path)
+    workspace = path.parent.parent  # <workspace>/<project>/.sldb
+    found = []
+    for desk in DEFAULT_DESKS:
+        candidate = workspace / desk / ".sldb"
+        try:
+            if api.store_exists(candidate):
+                found.append(candidate)
+        except Exception:
+            if candidate.is_dir():
+                found.append(candidate)
+    return found
+
+
+def _path_candidates(store_path: Any, file: str) -> list[str]:
+    """The spellings of `file` an anchor ref may carry: as given, relative to the cwd, and relative
+    to the store's project root (absolute inputs are the usual case outside the project)."""
+    given = str(file).removeprefix("code:")
+    path = Path(given.split("::", 1)[0])
+    out = [path.as_posix()]
+    roots = [Path.cwd(), _store_path(store_path).parent]
+    if path.is_absolute():
+        for root in roots:
+            try:
+                rel = path.relative_to(root.resolve())
+            except ValueError:
+                continue
+            if rel.as_posix() not in out:
+                out.append(rel.as_posix())
+    return out
+
+
+def _covering(store_path: Any, file: str, pythonpath: str | None = None) -> list[dict[str, Any]]:
+    """Every `{doc, via}` sldb reports as covering `file` in `store_path` (its `anchors_resolve` by
+    target); empty when the store cannot be read that way (no anchors, models not importable...)."""
+    found: dict[tuple[str, str], dict[str, Any]] = {}
+    for candidate in _path_candidates(store_path, file):
+        try:
+            answer = api.anchors_resolve(store_path, target=candidate, pythonpath=pythonpath)
+        except Exception:
+            continue
+        for row in answer.get("documents") or []:
+            found[(row["doc"], row["via"])] = {"doc": row["doc"], "via": row["via"]}
+    return [found[key] for key in sorted(found)]
+
+
+def _anchor_names_of(payload: dict[str, Any]) -> set[str]:
+    text = str(payload.get("description") or "")
+    return {m.group(1) or m.group(2) for m in _ANCHOR_NAME.finditer(text)}
+
+
+def nodes_for_files(store_path: Any, files: list[str], pythonpath: str | None = None) -> dict[str, list[dict[str, Any]]]:
+    """Per file, the specIR nodes anchored to it: a node counts when a `CodeAnchorDoc` covering the
+    file (sldb's `anchors_resolve`, `direct`) is named in its description (the extractor's
+    `[anchor-...]`), or when its description names the file as `path:line` of the fact it stands
+    on. A file without nodes maps to an empty list, never to an error."""
+    nodes: dict[tuple[str, str], dict[str, Any]] = {}
+    models = {model.__name__: model for model in DOMAIN_MODELS if api.is_model_registered(store_path, model.__name__)}
+    payloads: list[dict[str, Any]] = []
+    for name in models:
+        try:
+            payloads.extend(api.indexed_payloads(_store_path(store_path), name))
+        except Exception:
+            continue
+    by_anchor: dict[str, list[dict[str, Any]]] = {}
+    all_nodes: list[dict[str, Any]] = []
+    for row in payloads:
+        node = {"export_id": f"{row['model']}:{row['name']}", "model": row["model"], "layer": layer_of(models[row["model"]]), "payload": row["payload"] or {}}
+        all_nodes.append(node)
+        for anchor in _anchor_names_of(node["payload"]):
+            by_anchor.setdefault(anchor, []).append(node)
+    result: dict[str, list[dict[str, Any]]] = {}
+    for file in files:
+        hits: dict[str, dict[str, Any]] = {}
+        for row in _covering(store_path, file, pythonpath):
+            if row["via"] == "direct" and row["doc"].startswith("CodeAnchorDoc:"):
+                for node in by_anchor.get(row["doc"].split(":", 1)[1], []):
+                    hits[node["export_id"]] = node
+        if not hits:  # the description of an extracted node names its facts as `path:line symbol [anchor]`
+            for node in all_nodes:
+                text = str(node["payload"].get("description") or "")
+                if any(re.search(rf"(?<![\w./-]){re.escape(candidate)}:\d+", text) for candidate in _path_candidates(store_path, file)):
+                    hits[node["export_id"]] = node
+        result[file] = [{key: value for key, value in hits[export].items() if key != "payload"} for export in sorted(hits)]
+    return result
+
+
+def _work_documents(store_path: Any) -> list[dict[str, Any]]:
+    """The decision/pill/task documents of a store (subtypes included, via sldb's model families),
+    as `{doc, model, name, payload}`; none when the store registers none of those families."""
+    path = _store_path(store_path)
+    rows: dict[tuple[str, str], dict[str, Any]] = {}
+    for base in WORK_MODEL_BASES:
+        try:
+            indexed = api.indexed_payloads(path, base)
+        except Exception:
+            continue
+        for row in indexed:
+            rows[(row["model"], row["name"])] = {"doc": f"{row['model']}:{row['name']}", "model": row["model"], "name": row["name"], "payload": row["payload"] or {}}
+    return [rows[key] for key in sorted(rows)]
+
+
+def _tag_of_layer(pointer: str, layer: str) -> bool:
+    """Whether a `tag:` pointer names `layer`: `tag:<layer>`, `tag:layer.<layer>`,
+    `tag:layer:<layer>` or any namespaced tag whose value is the layer."""
+    tag = pointer.removeprefix("tag:")
+    return tag == layer or tag in (f"layer.{layer}", f"layer:{layer}") or tag.rsplit(":", 1)[-1] == layer or tag.rsplit(".", 1)[-1] == layer
+
+
+def _tag_covers(store_cache: dict[str, Any], store_path: Any, tag: str, candidates: list[str], pythonpath: str | None) -> bool:
+    if tag not in store_cache:
+        try:
+            answer = api.anchors_resolve(store_path, tag=tag, pythonpath=pythonpath)
+            store_cache[tag] = {row["path"] for row in answer.get("code") or []}
+        except Exception:
+            store_cache[tag] = set()
+    return bool(store_cache[tag] & set(candidates))
+
+
+def work_documents_for_files(store_path: Any, files: list[str], stores: list[Any] | None = None, pythonpath: str | None = None) -> dict[str, Any]:
+    """The impact of changing `files`: the specIR nodes anchored to them and the work documents of
+    the other stores that point at those nodes (or at their layer), each `{doc, model, via, node}`
+    sorted by doc. `via` is `direct` or `tag:<tag>`, as sldb's `anchors_resolve` spells it. A file
+    without nodes contributes nothing and is not an error. Read-only."""
+    nodes_by_file = nodes_for_files(store_path, files, pythonpath)
+    others: list[Path] = []
+    seen: set[str] = set()
+    for candidate in [*(stores or []), *default_other_stores(store_path)]:
+        resolved = str(_store_path(candidate).resolve())
+        if resolved not in seen:
+            seen.add(resolved)
+            others.append(Path(resolved))
+    found: dict[tuple[str, str, str], dict[str, Any]] = {}
+
+    def add(doc: str, model: str, via: str, node: str) -> None:
+        found[(doc, via, node)] = {"doc": doc, "model": model, "via": via, "node": node}
+
+    for file in files:
+        nodes = nodes_by_file[file]
+        if not nodes:
+            continue
+        candidates = _path_candidates(store_path, file)
+        for other in others:
+            work = _work_documents(other)
+            work_by_doc = {row["doc"]: row for row in work}
+            for row in _covering(other, file, pythonpath):
+                hit = work_by_doc.get(row["doc"])
+                if hit is None:
+                    continue
+                for node in nodes:
+                    add(hit["doc"], hit["model"], row["via"], node["export_id"])
+            tag_cache: dict[str, Any] = {}
+            for row in work:
+                payload = row["payload"]
+                pointers = [str(p) for p in (payload.get("pointers") or []) if isinstance(p, str)]
+                # An ADR also names what it applies to in `references` (free text in deskops):
+                # only an exact export id or code reference there counts as pointing at the node/file.
+                references = [str(p) for p in (payload.get("references") or []) if isinstance(p, str)]
+                for node in nodes:
+                    export = node["export_id"]
+                    for pointer in pointers:
+                        if pointer == f"doc:{export}":
+                            add(row["doc"], row["model"], "direct", export)
+                        elif pointer.startswith("code:"):
+                            if pointer.removeprefix("code:").split("::", 1)[0] in candidates:
+                                add(row["doc"], row["model"], "direct", export)
+                        elif pointer.startswith("tag:") and _tag_of_layer(pointer, node["layer"]):
+                            add(row["doc"], row["model"], pointer, export)
+                        elif pointer.startswith("tag:") and _tag_covers(tag_cache, other, pointer.removeprefix("tag:"), candidates, pythonpath):
+                            add(row["doc"], row["model"], pointer, export)
+                    if export in references or file in references or any(c in references for c in candidates):
+                        add(row["doc"], row["model"], "direct", export)
+    documents = sorted(found.values(), key=lambda r: (r["doc"], r["node"], r["via"]))
+    nodes = sorted({node["export_id"] for rows in nodes_by_file.values() for node in rows})
+    return {"files": list(files), "nodes": nodes, "documents": documents, "by_file": {file: {"nodes": [n["export_id"] for n in rows], "documents": [d for d in documents if d["node"] in {n["export_id"] for n in rows}]} for file, rows in nodes_by_file.items()}}
