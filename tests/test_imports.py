@@ -6,8 +6,9 @@ re-exports (`resolve_style`, `load_palette`, `NotationError`, ...), so no module
 `sldb.api.notations` re-exports every notation name specIR uses.
 
 The one exception is specIR's extension of the MCP server of sldb (`specir.mcp_extension`): it
-is the only module that reaches `sldb.mcp` (the extension contract of `sldb mcp --extension`)
-or `mcp`. specIR implements no MCP server of its own.
+is the only module that reaches `sldb.api.mcp`, the public door of sldb (since sldb 8c7f0c407)
+for the extension contract of `sldb mcp --extension`; nobody reaches `sldb.mcp` or the bare
+`mcp` SDK. specIR implements no MCP server of its own.
 
 SpecSync and the component spec generator (from a graph, a snapshot or the Python AST) are sldb's
 (D1, D2): specIR calls them from `sldb.api.notations` and defines none of them (IR13a).
@@ -24,7 +25,7 @@ from pathlib import Path
 
 PACKAGE = Path(__file__).resolve().parents[1] / "src" / "specir"
 FORBIDDEN = ("pron", "spec2viz")
-#: The only module allowed to reach the MCP server of sldb and the MCP SDK.
+#: The only module allowed to reach `sldb.api.mcp`, the public door to the MCP server of sldb.
 EXTENSION = PACKAGE / "mcp_extension.py"
 #: The diagram spec models (D3) are now exported by `sldb.api.notations`: no module may reach
 #: `sldb.models.notation.diagram_specs` directly any more.
@@ -40,6 +41,10 @@ def is_notations(module: str) -> bool:
 
 def is_mcp(module: str) -> bool:
     return module.split(".")[0] == "mcp" or module == "sldb.mcp" or module.startswith("sldb.mcp.")
+
+
+def is_mcp_api(module: str) -> bool:
+    return module == "sldb.api.mcp" or module.startswith("sldb.api.mcp.")
 
 
 def imported_modules(path: Path) -> list[str]:
@@ -62,9 +67,7 @@ def test_package_imports_only_the_public_sldb_api() -> None:
     for path in sources:
         for module in imported_modules(path):
             root = module.split(".")[0]
-            if path == EXTENSION and is_mcp(module):
-                continue
-            if root in FORBIDDEN or (root == "sldb" and module != "sldb.api" and not module.startswith("sldb.api.")):
+            if root in FORBIDDEN or is_mcp(module) or (root == "sldb" and module != "sldb.api" and not module.startswith("sldb.api.")):
                 offending.append(f"{path.relative_to(PACKAGE.parent)}: {module}")
     assert not offending, offending
 
@@ -75,12 +78,19 @@ def test_sldb_is_reached_only_through_sldb_api() -> None:
 
 
 def test_only_the_extension_reaches_mcp() -> None:
-    reaching = {str(path.relative_to(PACKAGE.parent)) for path in sorted(PACKAGE.rglob("*.py")) if any(is_mcp(m) for m in imported_modules(path))}
+    reaching = {str(path.relative_to(PACKAGE.parent)) for path in sorted(PACKAGE.rglob("*.py")) if any(is_mcp_api(m) for m in imported_modules(path))}
     assert reaching == {str(EXTENSION.relative_to(PACKAGE.parent))}, reaching
+    internal = {str(path.relative_to(PACKAGE.parent)) for path in sorted(PACKAGE.rglob("*.py")) if any(is_mcp(m) for m in imported_modules(path))}
+    assert internal == set(), internal
+
+
+def test_no_module_touches_the_private_tool_manager() -> None:
+    for path in sorted(PACKAGE.rglob("*.py")):
+        assert "_tool_manager" not in path.read_text(encoding="utf-8"), path
 
 
 def test_specir_has_no_mcp_server_of_its_own() -> None:
-    assert not (PACKAGE / "mcp").exists(), "src/specir/mcp was migrated to sldb (sldb.mcp)"
+    assert not (PACKAGE / "mcp").exists(), "src/specir/mcp was migrated to sldb (sldb.api.mcp)"
     for path in sorted(PACKAGE.rglob("*.py")):
         text = path.read_text(encoding="utf-8")
         for server in ("MCPServer", "FastMCP", "build_server", ".run(\"stdio\")"):

@@ -1,6 +1,6 @@
 """specIR's tools on the MCP server of sldb: `sldb mcp --store <project>/.sldb --extension specir.mcp_extension:register`.
 
-The server, its levels, its paging, its guard and its signal log are sldb's (`sldb.mcp`); specIR
+The server, its levels, its paging, its guard and its signal log are sldb's (`sldb.api.mcp`); specIR
 adds only what is its own, over its domain types (`specir.models.domain`, IR06):
 
 - `specir_types` (every level, read-only): the domain types, the layer of each, and whether the
@@ -21,7 +21,7 @@ adds only what is its own, over its domain types (`specir.models.domain`, IR06):
   changes: a `domain` rejection), nothing written either way; the description of `propose_changes` says the rule. The write tools, their proposal and the undo of the session
   are sldb's, served unchanged: this module creates none of them.
 
-This is the only module of specIR that reaches `sldb.mcp`; the rest uses `sldb.api` alone.
+This is the only module of specIR that reaches `sldb.api.mcp`; the rest uses `sldb.api` alone.
 """
 
 from __future__ import annotations
@@ -29,9 +29,9 @@ from __future__ import annotations
 from typing import Any, Literal
 
 import sldb.api as api
-from sldb.mcp.changes import AssertEdge, BatchChange, CreateDocument, UpdateDocument
-from sldb.mcp.paging import DEFAULT_LIMIT, page
-from sldb.mcp.registry import READ_ONLY
+from sldb.api.mcp import AssertEdge, BatchChange, CreateDocument, UpdateDocument, extend_tool_description
+from sldb.api.mcp import DEFAULT_LIMIT, page
+from sldb.api.mcp import READ_ONLY
 
 from specir.impact import affected, export_id
 from specir.models.domain import DOMAIN_MODELS, PROVENANCE_FIELDS, Origen, SpecIRNodeDoc, Verificacion
@@ -211,17 +211,12 @@ def register(server: Any, context: Any) -> None:
 
     context.add_batch_validator(verification_is_not_written)
     # The tool stays sldb's (one WriteTools, one undo stack); only its description says the rule.
-    try:
-        tool = server._tool_manager.get_tool("propose_changes")
-    except AttributeError:  # pragma: no cover - a server without the tool manager keeps sldb's description
-        tool = None
-    if tool is not None:
-        tool.description = f"{tool.description} specIR: {VERIFIES}."
+    extend_tool_description(server, "propose_changes", f"specIR: {VERIFIES}.")
 
 
 def serve(store: Any, level: int | None = None, actor: str | None = None) -> None:
     """Serve sldb's MCP server on `store` with this extension loaded (read-only unless `level` is given)."""
-    from sldb.mcp import server
-    from sldb.mcp.mutability import READ
+    from sldb.api.mcp import READ
+    from sldb.api.mcp import serve as serve_mcp
 
-    server.serve(store, level=READ if level is None else level, actor=actor, extensions=("specir.mcp_extension:register",))
+    serve_mcp(store, level=READ if level is None else level, actor=actor, extensions=("specir.mcp_extension:register",))
