@@ -49,3 +49,14 @@ def default_notation_path(diagram_type: str) -> Path | None:
     """The YAML path of specIR's default notation for `diagram_type`, or None when the type has none."""
     name = DEFAULT_NOTATIONS_BY_TYPE.get(diagram_type)
     return own_notation_path(name) if name is not None else None
+
+
+def default_notation_for_spec(spec_path: Path) -> Path | None:
+    """The YAML path of specIR's default notation for the spec at `spec_path` (by its `type`).
+
+    sldb's `SpecSync.sync` no longer falls back to a builtin notation, so every scratch sync of a
+    spec passes this one explicitly."""
+    import yaml
+
+    spec = yaml.safe_load(Path(spec_path).read_text(encoding="utf-8")) or {}
+    return default_notation_path(str(spec.get("type") or ""))

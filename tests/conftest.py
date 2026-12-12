@@ -191,13 +191,15 @@ def build_spec_store(tmp_path_factory: pytest.TempPathFactory) -> Path:
     from sldb.api import init_store
     from sldb.api.notations import SpecSync
 
+    from specir.own_notations import default_notation_for_spec
+
     project = tmp_path_factory.mktemp("spec-store")
     spec = project / SPEC_FIXTURE
     spec.parent.mkdir(parents=True)
     shutil.copy2(SPEC_FIXTURES / SPEC_FIXTURE, spec)
     init_store(project)
     store = project / ".sldb"
-    SpecSync(store).sync(spec)
+    SpecSync(store).sync(spec, notation=default_notation_for_spec(spec))
     return store
 
 

@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 import sldb.api as sldb_api
 from sldb.api.notations import SpecSync, resolve_view
+from specir.own_notations import default_notation_for_spec
 
 from specir.visual.renderers.d2 import D2Renderer
 from specir.visual.renderers.view_d2 import view_to_d2
@@ -26,7 +27,7 @@ def resolved_view(tmp_path: Path, spec: Path) -> dict:
     sldb_api.init_store(root)
     (root / "docs").mkdir()
     copy = Path(shutil.copy(spec, root / "docs" / spec.name))
-    report = SpecSync(root / ".sldb").sync(copy)
+    report = SpecSync(root / ".sldb").sync(copy, notation=default_notation_for_spec(copy))
     return resolve_view(root / ".sldb", report.spec_id)
 
 

@@ -23,6 +23,7 @@ from pathlib import Path
 
 import sldb.api as sldb_api
 from sldb.api.notations import SpecSync, load_spec, resolve_view, validate_spec
+from specir.own_notations import default_notation_for_spec
 
 from specir.visual.compilers import compile_ir
 from specir.visual.ir import ComponentIR, DeploymentIR, SequenceIR, StateIR
@@ -38,12 +39,12 @@ COMMAND = "specir"
 
 def _resolved_view(spec_path: Path) -> dict:
     """La vista resuelta de sldb para `spec_path`, sincronizado en un store temporal (el del
-    proyecto no se toca); mismo camino que `catalog.views._scratch_view` sin notacion elegida
-    (la builtin del tipo)."""
+    proyecto no se toca); mismo camino que `catalog.views._scratch_view` con la notacion
+    de specIR por defecto para su tipo (sldb ya no trae builtin)."""
     root = Path(tempfile.mkdtemp(prefix="specir-render-"))
     try:
         sldb_api.init_store(root)
-        report = SpecSync(root / ".sldb", out_dir=root / "sldb" / "specs").sync(spec_path)
+        report = SpecSync(root / ".sldb", out_dir=root / "sldb" / "specs").sync(spec_path, notation=default_notation_for_spec(spec_path))
         return resolve_view(root / ".sldb", report.spec_id)
     finally:
         shutil.rmtree(root, ignore_errors=True)
