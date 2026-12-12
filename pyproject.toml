@@ -14,6 +14,9 @@ dependencies = [
 mcp = [
     "structuredLanguageDB[mcp]",
 ]
+playwright = [
+    "playwright>=1.40",
+]
 test = [
     # `code` brings tree-sitter, which sldb's Python AST spec generator (D2) needs (IR13a's tests).
     # `postgres` brings pglast, with which sldb reads the SQL constraint facts the extractor (IR08) maps.

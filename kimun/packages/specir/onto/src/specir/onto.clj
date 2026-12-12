@@ -9,6 +9,7 @@
 (relation has-template "Original StructuredNLDoc __template__ string attached to class A." {:kind :property})
 (relation semantic-facet "Compiled semantic facet token attached to class A." {:kind :property})
 (relation accepted-by "The materialization contract names the test that accredits the capability (target_identity `<path>::<test name>`). A capability is met when that test passes; no field says so." {:kind :object})
+(relation accessible-name "Its accessible name as declared staticly (aria-label, or title when there is no aria-label)." {:kind :property})
 (relation audience "Who the capability is for, at least one: 'agente', 'JP', 'graph_ui'." {:kind :property})
 (relation bound-to "The interface field shows or sends the API field. An interface field bound to no API field has no serializer attribute behind it." {:kind :object})
 (relation columns "The columns the model knows of." {:kind :property})
@@ -29,11 +30,13 @@
 (relation method "The HTTP method (GET, POST, ...)." {:kind :property})
 (relation origen "How the claim was obtained (IR05 D1-B): observado, derivado, inferido or declarado." {:kind :property})
 (relation persisted-in "The domain entity is stored in the table." {:kind :object})
+(relation role "Its role for get_by_role: the explicit role attribute, or the implicit role of a native HTML element." {:kind :property})
 (relation route "The route template, e.g. /posts/{id}/publish." {:kind :property})
 (relation schema-name "The database schema the table lives in." {:kind :property})
 (relation serializer "The serializer or schema that declares it." {:kind :property})
 (relation statement "The policy as one sentence." {:kind :property})
 (relation symbol "The operation's qualified name in the code." {:kind :property})
+(relation test-id "How to find it on the page first: its static data-testid attribute, when the code declares one." {:kind :property})
 (relation title "The element's name, shown as the H1 heading." {:kind :property})
 (relation transitions "The domain operation moves its entity into the target state." {:kind :object})
 (relation triggers "Using the interface control starts the interface action. The control is where the user acts; the action is what the interface does, which other controls may start too." {:kind :object})
@@ -98,7 +101,7 @@
 (semantic-facet specir.onto/InterfaceActionDoc "type:specir")
 (rdf/type specir.onto/InterfaceControlDoc rdfs/Class)
 (rdfs/subClassOf specir.onto/InterfaceControlDoc specir.onto/SpecIRNodeDoc)
-(has-template specir.onto/InterfaceControlDoc "---\norigen: ⸢rev•origen⸥\nverificacion: ⸢rev•verificacion⸥\nverificado_por: ⸢rev•verificado_por⸥\nevidencia: ⸢rev•evidencia⸥\ndesconocidos: ⸢rev,dict•desconocidos⸥\nkind: ⸢optrev•kind⸥\ncomponent: ⸢optrev•component⸥\n---\n# ⸢rev•title⸥\n\n## Description\n\n⸢rev,markdown•description⸥")
+(has-template specir.onto/InterfaceControlDoc "---\norigen: ⸢rev•origen⸥\nverificacion: ⸢rev•verificacion⸥\nverificado_por: ⸢rev•verificado_por⸥\nevidencia: ⸢rev•evidencia⸥\ndesconocidos: ⸢rev,dict•desconocidos⸥\nkind: ⸢optrev•kind⸥\ncomponent: ⸢optrev•component⸥\ntest_id: ⸢optrev•test_id⸥\naccessible_name: ⸢optrev•accessible_name⸥\nrole: ⸢optrev•role⸥\n---\n# ⸢rev•title⸥\n\n## Description\n\n⸢rev,markdown•description⸥")
 (semantic-facet specir.onto/InterfaceControlDoc "layer:interface")
 (semantic-facet specir.onto/InterfaceControlDoc "type:interface_control")
 (semantic-facet specir.onto/InterfaceControlDoc "type:node")
@@ -224,12 +227,15 @@
                 {sh/path specir.onto/verificado-por sh/maxCount 1 sh/datatype xsd/string}]})
 (sh/NodeShape specir.onto/InterfaceControlDocShape
   {sh/targetClass specir.onto/InterfaceControlDoc
-   sh/property [{sh/path specir.onto/component sh/maxCount 1}
+   sh/property [{sh/path specir.onto/accessible-name sh/maxCount 1}
+                {sh/path specir.onto/component sh/maxCount 1}
                 {sh/path specir.onto/desconocidos sh/maxCount 1}
                 {sh/path specir.onto/description sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path specir.onto/evidencia sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path specir.onto/kind sh/maxCount 1}
                 {sh/path specir.onto/origen sh/minCount 1 sh/maxCount 1 sh/in ["declarado" "derivado" "inferido" "observado"]}
+                {sh/path specir.onto/role sh/maxCount 1}
+                {sh/path specir.onto/test-id sh/maxCount 1}
                 {sh/path specir.onto/title sh/minCount 1 sh/maxCount 1 sh/datatype xsd/string}
                 {sh/path specir.onto/verificacion sh/maxCount 1 sh/in ["refutado" "sin_verificar" "verificado"]}
                 {sh/path specir.onto/verificado-por sh/maxCount 1 sh/datatype xsd/string}]})

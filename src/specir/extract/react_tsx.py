@@ -9,6 +9,7 @@ a declared gap (the facts do not show the method or the URL) or a breach (no ope
 
 from __future__ import annotations
 
+from specir.extract.control_locator import locator_from_attributes
 from specir.extract.django_drf import Plan
 from specir.extract.facts import Fact, Facts, last
 from specir.extract.plan import Planned, node_name, sentence
@@ -70,9 +71,16 @@ def _handler(plan, facts, functions, operations, component, entry, index, total)
     where = f"{component['path']}:{component['span']['start_line']}"
     element, attribute, name = entry["element"], entry["attribute"], entry["handler"]
     suffix = "" if index == 1 else f".{index}"
-    control = plan.node(Planned("InterfaceControlDoc", node_name("InterfaceControlDoc", f"{component['id']}.{element}.{attribute}{suffix}"), {
+    locator = locator_from_attributes(element, entry.get("attributes"))
+    fields = {
         "title": f"{component['qualified_name']} {element}", "kind": element, "component": component["qualified_name"],
-        "description": sentence(CONTROL, [component], derived=False)}, "observado", CONTROL, [component]))
+        **locator,
+        "description": sentence(CONTROL, [component], derived=False),
+    }
+    missing = {k: "el elemento no trae ese atributo estático en los facts" for k in ("test_id", "accessible_name") if not locator[k]}
+    if missing:
+        fields["desconocidos"] = missing
+    control = plan.node(Planned("InterfaceControlDoc", node_name("InterfaceControlDoc", f"{component['id']}.{element}.{attribute}{suffix}"), fields, "observado", CONTROL, [component]))
     own = [f for f in functions.get(name, []) if f["attrs"]["module"] == component["attrs"]["module"] and f is not component]
     handler = own[0] if len(own) == 1 else None
     used = [component, *([handler] if handler else [])]

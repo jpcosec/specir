@@ -96,10 +96,13 @@ class InterfaceControlDoc(SpecIRNodeDoc):
     """A control of a user interface the user acts on: a button, a menu entry, a form."""
 
     __semantics__ = {"type": ["specir", "node", "interface_control"], "layer": ["interface"]}
-    __template__ = _template([("kind", "optrev"), ("component", "optrev")])
+    __template__ = _template([("kind", "optrev"), ("component", "optrev"), ("test_id", "optrev"), ("accessible_name", "optrev"), ("role", "optrev")])
 
     kind: str | None = Field(default=None, description="What kind of control it is: button, menu_item, form, link.")
     component: str | None = Field(default=None, description="The interface component that renders it (e.g. a React component name).")
+    test_id: str | None = Field(default=None, description="How to find it on the page first: its static data-testid attribute, when the code declares one.")
+    accessible_name: str | None = Field(default=None, description="Its accessible name as declared staticly (aria-label, or title when there is no aria-label).")
+    role: str | None = Field(default=None, description="Its role for get_by_role: the explicit role attribute, or the implicit role of a native HTML element.")
 
 
 class InterfaceActionDoc(SpecIRNodeDoc):

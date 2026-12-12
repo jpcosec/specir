@@ -222,6 +222,10 @@ def ux_extract(root: Path, store: Path | None, paths: tuple[str, ...], strict: b
     click.echo(f"created: {len(report.created)}, updated: {len(report.changed)}, unchanged: {len(report.unchanged)}, not derived: {len(report.not_derived)}")
     for item in report.not_derived:
         click.echo(f"  not derived: {item}")
+    from specir.extract.control_check import store_locator_counts
+
+    with_locator, without_locator = store_locator_counts(store or (root / ".sldb"))
+    click.echo(f"controls with locator: {with_locator}, without locator: {without_locator}")
     if report.skipped:
         shown = report.skipped[:10]
         more = f" (+{len(report.skipped) - 10} more)" if len(report.skipped) > 10 else ""
@@ -230,6 +234,35 @@ def ux_extract(root: Path, store: Path | None, paths: tuple[str, ...], strict: b
             click.echo(f"  {item}", err=True)
         if strict:
             sys.exit(1)
+
+
+@ux.command("check-controls", short_help="Check the controls with a locator against a page with Playwright.")
+@click.argument("url")
+@click.option("--store", type=click.Path(path_type=Path), default=None, help="Store path. Default: <.sldb> found from the current directory (via sldb.api.notations.find_store).")
+@click.option("--timeout-ms", type=int, default=2000, show_default=True, help="How long to wait for each control to appear.")
+def ux_check_controls(url: str, store: Path | None, timeout_ms: int):
+    """Open URL in headless Chromium and mark each control of the store that has a locator as
+    verificado or refutado in its verification fields; controls without a locator are reported and untouched."""
+    from sldb.api.notations import find_store
+
+    from specir.extract.control_check import check_controls
+
+    store_path = store or find_store(Path.cwd())
+    if not store_path:
+        click.echo("Error: no store found; pass --store.", err=True)
+        sys.exit(1)
+    try:
+        report = check_controls(store_path, url, timeout_ms=timeout_ms)
+    except ImportError as exc:
+        click.echo(f"Error: {exc}", err=True)
+        sys.exit(1)
+    click.echo(f"verified: {len(report.verified)}, refuted: {len(report.refuted)}, without locator: {len(report.without_locator)}")
+    for item in report.verified:
+        click.echo(f"  verified: {item}")
+    for item in report.refuted:
+        click.echo(f"  refuted: {item}")
+    for item in report.without_locator:
+        click.echo(f"  without locator: {item}")
 
 
 @main.group("extract", short_help="Extract nodes from a tree into a store.")

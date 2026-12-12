@@ -6,5 +6,5 @@ export function PublishButton({ id }: { id: number }) {
     publishPost(id);
     publishLegacy();
   };
-  return <button onClick={handlePublish}>Publicar</button>;
+  return <button data-testid="publish-button" aria-label="Publicar" onClick={handlePublish}>Publicar</button>;
 }
