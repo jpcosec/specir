@@ -57,7 +57,9 @@ def test_install_registers_the_models_by_sldbs_registry_and_seeds_the_data(blog_
 def test_install_is_idempotent(blog_root: Path, blog) -> None:
     again = json.loads(install(blog_root).stdout)
     assert again["registered"] == [] and again["created"] == [] and again["rewritten"] == [] and again["conflicts"] == [], again
-    assert len(again["present"]) == 23
+    # 23 of relation types, rules and views, plus the 23 documents of the layers notation
+    # and the `references` relation type the notation names, already seeded by `init_relations`.
+    assert len(again["present"]) == 47
 
 
 def node(**fields) -> dict:

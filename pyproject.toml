@@ -35,7 +35,7 @@ build-backend = "setuptools.build_meta"
 where = ["src"]
 
 [tool.setuptools.package-data]
-specir = ["data/*.yaml", "visual/templates/*.html", "visual/templates/*.js", "visual/templates/vendor/bpmn-js/*"]
+specir = ["data/*.yaml", "data/notations/*.yml", "visual/templates/*.html", "visual/templates/*.js", "visual/templates/vendor/bpmn-js/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

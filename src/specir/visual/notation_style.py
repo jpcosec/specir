@@ -41,6 +41,7 @@ from sldb.notations import (
     contrast,
     load_notation,
     load_palette,
+    notation_palette,
     resolve_color,
     resolve_style,
 )
@@ -56,5 +57,5 @@ __all__ = [
     "DEFAULT_NOTATIONS", "SHAPES", "AmbiguousPathError", "DiagramType", "InvalidColorError", "NotationError",
     "NotationSpec", "PaletteSpec", "UnknownIconError", "UnknownKindError", "UnknownNotationError",
     "UnknownReferenceError", "UnknownShapeError", "ValidationError", "builtin_notations", "check_palette",
-    "contrast", "default_ink", "load_notation", "load_palette", "resolve_color", "resolve_style",
+    "contrast", "default_ink", "load_notation", "load_palette", "notation_palette", "resolve_color", "resolve_style",
 ]
