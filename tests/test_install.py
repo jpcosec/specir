@@ -1,5 +1,5 @@
-"""`specir.install` seeds the layers notation (`specir-layers`) in a new store, like the relation
-types and the rules: as managed SLDB document seeds, idempotently."""
+"""`specir.install` seeds the notations specIR owns (the eight UML ones and `specir-layers`)
+in a new store, like the relation types and the rules: managed SLDB document seeds, idempotently."""
 
 from __future__ import annotations
 
@@ -9,7 +9,10 @@ from pathlib import Path
 
 import pytest
 
-from specir.install import install
+from specir.install import install, notation_paths, owned_notations
+
+UML_NOTATIONS = ["activity", "component", "component-view-matrix", "deployment", "reflection", "statechart", "uml-class", "uml-sequence"]
+ALL_NOTATIONS = sorted([*UML_NOTATIONS, "specir-layers"])
 
 
 @pytest.fixture(scope="module")
@@ -25,22 +28,43 @@ def cli(root: Path, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run([str(Path(sys.executable).with_name("sldb")), *args, "--store", ".sldb"], cwd=root, capture_output=True, text=True)
 
 
+def test_owned_notations_are_the_eight_uml_and_layers() -> None:
+    assert {p.stem for p in notation_paths()} == {*UML_NOTATIONS, "specir-layers"}
+    assert sorted(n.name for n in owned_notations()) == ALL_NOTATIONS
+
+
 def test_install_seeds_the_layers_notation(project: Path) -> None:
     report = install(project / ".sldb")
-    assert report.notations == ["specir-layers"]
+    assert report.notations == ALL_NOTATIONS
     assert not report.conflicts
     notation_dir = project / "sldb" / "notations" / "specir-layers"
     assert (notation_dir / "notation.md").is_file()
     assert len(list((notation_dir / "glyphs").glob("*.md"))) == 11
     assert len(list((notation_dir / "links").glob("*.md"))) == 11
+    for name in UML_NOTATIONS:
+        seeded = project / "sldb" / "notations" / name
+        assert (seeded / "notation.md").is_file(), name
+        assert list((seeded / "glyphs").glob("*.md")), name
 
 
 def test_sldb_validates_and_lists_the_seeded_notation(project: Path) -> None:
     listed = cli(project, "notations", "list")
     assert listed.returncode == 0, listed.stderr
-    assert "NotationDoc:specir-layers" in listed.stdout
-    done = cli(project, "notations", "validate", "specir-layers")
-    assert done.returncode == 0, done.stdout + done.stderr
+    for name in ALL_NOTATIONS:
+        assert f"NotationDoc:{name}" in listed.stdout, name
+    for name in ALL_NOTATIONS:
+        done = cli(project, "notations", "validate", name)
+        assert done.returncode == 0, f"{name}: {done.stdout} {done.stderr}"
+
+
+def test_visual_fixtures_validate_against_the_specir_spec_classes() -> None:
+    from specir.visual.spec_models import load_spec, validate_spec
+
+    root = Path(__file__).resolve().parent / "visual" / "fixtures" / "spec2viz"
+    files = [p for base in (root / "tests" / "fixtures", root / "examples") for p in sorted(base.rglob("*.yml")) if "invalid" not in p.parts and "schema" not in str(p)]
+    assert files
+    for path in files:
+        validate_spec(load_spec(path))
 
 
 def test_install_twice_changes_nothing(project: Path) -> None:
@@ -48,4 +72,5 @@ def test_install_twice_changes_nothing(project: Path) -> None:
     before = {str(p): p.read_bytes() for p in (project / "sldb").rglob("*.md")}
     again = install(project / ".sldb")
     assert again.registered == [] and not again.created and not again.conflicts
+    assert again.notations == ALL_NOTATIONS
     assert {str(p): p.read_bytes() for p in (project / "sldb").rglob("*.md")} == before
