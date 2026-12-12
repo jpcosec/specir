@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T12:39:29Z'
+  at: '2026-12-12T12:39:55Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -20,6 +20,7 @@ tasks:
 - desk/tasks/task-specir-install-siembra-la-composicion-de-la-pantalla-del-catalogo-como-documento-del-store.md
 - desk/tasks/task-se-borran-la-pagina-del-catalogo-de-specir-y-catalogannotationsdoc-que-reemplaza-la-composicion-en-s.md
 - desk/tasks/task-el-pool-del-bpmn-lleva-el-titulo-del-diagrama-y-los-eventos-con-nombre-dibujan-su-rotulo-debajo-como.md
+- desk/tasks/task-el-fixture-que-monta-la-copia-del-store-de-specir-vincula-deskops-aunque-la-copia-no-lo-tenga-y-las.md
 # List of pill-xxx paths
 pills:
 - desk/contexts/pills.md
@@ -63,3 +64,4 @@ _Generated from the task references above._
 - specir install siembra la composición de la pantalla del catálogo como documento del store [draft] - Que la pantalla del catálogo de specIR exista como dato que surface arma, sin interfaz en specIR.
 - se borran la página del catálogo de specIR y CatalogAnnotationsDoc, que reemplaza la composición en surface [draft] - Que el catálogo se vea y se exporte solo desde surface.
 - El pool del BPMN lleva el título del diagrama y los eventos con nombre dibujan su rótulo debajo, como spec2viz [draft] - Que el participant del pool tenga como name el título del diagrama y que los eventos de inicio y fin con nombre tengan su BPMNLabel debajo, en el plano principal y en subprocesos.
+- El fixture que monta la copia del store de specIR vincula deskops aunque la copia no lo tenga, y las pruebas de MCP vuelven a correr [draft] - Que mount_copy vincule deskops tanto si la copia ya lo tiene como si no, y que las pruebas de MCP y de capacidades vuelvan a correr y pasar contra sldb de main.
