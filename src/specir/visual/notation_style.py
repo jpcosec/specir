@@ -1,30 +1,18 @@
 """Style resolution and the error root of sldb's notations, taken from SLDB, never defined here.
 
 The renderers color elements with the one precedence that sldb owns (glyph > `style.kinds` of the
-spec > palette, `sldb.notations.resolve_style`) and write text in the ink of sldb's builtin
-`default` palette (`sldb.notations.load_palette`). The commands report sldb's loading and
-validation errors (`sldb.notations.NotationError`, the root of `ParseError` and `ValidationError`).
-The catalog (IR13b) reports the typed errors of the catalog path rule (`AmbiguousPathError`,
-`UnknownReferenceError`, `UnknownNotationError`) and picks a view's notation with
-`DEFAULT_NOTATIONS` and `builtin_notations`.
+spec > palette, `resolve_style`) and write text in the ink of sldb's builtin `default` palette
+(`load_palette`). The commands report sldb's loading and validation errors (`NotationError`, the
+root of `ParseError` and `ValidationError`). The catalog (IR13b) reports the typed errors of the
+catalog path rule (`AmbiguousPathError`, `UnknownReferenceError`, `UnknownNotationError`) and picks
+a view's notation with `DEFAULT_NOTATIONS` and `builtin_notations`.
 The notation and palette tests ported from spec2viz (IR13e, tests/visual/test_notations_parity.py)
 load, validate and compare sldb's notations and palettes with the rest of what this module
-re-exports from `sldb.notations`: `load_notation`, `NotationSpec`, `SHAPES`, `DiagramType`,
-`load_palette`, `PaletteSpec`, `check_palette`, `contrast`, `resolve_color` and the typed errors
-(`ValidationError`, `InvalidColorError`, `UnknownIconError`, `UnknownKindError`,
-`UnknownShapeError`). Nothing here is defined by specIR.
-`sldb.api` does not export these yet (asked to sldb's desk), so this module is the only one of
-specIR that reaches `sldb.notations` (tests/test_imports.py allows it here and nowhere else). When
-sldb exports them from `sldb.api.notations`, only these imports change.
-
-`sldb.api.notations` already re-exports `resolve_style`, `load_palette`, `NotationError`,
-`AmbiguousPathError`, `UnknownNotationError`, `UnknownReferenceError`, `DEFAULT_NOTATIONS`,
-`builtin_notations` and `DiagramType`, so those are taken from there. The names still taken from
-`sldb.notations` below (`SHAPES`, `InvalidColorError`, `NotationSpec`, `PaletteSpec`,
-`UnknownIconError`, `UnknownKindError`, `UnknownShapeError`, `ValidationError`, `check_palette`,
-`contrast`, `load_notation`, `notation_palette`, `resolve_color`) are not re-exported by
-`sldb.api.notations` yet (to be asked to sldb's desk); this module is the only one allowed to
-reach them, and only for those names."""
+re-exports: `load_notation`, `NotationSpec`, `SHAPES`, `DiagramType`, `load_palette`,
+`PaletteSpec`, `check_palette`, `contrast`, `resolve_color`, `notation_palette` and the typed
+errors (`ValidationError`, `InvalidColorError`, `UnknownIconError`, `UnknownKindError`,
+`UnknownShapeError`). Nothing here is defined by specIR, and everything comes from the public
+`sldb.api.notations` (sldb 5850bd69b re-exports the last of these names)."""
 
 from __future__ import annotations
 
@@ -40,8 +28,6 @@ from sldb.api.notations import (
     builtin_notations,
     load_palette,
     resolve_style,
-)
-from sldb.notations import (
     SHAPES,
     InvalidColorError,
     NotationSpec,
