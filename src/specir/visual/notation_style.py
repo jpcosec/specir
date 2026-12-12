@@ -4,8 +4,8 @@ The renderers color elements with the one precedence that sldb owns (glyph > `st
 spec > palette, `resolve_style`) and write text in the ink of sldb's builtin `default` palette
 (`load_palette`). The commands report sldb's loading and validation errors (`NotationError`, the
 root of `ParseError` and `ValidationError`). The catalog (IR13b) reports the typed errors of the
-catalog path rule (`AmbiguousPathError`, `UnknownReferenceError`, `UnknownNotationError`) and picks
-a view's notation with `DEFAULT_NOTATIONS` and `builtin_notations`.
+catalog path rule (`AmbiguousPathError`, `UnknownReferenceError`, `UnknownNotationError`). A view's
+notation is picked from specIR's own notations (`specir.own_notations`), never from sldb's.
 The notation and palette tests ported from spec2viz (IR13e, tests/visual/test_notations_parity.py)
 load, validate and compare sldb's notations and palettes with the rest of what this module
 re-exports: `load_notation`, `NotationSpec`, `SHAPES`, `DiagramType`, `load_palette`,
@@ -19,13 +19,11 @@ from __future__ import annotations
 from functools import lru_cache
 
 from sldb.api.notations import (
-    DEFAULT_NOTATIONS,
     AmbiguousPathError,
     DiagramType,
     NotationError,
     UnknownNotationError,
     UnknownReferenceError,
-    builtin_notations,
     load_palette,
     resolve_style,
     SHAPES,
@@ -51,8 +49,8 @@ def default_ink() -> dict[str, str]:
 
 
 __all__ = [
-    "DEFAULT_NOTATIONS", "SHAPES", "AmbiguousPathError", "DiagramType", "InvalidColorError", "NotationError",
+    "SHAPES", "AmbiguousPathError", "DiagramType", "InvalidColorError", "NotationError",
     "NotationSpec", "PaletteSpec", "UnknownIconError", "UnknownKindError", "UnknownNotationError",
-    "UnknownReferenceError", "UnknownShapeError", "ValidationError", "builtin_notations", "check_palette",
+    "UnknownReferenceError", "UnknownShapeError", "ValidationError", "check_palette",
     "contrast", "default_ink", "load_notation", "load_palette", "notation_palette", "resolve_color", "resolve_style",
 ]

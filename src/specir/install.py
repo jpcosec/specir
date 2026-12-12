@@ -42,6 +42,7 @@ from sldb.api.notations.sync_constants import MODEL_REFS, NOTATIONS_DIR, PALETTE
 from sldb.api.notations.sync_constants import RELATION_TYPES_DIR as NOTATION_RELATION_TYPES_DIR
 
 from specir.models.domain import DOMAIN_MODELS
+from specir.own_notations import DEFAULT_NOTATIONS_BY_TYPE, default_notation_path, notations_dir, notation_paths, own_notation_path, own_notations
 from specir.visual.notation_style import load_notation, notation_palette
 
 #: Where the seeds land in the store's project, relative to its root.
@@ -96,16 +97,6 @@ def rule_seeds() -> list[api.Seed]:
 def view_seeds() -> list[api.Seed]:
     """One managed document seed per view of `views.yaml` (the view's name is also its payload's `name`)."""
     return [api.Seed(path=f"{VIEWS_DIR}/{spec['name']}.md", mode="managed", document={"model": "ViewDoc", "name": spec["name"], "payload": spec}, track=True) for spec in _data("views.yaml")]
-
-
-def notations_dir() -> Path:
-    """The directory of the notations specIR distributes (`specir/data/notations/`)."""
-    return Path(str(resources.files("specir").joinpath("data", "notations")))
-
-
-def notation_paths() -> list[Path]:
-    """Every notation specIR owns (the eight UML ones and `specir-layers`), in file order."""
-    return sorted(notations_dir().glob("*.yml"))
 
 
 def owned_notations():

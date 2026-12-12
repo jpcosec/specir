@@ -320,6 +320,36 @@ def test_catalog_build_uses_the_builtin_notation_without_the_field(tmp_path):
     assert 'data-notation="NotationDoc:deployment"' in page and "«database»" in page
 
 
+def test_own_notations_resolve_by_name_and_default_by_diagram_type():
+    from specir.install import DEFAULT_NOTATIONS_BY_TYPE, default_notation_path, own_notation_path, own_notations
+
+    assert set(DEFAULT_NOTATIONS_BY_TYPE.values()) <= set(own_notations())
+    assert default_notation_path("class") == own_notation_path("uml-class")
+    assert default_notation_path("class").name == "uml-class.yml" and default_notation_path("class").is_file()
+    assert default_notation_path("no-such-type") is None
+    assert own_notation_path("no-such-notation") is None
+
+
+def test_catalog_resolves_the_default_notation_without_sldb_builtins(tmp_path, monkeypatch):
+    """With sldb's builtin notations emptied, the catalog still resolves a view through specIR's own notation."""
+    import sldb.api.notations as notations_api
+    import sldb.notations as sldb_notations
+
+    monkeypatch.setattr(sldb_notations, "builtin_notations", lambda: {})
+    monkeypatch.setattr(notations_api, "builtin_notations", lambda: {}, raising=False)
+    monkeypatch.setattr(sldb_notations, "DEFAULT_NOTATIONS", {})
+    monkeypatch.setattr(notations_api, "DEFAULT_NOTATIONS", {}, raising=False)
+    import specir.visual.catalog.views as catalog_views
+    import specir.visual.notation_style as notation_style
+    monkeypatch.setattr(notation_style, "builtin_notations", lambda: {}, raising=False)
+    monkeypatch.setattr(notation_style, "DEFAULT_NOTATIONS", {}, raising=False)
+    monkeypatch.setattr(catalog_views, "builtin_notations", lambda: {}, raising=False)
+    monkeypatch.setattr(catalog_views, "DEFAULT_NOTATIONS", {}, raising=False)
+    root, arch = _resolved_project(tmp_path)
+    page = render_catalog(arch / "vistas.yml")
+    assert 'data-notation="NotationDoc:deployment"' in page and "«database»" in page
+
+
 def test_catalog_build_prefers_the_project_store_when_the_spec_is_synced(tmp_path, capsys):
     # a notation that only lives in the project store: the build can only draw it from there
     root, arch = _resolved_project(tmp_path, "infra-own")

@@ -2,8 +2,8 @@
 (migrated from spec2viz's `catalog_views`).
 
 For each spec of a view, the catalog draws the mermaid of its resolved view
-(`sldb.api.notations.resolve_view`) with the view's notation (`notation:` in vistas.yml, or the
-builtin of its type), through IR12's `view_to_mermaid`. The resolved view comes:
+(`sldb.api.notations.resolve_view`) with the view's notation (`notation:` in vistas.yml, or specIR's
+own default notation for its type), through IR12's `view_to_mermaid`. The resolved view comes:
 
 1. from the project's store (the nearest `.sldb` above the vistas.yml) when the spec is synced
    there with the same content (sha256) and the same notation: exactly what graph_ui shows;
@@ -27,8 +27,8 @@ import sldb.api as api
 import yaml
 from sldb.api.notations import SpecSync, find_store, resolve_view
 
+from specir.own_notations import default_notation_path, own_notation_path, own_notations
 from specir.visual.lint_mermaid import assert_mermaid_ok
-from specir.visual.notation_style import DEFAULT_NOTATIONS, builtin_notations
 from specir.visual.renderers.view_mermaid import view_to_mermaid
 
 
@@ -67,9 +67,11 @@ def _notation_ref(chosen: str | Path) -> str | None:
 def _view_of(spec_path: Path, notation: str | Path | None, store: Path | None) -> dict[str, Any] | None:
     spec = yaml.safe_load(spec_path.read_text(encoding="utf-8")) or {}
     spec_id, diagram_type = str(spec.get("id") or ""), str(spec.get("type") or "")
-    chosen = notation if notation is not None else DEFAULT_NOTATIONS.get(diagram_type)
+    chosen = notation if notation is not None else default_notation_path(diagram_type)
     if chosen is None:
         return None
+    if isinstance(chosen, str) and (own_path := own_notation_path(chosen)) is not None:
+        chosen = own_path  # a specIR notation reaches sldb as its YAML path, never as a name sldb must resolve
     view = None
     if store is not None:
         try:
@@ -77,7 +79,7 @@ def _view_of(spec_path: Path, notation: str | Path | None, store: Path | None) -
         except Exception as exc:  # a broken store does not stop the catalog: the view is resolved apart
             _warn(f"{spec_id}: project store not usable ({type(exc).__name__}: {exc})")
     if view is None:
-        if not isinstance(chosen, Path) and str(chosen) not in builtin_notations():
+        if not isinstance(chosen, Path) and str(chosen) not in own_notations():
             _warn(f"{spec_id}: notation {chosen!r} lives only in the store and the spec is not synced there; using the view's src")
             return None
         view = _scratch_view(spec_path, chosen)
