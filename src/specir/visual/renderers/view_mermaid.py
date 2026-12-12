@@ -5,9 +5,13 @@ forma, keyword, rotulo y compartimentos de cada nodo, el estilo ya esta resuelto
 precedencia (glifo > style.kinds del spec > paleta) y cada link trae su trazo, terminales, rotulo
 y color. Aqui solo se traduce a un `flowchart` de mermaid con layout ELK; nada se recalcula.
 
-Cubre las vistas de layout `graph` (component, deployment, activity, clase, estado, reflection).
-Las de `lanes` (secuencia) y `grid` (matriz) no son un grafo: `view_to_mermaid` lanza
-`ValueError` y el catalogo usa su fuente renderizada.
+Cubre las vistas de layout `graph` (component, deployment, activity, clase, reflection) como
+`flowchart`, y despacha por `diagram_type` los dos tipos que en mermaid no son un flowchart:
+`state` (layout `graph`) como `stateDiagram-v2` y `sequence` (layout `lanes`) como
+`sequenceDiagram`. Las demas no-grafo (`grid`/matriz) lanzan `ValueError` y el catalogo usa su
+fuente renderizada. `class`, `activity`/`bpmn` y `component_view_matrix` siguen declarados
+sobre la IR en `render_to_file` (aunque en el catalogo la vista `graph` de clase/actividad ya
+sale como flowchart desde aqui).
 
 Aproximaciones de forma (mermaid no tiene todas las de la notacion): `package` es `notch-rect`
 (mermaid no tiene la carpeta con pestana), `note` es `doc`, `node-box`/`artifact`/`class-box` son
@@ -18,6 +22,7 @@ dibujan; mermaid no los muestra.
 from __future__ import annotations
 
 import html
+import re
 from typing import Any
 
 from specir.visual.renderers.mermaid import FLOWCHART_CONFIG
@@ -38,6 +43,9 @@ _SHAPES = {
 # formas sin rotulo (pseudonodos)
 _BARE = {"filled-circle": "@{ shape: sm-circ }", "bullseye": "@{ shape: fr-circ }"}
 _DIRECTIONS = {"TB": "TD", "TD": "TD", "BT": "BT", "LR": "LR", "RL": "RL"}
+_UNSAFE_ID = re.compile(r"[^A-Za-z0-9_]")
+_SEQ_ARROW = {"sync": "->>", "async": "-->>", "return": "-->>"}
+_SEQ_RELATION_ARROW = {"sends_async": "-->>", "returns": "-->>"}
 
 
 def _esc(text: Any) -> str:
@@ -73,15 +81,144 @@ def _label(node: dict[str, Any]) -> str:
     return "<br/>".join(l for l in lines if l) or " "
 
 
-def view_to_mermaid(view: dict[str, Any], theme: str = "dark", ink: str | None = None) -> str:
-    """Un `flowchart` de mermaid (ELK) desde una vista resuelta de layout `graph`.
+def _esc_message(text: Any) -> str:
+    """Texto sin comillas de mermaid (mensaje de secuencia, rotulo de transicion): entidades."""
+    s = "" if text is None else str(text)
+    return s.replace(";", "#59;").replace("&", "#amp;").replace("<", "#lt;").replace(">", "#gt;")
 
-    `theme` elige el lado de cada color `{light, dark}`; `ink` es el color del texto sobre un
-    relleno (por defecto el de la paleta default para ese tema).
+
+def _esc_label(text: Any) -> str:
+    """Rotulo entrecomillado de mermaid: comillas y angulos como entidades."""
+    s = "" if text is None else str(text)
+    return s.replace("&", "#amp;").replace('"', "#quot;").replace("<", "#lt;").replace(">", "#gt;")
+
+
+def _node_id(node: dict[str, Any]) -> str:
+    return node.get("element") or str(node.get("doc", "")).split(":", 1)[-1].rsplit(".", 1)[-1]
+
+
+def _safe_ids(nodes: list[dict[str, Any]]) -> dict[str, str]:
+    """Ids que el lexer de mermaid acepta (`[-]` abre una flecha en state/sequence): se
+    sustituyen los caracteres no seguros y se desambiguan con sufijo numerico; el rotulo
+    conserva el texto original. Mismo criterio que el renderer de IR (`_state_ids`)."""
+    taken = {n for n in (_node_id(node) for node in nodes) if not _UNSAFE_ID.search(n)}
+    mapping: dict[str, str] = {}
+    for node in nodes:
+        original = _node_id(node)
+        if original in mapping.values():
+            continue
+        if not _UNSAFE_ID.search(original) and original not in mapping.values():
+            mapping[node["doc"]] = original
+            continue
+        base = _UNSAFE_ID.sub("_", original) or "node"
+        candidate, num = base, 2
+        while candidate in taken or candidate in mapping.values():
+            candidate, num = f"{base}_{num}", num + 1
+        taken.add(candidate)
+        mapping[node["doc"]] = candidate
+    return mapping
+
+
+def _index(view: dict[str, Any]):
+    nodes = list(view.get("nodes") or [])
+    ids = _safe_ids(nodes)
+    by_doc = {node["doc"]: node for node in nodes if node.get("doc")}
+    parent: dict[str, str] = {}
+    children: dict[str, list[str]] = {}
+    for link in view.get("links") or []:
+        if link.get("draw") == "nest" and link.get("source") in ids and link.get("target") in ids:
+            parent.setdefault(link["target"], link["source"])
+            children.setdefault(link["source"], []).append(link["target"])
+    edges = [l for l in view.get("links") or [] if l.get("draw") != "nest" and l.get("source") in ids and l.get("target") in ids]
+    return nodes, ids, by_doc, parent, children, edges
+
+
+def _is_initial(node: dict[str, Any]) -> bool:
+    return bool((node.get("data") or {}).get("initial")) or any(m.get("id") == "initial" for m in node.get("markers") or [])
+
+
+def _view_sequence(view: dict[str, Any]) -> str:
+    nodes, ids, by_doc, _parent, _children, edges = _index(view)
+    lines = ["sequenceDiagram"]
+    for node in nodes:
+        kw = "actor" if node.get("kind") == "actor" or node.get("shape") in ("stick-figure",) else "participant"
+        label = node.get("label") or node.get("title") or _node_id(node)
+        alias = f" as {_esc_message(label)}" if label != ids[node["doc"]] else ""
+        lines.append(f"    {kw} {ids[node['doc']]}{alias}")
+    current = None
+    for link in edges:
+        data = link.get("data") or {}
+        group = data.get("group")
+        if group != current:
+            if current is not None:
+                lines.append("    end")
+            if group is not None:
+                lines.append("    rect rgba(127, 127, 127, 0.1)")
+                lines.append(f"    Note over {ids[link['source']]},{ids[link['target']]}: {_esc_message(group)}")
+            current = group
+        arrow = _SEQ_ARROW.get(str(data.get("kind") or "")) or _SEQ_RELATION_ARROW.get(link.get("relation") or "", "->>")
+        text = data.get("message") or link.get("label") or ""
+        if link.get("condition"):
+            text = f"{text} [{link['condition']}]" if text else f"[{link['condition']}]"
+        lines.append(f"    {ids[link['source']]}{arrow}{ids[link['target']]}: {_esc_message(text)}")
+    if current is not None:
+        lines.append("    end")
+    return "\n".join(lines)
+
+
+def _view_state(view: dict[str, Any]) -> str:
+    nodes, ids, by_doc, parent, children, edges = _index(view)
+    lines = ["stateDiagram-v2"]
+
+    def emit(doc: str, indent: str) -> None:
+        node = by_doc[doc]
+        label = _esc_label(node.get("label") or node.get("title") or _node_id(node))
+        if doc in children:
+            lines.append(f'{indent}state "{label}" as {ids[doc]} {{')
+            for child in children[doc]:
+                emit(child, indent + "    ")
+            for child in children[doc]:
+                if _is_initial(by_doc[child]):
+                    lines.append(f"{indent}    [*] --> {ids[child]}")
+            lines.append(f"{indent}}}")
+        else:
+            lines.append(f'{indent}state "{label}" as {ids[doc]}')
+
+    for node in nodes:
+        if node["doc"] not in parent:
+            emit(node["doc"], "    ")
+    for node in nodes:
+        if node["doc"] not in parent and _is_initial(node):
+            lines.append(f"    [*] --> {ids[node['doc']]}")
+            break
+    for link in edges:
+        data = link.get("data") or {}
+        text = link.get("label") or data.get("on") or ""
+        if data.get("guard") and f"[{data['guard']}]" not in text:
+            text = f"{text} [{data['guard']}]"
+        if data.get("action") and data["action"] not in text:
+            text = f"{text} / {data['action']}".strip(" /")
+        suffix = f" : {_esc_message(text)}" if text else ""
+        lines.append(f"    {ids[link['source']]} --> {ids[link['target']]}{suffix}")
+    return "\n".join(lines)
+
+
+def view_to_mermaid(view: dict[str, Any], theme: str = "dark", ink: str | None = None) -> str:
+    """Mermaid desde una vista resuelta de sldb.
+
+    `component`/`deployment` (y el resto de layout `graph`) salen como `flowchart` ELK;
+    `state` como `stateDiagram-v2` y `sequence` como `sequenceDiagram` (ver el docstring del
+    modulo). `theme` elige el lado de cada color `{light, dark}` del flowchart; `ink` es el
+    color del texto sobre un relleno (por defecto el de la paleta default para ese tema).
     """
+    diagram_type = view.get("diagram_type") or ""
+    if diagram_type == "sequence":
+        return _view_sequence(view)
     layout = view.get("layout") or {}
     if layout.get("kind", "graph") != "graph":
-        raise ValueError(f"layout {layout.get('kind')!r} is not a graph; view_to_mermaid draws graph layouts only")
+        raise ValueError(f"layout {layout.get('kind')!r} is not a graph; view_to_mermaid draws graph layouts and sequence only")
+    if diagram_type == "state":
+        return _view_state(view)
     if ink is None:
         from specir.visual.notation_style import default_ink
 

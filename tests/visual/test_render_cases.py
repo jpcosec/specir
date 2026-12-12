@@ -279,7 +279,9 @@ def test_view_to_mermaid_compartments_and_pseudonodes(tmp_path):
 
 
 def test_view_to_mermaid_refuses_non_graph_layouts(tmp_path):
-    view = resolved_view(tmp_path, CORPUS / "docs" / "architecture" / "spec2viz" / "sequence-sync-pipeline.yml")
+    # `sequence` ya sale de la vista como sequenceDiagram; lo que sigue rechazado es el
+    # layout `grid` de la matriz (component_view_matrix), que queda sobre la IR/Vega.
+    view = resolved_view(tmp_path, FIXTURES / "matrix.quotation-view.yml")
     with pytest.raises(ValueError, match="not a graph"):
         view_to_mermaid(view)
 

@@ -111,6 +111,10 @@ def _state_ids(ir: StateIR) -> dict[str, str]:
 
 class MermaidRenderer:
     def render(self, ir) -> str:
+        if isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.notations.resolve_view`)
+            from specir.visual.renderers.view_mermaid import view_to_mermaid
+
+            return view_to_mermaid(ir)
         match ir:
             case ClassIR():      return render_mermaid_class(ir)
             case SequenceIR():   return self._sequence(ir)
