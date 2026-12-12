@@ -1,10 +1,10 @@
 ---
 sldb:
   by: agent
-  at: '2026-11-27T18:05:55Z'
+  at: '2026-12-12T21:45:23Z'
   authority: generated
   via: save_document_payload
-# unclear | suggestion
+# unclear | suggestion | alert
 kind: unclear
 # e.g., other_repo
 sender_project: IR
@@ -13,11 +13,13 @@ target_project: IR
 # ISO 8601 timestamp
 created_at: '2026-11-27T15:02:16'
 # open | closed
-status: open
+status: closed
 # project identity that acknowledged the note
+acknowledged_by: specir
 # ISO 8601 timestamp, set when acknowledged
+acknowledged_at: '2026-12-12T18:45:22'
 # why the note was acknowledged; empty when no reason was given
-ack_reason: ''
+ack_reason: 'Triaje 2026-12-12: pasa a task-el-render-de-mermaid-pasa-a-mmdc-una-configuracion-de-puppeteer-sin-gpu.'
 # conversation thread/message the note came from, e.g. #hilo/1234
 ---
 

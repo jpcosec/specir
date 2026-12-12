@@ -1,5 +1,10 @@
 ---
-# unclear | suggestion
+sldb:
+  by: agent
+  at: '2026-12-12T21:45:22Z'
+  authority: generated
+  via: save_document_payload
+# unclear | suggestion | alert
 kind: suggestion
 # e.g., other_repo
 sender_project: specir
@@ -8,11 +13,17 @@ target_project: specir
 # ISO 8601 timestamp
 created_at: '2026-12-09T17:36:26'
 # open | closed
-status: open
+status: closed
 # project identity that acknowledged the note
+acknowledged_by: specir
 # ISO 8601 timestamp, set when acknowledged
+acknowledged_at: '2026-12-12T18:45:21'
 # why the note was acknowledged; empty when no reason was given
-ack_reason: ''
+ack_reason: 'Triaje 2026-12-12: los fallos de render de state pasan a la tarea ''los
+  exportes de un diagrama state no fallan en json...''; el modelo (paralelas, final
+  con resultado, historia, entry/exit, x-*, refs) es de sldb y va en nota a su inbox;
+  los exportadores SCXML/python-statemachine quedan en el drawer de specIR esperando
+  ese modelo.'
 # conversation thread/message the note came from, e.g. #hilo/1234
 ---
 

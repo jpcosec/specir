@@ -1,5 +1,10 @@
 ---
-# unclear | suggestion
+sldb:
+  by: agent
+  at: '2026-12-12T21:45:22Z'
+  authority: generated
+  via: save_document_payload
+# unclear | suggestion | alert
 kind: unclear
 # e.g., other_repo
 sender_project: mepu_ocs_dev
@@ -8,11 +13,13 @@ target_project: IR
 # ISO 8601 timestamp
 created_at: '2026-12-09T16:44:26'
 # open | closed
-status: open
+status: closed
 # project identity that acknowledged the note
+acknowledged_by: specir
 # ISO 8601 timestamp, set when acknowledged
+acknowledged_at: '2026-12-12T18:45:22'
 # why the note was acknowledged; empty when no reason was given
-ack_reason: ''
+ack_reason: 'Triaje 2026-12-12: pasa a task-los-exportes-d2-y-plantuml-respetan-la-contencion-de-boundary-los-colores-neutrales-de-style-kinds-y.'
 # conversation thread/message the note came from, e.g. #hilo/1234
 ---
 
