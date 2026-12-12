@@ -10,6 +10,7 @@ conservative: it only flags patterns known to hard-fail mermaid rendering.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
@@ -79,6 +80,12 @@ _RULES: tuple[_Rule, ...] = (
 )
 
 
+# Puppeteer sin GPU: sin esto, el Chrome headless de mmdc puede atascarse en
+# la GPU (procesos gpu-process en estado D sobre /dev/dri/renderD128). Se pasa
+# siempre con `-p`, sin depender de variables de entorno del agente.
+_PUPPETEER_NO_GPU_ARGS = ("--disable-gpu", "--use-angle=swiftshader", "--no-sandbox")
+
+
 def mmdc_path() -> str | None:
     """Return the mermaid-cli binary path if available, else None.
 
@@ -108,10 +115,14 @@ def _mmdc_check(text: str) -> list[str]:
     with tempfile.TemporaryDirectory() as td:
         src = Path(td) / "diagram.mmd"
         out = Path(td) / "diagram.svg"
+        puppeteer_config = Path(td) / "puppeteer.json"
+        puppeteer_config.write_text(
+            json.dumps({"args": list(_PUPPETEER_NO_GPU_ARGS)}), encoding="utf-8"
+        )
         src.write_text(text, encoding="utf-8")
         try:
             proc = subprocess.run(
-                [binary, "-i", str(src), "-o", str(out)],
+                [binary, "-p", str(puppeteer_config), "-i", str(src), "-o", str(out)],
                 capture_output=True,
                 text=True,
                 timeout=60,
