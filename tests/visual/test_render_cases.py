@@ -32,7 +32,6 @@ from specir.visual.exceptions import CompileError, RenderError, Spec2VizError
 from specir.visual.ir import ClassIR
 from specir.visual.lint_mermaid import MermaidLintError, lint_mermaid, mmdc_path
 from specir.visual.renderers import render
-from specir.visual.renderers.antonia_html import AntoniaHtmlRenderer
 from specir.visual.renderers.class_diagram import render_mermaid_class, render_plantuml_class
 from specir.visual.renderers.d2 import D2Renderer
 from specir.visual.renderers.mermaid import MermaidRenderer
@@ -223,17 +222,6 @@ def test_plantuml_and_d2_nest_and_d2_edges_use_container_paths():
     d2 = D2Renderer().render(_valid_ir(NESTED))
     assert 'vpc.subnet.cluster.api_service: "api service"' in d2
     assert 'edge -> vpc.subnet.cluster: "HTTPS"' in d2 and "api_image -> vpc.subnet.cluster: \"«deploy»\" {style.stroke-dash: 3}" in d2
-
-
-def test_antonia_html_draws_every_connection_of_a_deployment():
-    ir = _valid_ir(NESTED)
-    page = AntoniaHtmlRenderer().render(ir)
-    source = _html.unescape(re.search(r'<pre class="mermaid">(.*?)</pre>', page, re.S).group(1))
-    expected = MermaidRenderer().render(ir)
-    assert source.strip() == expected.strip()
-    arrows = [l for l in source.splitlines() if re.search(r"\s(-->|-\.->)", l)]
-    connections = yaml.safe_load(NESTED.read_text(encoding="utf-8"))["data"]["connections"]
-    assert len(arrows) == len(connections) > 0
 
 
 # ── tests/test_catalog_resolved_views.py (view_to_mermaid) ──────────────────────────────────────

@@ -84,7 +84,7 @@ def test_render_to_file_deployment(tmp_path):
 
 def test_render_to_file_component(tmp_path):
     p = render_to_file(FIXTURES / "component.quotation.yml", out=tmp_path)
-    assert p.name.endswith(".graph.html")
+    assert p.name.endswith(".mmd")
     assert "QuotationFlow" in p.read_text()
 
 
@@ -134,7 +134,7 @@ def test_render_deployment(tmp_path):
 def test_render_component(tmp_path):
     r = _render(str(FIXTURES / "component.quotation.yml"), "--out", str(tmp_path))
     assert r.exit_code == 0
-    assert (tmp_path / "component.quotation.graph.html").exists()
+    assert (tmp_path / "component.quotation.mmd").exists()
 
 
 def test_render_override(tmp_path):
@@ -166,7 +166,7 @@ def test_render_help_lists_the_renderers():
     """The renderer part of `test_help_mentions_taxonomy_groups_and_renderers` (the rest is IR13d's)."""
     r = runner.invoke(main, ["diagram", "render", "--help"])
     assert r.exit_code == 0
-    for name in ["plantuml", "mermaid", "vega", "d2", "antonia-html", "json"]:
+    for name in ["plantuml", "mermaid", "vega", "d2", "bpmn", "json"]:
         assert name in r.output
     r = runner.invoke(main, ["diagram", "--help"])
     assert r.exit_code == 0
@@ -179,10 +179,10 @@ def test_render_d2(tmp_path):
     assert (tmp_path / "component.quotation.d2").exists()
 
 
-def test_render_antonia_html(tmp_path):
-    r = _render(str(FIXTURES / "sequence.create-quotation.yml"), "--out", str(tmp_path), "--renderer", "antonia-html")
-    assert r.exit_code == 0
-    assert (tmp_path / "sequence.create-quotation.html").exists()
+def test_render_removed_html_renderers_are_rejected(tmp_path):
+    for name in ("antonia-html", "tree", "graph"):
+        r = _render(str(FIXTURES / "sequence.create-quotation.yml"), "--out", str(tmp_path), "--renderer", name)
+        assert r.exit_code != 0, name
 
 
 def test_render_json_reflection_artifact(tmp_path):
