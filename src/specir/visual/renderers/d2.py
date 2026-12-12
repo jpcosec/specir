@@ -48,7 +48,9 @@ class D2Renderer:
         return "\n".join(lines)
 
     def _activity(self, ir: ActivityIR) -> str:
-        lines = ["direction: down", "__start: Start"]
+        lines = ["direction: down"]
+        if ir.start:
+            lines.append("__start: Start")
         # con particiones, cada carril es un contenedor y los pasos se nombran `carril.paso`
         lanes = list(dict.fromkeys(s.partition for s in ir.steps if s.partition))
         lane_key = {lane: f"__lane{i}" for i, lane in enumerate(lanes)}
@@ -65,16 +67,18 @@ class D2Renderer:
             if step.notes:
                 lines.append(f'{ref}__note: "{step.notes}"')
                 lines.append(f"{ref}__note.shape: page")
-        lines.append(f"__end: End")
-        lines.append(f"__start -> {path.get(ir.start, ir.start)}")
+        if ir.end:
+            lines.append("__end: End")
+        if ir.start:
+            lines.append(f"__start -> {path.get(ir.start, ir.start)}")
         for step in ir.steps:
             ref = path[step.id]
             if step.kind == "decision":
                 for branch, target in step.branches.items():
-                    dest = "__end" if target == ir.end else path.get(target, target)
+                    dest = "__end" if ir.end and target == ir.end else path.get(target, target)
                     lines.append(f"{ref} -> {dest}: \"{branch}\"")
             elif step.next:
-                dest = "__end" if step.next == ir.end else path.get(step.next, step.next)
+                dest = "__end" if ir.end and step.next == ir.end else path.get(step.next, step.next)
                 lines.append(f"{ref} -> {dest}")
             if step.notes:
                 lines.append(f"{ref} -- {ref}__note: {{style.stroke-dash: 3}}")

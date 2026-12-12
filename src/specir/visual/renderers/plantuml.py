@@ -178,9 +178,15 @@ class PlantUMLRenderer:
         lane = [first.partition if first is not None and any(s.partition for s in ir.steps) else None]
         if lane[0]:
             lines.append(f"|{lane[0]}|")
-        lines.append("start")
-        self._emit_steps(lines, step_map, ir.start, ir.end, set(), lane)
-        lines.extend(["stop", "@enduml"])
+        # sin `start` (un lazo) no hay nodo inicial: se recorren los pasos desde el
+        # primero y `visited` corta el retorno; `stop` solo si hay `end`
+        entry = ir.start or (ir.steps[0].id if ir.steps else None)
+        if ir.start:
+            lines.append("start")
+        self._emit_steps(lines, step_map, entry, ir.end, set(), lane)
+        if ir.end:
+            lines.append("stop")
+        lines.append("@enduml")
         return "\n".join(lines)
 
     def _emit_steps(self, lines, step_map, current, end, visited, lane=None):

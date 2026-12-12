@@ -218,7 +218,7 @@ class BpmnRenderer:
             return cand
 
         by_step = {step.id: step for step in ir.steps}
-        if ir.start not in by_step:
+        if ir.start and ir.start not in by_step:
             raise RenderError(f"Start step '{ir.start}' not found")
         step_level: dict[str, str | None] = {}
         for step in ir.steps:
@@ -231,8 +231,10 @@ class BpmnRenderer:
         group_node: dict[str, str] = {}
         planes: dict[str, _Plane] = {}
 
-        top_start = _Node(uid(f"StartEvent_{_ncname(ir.start)}"), "start", w=EVENT, h=EVENT)
-        top_nodes[top_start.id] = top_start
+        top_start = None
+        if ir.start:
+            top_start = _Node(uid(f"StartEvent_{_ncname(ir.start)}"), "start", w=EVENT, h=EVENT)
+            top_nodes[top_start.id] = top_start
         for gid, group in ir.groups.items():
             if not any(step.group == gid for step in ir.steps):
                 raise RenderError(f"Group '{gid}' has no steps")
@@ -255,13 +257,15 @@ class BpmnRenderer:
             node_of[step.id] = node.id
             step_level[step.id] = level
 
-        top_end = _Node(uid(f"EndEvent_{_ncname(ir.end)}"), "end", w=EVENT, h=EVENT)
-        top_nodes[top_end.id] = top_end
+        top_end = None
+        if ir.end:
+            top_end = _Node(uid(f"EndEvent_{_ncname(ir.end)}"), "end", w=EVENT, h=EVENT)
+            top_nodes[top_end.id] = top_end
 
         def resolve(ref: str) -> tuple[str, str | None]:
             if ref in by_step:
                 return node_of[ref], step_level[ref]
-            if ref == ir.end:
+            if ir.end and ref == ir.end:
                 return top_end.id, None
             raise RenderError(f"Activity reference '{ref}' is neither a step nor the end")
 
@@ -286,11 +290,12 @@ class BpmnRenderer:
         }
 
         # the top-level start event enters the subProcess when the start step lives inside one
-        start_level = step_level[ir.start]
-        start_target = group_node[start_level] if start_level else node_of[ir.start]
-        add_edge(None, top_start.id, start_target)
-        if start_level:
-            external_in[start_level].append(node_of[ir.start])
+        if ir.start:
+            start_level = step_level[ir.start]
+            start_target = group_node[start_level] if start_level else node_of[ir.start]
+            add_edge(None, top_start.id, start_target)
+            if start_level:
+                external_in[start_level].append(node_of[ir.start])
 
         for step in ir.steps:
             src_level = step_level[step.id]
@@ -300,6 +305,8 @@ class BpmnRenderer:
             if not outs:  # terminal step: to the process end event, even when it is this step
                 outs.append(("", None))
             for label, ref in outs:
+                if ref is None and top_end is None:
+                    continue  # paso terminal sin `end` (un lazo): no hay evento final al que fluir
                 if ref is None:
                     tgt, tgt_level = top_end.id, None
                 else:
@@ -363,8 +370,10 @@ class BpmnRenderer:
             return cand
 
         nodes: dict[str, _Node] = {}
-        start = _Node(uid(f"StartEvent_{_ncname(ir.start)}"), "start", w=EVENT, h=EVENT)
-        nodes[start.id] = start
+        start = None
+        if ir.start:
+            start = _Node(uid(f"StartEvent_{_ncname(ir.start)}"), "start", w=EVENT, h=EVENT)
+            nodes[start.id] = start
         by_step: dict[str, str] = {}
         for step in ir.steps:
             label = step.label or step.id
@@ -378,31 +387,38 @@ class BpmnRenderer:
                              tone=step.tone, w=w, h=h)
             nodes[node.id] = node
             by_step[step.id] = node.id
-        end = _Node(uid(f"EndEvent_{_ncname(ir.end)}"), "end", w=EVENT, h=EVENT)
-        nodes[end.id] = end
+        end = None
+        if ir.end:
+            end = _Node(uid(f"EndEvent_{_ncname(ir.end)}"), "end", w=EVENT, h=EVENT)
+            nodes[end.id] = end
 
         def target(ref: str) -> str:
             if ref in by_step:
                 return by_step[ref]
-            if ref == ir.end:
+            if ir.end and ref == ir.end:
                 return end.id
             raise RenderError(f"Activity reference '{ref}' is neither a step nor the end")
 
         pairs: list[tuple[str, str, str]] = []
-        if ir.start not in by_step:
-            raise RenderError(f"Start step '{ir.start}' not found")
-        pairs.append((start.id, by_step[ir.start], ""))
+        if ir.start:
+            if ir.start not in by_step:
+                raise RenderError(f"Start step '{ir.start}' not found")
+            pairs.append((start.id, by_step[ir.start], ""))
         for step in ir.steps:
             src = by_step[step.id]
             outs = [(label, target(t)) for label, t in step.branches.items()]
             if step.next:
                 outs.append(("", target(step.next)))
-            if not outs:  # a step without outgoing flow is terminal: it ends the process
+            if not outs and end is not None:  # terminal step: flows to the end event, if there is one
                 outs.append(("", end.id))
             for label, tgt in outs:
                 pairs.append((src, tgt, label))
 
-        key = {start.id: "start", end.id: "end"}
+        key = {}
+        if start is not None:
+            key[start.id] = "start"
+        if end is not None:
+            key[end.id] = "end"
         key.update({nid: _ncname(sid) for sid, nid in by_step.items()})
         edges: list[_Edge] = []
         for src, tgt, label in pairs:

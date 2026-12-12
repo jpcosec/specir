@@ -209,7 +209,9 @@ class MermaidRenderer:
         return "\n".join(lines)
 
     def _activity(self, ir: ActivityIR) -> str:
-        lines = [*_flowchart("TD"), "    __start([Start])"]
+        lines = _flowchart("TD")
+        if ir.start:
+            lines.append("    __start([Start])")
 
         def node_lines(step, indent: str) -> list[str]:
             # decision y merge son rombos; una nota es un nodo aparte unido por una linea punteada
@@ -235,15 +237,17 @@ class MermaidRenderer:
             for step in steps:
                 lines.extend(node_lines(step, "        "))
             lines.append("    end")
-        lines.append(f"    __end([End])")
-        lines.append(f"    __start --> {ir.start}")
+        if ir.end:
+            lines.append("    __end([End])")
+        if ir.start:
+            lines.append(f"    __start --> {ir.start}")
         for step in ir.steps:
             if step.kind == "decision":
                 for branch, target in step.branches.items():
-                    dest = "__end" if target == ir.end else target
+                    dest = "__end" if ir.end and target == ir.end else target
                     lines.append(f'    {step.id} -->|"{_esc_label(branch)}"| {dest}')
             elif step.next:
-                dest = "__end" if step.next == ir.end else step.next
+                dest = "__end" if ir.end and step.next == ir.end else step.next
                 lines.append(f"    {step.id} --> {dest}")
         for step in ir.steps:
             if step.notes:

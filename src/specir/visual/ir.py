@@ -235,9 +235,11 @@ class ActivityGroup:
 @dataclass
 class ActivityIR:
     title: str
-    start: str
-    steps: list[ActivityStep]
-    end: str
+    # `start`/`end` opcionales: un lazo no tiene entrada ni salida unicas y los
+    # renderers omiten los nodos inicial y final cuando faltan (como en sldb).
+    start: str | None = None
+    steps: list[ActivityStep] = field(default_factory=list)
+    end: str | None = None
     style_kinds: dict[str, dict] = field(default_factory=dict)
     groups: dict[str, ActivityGroup] = field(default_factory=dict)
 

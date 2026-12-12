@@ -340,6 +340,44 @@ def test_plantuml_activity_decision_branches():
     assert "endif" in out
 
 
+def test_activity_loop_without_start_or_end_renders_in_all_formats():
+    # Un lazo no tiene entrada ni salida unicas: sldb acepta la spec sin `start` ni
+    # `end`; el compilador la lleva al ActivityIR y los cuatro renderers omiten los
+    # nodos inicial y final en vez de dibujarlos con un destino vacio.
+    from specir.visual.compilers.activity import ActivityCompiler
+    from specir.visual.renderers.bpmn import BpmnRenderer
+    from specir.visual.spec_models import ActivityDiagram
+
+    diagram = ActivityDiagram.model_validate({
+        "id": "activity.loop", "title": "Loop", "type": "activity", "version": "1",
+        "data": {"steps": {
+            "a": {"label": "A", "next": "b"},
+            "b": {"label": "B", "next": "a"},
+        }},
+    })
+    ir = ActivityCompiler().compile(diagram)
+    assert ir.start is None and ir.end is None
+
+    mermaid_out = MermaidRenderer().render(ir)
+    assert "__start" not in mermaid_out and "__end" not in mermaid_out
+    assert "a --> b" in mermaid_out and "b --> a" in mermaid_out
+
+    d2_out = D2Renderer().render(ir)
+    assert "__start" not in d2_out and "__end" not in d2_out
+    assert "a -> b" in d2_out and "b -> a" in d2_out
+
+    plantuml_out = PlantUMLRenderer().render(ir)
+    plantuml_lines = plantuml_out.splitlines()
+    assert "start" not in plantuml_lines and "stop" not in plantuml_lines
+    assert ":A;" in plantuml_out and ":B;" in plantuml_out
+
+    bpmn_out = BpmnRenderer().render(ir)
+    assert "startEvent" not in bpmn_out and "endEvent" not in bpmn_out
+    assert 'id="Task_a"' in bpmn_out and 'id="Task_b"' in bpmn_out
+    assert 'sourceRef="Task_a" targetRef="Task_b"' in bpmn_out
+    assert 'sourceRef="Task_b" targetRef="Task_a"' in bpmn_out
+
+
 def test_json_renderer_handles_model_and_plain_dict():
     model_payload = JsonRenderer().render(compile_ir(load(EXAMPLES / "reflection" / "canonical.yml")))
     plain_payload = JsonRenderer().render({"ok": True})
