@@ -1,9 +1,13 @@
 """specIR imports SLDB only through its public API (`sldb.api`), and never pron or spec2viz.
 
-Until `sldb.api.notations` exports the diagram spec models of D3, `specir.visual.spec_models` is the
-one module that imports them from `sldb.models.notation.diagram_specs` (and only from there). Until it
-exports `resolve_style`, `load_palette` and `NotationError`, `specir.visual.notation_style` is the one
-module that imports them from `sldb.notations` (and only from there).
+`sldb.api.notations` exports the diagram spec models of D3 and the notation-style names it
+re-exports (`resolve_style`, `load_palette`, `NotationError`, ...), so no module imports
+`sldb.models.notation.*` and `specir.visual.notation_style` takes everything sldb re-exports
+from `sldb.api.notations`. The names `sldb.api.notations` does not re-export yet
+(`load_notation`, `NotationSpec`, `PaletteSpec`, `check_palette`, `contrast`, `resolve_color`,
+`notation_palette`, `SHAPES` and the typed notation errors other than `NotationError` /
+`AmbiguousPathError` / `UnknownNotationError` / `UnknownReferenceError`) still come from
+`sldb.notations`, and `notation_style` is the one module allowed to reach them (and only there).
 
 The one exception is specIR's extension of the MCP server of sldb (`specir.mcp_extension`): it
 is the only module that reaches `sldb.mcp` (the extension contract of `sldb mcp --extension`)
@@ -26,14 +30,20 @@ PACKAGE = Path(__file__).resolve().parents[1] / "src" / "specir"
 FORBIDDEN = ("pron", "spec2viz")
 #: The only module allowed to reach the MCP server of sldb and the MCP SDK.
 EXTENSION = PACKAGE / "mcp_extension.py"
-#: The only module allowed to reach sldb's diagram spec models (D3), which `sldb.api.notations`
-#: does not export yet (asked to sldb's desk); it imports them and nothing else of sldb's internals.
-SPEC_MODELS = PACKAGE / "visual" / "spec_models.py"
+#: The diagram spec models (D3) are now exported by `sldb.api.notations`: no module may reach
+#: `sldb.models.notation.diagram_specs` directly any more.
 SPEC_MODELS_PACKAGE = "sldb.models.notation.diagram_specs"
-#: The only module allowed to reach sldb's notations package (style resolution, the default palette
-#: and the notation error root), which `sldb.api` does not export yet (asked to sldb's desk).
+#: The only module allowed to reach sldb's notations package, and only for the names
+#: `sldb.api.notations` does not re-export yet (see the module docstring).
 NOTATION_STYLE = PACKAGE / "visual" / "notation_style.py"
 NOTATIONS_PACKAGE = "sldb.notations"
+#: Names `sldb.api.notations` already re-exports: `notation_style` must take them from there,
+#: never from `sldb.notations`.
+NOTATIONS_EXPORTED_BY_API = {
+    "DEFAULT_NOTATIONS", "AmbiguousPathError", "DiagramType", "NotationError",
+    "UnknownNotationError", "UnknownReferenceError", "builtin_notations", "load_palette",
+    "resolve_style",
+}
 
 
 def is_spec_models(module: str) -> bool:
@@ -70,8 +80,6 @@ def test_package_imports_only_the_public_sldb_api() -> None:
             root = module.split(".")[0]
             if path == EXTENSION and is_mcp(module):
                 continue
-            if path == SPEC_MODELS and is_spec_models(module):
-                continue
             if path == NOTATION_STYLE and module == NOTATIONS_PACKAGE:
                 continue
             if root in FORBIDDEN or (root == "sldb" and module != "sldb.api" and not module.startswith("sldb.api.")):
@@ -99,9 +107,20 @@ def test_specir_has_no_mcp_server_of_its_own() -> None:
     assert "specir-mcp" not in pyproject and "specir.mcp." not in pyproject
 
 
-def test_only_spec_models_reaches_the_diagram_spec_models() -> None:
+def test_nothing_reaches_the_diagram_spec_models_directly() -> None:
     reaching = {str(path.relative_to(PACKAGE.parent)) for path in sorted(PACKAGE.rglob("*.py")) if any(is_spec_models(m) for m in imported_modules(path))}
-    assert reaching == {str(SPEC_MODELS.relative_to(PACKAGE.parent))}, reaching
+    assert reaching == set(), reaching
+
+
+def test_notation_style_takes_api_exported_names_from_the_api() -> None:
+    tree = ast.parse(NOTATION_STYLE.read_text(encoding="utf-8"), filename=str(NOTATION_STYLE))
+    from_notations = {
+        alias.name
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and node.module == NOTATIONS_PACKAGE
+        for alias in node.names
+    }
+    assert from_notations.isdisjoint(NOTATIONS_EXPORTED_BY_API), from_notations & NOTATIONS_EXPORTED_BY_API
 
 
 def test_only_notation_style_reaches_sldb_notations() -> None:

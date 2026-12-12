@@ -15,35 +15,46 @@ re-exports from `sldb.notations`: `load_notation`, `NotationSpec`, `SHAPES`, `Di
 `UnknownShapeError`). Nothing here is defined by specIR.
 `sldb.api` does not export these yet (asked to sldb's desk), so this module is the only one of
 specIR that reaches `sldb.notations` (tests/test_imports.py allows it here and nowhere else). When
-sldb exports them from `sldb.api.notations`, only these imports change."""
+sldb exports them from `sldb.api.notations`, only these imports change.
+
+`sldb.api.notations` already re-exports `resolve_style`, `load_palette`, `NotationError`,
+`AmbiguousPathError`, `UnknownNotationError`, `UnknownReferenceError`, `DEFAULT_NOTATIONS`,
+`builtin_notations` and `DiagramType`, so those are taken from there. The names still taken from
+`sldb.notations` below (`SHAPES`, `InvalidColorError`, `NotationSpec`, `PaletteSpec`,
+`UnknownIconError`, `UnknownKindError`, `UnknownShapeError`, `ValidationError`, `check_palette`,
+`contrast`, `load_notation`, `notation_palette`, `resolve_color`) are not re-exported by
+`sldb.api.notations` yet (to be asked to sldb's desk); this module is the only one allowed to
+reach them, and only for those names."""
 
 from __future__ import annotations
 
 from functools import lru_cache
 
-from sldb.notations import (
+from sldb.api.notations import (
     DEFAULT_NOTATIONS,
-    SHAPES,
     AmbiguousPathError,
     DiagramType,
-    InvalidColorError,
     NotationError,
+    UnknownNotationError,
+    UnknownReferenceError,
+    builtin_notations,
+    load_palette,
+    resolve_style,
+)
+from sldb.notations import (
+    SHAPES,
+    InvalidColorError,
     NotationSpec,
     PaletteSpec,
     UnknownIconError,
     UnknownKindError,
-    UnknownNotationError,
-    UnknownReferenceError,
     UnknownShapeError,
     ValidationError,
-    builtin_notations,
     check_palette,
     contrast,
     load_notation,
-    load_palette,
     notation_palette,
     resolve_color,
-    resolve_style,
 )
 
 

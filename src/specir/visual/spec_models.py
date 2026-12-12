@@ -1,30 +1,31 @@
 """The spec models of the eight diagram types, taken from SLDB (D3), never defined here.
 
-The models, their loading and their validation live in sldb (`sldb.models.notation.diagram_specs`,
-with `load_spec` and `validate_spec` in `sldb.api.notations`). `sldb.api.notations` exports the two
-functions but not the model classes yet, so this module is the only one of specIR that reaches
-`sldb.models.notation.diagram_specs` (tests/test_imports.py allows it here and nowhere else). IR12
-adds the union of the eight types (`AnyDiagram`), `DiagramType` and the catalog envelope
-(`DiagramStoreEnvelope`), which the JSON Schema export needs. When
-sldb exports the classes from `sldb.api.notations`, only these imports change."""
+The models, their loading and their validation live in sldb and reach specIR only through
+`sldb.api.notations` (`load_spec`, `validate_spec` and the model classes, including the union of
+the eight types `AnyDiagram`, `DiagramType`, `BaseDiagram`, `EnforcementArtifact`,
+`EnforcementFact` and the catalog envelope `DiagramStoreEnvelope` that the JSON Schema export
+needs). Nothing here imports `sldb.models.notation`."""
 
 from __future__ import annotations
 
-from sldb.api.notations import load_spec, validate_spec
-from sldb.models.notation.diagram_specs import (
+from sldb.api.notations import (
     ActivityDiagram,
+    AnyDiagram,
+    BaseDiagram,
     ClassDiagram,
     ComponentDiagram,
     DeploymentDiagram,
+    DiagramStoreEnvelope,
+    DiagramType,
+    EnforcementArtifact,
+    EnforcementFact,
     MatrixDiagram,
     ReflectionDiagram,
     SequenceDiagram,
     StateDiagram,
+    load_spec,
+    validate_spec,
 )
-from sldb.models.notation.diagram_specs.base import BaseDiagram, DiagramType
-from sldb.models.notation.diagram_specs.catalog import DiagramStoreEnvelope
-from sldb.models.notation.diagram_specs.loader import AnyDiagram
-from sldb.models.notation.diagram_specs.reflection import EnforcementArtifact, EnforcementFact
 
 #: The eight diagram spec models, in the order spec2viz's `compile_ir` dispatched them.
 SPEC_MODELS = (
