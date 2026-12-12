@@ -90,3 +90,4 @@
 {"task_id": "task-el-bpmn-de-una-actividad-dibuja-las-notas-de-los-pasos-como-textannotation-como-hacia-spec2viz", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-la-extension-mcp-de-specir-importa-de-sldb-api-mcp-y-anota-herramientas-con-extend-tool-description", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-el-fixture-que-monta-la-copia-del-store-de-specir-vincula-deskops-aunque-la-copia-no-lo-tenga-y-las", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-el-pool-del-bpmn-lleva-el-titulo-del-diagrama-y-los-eventos-con-nombre-dibujan-su-rotulo-debajo-como", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
