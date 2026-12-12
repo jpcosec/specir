@@ -191,12 +191,16 @@ class BpmnRenderer:
         return self._grouped_graph(ir)
 
     @staticmethod
-    def _step_node(uid, step) -> _Node:
+    def _step_node(uid, step, events: bool = True) -> _Node:
         label = step.label or step.id
         if step.kind in GATEWAY_KINDS:
             return _Node(uid(f"Gateway_{_ncname(step.id)}"), "gateway", label, step.id, step.notes,
                          detail=step.detail, tone=step.tone, w=GATEWAY, h=GATEWAY,
                          label_h=_wrap(label, GATEWAY_LABEL_W) * LINE_H)
+        if events and step.kind in ("start", "end"):
+            prefix = "StartEvent" if step.kind == "start" else "EndEvent"
+            return _Node(uid(f"{prefix}_{_ncname(step.id)}"), step.kind, label, step.id, step.notes,
+                         detail=step.detail, tone=step.tone, w=EVENT, h=EVENT)
         w, h = _task_box(label)
         return _Node(uid(f"Task_{_ncname(step.id)}"), "task", label, step.id, step.notes,
                      detail=step.detail, tone=step.tone, w=w, h=h)
@@ -251,7 +255,9 @@ class BpmnRenderer:
 
         node_of: dict[str, str] = {}
         for step in ir.steps:
-            node = self._step_node(uid, step)
+            # dentro de los grupos los eventos inicial/final del proceso se generan: un paso
+            # `kind: start`/`kind: end` se dibuja como tarea, como en spec2viz
+            node = self._step_node(uid, step, events=step.kind not in ("start", "end"))
             level = step.group
             level_nodes[level][node.id] = node
             node_of[step.id] = node.id
@@ -369,9 +375,14 @@ class BpmnRenderer:
             used.add(cand)
             return cand
 
+        steps_by_id = {step.id: step for step in ir.steps}
+        # un paso `kind: start`/`kind: end` nombrado por start/end es el propio evento
+        # (con su rotulo); si no, se genera el evento inicial/final, como en spec2viz
+        own_start = ir.start is not None and steps_by_id.get(ir.start) is not None and steps_by_id[ir.start].kind == "start"
+        own_end = ir.end is not None and steps_by_id.get(ir.end) is not None and steps_by_id[ir.end].kind == "end"
         nodes: dict[str, _Node] = {}
         start = None
-        if ir.start:
+        if ir.start and not own_start:
             start = _Node(uid(f"StartEvent_{_ncname(ir.start)}"), "start", w=EVENT, h=EVENT)
             nodes[start.id] = start
         by_step: dict[str, str] = {}
@@ -381,6 +392,10 @@ class BpmnRenderer:
                 node = _Node(uid(f"Gateway_{_ncname(step.id)}"), "gateway", label, step.id, step.notes,
                              tone=step.tone, w=GATEWAY, h=GATEWAY,
                              label_h=_wrap(label, GATEWAY_LABEL_W) * LINE_H)
+            elif step.kind in ("start", "end"):
+                prefix = "StartEvent" if step.kind == "start" else "EndEvent"
+                node = _Node(uid(f"{prefix}_{_ncname(step.id)}"), step.kind, label, step.id, step.notes,
+                             tone=step.tone, w=EVENT, h=EVENT)
             else:
                 w, h = _task_box(label)
                 node = _Node(uid(f"Task_{_ncname(step.id)}"), "task", label, step.id, step.notes,
@@ -388,29 +403,36 @@ class BpmnRenderer:
             nodes[node.id] = node
             by_step[step.id] = node.id
         end = None
-        if ir.end:
+        end_id = None
+        if own_end:
+            end_id = by_step[ir.end]
+        elif ir.end:
             end = _Node(uid(f"EndEvent_{_ncname(ir.end)}"), "end", w=EVENT, h=EVENT)
             nodes[end.id] = end
+            end_id = end.id
 
         def target(ref: str) -> str:
             if ref in by_step:
                 return by_step[ref]
             if ir.end and ref == ir.end:
-                return end.id
+                return end_id
             raise RenderError(f"Activity reference '{ref}' is neither a step nor the end")
 
         pairs: list[tuple[str, str, str]] = []
         if ir.start:
             if ir.start not in by_step:
                 raise RenderError(f"Start step '{ir.start}' not found")
-            pairs.append((start.id, by_step[ir.start], ""))
+            if start is not None:
+                pairs.append((start.id, by_step[ir.start], ""))
         for step in ir.steps:
+            if step.kind == "end":
+                continue
             src = by_step[step.id]
             outs = [(label, target(t)) for label, t in step.branches.items()]
             if step.next:
                 outs.append(("", target(step.next)))
-            if not outs and end is not None:  # terminal step: flows to the end event, if there is one
-                outs.append(("", end.id))
+            if not outs and end_id is not None:  # terminal step: flows to the end event, if there is one
+                outs.append(("", end_id))
             for label, tgt in outs:
                 pairs.append((src, tgt, label))
 

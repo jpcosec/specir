@@ -153,6 +153,24 @@ def test_end_that_is_also_a_step_and_id_collisions():
     assert counts["task"] == 3 and counts["endEvent"] == 1
 
 
+def test_start_and_end_kinds_are_only_the_event():
+    # un paso `kind: start`/`kind: end` nombrado por start/end es el evento mismo (con su
+    # rotulo como name), sin un StartEvent/EndEvent sintetico ademas, como en spec2viz
+    steps = [
+        ActivityStep(id="inicio", label="Primera hora del dia", kind="start", next="trabaja"),
+        ActivityStep(id="trabaja", label="Trabaja", next="fin"),
+        ActivityStep(id="fin", label="Fin del dia", kind="end"),
+    ]
+    root = _parse(BpmnRenderer().render(_ir(steps, start="inicio", end="fin")))
+    counts = _check_structure(root)
+    assert counts == {"startEvent": 1, "endEvent": 1, "task": 1, "exclusiveGateway": 0, "sequenceFlow": 2}
+    proc = root.find("bpmn:process", NS)
+    assert proc.find("bpmn:startEvent", NS).get("name") == "Primera hora del dia"
+    assert proc.find("bpmn:endEvent", NS).get("name") == "Fin del dia"
+    flows = {(f.get("sourceRef"), f.get("targetRef")) for f in proc.findall("bpmn:sequenceFlow", NS)}
+    assert flows == {("StartEvent_inicio", "Task_trabaja"), ("Task_trabaja", "EndEvent_fin")}
+
+
 def test_rejects_other_ir():
     with pytest.raises(RenderError):
         BpmnRenderer().render(ComponentIR(title="x", nodes=[], edges=[]))

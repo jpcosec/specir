@@ -378,6 +378,45 @@ def test_activity_loop_without_start_or_end_renders_in_all_formats():
     assert 'sourceRef="Task_b" targetRef="Task_a"' in bpmn_out
 
 
+def test_activity_named_start_end_steps_are_the_events_in_all_formats():
+    # Un paso `kind: start`/`kind: end` nombrado por start/end es el propio evento: sin
+    # __start/__end sinteticos y con forma de evento, como en spec2viz. Si start/end no
+    # nombran pasos de ese tipo, el nodo sintetico sigue (test_d2_activity y otros).
+    from specir.visual.ir import ActivityIR, ActivityStep
+    from specir.visual.renderers.bpmn import BpmnRenderer
+
+    ir = ActivityIR(title="T", start="inicio", end="fin", steps=[
+        ActivityStep(id="inicio", label="Inicio", kind="start", next="trabaja"),
+        ActivityStep(id="trabaja", label="Trabaja", next="fin"),
+        ActivityStep(id="fin", label="Fin", kind="end"),
+    ])
+
+    mermaid_out = MermaidRenderer().render(ir)
+    assert "__start" not in mermaid_out and "__end" not in mermaid_out
+    assert 'inicio(["Inicio"])' in mermaid_out and 'fin(["Fin"])' in mermaid_out
+    assert 'trabaja["Trabaja"]' in mermaid_out and "trabaja --> fin" in mermaid_out
+
+    d2_out = D2Renderer().render(ir)
+    assert "__start" not in d2_out and "__end" not in d2_out
+    assert "inicio.shape: circle" in d2_out and "fin.shape: circle" in d2_out
+    assert "inicio -> trabaja" in d2_out and "trabaja -> fin" in d2_out
+
+    # en PlantUML el evento es la palabra `start`/`stop`: los pasos kind start/end no
+    # se dibujan como acciones aparte (el recorrido ya corta en `stop` para el end)
+    plantuml_out = PlantUMLRenderer().render(ir)
+    plantuml_lines = plantuml_out.splitlines()
+    assert plantuml_lines.count("start") == 1 and plantuml_lines.count("stop") == 1
+    assert ":Inicio;" not in plantuml_out and ":Fin;" not in plantuml_out
+    assert ":Trabaja;" in plantuml_out
+
+    bpmn_out = BpmnRenderer().render(ir)
+    assert '<bpmn:startEvent id="StartEvent_inicio" name="Inicio">' in bpmn_out
+    assert '<bpmn:endEvent id="EndEvent_fin" name="Fin">' in bpmn_out
+    assert "Task_inicio" not in bpmn_out and "Task_fin" not in bpmn_out
+    assert 'sourceRef="StartEvent_inicio" targetRef="Task_trabaja"' in bpmn_out
+    assert 'sourceRef="Task_trabaja" targetRef="EndEvent_fin"' in bpmn_out
+
+
 def test_json_renderer_handles_model_and_plain_dict():
     model_payload = JsonRenderer().render(compile_ir(load(EXAMPLES / "reflection" / "canonical.yml")))
     plain_payload = JsonRenderer().render({"ok": True})

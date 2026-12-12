@@ -203,6 +203,13 @@ class PlantUMLRenderer:
                 # el `endif` de PlantUML ya une las ramas: el merge no dibuja nada propio
                 current = step.next
                 continue
+            if step.kind == "start":
+                # el paso `kind: start` es el propio `start` de PlantUML: no se dibuja
+                # como accion aparte (el `kind: end` ya corta el recorrido en `stop`)
+                if step.notes:
+                    lines.append(f"note right: {step.notes}")
+                current = step.next
+                continue
             if step.kind == "decision":
                 lines.append(f"if ({step.label}?) then (yes)")
                 yes = step.branches.get("yes")

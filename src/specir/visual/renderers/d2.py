@@ -48,8 +48,15 @@ class D2Renderer:
         return "\n".join(lines)
 
     def _activity(self, ir: ActivityIR) -> str:
+        by_id = {step.id: step for step in ir.steps}
+        start_step = by_id.get(ir.start) if ir.start else None
+        end_step = by_id.get(ir.end) if ir.end else None
+        # un paso `kind: start`/`kind: end` nombrado por start/end es el propio evento
+        # (con su rotulo); si no, Start/End aparte, como en spec2viz
+        own_start = start_step is not None and start_step.kind == "start"
+        own_end = end_step is not None and end_step.kind == "end"
         lines = ["direction: down"]
-        if ir.start:
+        if ir.start and not own_start:
             lines.append("__start: Start")
         # con particiones, cada carril es un contenedor y los pasos se nombran `carril.paso`
         lanes = list(dict.fromkeys(s.partition for s in ir.steps if s.partition))
@@ -62,26 +69,36 @@ class D2Renderer:
             if step.kind in ("decision", "merge"):
                 lines.append(f"{ref}: \"{step.label}\"")
                 lines.append(f"{ref}.shape: diamond")
+            elif step.kind in ("start", "end"):
+                lines.append(f"{ref}: \"{step.label}\"")
+                lines.append(f"{ref}.shape: circle")
             else:
                 lines.append(f"{ref}: \"{step.label}\"")
             if step.notes:
                 lines.append(f'{ref}__note: "{step.notes}"')
                 lines.append(f"{ref}__note.shape: page")
-        if ir.end:
+        if ir.end and not own_end:
             lines.append("__end: End")
-        if ir.start:
+        if ir.start and not own_start:
             lines.append(f"__start -> {path.get(ir.start, ir.start)}")
+
+        def dest(target: str) -> str:
+            # el fin es un paso: las flechas llegan a ese paso (antes quedaba suelto)
+            if target in path:
+                return path[target]
+            return "__end" if target == ir.end else target
+
         for step in ir.steps:
             ref = path[step.id]
             if step.kind == "decision":
                 for branch, target in step.branches.items():
-                    dest = "__end" if ir.end and target == ir.end else path.get(target, target)
-                    lines.append(f"{ref} -> {dest}: \"{branch}\"")
+                    lines.append(f"{ref} -> {dest(target)}: \"{branch}\"")
             elif step.next:
-                dest = "__end" if ir.end and step.next == ir.end else path.get(step.next, step.next)
-                lines.append(f"{ref} -> {dest}")
+                lines.append(f"{ref} -> {dest(step.next)}")
             if step.notes:
                 lines.append(f"{ref} -- {ref}__note: {{style.stroke-dash: 3}}")
+        if end_step is not None and not own_end:
+            lines.append(f"{path[end_step.id]} -> __end")
         return "\n".join(lines)
 
     def _deployment(self, ir: DeploymentIR) -> str:
