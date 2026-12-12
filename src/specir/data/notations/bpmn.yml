@@ -1,0 +1,75 @@
+# Notación BPMN 2.0 sobre el mismo spec `type: activity` que la notación de actividad UML:
+# un proceso guardado como actividad se dibuja con eventos, tareas y compuertas BPMN.
+# `diagram sync` marca el paso inicial con `data.initial` y el final con `data.final`;
+# `kind: decision` es una compuerta exclusiva y `kind: merge` su compuerta de unión;
+# todo lo demás es una tarea. La partición (`data.partition`) de cada paso sale como
+# carril por el layout `partition-lanes`. Los tonos salen de la paleta del renderer
+# BPMN (`renderers/bpmn_palette.py`): inicio, fin, compuerta y tarea neutra.
+name: bpmn
+title: BPMN process
+diagram_type: activity
+level: types
+projection: all
+standard: {name: BPMN, version: "2.0"}
+layout: {kind: partition-lanes, by: partition, direction: LR}
+
+glyphs:
+  - id: start-event
+    title: Start event
+    model: SpecNodeDoc
+    where: has(initial)
+    shape: filled-circle
+    label: ""
+    fill: "#E3F4E6"
+    stroke: "#2E7D32"
+    function: start_event
+  - id: end-event
+    title: End event
+    model: SpecNodeDoc
+    where: has(final)
+    shape: bullseye
+    label: ""
+    fill: "#FBE3E3"
+    stroke: "#8B1A1A"
+    function: end_event
+  - id: decision-gateway
+    title: Decision gateway
+    model: SpecNodeDoc
+    where: kind = "decision"
+    shape: diamond
+    label: "{title}"
+    fill: "#F4F0FB"
+    stroke: "#7E57C2"
+    function: decision_gateway
+  - id: merge-gateway
+    title: Merge gateway
+    model: SpecNodeDoc
+    where: kind = "merge"
+    shape: diamond
+    label: ""
+    fill: "#F4F0FB"
+    stroke: "#7E57C2"
+    function: merge_gateway
+  - id: task
+    title: Task
+    model: SpecNodeDoc
+    shape: rounded-box
+    label: "{title}"
+    fill: "#EEF0F3"
+    stroke: "#6B7280"
+    function: task
+
+links:
+  - id: sequence-flow
+    title: Sequence flow
+    relation: next
+    draw: line
+    line: solid
+    target_end: open-arrow
+  - id: branch-flow
+    title: Branch flow
+    relation: branch
+    draw: line
+    line: solid
+    target_end: open-arrow
+    label: "[{notes}]"
