@@ -1,14 +1,14 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T21:44:59Z'
+  at: '2026-12-12T21:45:02Z'
   authority: generated
   via: create_document
 id: task-un-diagrama-de-anillos-concentricos-por-ejes-se-declara-como-notacion-o-vista-y-lo-dibuja-graph-ui
-status: draft
+status: deferred
 summary: ''
 tags: []
-current_node: ritual-execution
+current_node: ''
 history: []
 references: []
 depends_on: []
