@@ -100,7 +100,11 @@ def catalog():
     help="Force a renderer instead of using the spec type default. HTML of a diagram comes from graph_ui's reader (notation view specs/notation), not from specir.",
 )
 def diagram_render(paths: list[Path], out: Path, renderer: str | None):
-    """Render one or more semantic diagram spec files."""
+    """Render one or more semantic diagram spec files.
+
+    In a `state` spec, quote the transition event key in YAML: `"on": finish` (a bare `on:` is
+    read as the YAML 1.1 boolean true and the transition loses its event).
+    """
     _render_paths(paths, out, renderer)
 
 

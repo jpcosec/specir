@@ -153,6 +153,9 @@ class StateNode:
     id: str
     label: str
     contains: list[str] | None = None
+    # inicial de su region (hijo de un compuesto): en la vista resuelta llega como
+    # `data.initial`; el spec YAML de sldb solo declara la inicial del diagrama (`StateIR.initial`).
+    initial: bool = False
 
 
 #: The `from_` of a transition whose source state is not named (specIR's state projection, IR11:

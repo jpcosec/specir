@@ -220,7 +220,7 @@ def from_spec_doc(store: Path | str, spec_ref: str) -> ComponentIR | StateIR:
         for source, target, link in links
     ]
     initial = next((n["element"] for n in view["nodes"] if (n.get("data") or {}).get("initial")), "")
-    states = [StateNode(id=n["element"], label=n["title"], contains=contains.get(n["element"]) or None) for n in view["nodes"]]
+    states = [StateNode(id=n["element"], label=n["title"], contains=contains.get(n["element"]) or None, initial=bool((n.get("data") or {}).get("initial"))) for n in view["nodes"]]
     return StateIR(title=view["title"], entity="", initial=initial, states=states, transitions=transitions)
 
 

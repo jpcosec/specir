@@ -160,6 +160,11 @@ class MermaidRenderer:
                 for child_id in s.contains:
                     if child_id in state_map:
                         render_state(state_map[child_id], indent + "    ")
+                # inicial interna del compuesto: el hijo marcado `initial` (o el `ir.initial` contenido)
+                for child_id in s.contains:
+                    child = state_map.get(child_id)
+                    if child is not None and (child.initial or child_id == ir.initial):
+                        lines.append(f"{indent}    [*] --> {sid[child_id]}")
                 lines.append(f'{indent}}}')
                 
         for s in root_states:
@@ -170,12 +175,15 @@ class MermaidRenderer:
             lines.append(f'    state "{ANY_STATE}" as {ANY_STATE_ID}')
             lines.append(f"    classDef anyState stroke-dasharray:4 4")
             lines.append(f"    class {ANY_STATE_ID} anyState")
-        if ir.initial:
-            lines.append(f"    [*] --> {sid[ir.initial]}")
+        top_initial = ir.initial if ir.initial and ir.initial not in children_ids else next((s.id for s in ir.states if s.id not in children_ids and s.initial), "")
+        if top_initial:
+            lines.append(f"    [*] --> {sid[top_initial]}")
         for t in ir.transitions:
             label = t.on or ""
             if t.guard:
                 label += f" [{t.guard}]"
+            if t.action and t.action not in label:
+                label += f" / {t.action}"
             source = ANY_STATE_ID if t.from_ == ANY_STATE else sid[t.from_]
             lines.append(f"    {source} --> {sid[t.to]} : {_esc_message(label)}")
         return "\n".join(lines)

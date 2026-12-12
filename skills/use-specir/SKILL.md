@@ -111,6 +111,9 @@ The default per type: class and component `mermaid`; sequence, state, activity a
 `plantuml`; matrix `vega`; reflection `json`. `bpmn` writes only `<stem>.bpmn`.
 Do not document a renderer list that disagrees with `RENDERER_MAP`.
 
+In a `state` spec, quote the transition event key in YAML: `"on": finish`. A bare `on:` is read
+as the YAML 1.1 boolean `true`, and the transition then loses its event (`data.on`).
+
 ## Flow to the legacy catalog HTML
 
 ```

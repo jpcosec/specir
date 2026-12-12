@@ -86,8 +86,35 @@ class PlantUMLRenderer:
         # una transicion sin estado de origen (ANY_STATE) sale de un pseudoestado `*` punteado
         if any(t.from_ == ANY_STATE for t in ir.transitions):
             lines.append(f'state "{ANY_STATE}" as {ANY_STATE_ID} ##[dashed]')
-        if ir.initial:
-            lines.append(f"[*] --> {ir.initial}")
+        # compuestos: bloque anidado con sus hijos (y su inicial interna, si la hay);
+        # las hojas de primer nivel no se declaran, como hasta ahora (las crean las transiciones).
+        state_map = {s.id: s for s in ir.states}
+        contained = {c for s in ir.states for c in (s.contains or [])}
+
+        def emit(s, indent: str) -> None:
+            label = str(s.label or s.id).replace('"', "'")
+            if s.contains:
+                lines.append(f'{indent}state "{label}" as {s.id} {{')
+                for child_id in s.contains:
+                    child = state_map.get(child_id)
+                    if child is None:
+                        lines.append(f"{indent}  state {child_id}")
+                    else:
+                        emit(child, indent + "  ")
+                for child_id in s.contains:
+                    child = state_map.get(child_id)
+                    if child is not None and (child.initial or child_id == ir.initial):
+                        lines.append(f"{indent}  [*] --> {child_id}")
+                lines.append(f"{indent}}}")
+            elif indent:
+                lines.append(f'{indent}state "{label}" as {s.id}')
+
+        for s in ir.states:
+            if s.id not in contained and s.contains:
+                emit(s, "")
+        top_initial = ir.initial if ir.initial and ir.initial not in contained else next((s.id for s in ir.states if s.id not in contained and s.initial), "")
+        if top_initial:
+            lines.append(f"[*] --> {top_initial}")
         lines.append("")
         for t in ir.transitions:
             source = ANY_STATE_ID if t.from_ == ANY_STATE else t.from_

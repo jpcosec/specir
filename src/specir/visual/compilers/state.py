@@ -5,7 +5,7 @@ from specir.visual.ir import StateIR, StateNode, Transition
 
 class StateCompiler:
     def compile(self, diagram: StateDiagram) -> StateIR:
-        states = [StateNode(id=s.id, label=s.label, contains=s.contains) for s in diagram.data.states]
+        states = [StateNode(id=s.id, label=s.label, contains=s.contains, initial=s.id == diagram.data.initial) for s in diagram.data.states]
         transitions = [
             Transition(from_=t.from_, to=t.to, on=t.on, guard=t.guard, action=t.action)
             for t in diagram.data.transitions

@@ -120,7 +120,10 @@ _COMMENT_PREFIX = {"mermaid": "%%", "plantuml": "'", "d2": "#"}
 
 def with_provenance(renderer_name: str, spec_path: str | Path, text: str) -> str:
     """El texto con su cabecera de trazabilidad. En mermaid, un frontmatter de config (`---`) tiene
-    que ser la primera linea, asi que la cabecera va justo despues de el."""
+    que ser la primera linea, asi que la cabecera va justo despues de el. Una salida no-texto
+    (el dict del renderer `json`) no lleva cabecera y se devuelve tal cual."""
+    if not isinstance(text, str):
+        return text
     header = provenance_header(renderer_name, spec_path)
     if header and text.startswith("---\n"):
         end = text.find("\n---\n", 3)

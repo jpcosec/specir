@@ -163,6 +163,11 @@ def _state(view: dict[str, Any]) -> str:
             lines.append(f'{indent}state "{_esc(_label(node))}" as {ids[doc]} {{')
             for child in children[doc]:
                 emit(child, indent + "  ")
+            # inicial interna del compuesto, dentro del bloque
+            for child in children[doc]:
+                cdata = by_doc[child].get("data") or {}
+                if cdata.get("initial") or any(m.get("id") == "initial" for m in by_doc[child].get("markers") or []):
+                    lines.append(f"{indent}  [*] --> {ids[child]}")
             lines.append(f"{indent}}}")
         elif node.get("label") and node["label"] != _id(node):
             lines.append(f'{indent}state "{_esc(node["label"])}" as {ids[doc]}')
@@ -171,6 +176,8 @@ def _state(view: dict[str, Any]) -> str:
         if node["doc"] not in parent:
             emit(node["doc"], "")
     for node in nodes:
+        if node["doc"] in parent:  # la inicial de un hijo ya salio dentro de su compuesto
+            continue
         data = node.get("data") or {}
         if data.get("initial") or any(m.get("id") == "initial" for m in node.get("markers") or []):
             lines.append(f"[*] --> {ids[node['doc']]}")
