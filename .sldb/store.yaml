@@ -2368,6 +2368,7 @@ include:
   - desk/tasks/task-specir-install-siembra-la-composicion-de-la-pantalla-del-catalogo-como-documento-del-store.md
   - desk/tasks/task-el-extract-de-pantallas-usa-los-facts-de-rutas-y-enlaces-de-sldb-cada-pantalla-trae-su-ruta-y-link-n.md
   - desk/tasks/task-se-retira-bpmn-viewer-el-renderer-bpmn-escribe-solo-el-bpmn-el-html-de-un-diagrama-es-reader-html.md
+  - desk/tasks/task-la-notacion-bpmn-de-specir-dibuja-el-evento-de-inicio-como-circulo-hueco-y-da-glifo-propio-a-eventos.md
 - model: CapabilityDoc
   paths:
   - specir/capabilities/capacidad-1-ver-los-8-tipos-de-diagrama.md

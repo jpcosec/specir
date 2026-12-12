@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-12T18:31:00Z'
+  at: '2026-12-12T18:48:06Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -16,6 +16,7 @@ tasks:
 - desk/tasks/task-se-borran-la-pagina-del-catalogo-de-specir-y-catalogannotationsdoc-que-reemplaza-la-composicion-en-s.md
 - desk/tasks/task-el-extract-de-pantallas-usa-los-facts-de-rutas-y-enlaces-de-sldb-cada-pantalla-trae-su-ruta-y-link-n.md
 - desk/tasks/task-se-retira-bpmn-viewer-el-renderer-bpmn-escribe-solo-el-bpmn-el-html-de-un-diagrama-es-reader-html.md
+- desk/tasks/task-la-notacion-bpmn-de-specir-dibuja-el-evento-de-inicio-como-circulo-hueco-y-da-glifo-propio-a-eventos.md
 # List of pill-xxx paths
 pills:
 - desk/contexts/pills.md
@@ -55,3 +56,4 @@ _Generated from the task references above._
 - se borran la página del catálogo de specIR y CatalogAnnotationsDoc, que reemplaza la composición en surface [draft] - Que el catálogo se vea y se exporte solo desde surface.
 - el extract de pantallas usa los facts de rutas y enlaces de sldb: cada pantalla trae su ruta y Link/NavLink navegan [draft] - Que la pantalla de un componente lleve la ruta que la sirve y que un Link/NavLink con to literal dé navigates_to hacia la pantalla de esa ruta, sin pantallas duplicadas por ruta.
 - se retira bpmn_viewer: el renderer bpmn escribe solo el .bpmn, el HTML de un diagrama es reader-html [draft] - Que specIR no tenga visor BPMN propio: --renderer bpmn escribe el .bpmn y nada más.
+- la notación BPMN de specIR dibuja el evento de inicio como círculo hueco y da glifo propio a eventos intermedios y tareas tipadas [draft] - Que la notación BPMN de specIR se acerque a BPMN 2.0: inicio como círculo hueco y un glifo por tipo de evento intermedio y de tarea, solo con datos en bpmn.yml.
