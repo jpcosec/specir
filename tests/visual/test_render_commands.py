@@ -240,5 +240,7 @@ data:
     output_path = render_to_file(fixture_path, out=out_dir, renderer="mermaid")
     assert output_path.exists()
     assert "flowchart TD" in output_path.read_text()
-    assert "core" in output_path.read_text()
-    assert "api" in output_path.read_text()
+    # desde la vista resuelta de sldb: los ids del flowchart son posicionales (n0, n1)
+    # y lo que el texto nombra son los rotulos resueltos, no los ids del spec.
+    assert '"Core"' in output_path.read_text()
+    assert '"API"' in output_path.read_text()
