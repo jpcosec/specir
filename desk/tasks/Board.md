@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-13T03:03:14Z'
+  at: '2026-12-13T04:03:23Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -13,6 +13,7 @@ tasks:
 - desk/tasks/task-los-exportes-de-texto-leen-la-vista-que-resuelve-sldb-y-se-borra-la-representacion-paralela-de-speci.md
 - desk/tasks/task-specir-install-siembra-la-composicion-de-la-pantalla-del-catalogo-como-documento-del-store.md
 - desk/tasks/task-se-borran-la-pagina-del-catalogo-de-specir-y-catalogannotationsdoc-que-reemplaza-la-composicion-en-s.md
+- desk/tasks/task-la-notacion-activity-de-specir-declara-contains-como-nest-para-que-la-vista-traiga-la-contencion-gru.md
 # List of pill-xxx paths
 pills:
 - desk/contexts/pills.md
@@ -49,3 +50,4 @@ _Generated from the task references above._
 - los exportes de texto leen la vista que resuelve sldb, y se borra la representación paralela de specir.visual [draft] - Que haya una sola representación de un diagrama, la vista resuelta de sldb, y que los exportes de texto partan de ella.
 - specir install siembra la composición de la pantalla del catálogo como documento del store [draft] - Que la pantalla del catálogo de specIR exista como dato que surface arma, sin interfaz en specIR.
 - se borran la página del catálogo de specIR y CatalogAnnotationsDoc, que reemplaza la composición en surface [draft] - Que el catálogo se vea y se exporte solo desde surface.
+- la notación activity de specIR declara contains como nest para que la vista traiga la contención grupo-paso [draft] - Que activity.yml declare el link contains con draw: nest (como component.yml) y los exportes de actividad lean la contención de la vista en vez de data.group.
