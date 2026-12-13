@@ -5,7 +5,7 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 
 from specir.visual.exceptions import RenderError
-from specir.visual.ir import ActivityIR
+from specir.visual.ir import ActivityIR, ActivityStep
 from specir.visual.renderers.bpmn_palette import (
     END_TONE,
     GATEWAY_TONE,
@@ -264,6 +264,236 @@ class _Diagram:
     pool: tuple[int, int, int, int] | None = None  # (x, y, w, h) of the Participant DI shape
 
 
+@dataclass
+class _GroupedBuilder:
+    """Builds a grouped activity (collapsed subProcesses with drill-down planes), phase by phase."""
+
+    ir: ActivityIR
+    used: set[str] = field(default_factory=set)
+    by_step: dict[str, ActivityStep] = field(default_factory=dict)
+    step_level: dict[str, str | None] = field(default_factory=dict)
+    top_nodes: dict[str, _Node] = field(default_factory=dict)
+    level_nodes: dict[str | None, dict[str, _Node]] = field(default_factory=dict)
+    level_edges: dict[str | None, list[_Edge]] = field(default_factory=dict)
+    group_node: dict[str, str] = field(default_factory=dict)
+    planes: dict[str, _Plane] = field(default_factory=dict)
+    node_of: dict[str, str] = field(default_factory=dict)
+    external_in: dict[str, list[str]] = field(default_factory=dict)
+    external_out: dict[str, dict[str, tuple[str | None, str, str]]] = field(default_factory=dict)
+    top_start: _Node | None = None
+    top_end: _Node | None = None
+
+    def __post_init__(self) -> None:
+        self._uid = BpmnRenderer._make_uid(self.used)
+        ir = self.ir
+        self.by_step = {step.id: step for step in ir.steps}
+        if ir.start and ir.start not in self.by_step:
+            raise RenderError(f"Start step '{ir.start}' not found")
+        for step in ir.steps:
+            if step.group is not None and step.group not in ir.groups:
+                raise RenderError(f"Step '{step.id}' references unknown group '{step.group}'")
+        self.level_nodes = {None: self.top_nodes}
+        self.level_edges = {None: []}
+        self.external_in = {gid: [] for gid in ir.groups}
+        self.external_out = {gid: {} for gid in ir.groups}
+
+    def uid(self, base: str) -> str:
+        return self._uid(base)
+
+    def build(self) -> _Diagram:
+        self.make_top_nodes()
+        self.make_step_nodes()
+        self.make_top_end()
+        self.make_flows()
+        self.finish_external_in()
+        self.finish_external_out()
+        self.assign_plane_lanes()
+        return _Diagram(self.top_nodes, self.level_edges[None], list(self.planes.values()),
+                        lanes=self.assign_top_lanes())
+
+    def make_top_nodes(self) -> None:
+        ir = self.ir
+        if ir.start:
+            self.top_start = _Node(self.uid(f"StartEvent_{_ncname(ir.start)}"), "start", w=EVENT, h=EVENT)
+            self.top_nodes[self.top_start.id] = self.top_start
+        for gid, group in ir.groups.items():
+            if not any(step.group == gid for step in ir.steps):
+                raise RenderError(f"Group '{gid}' has no steps")
+            nid = self.uid(f"SubProcess_{_ncname(gid)}")
+            self.group_node[gid] = nid
+            sub_w, sub_h = _sub_box(group.label or gid)
+            self.top_nodes[nid] = _Node(
+                nid, "subprocess", group.label or gid, doc=group.detail, tone=group.tone,
+                w=sub_w, h=sub_h,
+            )
+            self.level_nodes[gid] = {}
+            self.level_edges[gid] = []
+            self.planes[gid] = _Plane(self.uid(f"BPMNPlane_{_ncname(gid)}"), nid,
+                                      self.level_nodes[gid], self.level_edges[gid])
+
+    def make_step_nodes(self) -> None:
+        for step in self.ir.steps:
+            # dentro de los grupos los eventos inicial/final del proceso se generan: un paso
+            # `kind: start`/`kind: end` se dibuja como tarea, como en spec2viz
+            node = BpmnRenderer._step_node(self.uid, step, events=step.kind not in ("start", "end"))
+            level = step.group
+            self.level_nodes[level][node.id] = node
+            self.node_of[step.id] = node.id
+            self.step_level[step.id] = level
+
+    def make_top_end(self) -> None:
+        if self.ir.end:
+            self.top_end = _Node(self.uid(f"EndEvent_{_ncname(self.ir.end)}"), "end", w=EVENT, h=EVENT)
+            self.top_nodes[self.top_end.id] = self.top_end
+
+    def resolve(self, ref: str) -> tuple[str, str | None]:
+        if ref in self.by_step:
+            return self.node_of[ref], self.step_level[ref]
+        if self.ir.end and ref == self.ir.end:
+            return self.top_end.id, None
+        raise RenderError(f"Activity reference '{ref}' is neither a step nor the end")
+
+    def add_edge(self, level: str | None, src: str, tgt: str, name: str = "") -> _Edge:
+        nodes = self.level_nodes[level]
+        s, t = nodes[src], nodes[tgt]
+        base = f"Flow_{_ncname(s.step or s.id)}__{_ncname(t.step or t.id)}"
+        edge = _Edge(self.uid(base), src, tgt, name)
+        self.level_edges[level].append(edge)
+        return edge
+
+    def target_label(self, ref: str, level: str | None) -> str:
+        if level is not None:
+            return self.ir.groups[level].label or level
+        if ref in self.by_step:
+            return self.by_step[ref].label or ref
+        return "fin"
+
+    def make_flows(self) -> None:
+        ir = self.ir
+        # the top-level start event enters the subProcess when the start step lives inside one
+        if ir.start:
+            start_level = self.step_level[ir.start]
+            start_target = self.group_node[start_level] if start_level else self.node_of[ir.start]
+            self.add_edge(None, self.top_start.id, start_target)
+            if start_level:
+                self.external_in[start_level].append(self.node_of[ir.start])
+
+        for step in ir.steps:
+            src_level = self.step_level[step.id]
+            outs = list(step.branches.items())
+            if step.next:
+                outs.append(("", step.next))
+            if not outs:  # terminal step: to the process end event, even when it is this step
+                outs.append(("", None))
+            for label, ref in outs:
+                if ref is None and self.top_end is None:
+                    continue  # paso terminal sin `end` (un lazo): no hay evento final al que fluir
+                if ref is None:
+                    tgt, tgt_level = self.top_end.id, None
+                else:
+                    tgt, tgt_level = self.resolve(ref)
+                if src_level == tgt_level:
+                    self.add_edge(src_level, self.node_of[step.id], tgt, label)
+                elif src_level is None:
+                    dest = self.group_node[tgt_level] if tgt_level else tgt
+                    self.add_edge(None, self.node_of[step.id], dest, label)
+                    if tgt_level:
+                        self.external_in[tgt_level].append(tgt)
+                else:
+                    key = tgt_level if tgt_level is not None else tgt
+                    if key not in self.external_out[src_level]:
+                        suffix = tgt_level or (self.by_step[ref].id if ref in self.by_step else "fin")
+                        end_id = self.uid(f"EndEvent_{_ncname(src_level)}__{_ncname(suffix)}")
+                        name = self.target_label(ref, tgt_level) if ref is not None else "fin"
+                        short = BpmnRenderer._short(name)
+                        lw, lh = _label_block(short, EVENT_LABEL_W)
+                        end_node = _Node(end_id, "end", short, w=EVENT, h=EVENT, label_w=lw, label_h=lh)
+                        self.level_nodes[src_level][end_id] = end_node
+                        self.external_out[src_level][key] = (tgt_level, tgt, end_id)
+                    self.add_edge(src_level, self.node_of[step.id],
+                                  self.external_out[src_level][key][2], label)
+
+    def finish_external_in(self) -> None:
+        # the internal start event feeds every step that received a flow from outside
+        for gid, entries in self.external_in.items():
+            unique = list(dict.fromkeys(entries))
+            if not unique:
+                continue
+            start = _Node(self.uid(f"StartEvent_{_ncname(gid)}__in"), "start", w=EVENT, h=EVENT)
+            self.planes[gid].nodes = {start.id: start, **self.planes[gid].nodes}
+            self.level_nodes[gid] = self.planes[gid].nodes
+            first: list[_Edge] = []
+            for entry in unique:
+                base = f"Flow_{_ncname(gid)}__in_{_ncname(self.level_nodes[gid][entry].step or entry)}"
+                first.append(_Edge(self.uid(base), start.id, entry))
+            self.level_edges[gid][0:0] = first
+            self.planes[gid].edges = self.level_edges[gid]
+
+    def finish_external_out(self) -> None:
+        # one top-level flow per distinct external destination; labelled when the group has several
+        for gid, destinations in self.external_out.items():
+            many = len(destinations) > 1
+            for tgt_level, tgt, end_id in destinations.values():
+                dest = self.group_node[tgt_level] if tgt_level else tgt
+                name = ""
+                if many:
+                    end_node = self.level_nodes[gid][end_id]
+                    name = end_node.name
+                self.add_edge(None, self.group_node[gid], dest, name)
+
+    def group_partition(self, gid: str) -> str | None:
+        parts = {s.partition for s in self.ir.steps if s.group == gid and s.partition}
+        return parts.pop() if len(parts) == 1 else None
+
+    def assign_plane_lanes(self) -> None:
+        # lanes: one lane per partition in the plane of each subProcess, and in the top plane
+        # when every top node has a single partition (an ungrouped step's, or the only partition
+        # of its group: a uniform group stays inside that lane in the top plane)
+        for gid, plane in self.planes.items():
+            names = list(dict.fromkeys(s.partition for s in self.ir.steps
+                                       if s.group == gid and s.partition))
+            plane.lanes = names
+            if names:
+                index = {name: i for i, name in enumerate(names)}
+                lane_of = {self.node_of[s.id]: (index[s.partition] if s.partition else None)
+                           for s in self.ir.steps if s.group == gid}
+                BpmnRenderer._assign_lanes(plane.nodes, plane.edges, lane_of)
+
+    def assign_top_lanes(self) -> list[str]:
+        ir = self.ir
+        top_lanes: list[str] = []
+        for step in ir.steps:
+            name = step.partition if step.group is None else self.group_partition(step.group)
+            if name and name not in top_lanes:
+                top_lanes.append(name)
+        mixed = {self.group_node[gid] for gid in ir.groups if self.group_partition(gid) is None
+                 and any(s.partition for s in ir.steps if s.group == gid)}
+        if top_lanes and not mixed:
+            index = {name: i for i, name in enumerate(top_lanes)}
+
+            def top_partition_of(step) -> int | None:
+                name = step.partition if step.group is None else self.group_partition(step.group)
+                return index.get(name) if name else None
+
+            lane_of_top: dict[str, int | None] = {}
+            for step in ir.steps:
+                if step.group is None:
+                    lane_of_top[self.node_of[step.id]] = index.get(step.partition) if step.partition else None
+            for gid, nid in self.group_node.items():
+                name = self.group_partition(gid)
+                lane_of_top[nid] = index.get(name) if name else None
+            if self.top_start is not None and ir.start in self.by_step:
+                lane_of_top[self.top_start.id] = top_partition_of(self.by_step[ir.start])
+            if self.top_end is not None and ir.end in self.by_step:
+                lane_of_top[self.top_end.id] = top_partition_of(self.by_step[ir.end])
+            if not BpmnRenderer._assign_lanes(self.top_nodes, self.level_edges[None],
+                                              lane_of_top, frozenset(mixed)):
+                top_lanes = []
+        else:
+            top_lanes = []  # a mixed group cannot sit in one top lane: the top plane has no pool
+        return top_lanes
+
+
 class BpmnRenderer:
     """Renders an ActivityIR as BPMN 2.0 XML with diagram interchange (DI).
 
@@ -357,209 +587,12 @@ class BpmnRenderer:
 
     def _grouped_graph(self, ir: ActivityIR) -> _Diagram:
         """Steps in a group become a collapsed subProcess with its own drill-down plane."""
-        used: set[str] = set()
-
-        def uid(base: str) -> str:
-            cand, i = base, 2
-            while cand in used:
-                cand, i = f"{base}_{i}", i + 1
-            used.add(cand)
-            return cand
-
-        by_step = {step.id: step for step in ir.steps}
-        if ir.start and ir.start not in by_step:
-            raise RenderError(f"Start step '{ir.start}' not found")
-        step_level: dict[str, str | None] = {}
-        for step in ir.steps:
-            if step.group is not None and step.group not in ir.groups:
-                raise RenderError(f"Step '{step.id}' references unknown group '{step.group}'")
-
-        top_nodes: dict[str, _Node] = {}
-        level_nodes: dict[str | None, dict[str, _Node]] = {None: top_nodes}
-        level_edges: dict[str | None, list[_Edge]] = {None: []}
-        group_node: dict[str, str] = {}
-        planes: dict[str, _Plane] = {}
-
-        top_start = None
-        if ir.start:
-            top_start = _Node(uid(f"StartEvent_{_ncname(ir.start)}"), "start", w=EVENT, h=EVENT)
-            top_nodes[top_start.id] = top_start
-        for gid, group in ir.groups.items():
-            if not any(step.group == gid for step in ir.steps):
-                raise RenderError(f"Group '{gid}' has no steps")
-            nid = uid(f"SubProcess_{_ncname(gid)}")
-            group_node[gid] = nid
-            sub_w, sub_h = _sub_box(group.label or gid)
-            top_nodes[nid] = _Node(
-                nid, "subprocess", group.label or gid, doc=group.detail, tone=group.tone,
-                w=sub_w, h=sub_h,
-            )
-            level_nodes[gid] = {}
-            level_edges[gid] = []
-            planes[gid] = _Plane(uid(f"BPMNPlane_{_ncname(gid)}"), nid, level_nodes[gid], level_edges[gid])
-
-        node_of: dict[str, str] = {}
-        for step in ir.steps:
-            # dentro de los grupos los eventos inicial/final del proceso se generan: un paso
-            # `kind: start`/`kind: end` se dibuja como tarea, como en spec2viz
-            node = self._step_node(uid, step, events=step.kind not in ("start", "end"))
-            level = step.group
-            level_nodes[level][node.id] = node
-            node_of[step.id] = node.id
-            step_level[step.id] = level
-
-        top_end = None
-        if ir.end:
-            top_end = _Node(uid(f"EndEvent_{_ncname(ir.end)}"), "end", w=EVENT, h=EVENT)
-            top_nodes[top_end.id] = top_end
-
-        def resolve(ref: str) -> tuple[str, str | None]:
-            if ref in by_step:
-                return node_of[ref], step_level[ref]
-            if ir.end and ref == ir.end:
-                return top_end.id, None
-            raise RenderError(f"Activity reference '{ref}' is neither a step nor the end")
-
-        def add_edge(level: str | None, src: str, tgt: str, name: str = "") -> _Edge:
-            nodes = level_nodes[level]
-            s, t = nodes[src], nodes[tgt]
-            base = f"Flow_{_ncname(s.step or s.id)}__{_ncname(t.step or t.id)}"
-            edge = _Edge(uid(base), src, tgt, name)
-            level_edges[level].append(edge)
-            return edge
-
-        def target_label(ref: str, level: str | None) -> str:
-            if level is not None:
-                return ir.groups[level].label or level
-            if ref in by_step:
-                return by_step[ref].label or ref
-            return "fin"
-
-        external_in: dict[str, list[str]] = {gid: [] for gid in ir.groups}
-        external_out: dict[str, dict[str, tuple[str | None, str, str]]] = {
-            gid: {} for gid in ir.groups
-        }
-
-        # the top-level start event enters the subProcess when the start step lives inside one
-        if ir.start:
-            start_level = step_level[ir.start]
-            start_target = group_node[start_level] if start_level else node_of[ir.start]
-            add_edge(None, top_start.id, start_target)
-            if start_level:
-                external_in[start_level].append(node_of[ir.start])
-
-        for step in ir.steps:
-            src_level = step_level[step.id]
-            outs = list(step.branches.items())
-            if step.next:
-                outs.append(("", step.next))
-            if not outs:  # terminal step: to the process end event, even when it is this step
-                outs.append(("", None))
-            for label, ref in outs:
-                if ref is None and top_end is None:
-                    continue  # paso terminal sin `end` (un lazo): no hay evento final al que fluir
-                if ref is None:
-                    tgt, tgt_level = top_end.id, None
-                else:
-                    tgt, tgt_level = resolve(ref)
-                if src_level == tgt_level:
-                    add_edge(src_level, node_of[step.id], tgt, label)
-                elif src_level is None:
-                    dest = group_node[tgt_level] if tgt_level else tgt
-                    add_edge(None, node_of[step.id], dest, label)
-                    if tgt_level:
-                        external_in[tgt_level].append(tgt)
-                else:
-                    key = tgt_level if tgt_level is not None else tgt
-                    if key not in external_out[src_level]:
-                        suffix = tgt_level or (by_step[ref].id if ref in by_step else "fin")
-                        end_id = uid(f"EndEvent_{_ncname(src_level)}__{_ncname(suffix)}")
-                        name = target_label(ref, tgt_level) if ref is not None else "fin"
-                        short = self._short(name)
-                        lw, lh = _label_block(short, EVENT_LABEL_W)
-                        end_node = _Node(end_id, "end", short, w=EVENT, h=EVENT, label_w=lw, label_h=lh)
-                        level_nodes[src_level][end_id] = end_node
-                        external_out[src_level][key] = (tgt_level, tgt, end_id)
-                    add_edge(src_level, node_of[step.id], external_out[src_level][key][2], label)
-
-        # the internal start event feeds every step that received a flow from outside
-        for gid, entries in external_in.items():
-            unique = list(dict.fromkeys(entries))
-            if not unique:
-                continue
-            start = _Node(uid(f"StartEvent_{_ncname(gid)}__in"), "start", w=EVENT, h=EVENT)
-            planes[gid].nodes = {start.id: start, **planes[gid].nodes}
-            level_nodes[gid] = planes[gid].nodes
-            first: list[_Edge] = []
-            for entry in unique:
-                base = f"Flow_{_ncname(gid)}__in_{_ncname(level_nodes[gid][entry].step or entry)}"
-                first.append(_Edge(uid(base), start.id, entry))
-            level_edges[gid][0:0] = first
-            planes[gid].edges = level_edges[gid]
-
-        # one top-level flow per distinct external destination; labelled when the group has several
-        for gid, destinations in external_out.items():
-            many = len(destinations) > 1
-            for tgt_level, tgt, end_id in destinations.values():
-                dest = group_node[tgt_level] if tgt_level else tgt
-                name = ""
-                if many:
-                    end_node = level_nodes[gid][end_id]
-                    name = end_node.name
-                add_edge(None, group_node[gid], dest, name)
-
-        # lanes: one lane per partition in the plane of each subProcess, and in the top plane
-        # when every top node has a single partition (an ungrouped step's, or the only partition
-        # of its group: a uniform group stays inside that lane in the top plane)
-        def group_partition(gid: str) -> str | None:
-            parts = {s.partition for s in ir.steps if s.group == gid and s.partition}
-            return parts.pop() if len(parts) == 1 else None
-
-        for gid, plane in planes.items():
-            names = list(dict.fromkeys(s.partition for s in ir.steps if s.group == gid and s.partition))
-            plane.lanes = names
-            if names:
-                index = {name: i for i, name in enumerate(names)}
-                lane_of = {node_of[s.id]: (index[s.partition] if s.partition else None)
-                           for s in ir.steps if s.group == gid}
-                self._assign_lanes(plane.nodes, plane.edges, lane_of)
-
-        top_lanes: list[str] = []
-        for step in ir.steps:
-            name = step.partition if step.group is None else group_partition(step.group)
-            if name and name not in top_lanes:
-                top_lanes.append(name)
-        mixed = {group_node[gid] for gid in ir.groups if group_partition(gid) is None
-                 and any(s.partition for s in ir.steps if s.group == gid)}
-        if top_lanes and not mixed:
-            index = {name: i for i, name in enumerate(top_lanes)}
-
-            def top_partition_of(step) -> int | None:
-                name = step.partition if step.group is None else group_partition(step.group)
-                return index.get(name) if name else None
-
-            lane_of_top: dict[str, int | None] = {}
-            for step in ir.steps:
-                if step.group is None:
-                    lane_of_top[node_of[step.id]] = index.get(step.partition) if step.partition else None
-            for gid, nid in group_node.items():
-                name = group_partition(gid)
-                lane_of_top[nid] = index.get(name) if name else None
-            if top_start is not None and ir.start in by_step:
-                lane_of_top[top_start.id] = top_partition_of(by_step[ir.start])
-            if top_end is not None and ir.end in by_step:
-                lane_of_top[top_end.id] = top_partition_of(by_step[ir.end])
-            if not self._assign_lanes(top_nodes, level_edges[None], lane_of_top, frozenset(mixed)):
-                top_lanes = []
-        else:
-            top_lanes = []  # a mixed group cannot sit in one top lane: the top plane has no pool
-        return _Diagram(top_nodes, level_edges[None], list(planes.values()), lanes=top_lanes)
+        return _GroupedBuilder(ir).build()
 
     # ── graph ────────────────────────────────────────────────────────────────
 
-    def _graph(self, ir: ActivityIR) -> tuple[dict[str, _Node], list[_Edge], list[str]]:
-        used: set[str] = set()
-
+    @staticmethod
+    def _make_uid(used: set[str]):
         def uid(base: str) -> str:
             cand, i = base, 2
             while cand in used:
@@ -567,11 +600,10 @@ class BpmnRenderer:
             used.add(cand)
             return cand
 
-        steps_by_id = {step.id: step for step in ir.steps}
-        # un paso `kind: start`/`kind: end` nombrado por start/end es el propio evento
-        # (con su rotulo); si no, se genera el evento inicial/final, como en spec2viz
-        own_start = ir.start is not None and steps_by_id.get(ir.start) is not None and steps_by_id[ir.start].kind == "start"
-        own_end = ir.end is not None and steps_by_id.get(ir.end) is not None and steps_by_id[ir.end].kind == "end"
+        return uid
+
+    @staticmethod
+    def _graph_nodes(ir: ActivityIR, uid, own_start: bool, own_end: bool):
         nodes: dict[str, _Node] = {}
         start = None
         if ir.start and not own_start:
@@ -579,7 +611,7 @@ class BpmnRenderer:
             nodes[start.id] = start
         by_step: dict[str, str] = {}
         for step in ir.steps:
-            node = self._step_node(uid, step)
+            node = BpmnRenderer._step_node(uid, step)
             nodes[node.id] = node
             by_step[step.id] = node.id
         end = None
@@ -590,7 +622,10 @@ class BpmnRenderer:
             end = _Node(uid(f"EndEvent_{_ncname(ir.end)}"), "end", w=EVENT, h=EVENT)
             nodes[end.id] = end
             end_id = end.id
+        return nodes, by_step, start, end, end_id
 
+    @staticmethod
+    def _graph_pairs(ir: ActivityIR, by_step: dict[str, str], start, end_id) -> list[tuple[str, str, str]]:
         def target(ref: str) -> str:
             if ref in by_step:
                 return by_step[ref]
@@ -615,6 +650,17 @@ class BpmnRenderer:
                 outs.append(("", end_id))
             for label, tgt in outs:
                 pairs.append((src, tgt, label))
+        return pairs
+
+    def _graph(self, ir: ActivityIR) -> tuple[dict[str, _Node], list[_Edge], list[str]]:
+        uid = self._make_uid(set())
+        steps_by_id = {step.id: step for step in ir.steps}
+        # un paso `kind: start`/`kind: end` nombrado por start/end es el propio evento
+        # (con su rotulo); si no, se genera el evento inicial/final, como en spec2viz
+        own_start = ir.start is not None and steps_by_id.get(ir.start) is not None and steps_by_id[ir.start].kind == "start"
+        own_end = ir.end is not None and steps_by_id.get(ir.end) is not None and steps_by_id[ir.end].kind == "end"
+        nodes, by_step, start, end, end_id = self._graph_nodes(ir, uid, own_start, own_end)
+        pairs = self._graph_pairs(ir, by_step, start, end_id)
 
         key = {}
         if start is not None:
@@ -635,12 +681,8 @@ class BpmnRenderer:
 
     # ── layout ───────────────────────────────────────────────────────────────
 
-    def _layout(self, nodes: dict[str, _Node], edges: list[_Edge], lane_names: list[str] | None = None,
-                pool: bool = False, lane_prefix: str = "Lane") -> tuple[list[_LaneGeom], tuple[int, int, int, int] | None]:
-        laned = bool(lane_names)
-        if not laned:
-            for node in nodes.values():
-                node.lane = 0
+    @staticmethod
+    def _layout_out_in(nodes: dict[str, _Node], edges: list[_Edge]):
         real = list(nodes)
         out: dict[str, list[_Edge]] = {n: [] for n in real}
         in_count = {n: 0 for n in real}
@@ -651,7 +693,10 @@ class BpmnRenderer:
             # a step that many flows enter grows so that each arrow keeps its own entry point
             if node.kind in ("task", "subprocess") and in_count[nid] > 1:
                 node.h = max(node.h, (in_count[nid] - 1) * ENTRY_STEP + 36)
+        return real, out
 
+    @staticmethod
+    def _layout_dfs_order(real: list[str], out: dict[str, list[_Edge]]) -> list[str]:
         # back edges: DFS from the start event, then from any unvisited node, in spec order
         state: dict[str, int] = {}
         order: list[str] = []
@@ -678,7 +723,11 @@ class BpmnRenderer:
         for n in real:
             if n not in state:
                 dfs(n)
+        return order
 
+    @staticmethod
+    def _layout_ranks(real: list[str], nodes: dict[str, _Node], edges: list[_Edge],
+                      out: dict[str, list[_Edge]], order: list[str]) -> None:
         # longest-path ranks on the DAG (Kahn's order)
         fwd = [e for e in edges if not e.back]
         indeg = {n: 0 for n in real}
@@ -706,13 +755,14 @@ class BpmnRenderer:
         for n in real:
             nodes[n].rank = rank[n]
 
+    @staticmethod
+    def _layout_dummies(nodes: dict[str, _Node], edges: list[_Edge], all_nodes: dict[str, _Node]) -> None:
         # dummies for long forward edges
-        all_nodes: dict[str, _Node] = dict(nodes)
         for e in edges:
             e.chain = [e.src, e.tgt]
             if e.back:
                 continue
-            rs, rt = rank[e.src], rank[e.tgt]
+            rs, rt = nodes[e.src].rank, nodes[e.tgt].rank
             if rt - rs > 1:
                 dummies = []
                 for r in range(rs + 1, rt):
@@ -721,6 +771,8 @@ class BpmnRenderer:
                     dummies.append(d.id)
                 e.chain = [e.src, *dummies, e.tgt]
 
+    @staticmethod
+    def _layout_entry_dy(nodes: dict[str, _Node], edges: list[_Edge]) -> None:
         # every flow into the same step enters at its own height (parallel flows between the
         # same pair included): grouped by target, ordered by the height of their source
         entry_groups: dict[str, list[_Edge]] = {}
@@ -737,6 +789,80 @@ class BpmnRenderer:
             for i, e in enumerate(group):
                 e.entry_dy = int(round((i - (k - 1) / 2) * span / (k - 1))) if k > 1 else 0
 
+    @staticmethod
+    def _slot_head(n: _Node) -> float:  # slot top -> center
+        return n.top_h + n.h / 2
+
+    @staticmethod
+    def _slot_gap(a: _Node, b: _Node) -> int:
+        return DUMMY_GAP if (a.kind == "dummy" and b.kind == "dummy") else NODE_GAP
+
+    @classmethod
+    def _slot_offsets(cls, layer: list[str], all_nodes: dict[str, _Node]) -> list[float]:
+        offs, acc = [], 0.0
+        for i, nid in enumerate(layer):
+            if i:
+                a, b = all_nodes[layer[i - 1]], all_nodes[nid]
+                acc += a.h / 2 + a.bottom_h + cls._slot_gap(a, b) + cls._slot_head(b)
+            offs.append(acc)
+        return offs
+
+    @staticmethod
+    def _median(vals: list[float]) -> float:
+        vals = sorted(vals)
+        m = len(vals) // 2
+        return vals[m] if len(vals) % 2 else (vals[m - 1] + vals[m]) / 2
+
+    @classmethod
+    def _place_layer(cls, layer: list[str], all_nodes: dict[str, _Node],
+                     center: dict[str, float], neighbors) -> None:
+        offs = cls._slot_offsets(layer, all_nodes)
+        z = []
+        for nid, off in zip(layer, offs):
+            nb = [center[m] for m in neighbors(nid)]
+            z.append((cls._median(nb) if nb else center[nid]) - off)
+        blocks: list[list[float]] = []  # pool adjacent violators: non-decreasing fit of z
+        for v in z:
+            blocks.append([v, 1])
+            while len(blocks) > 1 and blocks[-2][0] / blocks[-2][1] > blocks[-1][0] / blocks[-1][1]:
+                s_, c_ = blocks.pop()
+                blocks[-1][0] += s_
+                blocks[-1][1] += c_
+        fit = [b[0] / b[1] for b in blocks for _ in range(int(b[1]))]
+        for nid, f, off in zip(layer, fit, offs):
+            center[nid] = f + off
+
+    @staticmethod
+    def _both_neighbors(n: str, all_nodes: dict[str, _Node],
+                        pred: dict[str, list[str]], succ: dict[str, list[str]]) -> list[str]:
+        # a long edge stays straight: its slots follow the neighbor slot of the same edge
+        if all_nodes[n].kind == "dummy":
+            for m in pred[n] + succ[n]:
+                if all_nodes[m].kind == "dummy":
+                    return [m]
+        return pred[n] + succ[n]
+
+    @classmethod
+    def _layout_sweep(cls, layers: list[list[str]], all_nodes: dict[str, _Node],
+                      pred: dict[str, list[str]], succ: dict[str, list[str]], laned: bool, down: bool) -> None:
+        rng = range(1, len(layers)) if down else range(len(layers) - 2, -1, -1)
+        for r in rng:
+            ref = layers[r - 1] if down else layers[r + 1]
+            pos = {n: i for i, n in enumerate(ref)}
+            cur = {n: i for i, n in enumerate(layers[r])}
+
+            def bary(n: str) -> float:
+                nb = [pos[m] for m in (pred[n] if down else succ[n]) if m in pos]
+                return sum(nb) / len(nb) if nb else float(cur[n])
+
+            if laned:
+                layers[r].sort(key=lambda n: (all_nodes[n].lane, bary(n), cur[n]))
+            else:
+                layers[r].sort(key=lambda n: (bary(n), cur[n]))
+
+    @classmethod
+    def _layout_layers(cls, all_nodes: dict[str, _Node], edges: list[_Edge],
+                       order: list[str], laned: bool):
         # order inside each rank: discovery order, then barycenter sweeps
         disc = {n: i for i, n in enumerate(order)}
         pred: dict[str, list[str]] = {n: [] for n in all_nodes}
@@ -761,28 +887,15 @@ class BpmnRenderer:
                 layer.sort(key=lambda n: (all_nodes[n].lane, disc.get(n, dkey.get(n, 0.0))))
             else:
                 layer.sort(key=lambda n: disc.get(n, dkey.get(n, 0.0)))
-
-        def sweep(down: bool) -> None:
-            rng = range(1, len(layers)) if down else range(len(layers) - 2, -1, -1)
-            for r in rng:
-                ref = layers[r - 1] if down else layers[r + 1]
-                pos = {n: i for i, n in enumerate(ref)}
-                cur = {n: i for i, n in enumerate(layers[r])}
-
-                def bary(n: str) -> float:
-                    nb = [pos[m] for m in (pred[n] if down else succ[n]) if m in pos]
-                    return sum(nb) / len(nb) if nb else float(cur[n])
-
-                if laned:
-                    layers[r].sort(key=lambda n: (all_nodes[n].lane, bary(n), cur[n]))
-                else:
-                    layers[r].sort(key=lambda n: (bary(n), cur[n]))
-
         for _ in range(4):
-            sweep(True)
-            sweep(False)
-        sweep(True)
+            cls._layout_sweep(layers, all_nodes, pred, succ, laned, True)
+            cls._layout_sweep(layers, all_nodes, pred, succ, laned, False)
+        cls._layout_sweep(layers, all_nodes, pred, succ, laned, True)
+        return layers, pred, succ
 
+    @staticmethod
+    def _layout_columns(layers: list[list[str]], all_nodes: dict[str, _Node], edges: list[_Edge],
+                        laned: bool, pool: bool):
         # x per column, y per slot (each column centered on the tallest)
         # a gateway's column is as wide as its label, so the label never reaches into a gap
         col_w = [max((max(all_nodes[n].span_w,
@@ -806,157 +919,155 @@ class BpmnRenderer:
         for i, w in enumerate(col_w):
             col_x.append(x)
             x += w + (col_gap[i] if i < len(col_gap) else COL_GAP)
+        return col_w, col_gap, col_x, left
+
+    @classmethod
+    def _layout_place_unlaned(cls, layers: list[list[str]], all_nodes: dict[str, _Node],
+                              pred: dict[str, list[str]], succ: dict[str, list[str]],
+                              center: dict[str, float]) -> None:
+        for _ in range(6):
+            for layer in layers[1:]:
+                cls._place_layer(layer, all_nodes, center, lambda n: pred[n])
+            for layer in reversed(layers[:-1]):
+                cls._place_layer(layer, all_nodes, center, lambda n: succ[n])
+        for _ in range(2):
+            for layer in layers:
+                cls._place_layer(layer, all_nodes, center,
+                                 lambda n: cls._both_neighbors(n, all_nodes, pred, succ))
+        shift = MARGIN - min(center[n] - cls._slot_head(all_nodes[n]) for n in all_nodes)
+        for nid, node in all_nodes.items():
+            node.y = int(round(center[nid] + shift - node.h / 2))
+
+    @classmethod
+    def _layout_place_laned_centers(cls, layers: list[list[str]], all_nodes: dict[str, _Node],
+                                    pred: dict[str, list[str]], succ: dict[str, list[str]],
+                                    lane_names: list[str], center: dict[str, float]) -> None:
+        # y per lane: each band stacks its own ranks, pulled only toward same-lane neighbors,
+        # so every shape stays inside its lane band
+        for lane in range(len(lane_names)):
+            sublayers = [[n for n in layer if all_nodes[n].lane == lane] for layer in layers]
+            for layer in sublayers:
+                for nid, off in zip(layer, cls._slot_offsets(layer, all_nodes)):
+                    center[nid] = off
+            pred_same = {n: [m for m in pred[n] if all_nodes[m].lane == lane] for n in all_nodes}
+            succ_same = {n: [m for m in succ[n] if all_nodes[m].lane == lane] for n in all_nodes}
+
+            def both_lane(n: str, _p=pred_same, _s=succ_same) -> list[str]:
+                return cls._both_neighbors(n, all_nodes, _p, _s)
+
+            for _ in range(6):
+                for layer in sublayers[1:]:
+                    if layer:
+                        cls._place_layer(layer, all_nodes, center, lambda n, _p=pred_same: _p[n])
+                for layer in reversed(sublayers[:-1]):
+                    if layer:
+                        cls._place_layer(layer, all_nodes, center, lambda n, _s=succ_same: _s[n])
+            for _ in range(2):
+                for layer in sublayers:
+                    if layer:
+                        cls._place_layer(layer, all_nodes, center, both_lane)
+
+    @classmethod
+    def _layout_lane_bands(cls, nodes: dict[str, _Node], all_nodes: dict[str, _Node], edges: list[_Edge],
+                           lane_names: list[str], center: dict[str, float], col_x: list[int],
+                           col_w: list[int], left: int, pool: bool, lane_prefix: str):
+        corridors = [0] * len(lane_names)
+        for e in edges:
+            if e.back:
+                corridors[max(nodes[e.src].lane, nodes[e.tgt].lane)] += 1
+        right = col_x[-1] + col_w[-1] if col_x else left
+        lane_x0 = MARGIN + POOL_HEADER if pool else max(0, MARGIN - POOL_HEADER)
+        top = MARGIN
+        lane_geoms: list[_LaneGeom] = []
+        pool_rect = None
+        for lane, name in enumerate(lane_names):
+            members = [n for n in all_nodes if all_nodes[n].lane == lane]
+            if members:
+                lo = min(center[n] - cls._slot_head(all_nodes[n]) for n in members)
+                hi = max(center[n] + all_nodes[n].h / 2 + all_nodes[n].bottom_h for n in members)
+                content = hi - lo
+            else:
+                lo = content = 0.0
+            extra = corridors[lane] * 36
+            band_h = int(max(100, content + 2 * LANE_PAD + extra))
+            offset = top + LANE_PAD - lo
+            for nid in members:
+                node = all_nodes[nid]
+                node.y = int(round(center[nid] + offset - node.h / 2))
+            lane_geoms.append(_LaneGeom(
+                f"{lane_prefix}_{lane + 1}", name, x=lane_x0, y=top,
+                w=right + LANE_RIGHT - lane_x0, h=band_h,
+                nodes=[nid for nid, n in nodes.items() if n.lane == lane],
+                content_bottom=int(round(top + LANE_PAD + content)),
+            ))
+            top += band_h
+        if pool:
+            pool_rect = (MARGIN, MARGIN, right + LANE_RIGHT - MARGIN, top - MARGIN)
+        return lane_geoms, pool_rect
+
+    @staticmethod
+    def _layout_straight_flows(all_nodes: dict[str, _Node], nodes: dict[str, _Node],
+                               edges: list[_Edge], layers: list[list[str]]) -> None:
+        # a long flow runs straight at its source height when that corridor of its lane is free
+        for e in edges:
+            if e.back or len(e.chain) <= 2:
+                continue
+            src, tgt = nodes[e.src], nodes[e.tgt]
+            candidates = [src.cy]
+            if tgt.lane == src.lane:
+                ty = tgt.cy + max(-(tgt.h // 2) + 6, min(tgt.h // 2 - 6, e.entry_dy))
+                candidates.append(ty)
+            for y in candidates:
+                def free(d: str, _y=y, _lane=src.lane) -> bool:
+                    for m in layers[all_nodes[d].rank]:
+                        if m == d or all_nodes[m].lane != _lane:
+                            continue
+                        o = all_nodes[m]
+                        if o.kind == "dummy":
+                            if m not in e.chain and abs(o.y - _y) < 12:
+                                return False
+                        elif o.y - o.top_h - 6 <= _y <= o.y + o.h + o.bottom_h + 6:
+                            return False
+                    return True
+                dummy_ids = e.chain[1:-1]
+                if all(free(d) for d in dummy_ids):
+                    for d in dummy_ids:
+                        all_nodes[d].y = y
+                    break
+
+    def _layout(self, nodes: dict[str, _Node], edges: list[_Edge], lane_names: list[str] | None = None,
+                pool: bool = False, lane_prefix: str = "Lane") -> tuple[list[_LaneGeom], tuple[int, int, int, int] | None]:
+        laned = bool(lane_names)
+        if not laned:
+            for node in nodes.values():
+                node.lane = 0
+        real, out = self._layout_out_in(nodes, edges)
+        order = self._layout_dfs_order(real, out)
+        self._layout_ranks(real, nodes, edges, out, order)
+
+        all_nodes: dict[str, _Node] = dict(nodes)
+        self._layout_dummies(nodes, edges, all_nodes)
+        self._layout_entry_dy(nodes, edges)
+
+        layers, pred, succ = self._layout_layers(all_nodes, edges, order, laned)
+        col_w, col_gap, col_x, left = self._layout_columns(layers, all_nodes, edges, laned, pool)
+
         # y: each rank starts stacked, then every slot is pulled toward the median of its neighbors
         # in the next/previous rank; the order and minimum gaps hold (isotonic regression per rank)
-        def head(n: _Node) -> float:  # slot top -> center
-            return n.top_h + n.h / 2
-
-        def gap(a: _Node, b: _Node) -> int:
-            return DUMMY_GAP if (a.kind == "dummy" and b.kind == "dummy") else NODE_GAP
-
-        def offsets(layer: list[str]) -> list[float]:
-            offs, acc = [], 0.0
-            for i, nid in enumerate(layer):
-                if i:
-                    a, b = all_nodes[layer[i - 1]], all_nodes[nid]
-                    acc += a.h / 2 + a.bottom_h + gap(a, b) + head(b)
-                offs.append(acc)
-            return offs
-
         center: dict[str, float] = {}
         for layer in layers:
-            for nid, off in zip(layer, offsets(layer)):
+            for nid, off in zip(layer, self._slot_offsets(layer, all_nodes)):
                 center[nid] = off
-
-        def median(vals: list[float]) -> float:
-            vals = sorted(vals)
-            m = len(vals) // 2
-            return vals[m] if len(vals) % 2 else (vals[m - 1] + vals[m]) / 2
-
-        def place(layer: list[str], neighbors) -> None:
-            offs = offsets(layer)
-            z = []
-            for nid, off in zip(layer, offs):
-                nb = [center[m] for m in neighbors(nid)]
-                z.append((median(nb) if nb else center[nid]) - off)
-            blocks: list[list[float]] = []  # pool adjacent violators: non-decreasing fit of z
-            for v in z:
-                blocks.append([v, 1])
-                while len(blocks) > 1 and blocks[-2][0] / blocks[-2][1] > blocks[-1][0] / blocks[-1][1]:
-                    s_, c_ = blocks.pop()
-                    blocks[-1][0] += s_
-                    blocks[-1][1] += c_
-            fit = [b[0] / b[1] for b in blocks for _ in range(int(b[1]))]
-            for nid, f, off in zip(layer, fit, offs):
-                center[nid] = f + off
-
-        def both(n: str) -> list[str]:
-            # a long edge stays straight: its slots follow the neighbor slot of the same edge
-            if all_nodes[n].kind == "dummy":
-                for m in pred[n] + succ[n]:
-                    if all_nodes[m].kind == "dummy":
-                        return [m]
-            return pred[n] + succ[n]
 
         lane_geoms: list[_LaneGeom] = []
         pool_rect = None
         if not laned:
-            for _ in range(6):
-                for layer in layers[1:]:
-                    place(layer, lambda n: pred[n])
-                for layer in reversed(layers[:-1]):
-                    place(layer, lambda n: succ[n])
-            for _ in range(2):
-                for layer in layers:
-                    place(layer, both)
-            shift = MARGIN - min(center[n] - head(all_nodes[n]) for n in all_nodes)
-            for nid, node in all_nodes.items():
-                node.y = int(round(center[nid] + shift - node.h / 2))
+            self._layout_place_unlaned(layers, all_nodes, pred, succ, center)
         else:
-            # y per lane: each band stacks its own ranks, pulled only toward same-lane neighbors,
-            # so every shape stays inside its lane band
-            corridors = [0] * len(lane_names)
-            for e in edges:
-                if e.back:
-                    corridors[max(nodes[e.src].lane, nodes[e.tgt].lane)] += 1
-            for lane in range(len(lane_names)):
-                sublayers = [[n for n in layer if all_nodes[n].lane == lane] for layer in layers]
-                for layer in sublayers:
-                    for nid, off in zip(layer, offsets(layer)):
-                        center[nid] = off
-                pred_same = {n: [m for m in pred[n] if all_nodes[m].lane == lane] for n in all_nodes}
-                succ_same = {n: [m for m in succ[n] if all_nodes[m].lane == lane] for n in all_nodes}
-
-                def both_lane(n: str, _p=pred_same, _s=succ_same) -> list[str]:
-                    if all_nodes[n].kind == "dummy":
-                        for m in _p[n] + _s[n]:
-                            if all_nodes[m].kind == "dummy":
-                                return [m]
-                    return _p[n] + _s[n]
-
-                for _ in range(6):
-                    for layer in sublayers[1:]:
-                        if layer:
-                            place(layer, lambda n, _p=pred_same: _p[n])
-                    for layer in reversed(sublayers[:-1]):
-                        if layer:
-                            place(layer, lambda n, _s=succ_same: _s[n])
-                for _ in range(2):
-                    for layer in sublayers:
-                        if layer:
-                            place(layer, both_lane)
-            right = col_x[-1] + col_w[-1] if col_x else left
-            lane_x0 = MARGIN + POOL_HEADER if pool else max(0, MARGIN - POOL_HEADER)
-            top = MARGIN
-            for lane, name in enumerate(lane_names):
-                members = [n for n in all_nodes if all_nodes[n].lane == lane]
-                if members:
-                    lo = min(center[n] - head(all_nodes[n]) for n in members)
-                    hi = max(center[n] + all_nodes[n].h / 2 + all_nodes[n].bottom_h for n in members)
-                    content = hi - lo
-                else:
-                    lo = content = 0.0
-                extra = corridors[lane] * 36
-                band_h = int(max(100, content + 2 * LANE_PAD + extra))
-                offset = top + LANE_PAD - lo
-                for nid in members:
-                    node = all_nodes[nid]
-                    node.y = int(round(center[nid] + offset - node.h / 2))
-                lane_geoms.append(_LaneGeom(
-                    f"{lane_prefix}_{lane + 1}", name, x=lane_x0, y=top,
-                    w=right + LANE_RIGHT - lane_x0, h=band_h,
-                    nodes=[nid for nid, n in nodes.items() if n.lane == lane],
-                    content_bottom=int(round(top + LANE_PAD + content)),
-                ))
-                top += band_h
-            if pool:
-                pool_rect = (MARGIN, MARGIN, right + LANE_RIGHT - MARGIN, top - MARGIN)
-            # a long flow runs straight at its source height when that corridor of its lane is free
-            for e in edges:
-                if e.back or len(e.chain) <= 2:
-                    continue
-                src, tgt = nodes[e.src], nodes[e.tgt]
-                candidates = [src.cy]
-                if tgt.lane == src.lane:
-                    ty = tgt.cy + max(-(tgt.h // 2) + 6, min(tgt.h // 2 - 6, e.entry_dy))
-                    candidates.append(ty)
-                for y in candidates:
-                    def free(d: str, _y=y, _lane=src.lane) -> bool:
-                        for m in layers[all_nodes[d].rank]:
-                            if m == d or all_nodes[m].lane != _lane:
-                                continue
-                            o = all_nodes[m]
-                            if o.kind == "dummy":
-                                if m not in e.chain and abs(o.y - _y) < 12:
-                                    return False
-                            elif o.y - o.top_h - 6 <= _y <= o.y + o.h + o.bottom_h + 6:
-                                return False
-                        return True
-                    dummy_ids = e.chain[1:-1]
-                    if all(free(d) for d in dummy_ids):
-                        for d in dummy_ids:
-                            all_nodes[d].y = y
-                        break
+            self._layout_place_laned_centers(layers, all_nodes, pred, succ, lane_names, center)
+            lane_geoms, pool_rect = self._layout_lane_bands(
+                nodes, all_nodes, edges, lane_names, center, col_x, col_w, left, pool, lane_prefix)
+            self._layout_straight_flows(all_nodes, nodes, edges, layers)
         for r, layer in enumerate(layers):
             for nid in layer:
                 node = all_nodes[nid]
@@ -964,28 +1075,25 @@ class BpmnRenderer:
         self._route(all_nodes, edges, col_x, col_w, col_gap, lane_geoms)
         return lane_geoms, pool_rect
 
-    def _route(self, nodes: dict[str, _Node], edges: list[_Edge], col_x: list[int],
-               col_w: list[int], col_gap: list[int], lane_geoms: list[_LaneGeom] | None = None) -> None:
-        # hops in each gap that change height get a vertical lane: fan-outs near the source column,
-        # fan-ins near the target column
-        hops: list[tuple[_Edge, int, int, int, int]] = []  # edge, hop index, gap, y_from, y_to
+    @staticmethod
+    def _station_y(nodes: dict[str, _Node], e: _Edge, i: int) -> int:
+        n = nodes[e.chain[i]]
+        if n.kind == "dummy":
+            return n.y
+        if i == len(e.chain) - 1:
+            return n.cy + max(-(n.h // 2) + 6, min(n.h // 2 - 6, e.entry_dy))
+        return n.cy
 
-        def station_y(e: _Edge, i: int) -> int:
-            n = nodes[e.chain[i]]
-            if n.kind == "dummy":
-                return n.y
-            if i == len(e.chain) - 1:
-                return n.cy + max(-(n.h // 2) + 6, min(n.h // 2 - 6, e.entry_dy))
-            return n.cy
-
+    @classmethod
+    def _route_lane_x(cls, nodes: dict[str, _Node], edges: list[_Edge], col_x: list[int],
+                      col_w: list[int], col_gap: list[int]) -> dict[tuple[int, tuple], int]:
         lanes: dict[int, dict[tuple, int]] = {}
         for e in edges:
             if e.back:
                 continue
             for i in range(len(e.chain) - 1):
                 a = nodes[e.chain[i]]
-                ya, yb = station_y(e, i), station_y(e, i + 1)
-                hops.append((e, i, a.rank, ya, yb))
+                ya, yb = cls._station_y(nodes, e, i), cls._station_y(nodes, e, i + 1)
                 if ya != yb:
                     key = ("out", a.id) if a.kind != "dummy" else ("in", e.chain[i + 1], yb)
                     lanes.setdefault(a.rank, {}).setdefault(key, ya)
@@ -1003,7 +1111,11 @@ class BpmnRenderer:
                 lane_x[(gap, k)] = left + 18 + i * step
             for i, k in enumerate(ins):
                 lane_x[(gap, k)] = right - 18 - i * step
+        return lane_x
 
+    @classmethod
+    def _route_forward(cls, nodes: dict[str, _Node], edges: list[_Edge], col_x: list[int],
+                       col_w: list[int], lane_x: dict[tuple[int, tuple], int]) -> None:
         for e in edges:
             if e.back:
                 continue
@@ -1012,7 +1124,7 @@ class BpmnRenderer:
             label_seg = None
             for i in range(len(e.chain) - 1):
                 a, b = nodes[e.chain[i]], nodes[e.chain[i + 1]]
-                ya, yb = station_y(e, i), station_y(e, i + 1)
+                ya, yb = cls._station_y(nodes, e, i), cls._station_y(nodes, e, i + 1)
                 gap_left = col_x[a.rank] + col_w[a.rank]
                 pts.append((gap_left, ya))
                 if ya != yb:
@@ -1037,6 +1149,9 @@ class BpmnRenderer:
                 h = _wrap(e.name, w) * LINE_H
                 e.label = (x0 + 6, y - h - 3, w, h)
 
+    @staticmethod
+    def _route_back(nodes: dict[str, _Node], edges: list[_Edge],
+                    lane_geoms: list[_LaneGeom] | None = None) -> None:
         # back edges loop below everything; inside a lane, below that lane's content
         bottom = max(n.y + n.h + n.bottom_h for n in nodes.values() if n.kind != "dummy")
         corridor_slot: dict[int, int] = {}
@@ -1057,6 +1172,14 @@ class BpmnRenderer:
                 w = EDGE_LABEL_W
                 h = _wrap(e.name, w) * LINE_H
                 e.label = (min(src.x, tgt.x) + src.w // 2 + 6, yl + 3, w, h)
+
+    def _route(self, nodes: dict[str, _Node], edges: list[_Edge], col_x: list[int],
+               col_w: list[int], col_gap: list[int], lane_geoms: list[_LaneGeom] | None = None) -> None:
+        # hops in each gap that change height get a vertical lane: fan-outs near the source column,
+        # fan-ins near the target column
+        lane_x = self._route_lane_x(nodes, edges, col_x, col_w, col_gap)
+        self._route_forward(nodes, edges, col_x, col_w, lane_x)
+        self._route_back(nodes, edges, lane_geoms)
 
     # ── xml ──────────────────────────────────────────────────────────────────
 
