@@ -30,6 +30,11 @@ specir-install = "specir.install:main"
 # The visual layer's command (IR13d): diagram, catalog, the top-level aliases and about.
 specir = "specir.cli:main"
 
+# specIR as a package of sldb (docs/architecture/packages.md of sldb): `sldb stores
+# install-package specir` installs its declaration and `sldb mcp` discovers its extension.
+[project.entry-points."sldb.plugins"]
+specir = "specir.plugin:PLUGIN"
+
 [build-system]
 requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"

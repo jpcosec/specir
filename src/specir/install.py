@@ -1,26 +1,32 @@
-"""Install specIR's domain types in an SLDB store: a thin adapter over SLDB's own mechanisms.
+"""Install specIR's domain types in an SLDB store, as a package of sldb.
 
-- The model classes (`specir.models.domain`) are registered by SLDB's model registry,
-  `sldb.api.add_model`, as deskops registers its own (`deskops.bootstrap`); a model the store
-  already has is left as it is.
-- SLDB's relation models (`init_relations`), `RuleDoc` and `ViewDoc` are registered when the
-  store lacks them, as deskops does for `RuleDoc` (`deskops.lifecycle.ensure_rule_model`).
-- The relation types, rules and views specIR distributes (`specir/data/*.yaml`) are SLDB document
-  seeds, written and tracked by `sldb.api.scaffold_store` in `managed` mode, the mechanism
-  deskops uses for its lifecycle graph: a store's copy that differs is restored and reported.
-- The notations specIR distributes (`specir/data/notations/*.yml`: its layers notation,
-  one glyph per domain type, the eight UML notations it owns, `ifml`, `orca` and the BPMN
-  notation over activity specs) are loaded and validated by
-  SLDB's own loader and seeded the same way: one `NotationDoc`, its `GlyphDoc` and `LinkDoc`
-  documents and the `RelationTypeDoc` of its relations, with the payloads SLDB's
-  `sync_notation` writes (`sldb.api.notations`), in the same single scaffold transaction.
-  The diagram spec classes stay in SLDB (see `specir.visual.spec_models`): SLDB's own
-  `load_spec`/`validate_spec` union is bound to them, so specIR only re-exports them.
+`package_declaration()` is the whole contribution as data (a `sldb.api.PackageDeclaration`,
+the contract of sldb's `docs/architecture/packages.md`): specIR's domain models and the SLDB
+models its data needs, SLDB's builtin relation types as predicates, and seeds for its relation
+types, rules and views (`specir/data/*.yaml`, `managed` document seeds a store keeps as its
+own editable copy) and for its twelve notations (`specir/data/notations/*.yml`: the layers
+notation, one glyph per domain type, the eight UML notations it owns, `ifml`, `orca` and the
+BPMN notation over activity specs), loaded and validated by SLDB's loader and seeded with the
+payloads SLDB's `sync_notation` writes (`sldb.api.notations`): one `NotationDoc`, its
+`GlyphDoc` and `LinkDoc` documents and the `RelationTypeDoc` of its relations. The diagram
+spec classes stay in SLDB (see `specir.visual.spec_models`): SLDB's own `load_spec`/
+`validate_spec` union is bound to them, so specIR only re-exports them.
 
-Nothing here validates, renders or tracks a document: SLDB does. Running it twice changes
-nothing the second time.
+SLDB's builtin relation types are seeds too, with `sldb`'s own payloads: they reach a store
+today through `sldb.api.init_relations`, which `install_package` does not run, so declaring
+them (and as predicates) is what leaves a store installed by `sldb stores install-package
+specir` with the same documents as one installed by `specir install`. Where a notation
+declares a builtin relation (`contains`, `references`) the builtin payload wins, as it did
+when `init_relations` wrote the file before the `if_missing` notation seed.
+
+`specir.plugin:PLUGIN` exposes this declaration and the MCP extension under the `sldb.plugins`
+entry point, and `install()` below is a thin adapter over `sldb.api.install_package`: same
+store, same documents, same report counts as the installer it replaces. Nothing here
+validates, renders or tracks a document: SLDB does. Running it twice changes nothing the
+second time.
 
     python -m specir.install --store PATH/.sldb
+    sldb stores install-package specir --store PATH --apply
 """
 
 from __future__ import annotations
@@ -41,6 +47,7 @@ from sldb.api.notations.link_payload import link_payload
 from sldb.api.notations.notation_payloads import notation_payload, palette_payload, relation_type_payload
 from sldb.api.notations.sync_constants import MODEL_REFS, NOTATIONS_DIR, PALETTES_DIR
 from sldb.api.notations.sync_constants import RELATION_TYPES_DIR as NOTATION_RELATION_TYPES_DIR
+from sldb.models.builtin_relation_types import BUILTIN_RELATION_TYPES, builtin_payload
 
 from specir.models.domain import DOMAIN_MODELS
 from specir.own_notations import DEFAULT_NOTATIONS_BY_TYPE, default_notation_path, notations_dir, notation_paths, own_notation_path, own_notations
@@ -146,6 +153,46 @@ def notation_seeds() -> list[api.Seed]:
     return list(seeds.values())
 
 
+#: SLDB's relation models, in the order the old installer registered (and reported) them.
+RELATION_MODEL_REFS = (
+    "sldb.models.relation_doc:RelationDoc",
+    "sldb.models.relation_type_doc:RelationTypeDoc",
+)
+
+
+def builtin_relation_seeds() -> list[api.Seed]:
+    """One managed document seed per builtin relation type of SLDB (what `init_relations` tracks)."""
+    return [
+        api.Seed(
+            path=f"{NOTATION_RELATION_TYPES_DIR.as_posix()}/{spec['name']}.md",
+            mode="managed",
+            document={"model": "RelationTypeDoc", "name": f"reltype-{spec['name']}", "payload": builtin_payload(spec)},
+            track=True,
+        )
+        for spec in BUILTIN_RELATION_TYPES
+    ]
+
+
+def package_declaration() -> api.PackageDeclaration:
+    """specIR as a package of sldb, as data: models, builtin predicates and every seed.
+
+    The twelve notations travel as seeds, not as `notations:` syncs: `sync_notation` would
+    also create a `reltype-*` RelationTypeDoc beside each declared `type-*` of
+    `relation_types.yaml`, which the seeded payloads here avoid on purpose."""
+    builtin_names = {spec["name"] for spec in BUILTIN_RELATION_TYPES}
+    notation = [
+        seed
+        for seed in notation_seeds()
+        if not (seed.document and seed.document["model"] == "RelationTypeDoc" and seed.document["name"].removeprefix("reltype-") in builtin_names)
+    ]
+    return api.PackageDeclaration(
+        name="specir",
+        models=[model_ref(model) for model in DOMAIN_MODELS] + list(RELATION_MODEL_REFS) + list(SLDB_MODELS.values()),
+        predicates={spec["name"]: {"axis": spec["axis"], "description": spec["description"]} for spec in BUILTIN_RELATION_TYPES},
+        seeds=[*relation_type_seeds(), *rule_seeds(), *view_seeds(), *notation, *builtin_relation_seeds()],
+    )
+
+
 @dataclass
 class InstallReport:
     store: str
@@ -157,30 +204,41 @@ class InstallReport:
     conflicts: list[str] = field(default_factory=list)
 
 
+def _builtin_only_seed_paths() -> set[str]:
+    """Seed paths of SLDB's builtin relation types that no owned notation declares.
+
+    The old installer reached them through `init_relations`, outside its scaffold report, so
+    `install()` keeps them out of its own counts (a second install still reports the same
+    169 present) while the declaration carries them for `install-package` parity."""
+    declared = {spec["name"] for spec in _data("relation_types.yaml")}
+    by_notations = {relation for notation in owned_notations() for relation in notation.relations} - declared
+    return {
+        f"{NOTATION_RELATION_TYPES_DIR.as_posix()}/{spec['name']}.md"
+        for spec in BUILTIN_RELATION_TYPES
+        if spec["name"] not in by_notations
+    }
+
+
 def install(store: str | Path) -> InstallReport:
-    """Register specIR's models and SLDB's models it needs, and seed its relation types, rules, views and notations."""
-    location = api.open_store(Path(store))
-    store_path, pythonpath = location.store_path, package_pythonpath()
-    report = InstallReport(store=str(store_path))
-    for model in DOMAIN_MODELS:
-        if not api.is_model_registered(store_path, model.__name__):
-            api.add_model(store_path, model_ref(model), pythonpath=pythonpath)
-            report.registered.append(model.__name__)
-    if not all(api.is_model_registered(store_path, name) for name in ("RelationDoc", "RelationTypeDoc")):
-        api.init_relations(store_path, pythonpath=pythonpath)
-        report.registered += ["RelationDoc", "RelationTypeDoc"]
-    for name, ref in SLDB_MODELS.items():
-        if not api.is_model_registered(store_path, name):
-            api.add_model(store_path, ref, pythonpath=pythonpath)
-            report.registered.append(name)
-    declaration = api.StoreDeclaration(seeds=[*relation_type_seeds(), *rule_seeds(), *view_seeds(), *notation_seeds()])
-    report.notations = sorted(notation.name for notation in owned_notations())
-    scaffold = api.scaffold_store(store_path, declaration=declaration, apply=True)
-    if scaffold.rewritten:
-        # SLDB's scaffold writes a restored file without rehashing it (as deskops.workspace notes).
-        api.update_store_indexes(store_path, pythonpath)
-    report.created, report.rewritten, report.present, report.conflicts = (list(scaffold.created), list(scaffold.rewritten), list(scaffold.present), list(scaffold.conflicts))
-    return report
+    """Install `package_declaration()` in the store: `sldb.api.install_package`, reported as before."""
+    given = Path(store).resolve()
+    store_path = given if given.name == ".sldb" else given / ".sldb"
+    result = api.install_package(store_path.parent, package_declaration(), apply=True)
+    excluded = _builtin_only_seed_paths()
+    scaffold = result.build.get("scaffold") or {}
+
+    def kept(paths: Any) -> list[str]:
+        return [path for path in paths or [] if path not in excluded]
+
+    return InstallReport(
+        store=str(store_path),
+        registered=list(result.models_added),
+        notations=sorted(notation.name for notation in owned_notations()),
+        created=kept(scaffold.get("created")),
+        rewritten=kept(scaffold.get("rewritten")),
+        present=kept(scaffold.get("present")),
+        conflicts=kept(result.seeds_conflicts),
+    )
 
 
 def main(argv: list[str] | None = None) -> int:
