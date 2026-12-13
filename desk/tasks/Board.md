@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-13T06:53:14Z'
+  at: '2026-12-13T07:43:24Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -13,6 +13,7 @@ tasks:
 - desk/tasks/task-specir-install-siembra-la-composicion-de-la-pantalla-del-catalogo-como-documento-del-store.md
 - desk/tasks/task-se-borran-la-pagina-del-catalogo-de-specir-y-catalogannotationsdoc-que-reemplaza-la-composicion-en-s.md
 - desk/tasks/task-el-extract-de-django-usa-el-target-resuelto-de-sldb-para-los-foreignkey-simbolicos-settings-auth-use.md
+- desk/tasks/task-las-pruebas-de-mcp-y-capacidades-de-specir-usan-un-store-federado-sintetico-en-vez-de-copiar-el-stor.md
 # List of pill-xxx paths
 pills:
 - desk/contexts/pills.md
@@ -49,3 +50,4 @@ _Generated from the task references above._
 - specir install siembra la composición de la pantalla del catálogo como documento del store [draft] - Que la pantalla del catálogo de specIR exista como dato que surface arma, sin interfaz en specIR.
 - se borran la página del catálogo de specIR y CatalogAnnotationsDoc, que reemplaza la composición en surface [draft] - Que el catálogo se vea y se exporte solo desde surface.
 - el extract de Django usa el target resuelto de sldb para los ForeignKey simbólicos (settings.AUTH_USER_MODEL, import, self) [draft] - Que el extract arme la arista relates_to hacia la entidad que sldb resuelve, y que lo unresolved quede como advertencia con su via.
+- las pruebas de MCP y capacidades de specIR usan un store federado sintético en vez de copiar el store real de deskops [draft] - Que esas pruebas armen un store sintético con los modelos de deskops (instalados desde el paquete) y los vínculos que necesitan, sin leer ningún desk real, y pasen desde cualquier checkout.
