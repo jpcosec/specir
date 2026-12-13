@@ -67,6 +67,7 @@ def test_the_declaration_is_the_package_as_data(declared: api.PackageDeclaration
         "sldb.models.relation_doc:RelationDoc",
         "sldb.models.relation_type_doc:RelationTypeDoc",
         *SLDB_MODELS.values(),
+        "specir.models.catalog_composition:CatalogCompositionDoc",
     ]
     # No builtin predicates: sldb seeds its builtin relation types itself on install.
     assert declared.predicates == {}
@@ -74,9 +75,9 @@ def test_the_declaration_is_the_package_as_data(declared: api.PackageDeclaration
     # 16 own relation types + 17 notation relation types (incl. the builtin `contains` and
     # `references` a notation declares); the other builtin ones are sldb's, never seeds here.
     assert by_model == Counter(
-        {"RelationTypeDoc": 33, "RuleDoc": 12, "ViewDoc": 3, "NotationDoc": 12, "GlyphDoc": 62, "LinkDoc": 47, "PaletteDoc": 1}
+        {"RelationTypeDoc": 33, "RuleDoc": 12, "ViewDoc": 3, "NotationDoc": 12, "GlyphDoc": 62, "LinkDoc": 47, "PaletteDoc": 1, "CatalogCompositionDoc": 1}
     )
-    assert len(declared.seeds) == 170
+    assert len(declared.seeds) == 171
     assert {seed.document["name"] for seed in declared.seeds if seed.document and seed.document["model"] == "NotationDoc"} == {
         "activity", "bpmn", "component", "component-view-matrix", "deployment", "ifml", "orca",
         "reflection", "specir-layers", "statechart", "uml-class", "uml-sequence",
@@ -140,7 +141,7 @@ def test_a_second_installation_changes_nothing(package_store: Path, specir_store
     assert again.models_added == [] and again.seeds_added == [] and again.seeds_updated == [] and again.seeds_conflicts == []
     report = install(specir_store / ".sldb")
     assert report.registered == [] and report.created == [] and report.conflicts == []
-    assert len(report.present) == 170
+    assert len(report.present) == 171
 
 
 def test_the_cli_installs_the_package_by_its_entry_point_name(tmp_path: Path, package_inventory: dict[str, dict]) -> None:

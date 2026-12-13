@@ -50,6 +50,7 @@ from sldb.api.notations.notation_payloads import notation_payload, palette_paylo
 from sldb.api.notations.sync_constants import MODEL_REFS, NOTATIONS_DIR, PALETTES_DIR
 from sldb.api.notations.sync_constants import RELATION_TYPES_DIR as NOTATION_RELATION_TYPES_DIR
 
+from specir.models.catalog_composition import CatalogCompositionDoc, GRAPH_VIEW, SELECTED_NODE, TEXT_VIEW, categories_from_items
 from specir.models.domain import DOMAIN_MODELS
 from specir.own_notations import notations_dir, notation_paths
 from specir.visual.notation_style import load_notation, notation_palette
@@ -58,6 +59,7 @@ from specir.visual.notation_style import load_notation, notation_palette
 RELATION_TYPES_DIR = "specir/relation-types"
 RULES_DIR = "specir/rules"
 VIEWS_DIR = "specir/views"
+CATALOG_COMPOSITION_PATH = "specir/catalog-composition.md"
 
 #: SLDB's own models specIR's data needs, by name and model ref.
 SLDB_MODELS = {
@@ -106,6 +108,31 @@ def rule_seeds() -> list[api.Seed]:
 def view_seeds() -> list[api.Seed]:
     """One managed document seed per view of `views.yaml` (the view's name is also its payload's `name`)."""
     return [api.Seed(path=f"{VIEWS_DIR}/{spec['name']}.md", mode="managed", document={"model": "ViewDoc", "name": spec["name"], "payload": spec}, track=True) for spec in _data("views.yaml")]
+
+
+def catalog_composition_seed() -> api.Seed:
+    """The catalog screen's composition as a managed `CatalogCompositionDoc` seed.
+
+    The catalog data specIR already has at install time is its twelve owned notations, one
+    diagram each, grouped by `diagram_type` (their category) with the same grouping the catalog
+    applies to its items (`categories_from_items`). The panels name surface's existing views
+    (`diagram`, `source`); the text panel binds to the selected node."""
+    items = [
+        {"id": notation.name, "title": notation.title, "category": notation.diagram_type, "diagram_type": notation.diagram_type}
+        for notation in owned_notations()
+    ]
+    composition = CatalogCompositionDoc(
+        title="Catalog",
+        categories=categories_from_items(items),
+        graph_editor={"view": GRAPH_VIEW, "binds_to": "selected_diagram"},
+        text_editor={"view": TEXT_VIEW, "binds_to": SELECTED_NODE},
+        description="Catalog screen composition: categories and diagrams, the graph editor and the text editor of the selected node.",
+    )
+    return api.Seed(
+        path=CATALOG_COMPOSITION_PATH, mode="managed",
+        document={"model": "CatalogCompositionDoc", "name": "catalog-composition", "payload": composition.model_dump(mode="json")},
+        track=True,
+    )
 
 
 def owned_notations():
@@ -172,8 +199,8 @@ def package_declaration() -> api.PackageDeclaration:
     relation types are not declared here at all: `install_package` seeds them itself."""
     return api.PackageDeclaration(
         name="specir",
-        models=[model_ref(model) for model in DOMAIN_MODELS] + list(RELATION_MODEL_REFS) + list(SLDB_MODELS.values()),
-        seeds=[*relation_type_seeds(), *rule_seeds(), *view_seeds(), *notation_seeds()],
+        models=[model_ref(model) for model in DOMAIN_MODELS] + list(RELATION_MODEL_REFS) + list(SLDB_MODELS.values()) + [model_ref(CatalogCompositionDoc)],
+        seeds=[*relation_type_seeds(), *rule_seeds(), *view_seeds(), *notation_seeds(), catalog_composition_seed()],
     )
 
 
@@ -192,7 +219,7 @@ def install(store: str | Path) -> InstallReport:
     """Install `package_declaration()` in the store: `sldb.api.install_package`, reported as before.
 
     The scaffold lists need no filtering to keep the historical counts (a second install
-    still reports the same 170 present): the builtin relation types are no longer seeds of
+    still reports the same 171 present): the builtin relation types are no longer seeds of
     this package, so the build's scaffold never counted the builtin-only ones, and
     `install_package` seeds those itself outside the scaffold (its report names them in
     `relation_types_seeded`). The notation seeds for builtin relations (`contains`,

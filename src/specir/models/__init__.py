@@ -1,5 +1,6 @@
 """The domain models of specIR (SLDB `StructuredNLDoc` subclasses); see `specir.models.domain`."""
 
+from specir.models.catalog_composition import CatalogCompositionDoc
 from specir.models.domain import (
     DOMAIN_MODELS,
     PROVENANCE_FIELDS,
@@ -28,6 +29,7 @@ __all__ = [
     "ApiFieldDoc",
     "ApiOperationDoc",
     "CapabilityDoc",
+    "CatalogCompositionDoc",
     "DomainEntityDoc",
     "DomainOperationDoc",
     "EntityAttributeDoc",
