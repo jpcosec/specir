@@ -132,21 +132,29 @@ def _relational_target(assignment: Fact, entity: Planned, entities: dict[str, Pl
     swappable reference (`settings.AUTH_USER_MODEL`) resolves to no extracted entity."""
     relation = assignment.get("attrs", {}).get("django_relation")
     if isinstance(relation, dict):
-        status, via, target_name = relation.get("status"), relation.get("via"), relation.get("target")
-        source = relation.get("source") or "<sin destino>"
-        described = f"{source} (status={status}, via={via}, target={target_name})"
-        if status == "unresolved" or not target_name:
-            return None, described
-        if via == "self":
-            return entity, described
-        if target_name in entities:
-            return entities[target_name], described
-        by_app = [candidate for cid, candidate in entities.items()
-                  if last(candidate.fields.get("symbol") or "") == last(target_name) and cid.split(".")[0] == target_name.split(".")[0]]
-        if len(by_app) == 1:
-            return by_app[0], described
-        by_name = [candidate for candidate in entities.values() if last(candidate.fields.get("symbol") or "") == last(target_name)]
-        return (by_name[0], described) if len(by_name) == 1 else (None, described)
+        return _resolved_relational_target(relation, entity, entities)
+    return _written_relational_target(assignment, entity, entities)
+
+
+def _resolved_relational_target(relation: dict, entity: Planned, entities: dict[str, Planned]) -> tuple[Planned | None, str]:
+    status, via, target_name = relation.get("status"), relation.get("via"), relation.get("target")
+    source = relation.get("source") or "<sin destino>"
+    described = f"{source} (status={status}, via={via}, target={target_name})"
+    if status == "unresolved" or not target_name:
+        return None, described
+    if via == "self":
+        return entity, described
+    if target_name in entities:
+        return entities[target_name], described
+    by_app = [candidate for cid, candidate in entities.items()
+              if last(candidate.fields.get("symbol") or "") == last(target_name) and cid.split(".")[0] == target_name.split(".")[0]]
+    if len(by_app) == 1:
+        return by_app[0], described
+    by_name = [candidate for candidate in entities.values() if last(candidate.fields.get("symbol") or "") == last(target_name)]
+    return (by_name[0], described) if len(by_name) == 1 else (None, described)
+
+
+def _written_relational_target(assignment: Fact, entity: Planned, entities: dict[str, Planned]) -> tuple[Planned | None, str]:
     call = assignment.get("attrs", {}).get("call") or {}
     raw = (call.get("kwargs") or {}).get("to") or ((call.get("args") or [None])[0])
     if raw is None:

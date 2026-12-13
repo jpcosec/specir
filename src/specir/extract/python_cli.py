@@ -106,41 +106,65 @@ class Command:
         self.path, self.help, self.handler, self.kind, self.facts, self.module = path, help, handler, kind, facts, module
 
 
+def _declared_parsers(scope: list[Fact], module: Fact) -> tuple[dict[str, tuple[list[str], Fact]], dict[str, tuple[str, Fact]]]:
+    parsers: dict[str, tuple[list[str], Fact]] = {}
+    subparsers: dict[str, tuple[str, Fact]] = {}
+    for fact in scope:
+        call, var = _call(fact), fact["qualified_name"]
+        func = call.get("func", "")
+        if fact["kind"] == "assignment" and last(func) == "ArgumentParser":
+            prog = literal(call.get("kwargs", {}).get("prog")) or module["name"]
+            parsers[var] = ([prog], fact)
+        elif fact["kind"] == "assignment" and last(func) == "add_subparsers" and "." in func:
+            subparsers[var] = (func.rsplit(".", 1)[0], fact)
+    return parsers, subparsers
+
+
+def _parser_paths(scope: list[Fact], parsers: dict[str, tuple[list[str], Fact]], subparsers: dict[str, tuple[str, Fact]]) -> dict[str, list[Fact]]:
+    parser_facts: dict[str, list[Fact]] = {}
+    for fact in scope:
+        call = _call(fact)
+        func = call.get("func", "")
+        name = literal((call.get("args") or [None])[0]) if call.get("args") else None
+        if fact["kind"] == "assignment" and last(func) == "add_parser" and "." in func and func.rsplit(".", 1)[0] in subparsers and name:
+            owner, sub_fact = subparsers[func.rsplit(".", 1)[0]]
+            if owner in parsers:
+                path = [*parsers[owner][0], name]
+                parsers[fact["qualified_name"]] = (path, fact)
+                parser_facts[fact["qualified_name"]] = [fact, sub_fact, parsers[owner][1]]
+    return parser_facts
+
+
+def _parser_handlers(scope: list[Fact]) -> dict[str, tuple[str, Fact]]:
+    handlers: dict[str, tuple[str, Fact]] = {}
+    for fact in scope:
+        call = _call(fact)
+        func = call.get("func", "")
+        if fact["kind"] == "call" and last(func) == "set_defaults" and "func" in call.get("kwargs", {}) and "." in func:
+            handlers[func.rsplit(".", 1)[0]] = (call["kwargs"]["func"], fact)
+    return handlers
+
+
+def _module_argparse_commands(facts: Facts, module: Fact) -> list[Command]:
+    scope = [f for f in facts.members(module, "assignment", "call")]
+    parsers, subparsers = _declared_parsers(scope, module)
+    parser_facts = _parser_paths(scope, parsers, subparsers)
+    handlers = _parser_handlers(scope)
+    commands: list[Command] = []
+    for var, (path, fact) in parsers.items():
+        if var not in parser_facts:
+            continue
+        help_text = literal(_call(fact).get("kwargs", {}).get("help")) or ""
+        handler, used = handlers.get(var, (None, None))
+        commands.append(Command(path, help_text, handler, "argparse", parser_facts[var] + ([used] if used else []), module["attrs"]["module"]))
+    return commands
+
+
 def _argparse_commands(facts: Facts) -> list[Command]:
     """The commands of argparse parsers declared at module level (rule `argparse-add-parser`)."""
     commands: list[Command] = []
     for module in facts.of_kind("module"):
-        scope = [f for f in facts.members(module, "assignment", "call")]
-        parsers: dict[str, tuple[list[str], Fact]] = {}
-        subparsers: dict[str, tuple[str, Fact]] = {}
-        parser_facts = {}
-        for fact in scope:
-            call, var = _call(fact), fact["qualified_name"]
-            func = call.get("func", "")
-            if fact["kind"] == "assignment" and last(func) == "ArgumentParser":
-                prog = literal(call.get("kwargs", {}).get("prog")) or module["name"]
-                parsers[var] = ([prog], fact)
-            elif fact["kind"] == "assignment" and last(func) == "add_subparsers" and "." in func:
-                subparsers[var] = (func.rsplit(".", 1)[0], fact)
-        handlers: dict[str, tuple[str, Fact]] = {}
-        for fact in scope:
-            call = _call(fact)
-            func = call.get("func", "")
-            name = literal((call.get("args") or [None])[0]) if call.get("args") else None
-            if fact["kind"] == "assignment" and last(func) == "add_parser" and "." in func and func.rsplit(".", 1)[0] in subparsers and name:
-                owner, sub_fact = subparsers[func.rsplit(".", 1)[0]]
-                if owner in parsers:
-                    path = [*parsers[owner][0], name]
-                    parsers[fact["qualified_name"]] = (path, fact)
-                    parser_facts[fact["qualified_name"]] = [fact, sub_fact, parsers[owner][1]]
-            elif fact["kind"] == "call" and last(func) == "set_defaults" and "func" in call.get("kwargs", {}) and "." in func:
-                handlers[func.rsplit(".", 1)[0]] = (call["kwargs"]["func"], fact)
-        for var, (path, fact) in parsers.items():
-            if var not in parser_facts:
-                continue
-            help_text = literal(_call(fact).get("kwargs", {}).get("help")) or ""
-            handler, used = handlers.get(var, (None, None))
-            commands.append(Command(path, help_text, handler, "argparse", parser_facts[var] + ([used] if used else []), module["attrs"]["module"]))
+        commands.extend(_module_argparse_commands(facts, module))
     return commands
 
 

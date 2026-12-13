@@ -240,12 +240,7 @@ def _tag_covers(store_cache: dict[str, Any], store_path: Any, tag: str, candidat
     return bool(store_cache[tag] & set(candidates))
 
 
-def work_documents_for_files(store_path: Any, files: list[str], stores: list[Any] | None = None, pythonpath: str | None = None) -> dict[str, Any]:
-    """The impact of changing `files`: the specIR nodes anchored to them and the work documents of
-    the other stores that point at those nodes (or at their layer), each `{doc, model, via, node}`
-    sorted by doc. `via` is `direct` or `tag:<tag>`, as sldb's `anchors_resolve` spells it. A file
-    without nodes contributes nothing and is not an error. Read-only."""
-    nodes_by_file = nodes_for_files(store_path, files, pythonpath)
+def _other_stores(store_path: Any, stores: list[Any] | None) -> list[Path]:
     others: list[Path] = []
     seen: set[str] = set()
     for candidate in [*(stores or []), *default_other_stores(store_path)]:
@@ -253,46 +248,76 @@ def work_documents_for_files(store_path: Any, files: list[str], stores: list[Any
         if resolved not in seen:
             seen.add(resolved)
             others.append(Path(resolved))
+    return others
+
+
+def _add_found(found: dict[tuple[str, str, str], dict[str, Any]], doc: str, model: str, via: str, node: str) -> None:
+    found[(doc, via, node)] = {"doc": doc, "model": model, "via": via, "node": node}
+
+
+def _covering_documents(found: dict[tuple[str, str, str], dict[str, Any]], work_by_doc: dict[str, dict[str, Any]], other: Path, file: str, nodes: list[dict[str, Any]], pythonpath: str | None) -> None:
+    for row in _covering(other, file, pythonpath):
+        hit = work_by_doc.get(row["doc"])
+        if hit is None:
+            continue
+        for node in nodes:
+            _add_found(found, hit["doc"], hit["model"], row["via"], node["export_id"])
+
+
+def _pointer_documents(found: dict[tuple[str, str, str], dict[str, Any]], row: dict[str, Any], other: Path, file: str, nodes: list[dict[str, Any]], candidates: list[str], pythonpath: str | None, tag_cache: dict[str, Any]) -> None:
+    payload = row["payload"]
+    pointers = [str(p) for p in (payload.get("pointers") or []) if isinstance(p, str)]
+    # An ADR also names what it applies to in `references` (free text in deskops):
+    # only an exact export id or code reference there counts as pointing at the node/file.
+    references = [str(p) for p in (payload.get("references") or []) if isinstance(p, str)]
+    for node in nodes:
+        export = node["export_id"]
+        for pointer in pointers:
+            if pointer == f"doc:{export}":
+                _add_found(found, row["doc"], row["model"], "direct", export)
+            elif pointer.startswith("code:"):
+                if pointer.removeprefix("code:").split("::", 1)[0] in candidates:
+                    _add_found(found, row["doc"], row["model"], "direct", export)
+            elif pointer.startswith("tag:") and _tag_of_layer(pointer, node["layer"]):
+                _add_found(found, row["doc"], row["model"], pointer, export)
+            elif pointer.startswith("tag:") and _tag_covers(tag_cache, other, pointer.removeprefix("tag:"), candidates, pythonpath):
+                _add_found(found, row["doc"], row["model"], pointer, export)
+        if export in references or file in references or any(c in references for c in candidates):
+            _add_found(found, row["doc"], row["model"], "direct", export)
+
+
+def _store_documents(found: dict[tuple[str, str, str], dict[str, Any]], other: Path, file: str, nodes: list[dict[str, Any]], candidates: list[str], pythonpath: str | None) -> None:
+    work = _work_documents(other)
+    work_by_doc = {row["doc"]: row for row in work}
+    _covering_documents(found, work_by_doc, other, file, nodes, pythonpath)
+    tag_cache: dict[str, Any] = {}
+    for row in work:
+        _pointer_documents(found, row, other, file, nodes, candidates, pythonpath, tag_cache)
+
+
+def _file_documents(found: dict[tuple[str, str, str], dict[str, Any]], others: list[Path], store_path: Any, file: str, nodes: list[dict[str, Any]], pythonpath: str | None) -> None:
+    candidates = _path_candidates(store_path, file)
+    for other in others:
+        _store_documents(found, other, file, nodes, candidates, pythonpath)
+
+
+def _by_file(nodes_by_file: dict[str, list[dict[str, Any]]], documents: list[dict[str, Any]]) -> dict[str, Any]:
+    return {file: {"nodes": [n["export_id"] for n in rows], "documents": [d for d in documents if d["node"] in {n["export_id"] for n in rows}]} for file, rows in nodes_by_file.items()}
+
+
+def work_documents_for_files(store_path: Any, files: list[str], stores: list[Any] | None = None, pythonpath: str | None = None) -> dict[str, Any]:
+    """The impact of changing `files`: the specIR nodes anchored to them and the work documents of
+    the other stores that point at those nodes (or at their layer), each `{doc, model, via, node}`
+    sorted by doc. `via` is `direct` or `tag:<tag>`, as sldb's `anchors_resolve` spells it. A file
+    without nodes contributes nothing and is not an error. Read-only."""
+    nodes_by_file = nodes_for_files(store_path, files, pythonpath)
+    others = _other_stores(store_path, stores)
     found: dict[tuple[str, str, str], dict[str, Any]] = {}
-
-    def add(doc: str, model: str, via: str, node: str) -> None:
-        found[(doc, via, node)] = {"doc": doc, "model": model, "via": via, "node": node}
-
     for file in files:
         nodes = nodes_by_file[file]
         if not nodes:
             continue
-        candidates = _path_candidates(store_path, file)
-        for other in others:
-            work = _work_documents(other)
-            work_by_doc = {row["doc"]: row for row in work}
-            for row in _covering(other, file, pythonpath):
-                hit = work_by_doc.get(row["doc"])
-                if hit is None:
-                    continue
-                for node in nodes:
-                    add(hit["doc"], hit["model"], row["via"], node["export_id"])
-            tag_cache: dict[str, Any] = {}
-            for row in work:
-                payload = row["payload"]
-                pointers = [str(p) for p in (payload.get("pointers") or []) if isinstance(p, str)]
-                # An ADR also names what it applies to in `references` (free text in deskops):
-                # only an exact export id or code reference there counts as pointing at the node/file.
-                references = [str(p) for p in (payload.get("references") or []) if isinstance(p, str)]
-                for node in nodes:
-                    export = node["export_id"]
-                    for pointer in pointers:
-                        if pointer == f"doc:{export}":
-                            add(row["doc"], row["model"], "direct", export)
-                        elif pointer.startswith("code:"):
-                            if pointer.removeprefix("code:").split("::", 1)[0] in candidates:
-                                add(row["doc"], row["model"], "direct", export)
-                        elif pointer.startswith("tag:") and _tag_of_layer(pointer, node["layer"]):
-                            add(row["doc"], row["model"], pointer, export)
-                        elif pointer.startswith("tag:") and _tag_covers(tag_cache, other, pointer.removeprefix("tag:"), candidates, pythonpath):
-                            add(row["doc"], row["model"], pointer, export)
-                    if export in references or file in references or any(c in references for c in candidates):
-                        add(row["doc"], row["model"], "direct", export)
+        _file_documents(found, others, store_path, file, nodes, pythonpath)
     documents = sorted(found.values(), key=lambda r: (r["doc"], r["node"], r["via"]))
     nodes = sorted({node["export_id"] for rows in nodes_by_file.values() for node in rows})
-    return {"files": list(files), "nodes": nodes, "documents": documents, "by_file": {file: {"nodes": [n["export_id"] for n in rows], "documents": [d for d in documents if d["node"] in {n["export_id"] for n in rows}]} for file, rows in nodes_by_file.items()}}
+    return {"files": list(files), "nodes": nodes, "documents": documents, "by_file": _by_file(nodes_by_file, documents)}

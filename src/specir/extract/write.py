@@ -68,6 +68,77 @@ def _same(existing: dict[str, Any], wanted: dict[str, Any]) -> bool:
     return all(blank(existing.get(k)) == blank(v) for k, v in wanted.items())
 
 
+def _anchor_is_fresh(name: str, ref: str, fact: dict[str, Any], held: dict[str, Any], states: dict[str, str]) -> bool:
+    return name in held and states.get(ref) == "intact" and held[name].payload.get("claim") == claim_of(fact)
+
+
+def _write_new_anchors(store: Path, pythonpath: str, root: Path, facts: dict[str, dict[str, Any]], blocks: dict[str, dict[str, Any]], states: dict[str, str], held: dict[str, Any]) -> None:
+    for ref, fact in facts.items():
+        name = anchor_name(ref)
+        if _anchor_is_fresh(name, ref, fact, held, states):
+            continue
+        write_anchor(store, pythonpath, root / ANCHOR_DIR / f"{name}.md", blocks[ref], claim_of(fact), name)
+
+
+def _anchors_moved(refs: Any, states: dict[str, str]) -> bool:
+    return any(states.get(ref, "intact") != "intact" for ref in refs)
+
+
+def _is_unverified(old: Any) -> bool:
+    return (old.payload.get("verificacion") or (old.payload.get("attributes") or {}).get("verificacion")) == UNVERIFIED
+
+
+def _payload_differs(old: Any, wanted: dict[str, Any], moved: bool) -> bool:
+    return moved or not _same(old.payload, wanted) or not _same(old.payload.get("attributes") or {}, wanted.get("attributes") or {})
+
+
+def _apply_planned(planned: Planned, states: dict[str, str], old: Any, report: ExtractionReport, changes: list[dict[str, Any]]) -> None:
+    moved = _anchors_moved(anchor_refs(planned.facts), states)
+    wanted = planned.payload()
+    if old is None:
+        changes.append({"action": "create", "id": planned.name, "model": planned.model, "path": planned.path, "payload": wanted})
+        report.created.append(planned.export_id)
+    elif not _is_unverified(old):
+        (report.changed if moved else report.unchanged).append(planned.export_id)
+    elif _payload_differs(old, wanted, moved):
+        changes.append({"action": "update", "id": planned.name, "payload": wanted})
+        report.changed.append(planned.export_id)
+    else:
+        report.unchanged.append(planned.export_id)
+
+
+def _retire_relation(key: tuple[str, str], old: Any, planned_ids: set[str], retire: str | None, report: ExtractionReport, changes: list[dict[str, Any]]) -> bool:
+    export_id = f"{key[0]}:{key[1]}"
+    if not (retire and key[0] == "RelationDoc" and export_id not in planned_ids and old.payload.get("relation_type") == retire):
+        return False
+    edge = old.payload.get("attributes") or {}
+    if edge.get("origen") == "observado" and edge.get("verificacion") == UNVERIFIED:
+        changes.append({"action": "delete", "id": key[1]})
+        report.retired.append(export_id)
+        return True
+    return False
+
+
+def _flag_moved_legacy(key: tuple[str, str], old: Any, planned_ids: set[str], anchored: dict[str, Any], states: dict[str, str], report: ExtractionReport) -> None:
+    export_id = f"{key[0]}:{key[1]}"
+    fields = old.payload.get("attributes") or old.payload if key[0] == "RelationDoc" else old.payload
+    if export_id in planned_ids or fields.get("origen") not in ("observado", "derivado"):
+        return
+    text = old.payload.get("description") or old.payload.get("notes") or ""
+    refs = [anchored[n] for n in ANCHOR_NAME.findall(text) if n in anchored]
+    # Written by the extractor and anchored to code that moved, and the new plan no longer produces it:
+    # flagged, never deleted nor modified.
+    if refs and _anchors_moved(refs, states):
+        report.changed.append(export_id)
+
+
+def _scan_current(current: dict[tuple[str, str], Any], planned_ids: set[str], retire: str | None, anchored: dict[str, Any], states: dict[str, str], report: ExtractionReport, changes: list[dict[str, Any]]) -> None:
+    for key, old in sorted(current.items()):
+        if _retire_relation(key, old, planned_ids, retire, report, changes):
+            continue
+        _flag_moved_legacy(key, old, planned_ids, anchored, states, report)
+
+
 def write_plan(store: Path, root: Path, pythonpath: str, nodes: list[Planned], edges: list[Planned], not_derived: list[str], retire: str | None = None) -> ExtractionReport:
     """Write the plan. `retire` names a relation type whose observed, unverified edges are removed when
     the plan no longer produces them (the fact they stood on is gone); anything else is never deleted."""
@@ -77,46 +148,14 @@ def write_plan(store: Path, root: Path, pythonpath: str, nodes: list[Planned], e
         api.add_model(store, ANCHOR_REF, pythonpath=pythonpath)
     states = {r.ref: r.state.value for r in check_anchors(store, pythonpath)}
     held = {d.name: d for d in api.load_runtime_documents(store, pythonpath) if d.model_name == ANCHOR_MODEL}
-    for ref, fact in facts.items():
-        name = anchor_name(ref)
-        if name in held and states.get(ref) == "intact" and held[name].payload.get("claim") == claim_of(fact):
-            continue
-        write_anchor(store, pythonpath, root / ANCHOR_DIR / f"{name}.md", blocks[ref], claim_of(fact), name)
+    _write_new_anchors(store, pythonpath, root, facts, blocks, states, held)
     current = {(d.model_name, d.name): d for d in api.load_runtime_documents(store, pythonpath) if d.model_name != ANCHOR_MODEL}
     report, changes = ExtractionReport(not_derived=list(not_derived)), []
     for planned in (*nodes, *edges):
-        moved = any(states.get(ref, "intact") != "intact" for ref in anchor_refs(planned.facts))
-        old = current.get((planned.model, planned.name))
-        wanted = planned.payload()
-        if old is None:
-            changes.append({"action": "create", "id": planned.name, "model": planned.model, "path": planned.path, "payload": wanted})
-            report.created.append(planned.export_id)
-        elif (old.payload.get("verificacion") or (old.payload.get("attributes") or {}).get("verificacion")) != UNVERIFIED:
-            (report.changed if moved else report.unchanged).append(planned.export_id)
-        elif moved or not _same(old.payload, wanted) or not _same(old.payload.get("attributes") or {}, wanted.get("attributes") or {}):
-            changes.append({"action": "update", "id": planned.name, "payload": wanted})
-            report.changed.append(planned.export_id)
-        else:
-            report.unchanged.append(planned.export_id)
+        _apply_planned(planned, states, current.get((planned.model, planned.name)), report, changes)
     planned_ids = {p.export_id for p in (*nodes, *edges)}
     anchored = {d.name: d.payload.get("ref") for d in held.values()}
-    for key, old in sorted(current.items()):
-        export_id = f"{key[0]}:{key[1]}"
-        if retire and key[0] == "RelationDoc" and export_id not in planned_ids and old.payload.get("relation_type") == retire:
-            edge = old.payload.get("attributes") or {}
-            if edge.get("origen") == "observado" and edge.get("verificacion") == UNVERIFIED:
-                changes.append({"action": "delete", "id": key[1]})
-                report.retired.append(export_id)
-                continue
-        fields = old.payload.get("attributes") or old.payload if key[0] == "RelationDoc" else old.payload
-        if export_id in planned_ids or fields.get("origen") not in ("observado", "derivado"):
-            continue
-        text = old.payload.get("description") or old.payload.get("notes") or ""
-        refs = [anchored[n] for n in ANCHOR_NAME.findall(text) if n in anchored]
-        # Written by the extractor and anchored to code that moved, and the new plan no longer produces it:
-        # flagged, never deleted nor modified.
-        if refs and any(states.get(ref, "intact") != "intact" for ref in refs):
-            report.changed.append(export_id)
+    _scan_current(current, planned_ids, retire, anchored, states, report, changes)
     if changes:
         api.apply_batch(store, changes, pythonpath)
     return report

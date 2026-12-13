@@ -144,38 +144,44 @@ def _view_node_id(node: dict[str, Any]) -> str:
     return str(node.get("element") or str(node.get("doc") or "").split(":", 1)[-1].rsplit(".", 1)[-1])
 
 
-def state_export_from_view(view: dict[str, Any]) -> StateExport:
+def _view_export_node(raw: dict[str, Any], node_id: str) -> ExportNode:
+    data = raw.get("data") or {}
+    node = ExportNode(
+        id=node_id,
+        label=str(raw.get("label") or raw.get("title") or node_id),
+        onentry=_as_list(data.get("onentry")),
+        onexit=_as_list(data.get("onexit")),
+        donedata=data.get("donedata"),
+    )
+    initial = data.get("initial")
+    if isinstance(initial, str) and initial:
+        node.initial_child = initial
+    elif initial is True:
+        node.is_initial = True
+    if data.get("history"):
+        node.kind = "history"
+        node.history_type = str(data["history"])
+    elif data.get("parallel"):
+        node.kind = "parallel"
+    elif data.get("final"):
+        node.kind = "final"
+    return node
+
+
+def _view_nodes(view: dict[str, Any]) -> tuple[dict[str, ExportNode], dict[str, str]]:
     nodes: dict[str, ExportNode] = {}
     by_doc: dict[str, str] = {}
-    export = StateExport(title=str(view.get("title") or "state"), initial=None)
-    raw_nodes = list(view.get("nodes") or [])
-    for raw in raw_nodes:
+    for raw in list(view.get("nodes") or []):
         node_id = _view_node_id(raw)
         if not node_id or node_id in nodes:
             continue
-        data = raw.get("data") or {}
-        node = ExportNode(
-            id=node_id,
-            label=str(raw.get("label") or raw.get("title") or node_id),
-            onentry=_as_list(data.get("onentry")),
-            onexit=_as_list(data.get("onexit")),
-            donedata=data.get("donedata"),
-        )
-        initial = data.get("initial")
-        if isinstance(initial, str) and initial:
-            node.initial_child = initial
-        elif initial is True:
-            node.is_initial = True
-        if data.get("history"):
-            node.kind = "history"
-            node.history_type = str(data["history"])
-        elif data.get("parallel"):
-            node.kind = "parallel"
-        elif data.get("final"):
-            node.kind = "final"
-        nodes[node_id] = node
+        nodes[node_id] = _view_export_node(raw, node_id)
         if raw.get("doc"):
             by_doc[str(raw["doc"])] = node_id
+    return nodes, by_doc
+
+
+def _apply_view_links(view: dict[str, Any], nodes: dict[str, ExportNode], by_doc: dict[str, str], export: StateExport) -> None:
     for link in view.get("links") or []:
         source = by_doc.get(str(link.get("source") or ""))
         target = by_doc.get(str(link.get("target") or ""))
@@ -199,6 +205,12 @@ def state_export_from_view(view: dict[str, Any]) -> StateExport:
                 trigger_type=data.get("trigger_type"),
                 decider=data.get("decider"),
             ))
+
+
+def state_export_from_view(view: dict[str, Any]) -> StateExport:
+    nodes, by_doc = _view_nodes(view)
+    export = StateExport(title=str(view.get("title") or "state"), initial=None)
+    _apply_view_links(view, nodes, by_doc, export)
     export.nodes = nodes
     export.roots = [n.id for n in nodes.values() if n.parent is None]
     export.initial = next((n.id for n in nodes.values() if n.is_initial and n.parent is None), None)

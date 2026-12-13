@@ -58,28 +58,42 @@ def _transition_el(export: StateExport, t) -> ET.Element:
     return el
 
 
+def _history_target(export: StateExport, node) -> str | None:
+    parent = export.nodes.get(node.parent or "")
+    # la transicion por defecto restaura la configuracion inicial del compuesto que contiene al history
+    target = parent.initial_child if parent else None
+    if target not in export.nodes and parent is not None:
+        target = next((c for c in parent.children if export.nodes[c].is_initial), None)
+    if target not in export.nodes and parent is not None:
+        target = next((c for c in parent.children if export.nodes[c].kind != "history"), None)
+    return target
+
+
+def _history_el(export: StateExport, node, el: ET.Element) -> ET.Element:
+    el.set("type", node.history_type if node.history_type in ("shallow", "deep") else "deep")
+    default = ET.SubElement(el, _q("transition"))
+    target = _history_target(export, node)
+    if target in export.nodes:
+        default.set("target", export.scxml_id(target))
+    return el
+
+
+def _initial_child(export: StateExport, node) -> str | None:
+    initial = node.initial_child
+    if initial not in export.nodes:
+        initial = next((c for c in node.children if export.nodes[c].is_initial), None) or (
+            node.children[0] if node.children else None)
+    return initial
+
+
 def _state_el(export: StateExport, node, by_source: dict) -> ET.Element:
     tag = {"parallel": "parallel", "history": "history", "final": "final"}.get(node.kind, "state")
     el = ET.Element(_q(tag))
     el.set("id", export.scxml_id(node.id))
     if tag == "history":
-        el.set("type", node.history_type if node.history_type in ("shallow", "deep") else "deep")
-        default = ET.SubElement(el, _q("transition"))
-        parent = export.nodes.get(node.parent or "")
-        # la transicion por defecto restaura la configuracion inicial del compuesto que contiene al history
-        target = parent.initial_child if parent else None
-        if target not in export.nodes and parent is not None:
-            target = next((c for c in parent.children if export.nodes[c].is_initial), None)
-        if target not in export.nodes and parent is not None:
-            target = next((c for c in parent.children if export.nodes[c].kind != "history"), None)
-        if target in export.nodes:
-            default.set("target", export.scxml_id(target))
-        return el
+        return _history_el(export, node, el)
     if tag in ("state",) and node.children and node.kind != "parallel":
-        initial = node.initial_child
-        if initial not in export.nodes:
-            initial = next((c for c in node.children if export.nodes[c].is_initial), None) or (
-                node.children[0] if node.children else None)
+        initial = _initial_child(export, node)
         if initial:
             el.set("initial", export.scxml_id(initial))
     if node.onentry:
