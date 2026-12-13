@@ -3,6 +3,7 @@
 # es el flujo por defecto y `branch` una rama con su etiqueta en `notes`. `merge` es un rombo sin
 # rotulo; la particion (`data.partition`) y la nota UML (`data.notes`) de cada paso viajan en el
 # SpecNodeDoc y la superficie las dibuja como carriles y como nota unida al paso.
+# `contains` (draw: nest) anida cada paso en su grupo (`data.group`).
 name: activity
 title: Activity diagram
 diagram_type: activity
@@ -47,6 +48,10 @@ glyphs:
     function: action
 
 links:
+  - id: contains
+    title: Contains
+    relation: contains
+    draw: nest
   - id: next
     title: Flow
     relation: next

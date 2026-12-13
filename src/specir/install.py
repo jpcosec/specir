@@ -192,7 +192,7 @@ def install(store: str | Path) -> InstallReport:
     """Install `package_declaration()` in the store: `sldb.api.install_package`, reported as before.
 
     The scaffold lists need no filtering to keep the historical counts (a second install
-    still reports the same 169 present): the builtin relation types are no longer seeds of
+    still reports the same 170 present): the builtin relation types are no longer seeds of
     this package, so the build's scaffold never counted the builtin-only ones, and
     `install_package` seeds those itself outside the scaffold (its report names them in
     `relation_types_seeded`). The notation seeds for builtin relations (`contains`,

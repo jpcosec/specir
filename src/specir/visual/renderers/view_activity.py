@@ -11,10 +11,9 @@ Lo que trae la vista (sldb 02adbe749): cada paso con su `kind`/`label` y en `dat
 los grupos como nodos (`collection="groups"`) con `tone`/`detail` en `data`; y los
 pseudonodos inicial/final que sldb sintetiza (`data.initial`/`data.final`).
 
-Pendiente declarado para sldb: la contencion grupo->paso no llega como link `nest`
-(la notacion `activity` no declara un link `contains`, asi que esos links quedan en
-`view["skipped"]`); aqui se reconstruye desde `data.group` de cada paso, que la vista
-si trae. Si sldb la trajera como `nest`, este modulo podria leerla de ahi.
+La contencion grupo->paso llega como link `contains` con `draw: nest` (la notacion
+`activity` declara ese link): aqui el `group` de cada paso se lee de ese link, con
+`data.group` como respaldo para vistas sin el link (resueltas antes de declararlo).
 """
 
 from __future__ import annotations
@@ -54,6 +53,13 @@ def activity_from_view(view: dict[str, Any]) -> SimpleNamespace:
         node = by_doc.get(doc)
         return _element(node) if node is not None else str(doc).rsplit(".", 1)[-1]
 
+    # contencion grupo->paso desde los links `nest` (contains): paso -> grupo
+    nest_group = {
+        element_of_doc(link.get("target", "")): element_of_doc(link.get("source", ""))
+        for link in links
+        if link.get("relation") == "contains" and link.get("draw") == "nest"
+    }
+
     steps: list[SimpleNamespace] = []
     groups: dict[str, SimpleNamespace] = {}
     for node in nodes:
@@ -86,7 +92,8 @@ def activity_from_view(view: dict[str, Any]) -> SimpleNamespace:
             id=_element(node), label=label,
             kind=_step_kind(node), next=next_id, branches=branches,
             partition=data.get("partition"), notes=data.get("notes"),
-            tone=data.get("tone"), detail=data.get("detail"), group=data.get("group"),
+            tone=data.get("tone"), detail=data.get("detail"),
+            group=nest_group.get(_element(node), data.get("group")),
         ))
 
     start = None

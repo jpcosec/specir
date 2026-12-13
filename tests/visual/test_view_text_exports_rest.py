@@ -181,6 +181,38 @@ def test_activity_from_view_lanes_notes_and_start_end(tmp_path):
     assert "__lane0.open_pr" in d2 and "-> __end" in d2
 
 
+def test_activity_view_carries_group_containment_as_nest(tmp_path):
+    # la notacion activity declara `contains` con draw nest: la vista resuelta trae
+    # la contencion grupo->paso como links (nada de `contains` en `skipped`)
+    from specir.visual.renderers.view_activity import activity_from_view
+
+    view = resolved_view(tmp_path, FIXTURES / "activity.groups.yml")
+    assert not [s for s in view.get("skipped") or [] if "contains" in s]
+    nest = {
+        (link["source"].rsplit(".", 1)[-1], link["target"].rsplit(".", 1)[-1])
+        for link in view["links"]
+        if link.get("relation") == "contains" and link.get("draw") == "nest"
+    }
+    assert nest == {
+        ("admission", "intake"), ("admission", "check_docs"),
+        ("admission", "request_docs"), ("admission", "wait_docs"),
+        ("analysis", "evaluate"), ("analysis", "decide"),
+        ("analysis", "approve"), ("analysis", "review"),
+    }
+    # ... y los exportes leen el grupo de ahi, no de data.group: sin ese dato en los
+    # pasos la estructura de actividad sigue asignando cada paso a su grupo
+    for node in view["nodes"]:
+        (node.get("data") or {}).pop("group", None)
+    data = activity_from_view(view)
+    assert {s.id: s.group for s in data.steps} == {
+        "intake": "admission", "check_docs": "admission",
+        "request_docs": "admission", "wait_docs": "admission",
+        "classify": None, "evaluate": "analysis", "decide": "analysis",
+        "approve": "analysis", "review": "analysis", "notify": None,
+    }
+    assert set(data.groups) == {"admission", "analysis"}
+
+
 def test_plantuml_activity_from_view_walks_non_yes_no_branches(tmp_path):
     # las ramas se toman por orden (la IR buscaba `yes`/`no` y las perdia): el paseo
     # con rotulos `si`/`no` ahora recorre ambas ramas, como en mermaid/d2/bpmn
