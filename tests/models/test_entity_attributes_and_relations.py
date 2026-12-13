@@ -87,10 +87,11 @@ def test_the_entities_of_the_blog_app_come_out_related_with_cardinality() -> Non
     assert relates.attributes == {"field": "Comment.post", "cardinality": "many_to_one"}
     edge = relates.payload()["attributes"]
     assert edge["origen"] == "derivado" and edge["verificacion"] == "sin_verificar" and not edge["verificado_por"]
-    # Post.author points at the swappable user model, which no fact resolves to an extracted
-    # entity: no relates_to is invented for it and the gap is reported with the note for sldb.
+    # Post.author points at the swappable user model, and this settings.py assigns no literal to
+    # AUTH_USER_MODEL, so sldb marks it unresolved: no relates_to is invented for it and the gap
+    # is reported as a warning carrying that status and via.
     assert not [e for e in plan.edges.values() if e.fields["relation_type"] == "relates_to" and e.fields["source_id"] == "DomainEntityDoc:entity-post"]
-    assert any("Post.author" in note and "settings.AUTH_USER_MODEL" in note and "Nota para sldb" in note for note in plan.not_derived), plan.not_derived
+    assert any("Post.author" in note and "settings.AUTH_USER_MODEL" in note and "unresolved" in note and "via=None" in note for note in plan.not_derived), plan.not_derived
 
 
 def test_the_attribute_is_not_the_table_column() -> None:

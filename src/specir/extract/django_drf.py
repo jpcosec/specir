@@ -119,10 +119,34 @@ def _states(plan: Plan, facts: Facts, cls: Fact, entity: Planned) -> None:
 
 
 def _relational_target(assignment: Fact, entity: Planned, entities: dict[str, Planned]) -> tuple[Planned | None, str]:
-    """The entity a relational field assignment points at, and the destination as the fact
-    writes it: the `to` kwarg or the first argument, a string literal, `self`, or a bare or
-    qualified model name. A swappable reference (`settings.AUTH_USER_MODEL`) resolves to no
-    extracted entity: the facts carry no resolution from the setting to its model class."""
+    """The entity a relational field assignment points at, and how the destination is described
+    (the written argument, plus sldb's `status`/`via`/`target` when the fact carries them).
+
+    When the fact carries `attrs.django_relation` (sldb's resolved destination) it is authoritative:
+    a `resolved` target is the fact id of the model class (a direct or imported reference, `self`)
+    or an `'app.Model'` literal (written or read from a `settings.py` via `settings.<NAME>`), and is
+    matched to the extracted entity by that id, else by app + model name, else by a model name only
+    one extracted entity bears; an `unresolved` destination is never guessed from the written
+    argument. Without that fact (older facts) the destination is read as before from the `to` kwarg
+    or the first argument: a string literal, `self`, or a bare or qualified model name, and a
+    swappable reference (`settings.AUTH_USER_MODEL`) resolves to no extracted entity."""
+    relation = assignment.get("attrs", {}).get("django_relation")
+    if isinstance(relation, dict):
+        status, via, target_name = relation.get("status"), relation.get("via"), relation.get("target")
+        source = relation.get("source") or "<sin destino>"
+        described = f"{source} (status={status}, via={via}, target={target_name})"
+        if status == "unresolved" or not target_name:
+            return None, described
+        if via == "self":
+            return entity, described
+        if target_name in entities:
+            return entities[target_name], described
+        by_app = [candidate for cid, candidate in entities.items()
+                  if last(candidate.fields.get("symbol") or "") == last(target_name) and cid.split(".")[0] == target_name.split(".")[0]]
+        if len(by_app) == 1:
+            return by_app[0], described
+        by_name = [candidate for candidate in entities.values() if last(candidate.fields.get("symbol") or "") == last(target_name)]
+        return (by_name[0], described) if len(by_name) == 1 else (None, described)
     call = assignment.get("attrs", {}).get("call") or {}
     raw = (call.get("kwargs") or {}).get("to") or ((call.get("args") or [None])[0])
     if raw is None:
@@ -160,9 +184,8 @@ def _attributes(plan: Plan, facts: Facts, cls: Fact, entity: Planned, entities: 
         if target is None:
             plan.not_derived.append(
                 f"{entity.export_id} relates_to: el campo relacional {assignment['qualified_name']} apunta a {written}, "
-                f"que no es una entidad extraída de los facts (p. ej. settings.AUTH_USER_MODEL es intercambiable). "
-                f"Nota para sldb: falta un hecho que resuelva el destino simbólico o intercambiable de un ForeignKey/OneToOneField/ManyToManyField "
-                f"a la clase de modelo destino; sin ese hecho la relación no se deriva y no se inventa.")
+                f"que no es una entidad extraída de los facts; sin destino resuelto a una entidad extraída "
+                f"la relación no se deriva y no se inventa.")
             continue
         plan.edge("relates_to", entity, target, RELATES, [assignment],
                   f"El campo {assignment['qualified_name']} ({field_type}) apunta a {target.fields['title']}.",
