@@ -119,3 +119,4 @@
 {"task_id": "task-specir-queda-sin-avisos-de-ruff-en-src-imports-sin-uso-variable-muerta-en-impact-e701-e741-e402", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-specir-install-siembra-la-composicion-de-la-pantalla-del-catalogo-como-documento-del-store", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-test-reading-through-every-tool-leaves-every-store-untouched-falla-solo-en-la-suite-completa-de-spec", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-las-funciones-de-specir-con-complejidad-ciclomatica-mayor-a-25-se-parten-sin-cambiar-su-salida", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}

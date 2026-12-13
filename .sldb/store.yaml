@@ -844,7 +844,6 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-specir-extract-describe-una-libreria-de-python-con-cli-con-los-tipos-que-ya-tiene-y-sobre-el-repo-de.md
-  - desk/tasks/task-las-funciones-de-specir-con-complejidad-ciclomatica-mayor-a-25-se-parten-sin-cambiar-su-salida.md
   - desk/tasks/task-las-funciones-de-specir-con-mas-de-5-parametros-reciben-un-objeto-de-parametros-sin-cambiar-su-salid.md
 - model: CapabilityDoc
   paths:
