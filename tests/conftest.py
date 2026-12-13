@@ -79,44 +79,17 @@ def linked_stores(root: Path) -> dict[str, Path]:
 
 def build_deskops_store(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """A synthetic deskops store, made once, that leads nowhere: a new sldb store in a temporary
-    directory (`init_store`) with every model of the installed `deskops` package declared by its
-    `model_ref` (`MODEL_REFS` of the package, the same declaration `deskops init` writes when
-    no owner store ships with the package), the builtin relations of sldb (`init_relations`), and
-    the package's `board` view seeded as a `ViewDoc` document under `deskops/data/views/`, the
-    path the real deskops store tracks it at. No desk on disk is read. Its `.sldb` path."""
-    from sldb.api import DeclaredStore, build_store, init_relations, init_store
-
-    from importlib.resources import files
-
-    try:  # deskops has no public door for its model refs yet (asked by note); its layout moves.
-        from deskops.core.models.registry import MODEL_REFS
-    except ImportError:
-        from deskops.bootstrap import MODEL_REFS
+    directory where `sldb stores install-package deskops` (deskops is a package of sldb) registers
+    the package's models and seeds its views, `board` among them, and the builtin relations of
+    sldb. No desk on disk is read and no internal path of deskops is imported. Its `.sldb` path."""
+    from sldb.api import build_store, init_relations, init_store
 
     root = tmp_path_factory.mktemp("deskops-synthetic").resolve() / "deskops"
     root.mkdir()
     init_store(root)
     store = root / ".sldb"
     init_relations(store)
-    declared = DeclaredStore.at(store)
-    exists = declared.declaration_path().is_file()
-    declaration = declared.load_declaration() if exists else declared.declare()
-    known = {model["name"] for model in declaration.models}
-    wanted = [{"name": name, "model_ref": ref} for name, ref in MODEL_REFS.items() if name not in known]
-    if "ViewDoc" not in known:
-        wanted.append({"name": "ViewDoc", "model_ref": "sldb.models.notation_models:ViewDoc"})
-    board_rule = {"model": "ViewDoc", "glob": "deskops/data/views/*.md"}
-    declared.save_declaration(
-        declaration.model_copy(
-            update={
-                "models": [*declaration.models, *wanted],
-                "include": [*(declaration.include or []), board_rule],
-            }
-        )
-    )
-    board = root / "deskops" / "data" / "views" / "board.md"
-    board.parent.mkdir(parents=True)
-    shutil.copy2(files("deskops").joinpath("data", "views", "board.md"), board)
+    sldb("stores", "install-package", "deskops", "--store", str(root), "--apply", cwd=root)
     report = build_store(store)
     if report.get("models_missing"):
         pytest.fail(f"the synthetic deskops store could not import its models: {report['models_missing']}")
