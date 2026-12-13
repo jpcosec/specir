@@ -25,27 +25,38 @@ def _kind_colors(style_kinds: dict) -> dict[str, dict[str, str]]:
     for kind, config in (style_kinds or {}).items():
         if not isinstance(config, dict):
             continue
-        entry: dict[str, str] = {}
-        neutral = {p: config[p] for p in ("fill", "stroke") if config.get(p)}
-        if neutral:
-            try:
-                from specir.visual.notation_style import resolve_style
-                resolved = resolve_style(None, kind, {kind: neutral}, None)
-                for prop in ("fill", "stroke"):
-                    value = (resolved.get(prop) or {}).get("light")
-                    if value:
-                        entry[prop] = str(value)
-            except Exception:
-                entry.update({p: str(v) for p, v in neutral.items() if isinstance(v, str)})
-        plantuml = config.get("plantuml")
-        if isinstance(plantuml, dict):
-            for src, dst in (("background", "fill"), ("border", "stroke"), ("font", "font-color")):
-                value = plantuml.get(src)
-                if isinstance(value, str) and value:
-                    entry[dst] = value
+        entry = _kind_entry(kind, config)
         if entry:
             colors[kind] = entry
     return colors
+
+
+def _kind_entry(kind: str, config: dict) -> dict[str, str]:
+    entry: dict[str, str] = {}
+    neutral = {p: config[p] for p in ("fill", "stroke") if config.get(p)}
+    if neutral:
+        entry.update(_neutral_entry(kind, neutral))
+    plantuml = config.get("plantuml")
+    if isinstance(plantuml, dict):
+        for src, dst in (("background", "fill"), ("border", "stroke"), ("font", "font-color")):
+            value = plantuml.get(src)
+            if isinstance(value, str) and value:
+                entry[dst] = value
+    return entry
+
+
+def _neutral_entry(kind: str, neutral: dict) -> dict[str, str]:
+    try:
+        from specir.visual.notation_style import resolve_style
+        resolved = resolve_style(None, kind, {kind: neutral}, None)
+    except Exception:
+        return {p: str(v) for p, v in neutral.items() if isinstance(v, str)}
+    entry: dict[str, str] = {}
+    for prop in ("fill", "stroke"):
+        value = (resolved.get(prop) or {}).get("light")
+        if value:
+            entry[prop] = str(value)
+    return entry
 
 
 

@@ -169,31 +169,23 @@ def _view_sequence(view: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def _view_state(view: dict[str, Any]) -> str:
-    nodes, ids, by_doc, parent, children, edges = _index(view)
-    lines = ["stateDiagram-v2"]
+def _emit_view_state(doc: str, indent: str, by_doc, children, ids, lines) -> None:
+    node = by_doc[doc]
+    label = _esc_label(node.get("label") or node.get("title") or _node_id(node))
+    if doc not in children:
+        lines.append(f'{indent}state "{label}" as {ids[doc]}')
+        return
+    lines.append(f'{indent}state "{label}" as {ids[doc]} {{')
+    for child in children[doc]:
+        _emit_view_state(child, indent + "    ", by_doc, children, ids, lines)
+    for child in children[doc]:
+        if _is_initial(by_doc[child]):
+            lines.append(f"{indent}    [*] --> {ids[child]}")
+    lines.append(f"{indent}}}")
 
-    def emit(doc: str, indent: str) -> None:
-        node = by_doc[doc]
-        label = _esc_label(node.get("label") or node.get("title") or _node_id(node))
-        if doc in children:
-            lines.append(f'{indent}state "{label}" as {ids[doc]} {{')
-            for child in children[doc]:
-                emit(child, indent + "    ")
-            for child in children[doc]:
-                if _is_initial(by_doc[child]):
-                    lines.append(f"{indent}    [*] --> {ids[child]}")
-            lines.append(f"{indent}}}")
-        else:
-            lines.append(f'{indent}state "{label}" as {ids[doc]}')
 
-    for node in nodes:
-        if node["doc"] not in parent:
-            emit(node["doc"], "    ")
-    for node in nodes:
-        if node["doc"] not in parent and _is_initial(node):
-            lines.append(f"    [*] --> {ids[node['doc']]}")
-            break
+def _view_state_transitions(edges, ids) -> list[str]:
+    lines = []
     for link in edges:
         data = link.get("data") or {}
         text = link.get("label") or data.get("event") or ""
@@ -204,6 +196,20 @@ def _view_state(view: dict[str, Any]) -> str:
             text = f"{text} / {data['action']}".strip(" /")
         suffix = f" : {_esc_message(text)}" if text else ""
         lines.append(f"    {ids[link['source']]} --> {ids[link['target']]}{suffix}")
+    return lines
+
+
+def _view_state(view: dict[str, Any]) -> str:
+    nodes, ids, by_doc, parent, children, edges = _index(view)
+    lines = ["stateDiagram-v2"]
+    for node in nodes:
+        if node["doc"] not in parent:
+            _emit_view_state(node["doc"], "    ", by_doc, children, ids, lines)
+    for node in nodes:
+        if node["doc"] not in parent and _is_initial(node):
+            lines.append(f"    [*] --> {ids[node['doc']]}")
+            break
+    lines.extend(_view_state_transitions(edges, ids))
     return "\n".join(lines)
 
 
@@ -331,50 +337,35 @@ def _class_type(value: str) -> str:
     return str(value or "").replace("<", "~").replace(">", "~")
 
 
-def view_to_mermaid_class(view: dict[str, Any]) -> str:
-    """`classDiagram` desde una vista de clase (exporte de texto; ver el docstring del modulo).
+def _mermaid_class_lines(node, indent: str) -> list[str]:
+    from specir.visual.renderers.view_class import VISIBILITY, member_params
 
-    Misma salida que `render_mermaid_class` sobre la IR salvo la direccion, que sale del
-    layout de la vista (declarado en `view_class`).
-    """
-    from specir.visual.renderers.view_class import VISIBILITY, class_from_view, member_params, package_ancestors
+    out = [f'{indent}class {node.id}["{_esc(node.label)}"]', f"{indent}class {node.id} {{"]
+    if node.kind != "class":
+        annotation = "enumeration" if node.kind == "enum" else node.kind
+        out.append(f"{indent}    <<{annotation}>>")
+    for attribute in node.attributes:
+        modifier = "$" if attribute.get("static") else ""
+        vis = VISIBILITY.get(str(attribute.get("visibility") or "public"), "+")
+        out.append(f"{indent}    {vis}{_class_type(attribute.get('type', ''))} {attribute.get('name', '')}{modifier}")
+    for method in node.methods:
+        modifier = "$" if method.get("static") else "*" if method.get("abstract") else ""
+        vis = VISIBILITY.get(str(method.get("visibility") or "public"), "+")
+        out.append(f"{indent}    {vis}{method.get('name', '')}({member_params(method)}){modifier} {_class_type(method.get('returns', ''))}")
+    out.append(f"{indent}}}")
+    return out
 
-    data = class_from_view(view)
-    lines = ["classDiagram", f"    direction {data.direction}"]
 
-    def class_lines(node, indent: str) -> list[str]:
-        out = [f'{indent}class {node.id}["{_esc(node.label)}"]', f"{indent}class {node.id} {{"]
-        if node.kind != "class":
-            annotation = "enumeration" if node.kind == "enum" else node.kind
-            out.append(f"{indent}    <<{annotation}>>")
-        for attribute in node.attributes:
-            modifier = "$" if attribute.get("static") else ""
-            vis = VISIBILITY.get(str(attribute.get("visibility") or "public"), "+")
-            out.append(f"{indent}    {vis}{_class_type(attribute.get('type', ''))} {attribute.get('name', '')}{modifier}")
-        for method in node.methods:
-            modifier = "$" if method.get("static") else "*" if method.get("abstract") else ""
-            vis = VISIBILITY.get(str(method.get("visibility") or "public"), "+")
-            out.append(f"{indent}    {vis}{method.get('name', '')}({member_params(method)}){modifier} {_class_type(method.get('returns', ''))}")
-        out.append(f"{indent}}}")
-        return out
+def _ns_name(label: str) -> str:
+    return re.sub(r"[^0-9A-Za-z_]+", "_", label).strip("_") or "package"
 
-    by_package: dict[str | None, list] = {}
-    for node in data.classes:
-        owner = next((p.id for p in data.packages if node.id in p.contains), None)
-        by_package.setdefault(owner, []).append(node)
-    for node in by_package.get(None, []):
-        lines.extend(class_lines(node, "    "))
-    def ns_name(label: str) -> str:
-        return re.sub(r"[^0-9A-Za-z_]+", "_", label).strip("_") or "package"
 
-    for package in data.packages:
-        if package.id not in by_package:
-            continue
-        name = ".".join(ns_name(p.label) for p in package_ancestors(data.packages, package.id))
-        lines.append(f"    namespace {name} {{")
-        for node in by_package[package.id]:
-            lines.extend(class_lines(node, "        "))
-        lines.append("    }")
+def _class_owner(packages, node_id: str):
+    return next((p.id for p in packages if node_id in p.contains), None)
+
+
+def _mermaid_class_relations(data) -> list[str]:
+    lines = []
     for edge in data.relations:
         source, target = edge.from_, edge.to
         if edge.from_multiplicity:
@@ -385,20 +376,55 @@ def view_to_mermaid_class(view: dict[str, Any]) -> str:
         if edge.label:
             line += f" : {_esc(edge.label)}"
         lines.append(line)
+    return lines
+
+
+def _mermaid_class_package_styles(data) -> list[str]:
+    from specir.visual.renderers.view_class import package_ancestors
+
     groups: dict[tuple[str, str], list[str]] = {}
     for node in data.classes:
-        owner = next((p.id for p in data.packages if node.id in p.contains), None)
+        owner = _class_owner(data.packages, node.id)
         if owner is None:
             continue
         for pkg in reversed(package_ancestors(data.packages, owner)):
             if pkg.fill or pkg.stroke:
                 groups.setdefault((pkg.fill, pkg.stroke), []).append(node.id)
                 break
+    lines = []
     for index, ((fill, stroke), ids) in enumerate(groups.items()):
         parts = [f"fill:{fill}"] if fill else []
         parts += [f"stroke:{stroke}"] if stroke else []
         lines.append(f"    classDef pkg{index} {','.join(parts)}")
         lines.append(f'    cssClass "{",".join(ids)}" pkg{index}')
+    return lines
+
+
+def view_to_mermaid_class(view: dict[str, Any]) -> str:
+    """`classDiagram` desde una vista de clase (exporte de texto; ver el docstring del modulo).
+
+    Misma salida que `render_mermaid_class` sobre la IR salvo la direccion, que sale del
+    layout de la vista (declarado en `view_class`).
+    """
+    from specir.visual.renderers.view_class import class_from_view, package_ancestors
+
+    data = class_from_view(view)
+    lines = ["classDiagram", f"    direction {data.direction}"]
+    by_package: dict[str | None, list] = {}
+    for node in data.classes:
+        by_package.setdefault(_class_owner(data.packages, node.id), []).append(node)
+    for node in by_package.get(None, []):
+        lines.extend(_mermaid_class_lines(node, "    "))
+    for package in data.packages:
+        if package.id not in by_package:
+            continue
+        name = ".".join(_ns_name(p.label) for p in package_ancestors(data.packages, package.id))
+        lines.append(f"    namespace {name} {{")
+        for node in by_package[package.id]:
+            lines.extend(_mermaid_class_lines(node, "        "))
+        lines.append("    }")
+    lines.extend(_mermaid_class_relations(data))
+    lines.extend(_mermaid_class_package_styles(data))
     return "\n".join(lines)
 
 

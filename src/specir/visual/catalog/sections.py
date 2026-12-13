@@ -183,17 +183,22 @@ def read_item_source(item: CatalogItem) -> str:
     content = resolve_item_path(src_value, Path(item.source_base_dir), "src").read_text(encoding="utf-8").strip()
     if fragment:
         return f'  {extract_html_fragment(content, fragment)}'
-    name = str(src_value)
+    return _board_by_suffix(str(src_value), content, src_value)
+
+
+def _board_by_suffix(name: str, content: str, src_value) -> str:
     if name.endswith(".svg"):
-        return f'  <div class="board puml-board">\n{content}\n  </div>'
-    if name.endswith(".html"):
-        return _markup_board(content)
-    if name.endswith(".json"):
-        return _vega_board(content, src_value)
-    if not name.endswith((".mmd", ".mermaid")):
+        board = f'  <div class="board puml-board">\n{content}\n  </div>'
+    elif name.endswith(".html"):
+        board = _markup_board(content)
+    elif name.endswith(".json"):
+        board = _vega_board(content, src_value)
+    elif name.endswith((".mmd", ".mermaid")):
+        board = _mermaid_board(content, src_value)
+    else:
         # any other text projection (.puml, .d2, .txt) is shown as it is; only mermaid is drawn and linted
-        return f'  <div class="board"><pre class="source-board">{html.escape(content)}</pre></div>'
-    return _mermaid_board(content, src_value)
+        board = f'  <div class="board"><pre class="source-board">{html.escape(content)}</pre></div>'
+    return board
 
 
 __all__ = [

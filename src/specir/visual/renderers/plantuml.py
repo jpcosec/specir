@@ -47,27 +47,93 @@ _DEFAULT_COMPONENT_KIND_STYLES = {
 }
 
 
+def _emit_plantuml_state(s, indent: str, lines, state_map, initial) -> None:
+    label = str(s.label or s.id).replace('"', "'")
+    if not s.contains:
+        if indent:
+            lines.append(f'{indent}state "{label}" as {s.id}')
+        return
+    lines.append(f'{indent}state "{label}" as {s.id} {{')
+    for child_id in s.contains:
+        child = state_map.get(child_id)
+        if child is None:
+            lines.append(f"{indent}  state {child_id}")
+        else:
+            _emit_plantuml_state(child, indent + "  ", lines, state_map, initial)
+    for child_id in s.contains:
+        child = state_map.get(child_id)
+        if child is not None and (child.initial or child_id == initial):
+            lines.append(f"{indent}  [*] --> {child_id}")
+    lines.append(f"{indent}}}")
+
+
+def _plantuml_state_transitions(ir) -> list[str]:
+    lines = []
+    for t in ir.transitions:
+        source = ANY_STATE_ID if t.from_ == ANY_STATE else t.from_
+        label = t.event or ""
+        if t.cond:
+            label += f" [{t.cond}]" if label else f"[{t.cond}]"
+        if t.action:
+            label += f" / {t.action}" if label else f"/ {t.action}"
+        lines.append(f"{source} --> {t.to} : {label}" if label else f"{source} --> {t.to}")
+    return lines
+
+
+def _neutral_kind_style(kind: str, neutral: dict) -> dict[str, str]:
+    # claves neutrales `fill`/`stroke` (las que usa mermaid), resueltas con la misma
+    # precedencia de sldb: fill -> fondo, stroke -> borde. Sin esto, un kind que solo
+    # trae neutrales (o que no esta en los defaults) salia gris en el PNG/SVG.
+    try:
+        from specir.visual.notation_style import resolve_style
+        resolved = resolve_style(None, kind, {kind: neutral}, None)
+    except Exception:
+        entry = {}
+        if isinstance(neutral.get("fill"), str):
+            entry["background"] = neutral["fill"]
+        if isinstance(neutral.get("stroke"), str):
+            entry["border"] = neutral["stroke"]
+        return entry
+    entry = {}
+    for prop, key in (("fill", "background"), ("stroke", "border")):
+        value = (resolved.get(prop) or {}).get("light")
+        if value:
+            entry[key] = str(value)
+    return entry
+
+
+def _merged_kind_style(kind: str, config: dict, base: dict) -> dict[str, str]:
+    merged = dict(base)
+    neutral = {p: config[p] for p in ("fill", "stroke") if config.get(p)}
+    if neutral:
+        merged.update(_neutral_kind_style(kind, neutral))
+    plantuml = config.get("plantuml")
+    if isinstance(plantuml, dict):
+        for key in ("background", "border", "font"):
+            value = plantuml.get(key)
+            if isinstance(value, str) and value:
+                merged[key] = value
+    return merged
+
+
 class PlantUMLRenderer:
     def render(self, ir) -> str:
         if isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.notations.resolve_view`)
             from specir.visual.renderers.view_plantuml import view_to_plantuml
 
             return view_to_plantuml(ir)
-        match ir:
-            case ClassIR():
-                return render_plantuml_class(ir)
-            case SequenceIR():
-                return self._sequence(ir)
-            case StateIR():
-                return self._state(ir)
-            case ComponentIR():
-                return self._component(ir)
-            case ActivityIR():
-                return self._activity(ir)
-            case DeploymentIR():
-                return self._deployment(ir)
-            case _:
-                raise RenderError(f"PlantUMLRenderer cannot render {type(ir).__name__}")
+        handlers = {
+            ClassIR: render_plantuml_class,
+            SequenceIR: self._sequence,
+            StateIR: self._state,
+            ComponentIR: self._component,
+            ActivityIR: self._activity,
+            DeploymentIR: self._deployment,
+        }
+        for model, handler in handlers.items():
+            if isinstance(ir, model):
+                return handler(ir)
+        raise RenderError(f"PlantUMLRenderer cannot render {type(ir).__name__}")
 
     def _sequence(self, ir: SequenceIR) -> str:
         lines = ["@startuml"]
@@ -102,41 +168,14 @@ class PlantUMLRenderer:
         # las hojas de primer nivel no se declaran, como hasta ahora (las crean las transiciones).
         state_map = {s.id: s for s in ir.states}
         contained = {c for s in ir.states for c in (s.contains or [])}
-
-        def emit(s, indent: str) -> None:
-            label = str(s.label or s.id).replace('"', "'")
-            if s.contains:
-                lines.append(f'{indent}state "{label}" as {s.id} {{')
-                for child_id in s.contains:
-                    child = state_map.get(child_id)
-                    if child is None:
-                        lines.append(f"{indent}  state {child_id}")
-                    else:
-                        emit(child, indent + "  ")
-                for child_id in s.contains:
-                    child = state_map.get(child_id)
-                    if child is not None and (child.initial or child_id == ir.initial):
-                        lines.append(f"{indent}  [*] --> {child_id}")
-                lines.append(f"{indent}}}")
-            elif indent:
-                lines.append(f'{indent}state "{label}" as {s.id}')
-
         for s in ir.states:
             if s.id not in contained and s.contains:
-                emit(s, "")
+                _emit_plantuml_state(s, "", lines, state_map, ir.initial)
         top_initial = ir.initial if ir.initial and ir.initial not in contained else next((s.id for s in ir.states if s.id not in contained and s.initial), "")
         if top_initial:
             lines.append(f"[*] --> {top_initial}")
         lines.append("")
-        for t in ir.transitions:
-            source = ANY_STATE_ID if t.from_ == ANY_STATE else t.from_
-            label = t.event or ""
-            if t.cond:
-                label += f" [{t.cond}]" if label else f"[{t.cond}]"
-            if t.action:
-                label += f" / {t.action}" if label else f"/ {t.action}"
-            line = f"{source} --> {t.to} : {label}" if label else f"{source} --> {t.to}"
-            lines.append(line)
+        lines.extend(_plantuml_state_transitions(ir))
         lines.append("@enduml")
         return "\n".join(lines)
 
@@ -209,30 +248,7 @@ class PlantUMLRenderer:
         for kind, config in ir.style_kinds.items():
             if not isinstance(config, dict):
                 continue
-            merged = dict(styles.get(kind, {}))
-            # claves neutrales `fill`/`stroke` (las que usa mermaid), resueltas con la misma
-            # precedencia de sldb: fill -> fondo, stroke -> borde. Sin esto, un kind que solo
-            # trae neutrales (o que no esta en los defaults) salia gris en el PNG/SVG.
-            neutral = {p: config[p] for p in ("fill", "stroke") if config.get(p)}
-            if neutral:
-                try:
-                    from specir.visual.notation_style import resolve_style
-                    resolved = resolve_style(None, kind, {kind: neutral}, None)
-                    for prop, key in (("fill", "background"), ("stroke", "border")):
-                        value = (resolved.get(prop) or {}).get("light")
-                        if value:
-                            merged[key] = str(value)
-                except Exception:
-                    if isinstance(neutral.get("fill"), str):
-                        merged["background"] = neutral["fill"]
-                    if isinstance(neutral.get("stroke"), str):
-                        merged["border"] = neutral["stroke"]
-            plantuml = config.get("plantuml")
-            if isinstance(plantuml, dict):
-                for key in ("background", "border", "font"):
-                    value = plantuml.get(key)
-                    if isinstance(value, str) and value:
-                        merged[key] = value
+            merged = _merged_kind_style(kind, config, styles.get(kind, {}))
             if merged:
                 styles[kind] = merged
         used_kinds = {node.kind for node in ir.nodes}

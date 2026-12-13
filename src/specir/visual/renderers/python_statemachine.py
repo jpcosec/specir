@@ -157,6 +157,45 @@ def _sources(export: StateExport, t: ExportTransition) -> list[str]:
     return [t.source]
 
 
+def _group_transitions(export, taken_events):
+    grouped: dict[str, list[tuple[ExportTransition, str]]] = {}
+    order: list[str] = []
+    notes: list[str] = []
+    for t in export.transitions:
+        src_node = export.nodes.get(t.source)
+        if src_node is not None and src_node.kind == "final":
+            notes.append(f"    # omitida (origen final): {t.source} -> {t.target} ({t.event or 'sin evento'})")
+            continue
+        event = _event_name(export, t, taken_events)
+        if event not in grouped:
+            grouped[event] = []
+            order.append(event)
+        for source_id in _sources(export, t):
+            grouped[event].append((t, source_id))
+        _transition_notes(t, event, notes)
+    return grouped, order, notes
+
+
+def _transition_notes(t, event: str, notes: list[str]) -> None:
+    if not t.event:
+        notes.append(f"    # sin evento en SCXML: {t.source} -> {t.target} (evento sintetico {event})")
+    if t.type == "internal":
+        notes.append(f"    # type=internal, sin equivalente en python-statemachine: {t.source} -> {t.target}")
+    if t.trigger_type or t.decider:
+        notes.append(f"    # trigger_type={t.trigger_type!r} decider={t.decider!r}: {t.source} -> {t.target}")
+
+
+def _stub_lines(stubs) -> list[str]:
+    lines: list[str] = []
+    for cond, method in stubs.cond_methods.items():
+        lines.append(f"    def {method}(self):  # cond: {cond!r} (stub: devuelve True)")
+        lines.append("        return True")
+    for action, method in stubs.action_methods.items():
+        lines.append(f"    def {method}(self):  # action/enter/exit: {action!r} (stub vacio)")
+        lines.append("        pass")
+    return lines
+
+
 def python_statemachine_from_export(export: StateExport) -> str:
     root_py_ids = {export.py_id(r) for r in export.roots}
     stubs = _Stubs(root_py_ids | set(export.py_ids.values()))
@@ -173,27 +212,7 @@ def python_statemachine_from_export(export: StateExport) -> str:
     for root_id in export.roots:
         _emit_node(export, export.nodes[root_id], stubs, lines, "    ")
     # stubs se completa al emitir transiciones/enter/exit: los enter/exit ya pidieron nombres arriba
-    taken_events = set(root_py_ids)
-    grouped: dict[str, list[tuple[ExportTransition, str]]] = {}
-    order: list[str] = []
-    notes: list[str] = []
-    for t in export.transitions:
-        src_node = export.nodes.get(t.source)
-        if src_node is not None and src_node.kind == "final":
-            notes.append(f"    # omitida (origen final): {t.source} -> {t.target} ({t.event or 'sin evento'})")
-            continue
-        event = _event_name(export, t, taken_events)
-        if event not in grouped:
-            grouped[event] = []
-            order.append(event)
-        for source_id in _sources(export, t):
-            grouped[event].append((t, source_id))
-        if not t.event:
-            notes.append(f"    # sin evento en SCXML: {t.source} -> {t.target} (evento sintetico {event})")
-        if t.type == "internal":
-            notes.append(f"    # type=internal, sin equivalente en python-statemachine: {t.source} -> {t.target}")
-        if t.trigger_type or t.decider:
-            notes.append(f"    # trigger_type={t.trigger_type!r} decider={t.decider!r}: {t.source} -> {t.target}")
+    grouped, order, notes = _group_transitions(export, set(root_py_ids))
     if notes:
         lines.append("")
         lines.extend(notes)
@@ -201,13 +220,7 @@ def python_statemachine_from_export(export: StateExport) -> str:
         exprs = [_transition_expr(export, t, stubs, sid) for t, sid in grouped[event]]
         if exprs:
             lines.append(f"    {event} = {' | '.join(exprs)}")
-    stub_lines: list[str] = []
-    for cond, method in stubs.cond_methods.items():
-        stub_lines.append(f"    def {method}(self):  # cond: {cond!r} (stub: devuelve True)")
-        stub_lines.append("        return True")
-    for action, method in stubs.action_methods.items():
-        stub_lines.append(f"    def {method}(self):  # action/enter/exit: {action!r} (stub vacio)")
-        stub_lines.append("        pass")
+    stub_lines = _stub_lines(stubs)
     if stub_lines:
         lines.append("")
         lines.extend(stub_lines)

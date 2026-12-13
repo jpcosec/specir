@@ -75,13 +75,17 @@ def claims_verified(change: Any, store_path: Any = None) -> bool:
     if isinstance(change, AssertEdge):
         return _says_verified(change.attributes)
     if isinstance(change, BatchChange) and change.action in ("create", "update"):
-        if not _payload_verified(change.payload):
-            return False
-        if change.action == "update" and store_path is not None:
-            current = api.serialize_document(api.runtime_document(store_path, None, f"{change.model}/{change.id}"))["payload"]
-            return not _payload_verified(current)
-        return True
+        return _batch_claims_verified(change, store_path)
     return False
+
+
+def _batch_claims_verified(change: Any, store_path: Any = None) -> bool:
+    if not _payload_verified(change.payload):
+        return False
+    if change.action == "update" and store_path is not None:
+        current = api.serialize_document(api.runtime_document(store_path, None, f"{change.model}/{change.id}"))["payload"]
+        return not _payload_verified(current)
+    return True
 
 
 def change_name(change: Any) -> str:

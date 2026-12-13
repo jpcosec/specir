@@ -157,36 +157,29 @@ def _component(view: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def _state(view: dict[str, Any]) -> str:
-    nodes, ids, by_doc, parent, children, edges = _index(view)
-    lines = ["@startuml"]
+def _is_initial_node(node) -> bool:
+    data = node.get("data") or {}
+    return bool(data.get("initial") or any(m.get("id") == "initial" for m in node.get("markers") or []))
 
-    def emit(doc: str, indent: str) -> None:
-        node = by_doc[doc]
-        if doc in children:
-            lines.append(f'{indent}state "{_esc(_label(node))}" as {ids[doc]} {{')
-            for child in children[doc]:
-                emit(child, indent + "  ")
-            # inicial interna del compuesto, dentro del bloque
-            for child in children[doc]:
-                cdata = by_doc[child].get("data") or {}
-                if cdata.get("initial") or any(m.get("id") == "initial" for m in by_doc[child].get("markers") or []):
-                    lines.append(f"{indent}  [*] --> {ids[child]}")
-            lines.append(f"{indent}}}")
-        elif node.get("label") and node["label"] != _id(node):
+
+def _emit_view_state(doc: str, indent: str, by_doc, children, ids, lines) -> None:
+    node = by_doc[doc]
+    if doc not in children:
+        if node.get("label") and node["label"] != _id(node):
             lines.append(f'{indent}state "{_esc(node["label"])}" as {ids[doc]}')
+        return
+    lines.append(f'{indent}state "{_esc(_label(node))}" as {ids[doc]} {{')
+    for child in children[doc]:
+        _emit_view_state(child, indent + "  ", by_doc, children, ids, lines)
+    # inicial interna del compuesto, dentro del bloque
+    for child in children[doc]:
+        if _is_initial_node(by_doc[child]):
+            lines.append(f"{indent}  [*] --> {ids[child]}")
+    lines.append(f"{indent}}}")
 
-    for node in nodes:
-        if node["doc"] not in parent:
-            emit(node["doc"], "")
-    for node in nodes:
-        if node["doc"] in parent:  # la inicial de un hijo ya salio dentro de su compuesto
-            continue
-        data = node.get("data") or {}
-        if data.get("initial") or any(m.get("id") == "initial" for m in node.get("markers") or []):
-            lines.append(f"[*] --> {ids[node['doc']]}")
-            break
-    lines.append("")
+
+def _view_state_transitions(edges, ids) -> list[str]:
+    lines = []
     for link in edges:
         data = link.get("data") or {}
         text = link.get("label") or data.get("event") or ""
@@ -196,6 +189,23 @@ def _state(view: dict[str, Any]) -> str:
         if data.get("action") and data["action"] not in text:
             text = f"{text} / {data['action']}".strip(" /")
         lines.append(f"{ids[link['source']]} --> {ids[link['target']]} : {_esc(text)}")
+    return lines
+
+
+def _state(view: dict[str, Any]) -> str:
+    nodes, ids, by_doc, parent, children, edges = _index(view)
+    lines = ["@startuml"]
+    for node in nodes:
+        if node["doc"] not in parent:
+            _emit_view_state(node["doc"], "", by_doc, children, ids, lines)
+    for node in nodes:
+        if node["doc"] in parent:  # la inicial de un hijo ya salio dentro de su compuesto
+            continue
+        if _is_initial_node(node):
+            lines.append(f"[*] --> {ids[node['doc']]}")
+            break
+    lines.append("")
+    lines.extend(_view_state_transitions(edges, ids))
     lines.append("@enduml")
     return "\n".join(lines)
 
@@ -259,8 +269,54 @@ def _sequence(view: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _plantuml_class_lines(node, indent: str, alias) -> list[str]:
+    from specir.visual.renderers.view_class import VISIBILITY, member_params
+
+    keyword = {"interface": "interface", "protocol": "interface", "abstract": "abstract class", "enum": "enum"}.get(node.kind, "class")
+    stereotype = f" <<{node.kind}>>" if node.kind in {"record", "protocol"} else ""
+    out = [f'{indent}{keyword} "{_esc(node.label)}" as {alias(node.id)}{stereotype} {{']
+    for attribute in node.attributes:
+        modifier = "{static} " if attribute.get("static") else ""
+        vis = VISIBILITY.get(str(attribute.get("visibility") or "public"), "+")
+        out.append(f"{indent}    {modifier}{vis}{attribute.get('name', '')}: {attribute.get('type', '')}")
+    for method in node.methods:
+        modifier = "{static} " if method.get("static") else "{abstract} " if method.get("abstract") else ""
+        vis = VISIBILITY.get(str(method.get("visibility") or "public"), "+")
+        out.append(f"{indent}    {modifier}{vis}{method.get('name', '')}({member_params(method)}): {method.get('returns', '')}")
+    out.append(f"{indent}}}")
+    return out
+
+
+def _emit_plantuml_package(package, indent, lines, packages, by_id, alias) -> None:
+    color = f" #{package.fill.lstrip('#')}" if package.fill else ""
+    lines.append(f'{indent}package "{_esc(package.label)}" as {alias(package.id)}{color} {{')
+    for ref in package.contains:
+        if ref in packages:
+            _emit_plantuml_package(packages[ref], indent + "    ", lines, packages, by_id, alias)
+        elif ref in by_id:
+            lines.extend(_plantuml_class_lines(by_id[ref], indent + "    ", alias))
+    lines.append(f"{indent}}}")
+
+
+def _plantuml_class_relations(data, alias) -> list[str]:
+    lines = []
+    for edge in data.relations:
+        source = alias(edge.from_)
+        target = alias(edge.to)
+        if edge.from_multiplicity:
+            source += f' "{edge.from_multiplicity}"'
+        if edge.to_multiplicity:
+            target = f'"{edge.to_multiplicity}" ' + target
+        arrow = {"inheritance": "--|>", "realization": "..|>", "composition": "*--", "aggregation": "o--", "association": "-->", "dependency": "..>"}.get(edge.relation, "-->")
+        line = f"{source} {arrow} {target}"
+        if edge.label:
+            line += f" : {_esc(edge.label)}"
+        lines.append(line)
+    return lines
+
+
 def _class(view: dict[str, Any]) -> str:
-    from specir.visual.renderers.view_class import VISIBILITY, class_from_view, member_params
+    from specir.visual.renderers.view_class import class_from_view
 
     data = class_from_view(view)
     safe = _safe_ids(list(view.get("nodes") or []))
@@ -276,51 +332,50 @@ def _class(view: dict[str, Any]) -> str:
     packages = {p.id: p for p in data.packages}
     nested = {ref for p in data.packages for ref in p.contains if ref in packages}
 
-    def class_lines(node, indent: str) -> list[str]:
-        keyword = {"interface": "interface", "protocol": "interface", "abstract": "abstract class", "enum": "enum"}.get(node.kind, "class")
-        stereotype = f" <<{node.kind}>>" if node.kind in {"record", "protocol"} else ""
-        out = [f'{indent}{keyword} "{_esc(node.label)}" as {alias(node.id)}{stereotype} {{']
-        for attribute in node.attributes:
-            modifier = "{static} " if attribute.get("static") else ""
-            vis = VISIBILITY.get(str(attribute.get("visibility") or "public"), "+")
-            out.append(f"{indent}    {modifier}{vis}{attribute.get('name', '')}: {attribute.get('type', '')}")
-        for method in node.methods:
-            modifier = "{static} " if method.get("static") else "{abstract} " if method.get("abstract") else ""
-            vis = VISIBILITY.get(str(method.get("visibility") or "public"), "+")
-            out.append(f"{indent}    {modifier}{vis}{method.get('name', '')}({member_params(method)}): {method.get('returns', '')}")
-        out.append(f"{indent}}}")
-        return out
-
-    def emit_package(package, indent: str) -> None:
-        color = f" #{package.fill.lstrip('#')}" if package.fill else ""
-        lines.append(f'{indent}package "{_esc(package.label)}" as {alias(package.id)}{color} {{')
-        for ref in package.contains:
-            if ref in packages:
-                emit_package(packages[ref], indent + "    ")
-            elif ref in by_id:
-                lines.extend(class_lines(by_id[ref], indent + "    "))
-        lines.append(f"{indent}}}")
-
     for package in data.packages:
         if package.id not in nested:
-            emit_package(package, "")
+            _emit_plantuml_package(package, "", lines, packages, by_id, alias)
     for node in data.classes:
         if node.id not in data.contained:
-            lines.extend(class_lines(node, ""))
-    for edge in data.relations:
-        source = alias(edge.from_)
-        target = alias(edge.to)
-        if edge.from_multiplicity:
-            source += f' "{edge.from_multiplicity}"'
-        if edge.to_multiplicity:
-            target = f'"{edge.to_multiplicity}" ' + target
-        arrow = {"inheritance": "--|>", "realization": "..|>", "composition": "*--", "aggregation": "o--", "association": "-->", "dependency": "..>"}.get(edge.relation, "-->")
-        line = f"{source} {arrow} {target}"
-        if edge.label:
-            line += f" : {_esc(edge.label)}"
-        lines.append(line)
+            lines.extend(_plantuml_class_lines(node, "", alias))
+    lines.extend(_plantuml_class_relations(data, alias))
     lines.append("@enduml")
     return "\n".join(lines)
+
+
+def _emit_activity(current, end, visited, step_map, lane, lines) -> None:
+    while current and current != end and current not in visited:
+        visited.add(current)
+        step = step_map.get(current)
+        if step is None:
+            break
+        if step.partition and step.partition != lane[0]:
+            lines.append(f"|{step.partition}|")
+            lane[0] = step.partition
+        if step.kind == "merge":
+            current = step.next
+            continue
+        if step.kind == "start":
+            if step.notes:
+                lines.append(f"note right: {step.notes}")
+            current = step.next
+            continue
+        if step.kind == "decision":
+            _emit_activity_decision(step, end, visited, step_map, lane, lines)
+            return
+        lines.append(f":{step.label};")
+        if step.notes:
+            lines.append(f"note right: {step.notes}")
+        current = step.next
+
+
+def _emit_activity_decision(step, end, visited, step_map, lane, lines) -> None:
+    lines.append(f"if ({step.label}?) then (yes)")
+    targets = list((step.branches or {}).values())
+    _emit_activity(targets[0] if targets else None, end, set(visited), step_map, lane, lines)
+    lines.append("else (no)")
+    _emit_activity(targets[1] if len(targets) > 1 else None, end, set(visited), step_map, lane, lines)
+    lines.append("endif")
 
 
 def _activity(view: dict[str, Any]) -> str:
@@ -337,37 +392,7 @@ def _activity(view: dict[str, Any]) -> str:
     if data.start:
         lines.append("start")
 
-    def emit(current, end, visited) -> None:
-        while current and current != end and current not in visited:
-            visited.add(current)
-            step = step_map.get(current)
-            if step is None:
-                break
-            if step.partition and step.partition != lane[0]:
-                lines.append(f"|{step.partition}|")
-                lane[0] = step.partition
-            if step.kind == "merge":
-                current = step.next
-                continue
-            if step.kind == "start":
-                if step.notes:
-                    lines.append(f"note right: {step.notes}")
-                current = step.next
-                continue
-            if step.kind == "decision":
-                lines.append(f"if ({step.label}?) then (yes)")
-                targets = list((step.branches or {}).values())
-                emit(targets[0] if targets else None, end, set(visited))
-                lines.append("else (no)")
-                emit(targets[1] if len(targets) > 1 else None, end, set(visited))
-                lines.append("endif")
-                return
-            lines.append(f":{step.label};")
-            if step.notes:
-                lines.append(f"note right: {step.notes}")
-            current = step.next
-
-    emit(entry, data.end, set())
+    _emit_activity(entry, data.end, set(), step_map, lane, lines)
     if data.end:
         lines.append("stop")
     lines.append("@enduml")

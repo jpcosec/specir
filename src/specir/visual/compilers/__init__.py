@@ -21,23 +21,20 @@ from specir.visual.spec_models import ClassDiagram
 from specir.visual.compilers.class_diagram import ClassCompiler
 
 
+_COMPILERS = {
+    ClassDiagram: ClassCompiler,
+    SequenceDiagram: SequenceCompiler,
+    StateDiagram: StateCompiler,
+    ComponentDiagram: ComponentCompiler,
+    ActivityDiagram: ActivityCompiler,
+    DeploymentDiagram: DeploymentCompiler,
+    MatrixDiagram: MatrixCompiler,
+    ReflectionDiagram: ReflectionCompiler,
+}
+
+
 def compile_ir(diagram: BaseDiagram):
-    match diagram:
-        case ClassDiagram():
-            return ClassCompiler().compile(diagram)
-        case SequenceDiagram():
-            return SequenceCompiler().compile(diagram)
-        case StateDiagram():
-            return StateCompiler().compile(diagram)
-        case ComponentDiagram():
-            return ComponentCompiler().compile(diagram)
-        case ActivityDiagram():
-            return ActivityCompiler().compile(diagram)
-        case DeploymentDiagram():
-            return DeploymentCompiler().compile(diagram)
-        case MatrixDiagram():
-            return MatrixCompiler().compile(diagram)
-        case ReflectionDiagram():
-            return ReflectionCompiler().compile(diagram)
-        case _:
-            raise CompileError(f"No compiler for diagram type: {diagram.type}")
+    for model, compiler in _COMPILERS.items():
+        if isinstance(diagram, model):
+            return compiler().compile(diagram)
+    raise CompileError(f"No compiler for diagram type: {diagram.type}")

@@ -132,10 +132,8 @@ def _mermaid_act_dest(ir, by_id: dict, target: str) -> str:
     return target if target in by_id else ("__end" if target == ir.end else target)
 
 
-def _mermaid_activity_body(ir, by_id: dict, end_step, own_end: bool) -> list[str]:
+def _mermaid_activity_nodes(ir) -> list[str]:
     lines: list[str] = []
-    start_step = by_id.get(ir.start) if ir.start else None
-    own_start = start_step is not None and start_step.kind == "start"
     # particiones (swimlanes): un subgraph por particion, en orden de aparicion
     lanes: dict[str, list] = {}
     for step in ir.steps:
@@ -149,6 +147,11 @@ def _mermaid_activity_body(ir, by_id: dict, end_step, own_end: bool) -> list[str
         for step in steps:
             lines.extend(_mermaid_act_node_lines(step, "        "))
         lines.append("    end")
+    return lines
+
+
+def _mermaid_activity_edges(ir, by_id: dict, end_step, own_end: bool, own_start: bool) -> list[str]:
+    lines: list[str] = []
     if ir.end and not own_end:
         lines.append("    __end([End])")
     if ir.start and not own_start:
@@ -161,43 +164,82 @@ def _mermaid_activity_body(ir, by_id: dict, end_step, own_end: bool) -> list[str
             lines.append(f"    {step.id} --> {_mermaid_act_dest(ir, by_id, step.next)}")
     if end_step is not None and not own_end:
         lines.append(f"    {end_step.id} --> __end")
-    for step in ir.steps:
-        if step.notes:
-            lines.append(f"    {step.id} -.- {step.id}__note")
-    if any(step.notes for step in ir.steps):
+    return lines
+
+
+def _mermaid_activity_notes(ir) -> list[str]:
+    lines = [f"    {step.id} -.- {step.id}__note" for step in ir.steps if step.notes]
+    if lines:
         lines.append("    classDef note fill:#fff8c5,stroke:#9a6700,color:#1f2328")
+    return lines
+
+
+def _mermaid_activity_body(ir, by_id: dict, end_step, own_end: bool) -> list[str]:
+    start_step = by_id.get(ir.start) if ir.start else None
+    own_start = start_step is not None and start_step.kind == "start"
+    return (_mermaid_activity_nodes(ir)
+            + _mermaid_activity_edges(ir, by_id, end_step, own_end, own_start)
+            + _mermaid_activity_notes(ir))
+
+
+def _emit_mermaid_state(s, indent, lines, sid, state_map, initial) -> None:
+    lines.append(f'{indent}state "{_esc_label(s.label)}" as {sid[s.id]}' + (' {' if s.contains else ''))
+    if not s.contains:
+        return
+    for child_id in s.contains:
+        if child_id in state_map:
+            _emit_mermaid_state(state_map[child_id], indent + "    ", lines, sid, state_map, initial)
+    # inicial interna del compuesto: el hijo marcado `initial` (o el `ir.initial` contenido)
+    for child_id in s.contains:
+        child = state_map.get(child_id)
+        if child is not None and (child.initial or child_id == initial):
+            lines.append(f"{indent}    [*] --> {sid[child_id]}")
+    lines.append(f'{indent}}}')
+
+
+def _mermaid_state_transitions(ir, sid) -> list[str]:
+    lines: list[str] = []
+    for t in ir.transitions:
+        label = t.event or ""
+        if t.cond:
+            label += f" [{t.cond}]" if label else f"[{t.cond}]"
+        if t.action and t.action not in label:
+            label += f" / {t.action}"
+        source = ANY_STATE_ID if t.from_ == ANY_STATE else sid[t.from_]
+        lines.append(f"    {source} --> {sid[t.to]} : {_esc_message(label)}")
     return lines
 
 
 class MermaidRenderer:
     def render(self, ir) -> str:
         if isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.notations.resolve_view`)
-            from specir.visual.renderers.view_mermaid import (
-                view_to_mermaid, view_to_mermaid_activity, view_to_mermaid_class,
-            )
+            return self._render_view(ir)
+        handlers = {
+            ClassIR: render_mermaid_class,
+            SequenceIR: self._sequence,
+            StateIR: self._state,
+            ComponentIR: self._component,
+            ActivityIR: self._activity,
+            DeploymentIR: self._deployment,
+        }
+        for model, handler in handlers.items():
+            if isinstance(ir, model):
+                return handler(ir)
+        raise RenderError(f"MermaidRenderer cannot render {type(ir).__name__}")
 
-            # el exporte de texto despacha clase/actividad a su sintaxis propia; el
-            # flowchart generico de `view_to_mermaid` queda para el catalogo
-            if ir.get("diagram_type") == "class":
-                return view_to_mermaid_class(ir)
-            if ir.get("diagram_type") == "activity":
-                return view_to_mermaid_activity(ir)
-            return view_to_mermaid(ir)
-        match ir:
-            case ClassIR():
-                return render_mermaid_class(ir)
-            case SequenceIR():
-                return self._sequence(ir)
-            case StateIR():
-                return self._state(ir)
-            case ComponentIR():
-                return self._component(ir)
-            case ActivityIR():
-                return self._activity(ir)
-            case DeploymentIR():
-                return self._deployment(ir)
-            case _:
-                raise RenderError(f"MermaidRenderer cannot render {type(ir).__name__}")
+    @staticmethod
+    def _render_view(ir) -> str:
+        from specir.visual.renderers.view_mermaid import (
+            view_to_mermaid, view_to_mermaid_activity, view_to_mermaid_class,
+        )
+
+        # el exporte de texto despacha clase/actividad a su sintaxis propia; el
+        # flowchart generico de `view_to_mermaid` queda para el catalogo
+        handlers = {
+            "class": view_to_mermaid_class,
+            "activity": view_to_mermaid_activity,
+        }
+        return handlers.get(ir.get("diagram_type"), view_to_mermaid)(ir)
 
     def _sequence(self, ir: SequenceIR) -> str:
         lines = ["sequenceDiagram"]
@@ -224,27 +266,11 @@ class MermaidRenderer:
     def _state(self, ir: StateIR) -> str:
         lines = ["stateDiagram-v2"]
         sid = _state_ids(ir)
-
         state_map = {s.id: s for s in ir.states}
         children_ids = {child for s in ir.states if s.contains for child in s.contains}
-        root_states = [s for s in ir.states if s.id not in children_ids]
-        
-        def render_state(s, indent="    "):
-            lines.append(f'{indent}state "{_esc_label(s.label)}" as {sid[s.id]}' + (' {' if s.contains else ''))
-            if s.contains:
-                for child_id in s.contains:
-                    if child_id in state_map:
-                        render_state(state_map[child_id], indent + "    ")
-                # inicial interna del compuesto: el hijo marcado `initial` (o el `ir.initial` contenido)
-                for child_id in s.contains:
-                    child = state_map.get(child_id)
-                    if child is not None and (child.initial or child_id == ir.initial):
-                        lines.append(f"{indent}    [*] --> {sid[child_id]}")
-                lines.append(f'{indent}}}')
-                
-        for s in root_states:
-            render_state(s)
-        
+        for s in ir.states:
+            if s.id not in children_ids:
+                _emit_mermaid_state(s, "    ", lines, sid, state_map, ir.initial)
         # una transicion sin estado de origen (ANY_STATE) sale de un pseudoestado `*` punteado
         if any(t.from_ == ANY_STATE for t in ir.transitions):
             lines.append(f'    state "{ANY_STATE}" as {ANY_STATE_ID}')
@@ -253,14 +279,7 @@ class MermaidRenderer:
         top_initial = ir.initial if ir.initial and ir.initial not in children_ids else next((s.id for s in ir.states if s.id not in children_ids and s.initial), "")
         if top_initial:
             lines.append(f"    [*] --> {sid[top_initial]}")
-        for t in ir.transitions:
-            label = t.event or ""
-            if t.cond:
-                label += f" [{t.cond}]" if label else f"[{t.cond}]"
-            if t.action and t.action not in label:
-                label += f" / {t.action}"
-            source = ANY_STATE_ID if t.from_ == ANY_STATE else sid[t.from_]
-            lines.append(f"    {source} --> {sid[t.to]} : {_esc_message(label)}")
+        lines.extend(_mermaid_state_transitions(ir, sid))
         return "\n".join(lines)
 
     def _component(self, ir: ComponentIR) -> str:

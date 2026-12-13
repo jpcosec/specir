@@ -186,6 +186,12 @@ def nodes_for_files(store_path: Any, files: list[str], pythonpath: str | None = 
             payloads.extend(api.indexed_payloads(_store_path(store_path), name))
         except Exception:
             continue
+    by_anchor, all_nodes = _nodes_by_anchor(payloads, models)
+    return {file: _public_hits(_hits_for_file(store_path, file, pythonpath, by_anchor, all_nodes))
+            for file in files}
+
+
+def _nodes_by_anchor(payloads, models):
     by_anchor: dict[str, list[dict[str, Any]]] = {}
     all_nodes: list[dict[str, Any]] = []
     for row in payloads:
@@ -193,20 +199,28 @@ def nodes_for_files(store_path: Any, files: list[str], pythonpath: str | None = 
         all_nodes.append(node)
         for anchor in _anchor_names_of(node["payload"]):
             by_anchor.setdefault(anchor, []).append(node)
-    result: dict[str, list[dict[str, Any]]] = {}
-    for file in files:
-        hits: dict[str, dict[str, Any]] = {}
-        for row in _covering(store_path, file, pythonpath):
-            if row["via"] == "direct" and row["doc"].startswith("CodeAnchorDoc:"):
-                for node in by_anchor.get(row["doc"].split(":", 1)[1], []):
-                    hits[node["export_id"]] = node
-        if not hits:  # the description of an extracted node names its facts as `path:line symbol [anchor]`
-            for node in all_nodes:
-                text = str(node["payload"].get("description") or "")
-                if any(re.search(rf"(?<![\w./-]){re.escape(candidate)}:\d+", text) for candidate in _path_candidates(store_path, file)):
-                    hits[node["export_id"]] = node
-        result[file] = [{key: value for key, value in hits[export].items() if key != "payload"} for export in sorted(hits)]
-    return result
+    return by_anchor, all_nodes
+
+
+def _hits_for_file(store_path, file, pythonpath, by_anchor, all_nodes):
+    hits: dict[str, dict[str, Any]] = {}
+    for row in _covering(store_path, file, pythonpath):
+        if row["via"] == "direct" and row["doc"].startswith("CodeAnchorDoc:"):
+            for node in by_anchor.get(row["doc"].split(":", 1)[1], []):
+                hits[node["export_id"]] = node
+    if hits:
+        return hits
+    # the description of an extracted node names its facts as `path:line symbol [anchor]`
+    candidates = _path_candidates(store_path, file)
+    for node in all_nodes:
+        text = str(node["payload"].get("description") or "")
+        if any(re.search(rf"(?<![\w./-]){re.escape(candidate)}:\d+", text) for candidate in candidates):
+            hits[node["export_id"]] = node
+    return hits
+
+
+def _public_hits(hits) -> list[dict[str, Any]]:
+    return [{key: value for key, value in hits[export].items() if key != "payload"} for export in sorted(hits)]
 
 
 def _work_documents(store_path: Any) -> list[dict[str, Any]]:

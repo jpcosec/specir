@@ -166,65 +166,68 @@ def _sequence(view: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _d2_seg(raw: str, taken: set[str]) -> str:
+    base = _UNSAFE.sub("_", str(raw)) or "node"
+    candidate, num = base, 2
+    while candidate in taken:
+        candidate, num = f"{base}_{num}", num + 1
+    taken.add(candidate)
+    return candidate
+
+
+def _d2_member_lines(node, prefix: str, lines: list[str], taken: set[str]) -> None:
+    from specir.visual.renderers.view_class import VISIBILITY, member_params
+
+    for attribute in node.attributes:
+        vis = VISIBILITY.get(str(attribute.get("visibility") or "public"), "+")
+        text = f"{vis}{attribute.get('name', '')}: {attribute.get('type', '')}"
+        lines.append(f"{prefix}.{_d2_seg(str(attribute.get('name', 'attr')), taken)}: {_q(text)}")
+    for method in node.methods:
+        vis = VISIBILITY.get(str(method.get("visibility") or "public"), "+")
+        text = f"{vis}{method.get('name', '')}({member_params(method)}): {method.get('returns', '')}"
+        lines.append(f"{prefix}.{_d2_seg(str(method.get('name', 'method')), taken)}: {_q(text)}")
+
+
+def _d2_emit_package(package, prefix, lines, paths, packages, classes, taken) -> None:
+    ref = f"{prefix}{_d2_seg(package.id, taken)}"
+    paths[package.id] = ref
+    lines.append(f"{ref}: {_q(package.label)}")
+    for child_id in package.contains:
+        if child_id in packages:
+            _d2_emit_package(packages[child_id], f"{ref}.", lines, paths, packages, classes, taken)
+        elif child_id in classes:
+            node = classes[child_id]
+            cref = f"{ref}.{_d2_seg(node.id, taken)}"
+            paths[node.id] = cref
+            lines.append(f"{cref}: {_q(node.label)}")
+            _d2_member_lines(node, cref, lines, taken)
+
+
 def _class(view: dict[str, Any]) -> str:
-    from specir.visual.renderers.view_class import VISIBILITY, class_from_view, member_params
+    from specir.visual.renderers.view_class import class_from_view
 
     data = class_from_view(view)
     lines = ["direction: right"]
     taken: set[str] = set()
-
-    def seg(raw: str) -> str:
-        base = _UNSAFE.sub("_", str(raw)) or "node"
-        candidate, num = base, 2
-        while candidate in taken:
-            candidate, num = f"{base}_{num}", num + 1
-        taken.add(candidate)
-        return candidate
-
     paths: dict[str, str] = {}
     packages = {p.id: p for p in data.packages}
     classes = {c.id: c for c in data.classes}
-
-    def member_lines(node, prefix: str) -> None:
-        for attribute in node.attributes:
-            vis = VISIBILITY.get(str(attribute.get("visibility") or "public"), "+")
-            text = f"{vis}{attribute.get('name', '')}: {attribute.get('type', '')}"
-            lines.append(f"{prefix}.{seg(str(attribute.get('name', 'attr')))}: {_q(text)}")
-        for method in node.methods:
-            vis = VISIBILITY.get(str(method.get("visibility") or "public"), "+")
-            text = f"{vis}{method.get('name', '')}({member_params(method)}): {method.get('returns', '')}"
-            lines.append(f"{prefix}.{seg(str(method.get('name', 'method')))}: {_q(text)}")
-
-    def emit_package(package, prefix: str) -> None:
-        ref = f"{prefix}{seg(package.id)}"
-        paths[package.id] = ref
-        lines.append(f"{ref}: {_q(package.label)}")
-        for child_id in package.contains:
-            if child_id in packages:
-                emit_package(packages[child_id], f"{ref}.")
-            elif child_id in classes:
-                node = classes[child_id]
-                cref = f"{ref}.{seg(node.id)}"
-                paths[node.id] = cref
-                lines.append(f"{cref}: {_q(node.label)}")
-                member_lines(node, cref)
-
     nested = {ref for p in data.packages for ref in p.contains if ref in packages}
     for package in data.packages:
         if package.id not in nested:
-            emit_package(package, "")
+            _d2_emit_package(package, "", lines, paths, packages, classes, taken)
     for node in data.classes:
         if node.id not in data.contained:
-            ref = seg(node.id)
+            ref = _d2_seg(node.id, taken)
             paths[node.id] = ref
             lines.append(f"{ref}: {_q(node.label)}")
-            member_lines(node, ref)
+            _d2_member_lines(node, ref, lines, taken)
     for pkg in data.packages:  # paquetes huerfanos de un ciclo de contains
         if pkg.id not in paths:
-            emit_package(pkg, "")
+            _d2_emit_package(pkg, "", lines, paths, packages, classes, taken)
     for edge in data.relations:
-        src = paths.get(edge.from_, seg(edge.from_))
-        dst = paths.get(edge.to, seg(edge.to))
+        src = paths.get(edge.from_, _d2_seg(edge.from_, taken))
+        dst = paths.get(edge.to, _d2_seg(edge.to, taken))
         lines.append(f"{src} -> {dst}: {_q(edge.label or edge.relation)}")
     return "\n".join(lines)
 
