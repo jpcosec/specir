@@ -80,7 +80,7 @@ def _label(node: dict[str, Any]) -> str:
         items = [_esc(_item(v)) for v in compartment.get("items") or []]
         if items:
             lines.append("<hr/>" + "<br/>".join(items))
-    return "<br/>".join(l for l in lines if l) or " "
+    return "<br/>".join(item for item in lines if item) or " "
 
 
 def _esc_message(text: Any) -> str:
@@ -131,7 +131,7 @@ def _index(view: dict[str, Any]):
         if link.get("draw") == "nest" and link.get("source") in ids and link.get("target") in ids:
             parent.setdefault(link["target"], link["source"])
             children.setdefault(link["source"], []).append(link["target"])
-    edges = [l for l in view.get("links") or [] if l.get("draw") != "nest" and l.get("source") in ids and l.get("target") in ids]
+    edges = [link for link in view.get("links") or [] if link.get("draw") != "nest" and link.get("source") in ids and link.get("target") in ids]
     return nodes, ids, by_doc, parent, children, edges
 
 
@@ -230,7 +230,7 @@ def view_to_mermaid(view: dict[str, Any], theme: str = "dark", ink: str | None =
     nodes = list(view.get("nodes") or [])
     ids = {node["doc"]: f"n{i}" for i, node in enumerate(nodes)}
     by_doc = {node["doc"]: node for node in nodes}
-    nest = [l for l in view.get("links") or [] if l.get("draw") == "nest" and l["source"] in ids and l["target"] in ids]
+    nest = [link for link in view.get("links") or [] if link.get("draw") == "nest" and link["source"] in ids and link["target"] in ids]
     parent = {}
     for link in nest:
         parent.setdefault(link["target"], link["source"])

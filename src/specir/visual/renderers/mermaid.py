@@ -124,13 +124,20 @@ class MermaidRenderer:
                 return view_to_mermaid_activity(ir)
             return view_to_mermaid(ir)
         match ir:
-            case ClassIR():      return render_mermaid_class(ir)
-            case SequenceIR():   return self._sequence(ir)
-            case StateIR():      return self._state(ir)
-            case ComponentIR():  return self._component(ir)
-            case ActivityIR():   return self._activity(ir)
-            case DeploymentIR(): return self._deployment(ir)
-            case _: raise RenderError(f"MermaidRenderer cannot render {type(ir).__name__}")
+            case ClassIR():
+                return render_mermaid_class(ir)
+            case SequenceIR():
+                return self._sequence(ir)
+            case StateIR():
+                return self._state(ir)
+            case ComponentIR():
+                return self._component(ir)
+            case ActivityIR():
+                return self._activity(ir)
+            case DeploymentIR():
+                return self._deployment(ir)
+            case _:
+                raise RenderError(f"MermaidRenderer cannot render {type(ir).__name__}")
 
     def _sequence(self, ir: SequenceIR) -> str:
         lines = ["sequenceDiagram"]
@@ -181,7 +188,7 @@ class MermaidRenderer:
         # una transicion sin estado de origen (ANY_STATE) sale de un pseudoestado `*` punteado
         if any(t.from_ == ANY_STATE for t in ir.transitions):
             lines.append(f'    state "{ANY_STATE}" as {ANY_STATE_ID}')
-            lines.append(f"    classDef anyState stroke-dasharray:4 4")
+            lines.append("    classDef anyState stroke-dasharray:4 4")
             lines.append(f"    class {ANY_STATE_ID} anyState")
         top_initial = ir.initial if ir.initial and ir.initial not in children_ids else next((s.id for s in ir.states if s.id not in children_ids and s.initial), "")
         if top_initial:

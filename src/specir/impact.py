@@ -178,7 +178,6 @@ def nodes_for_files(store_path: Any, files: list[str], pythonpath: str | None = 
     file (sldb's `anchors_resolve`, `direct`) is named in its description (the extractor's
     `[anchor-...]`), or when its description names the file as `path:line` of the fact it stands
     on. A file without nodes maps to an empty list, never to an error."""
-    nodes: dict[tuple[str, str], dict[str, Any]] = {}
     models = {model.__name__: model for model in DOMAIN_MODELS if api.is_model_registered(store_path, model.__name__)}
     payloads: list[dict[str, Any]] = []
     for name in models:

@@ -1,6 +1,9 @@
 from __future__ import annotations
 import re
-from specir.visual.ir import SequenceIR, StateIR, ComponentIR, ActivityIR, DeploymentIR
+from specir.visual.exceptions import RenderError
+from specir.visual.ir import ANY_STATE, ClassIR, SequenceIR, StateIR, ComponentIR, ActivityIR, DeploymentIR
+from specir.visual.renderers.class_diagram import render_plantuml_class
+from specir.visual.renderers.mermaid import ANY_STATE_ID
 
 _UNSAFE_ID = re.compile(r"[^A-Za-z0-9_]")
 
@@ -20,10 +23,7 @@ def _safe_ids(raw_ids) -> dict[str, str]:
         taken.add(candidate)
         mapping[raw] = candidate
     return mapping
-from specir.visual.exceptions import RenderError
-from specir.visual.ir import ANY_STATE, ClassIR
-from specir.visual.renderers.mermaid import ANY_STATE_ID
-from specir.visual.renderers.class_diagram import render_plantuml_class
+
 
 _PARTICIPANT_KW = {"actor": "actor", "boundary": "boundary", "database": "database"}
 _ARROW = {"sync": "->", "async": "->>", "return": "<--"}

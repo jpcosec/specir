@@ -201,7 +201,7 @@ def from_spec_doc(store: Path | str, spec_ref: str) -> ComponentIR | StateIR:
     notes, contains = _spec_documents(store, view)
     links = [
         (elements[link["source"]], elements[link["target"]], link)
-        for link in sorted(view["links"], key=lambda l: l["order"]) if link["relation"] != CONTAINS
+        for link in sorted(view["links"], key=lambda link: link["order"]) if link["relation"] != CONTAINS
     ]
     if kind == "component":
         nodes = [

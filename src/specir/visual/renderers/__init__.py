@@ -2,7 +2,6 @@
 HTML of graph_ui, drawn from the resolved view, not an IR), by name, with their extensions and the
 default renderer per intermediate representation. HTML of a diagram comes only from graph_ui's reader."""
 from __future__ import annotations
-import json
 from specir.visual.ir import SequenceIR, StateIR, ComponentIR, ActivityIR, DeploymentIR, MatrixIR
 from specir.visual.spec_models import EnforcementArtifact
 from specir.visual.renderers.plantuml import PlantUMLRenderer

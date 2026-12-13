@@ -1,7 +1,9 @@
 from __future__ import annotations
 import json
 import re
-from specir.visual.ir import SequenceIR, StateIR, ComponentIR, ActivityIR, DeploymentIR
+from specir.visual.exceptions import RenderError
+from specir.visual.ir import ANY_STATE, SequenceIR, StateIR, ComponentIR, ActivityIR, DeploymentIR
+from specir.visual.renderers.mermaid import ANY_STATE_ID
 
 _UNSAFE_ID = re.compile(r"[^A-Za-z0-9_-]")
 
@@ -44,9 +46,7 @@ def _kind_colors(style_kinds: dict) -> dict[str, dict[str, str]]:
         if entry:
             colors[kind] = entry
     return colors
-from specir.visual.exceptions import RenderError
-from specir.visual.ir import ANY_STATE
-from specir.visual.renderers.mermaid import ANY_STATE_ID
+
 
 class D2Renderer:
     def render(self, ir) -> str:
@@ -55,12 +55,18 @@ class D2Renderer:
 
             return view_to_d2(ir)
         match ir:
-            case SequenceIR():   return self._sequence(ir)
-            case StateIR():      return self._state(ir)
-            case ComponentIR():  return self._component(ir)
-            case ActivityIR():   return self._activity(ir)
-            case DeploymentIR(): return self._deployment(ir)
-            case _: raise RenderError(f"D2Renderer cannot render {type(ir).__name__}")
+            case SequenceIR():
+                return self._sequence(ir)
+            case StateIR():
+                return self._state(ir)
+            case ComponentIR():
+                return self._component(ir)
+            case ActivityIR():
+                return self._activity(ir)
+            case DeploymentIR():
+                return self._deployment(ir)
+            case _:
+                raise RenderError(f"D2Renderer cannot render {type(ir).__name__}")
 
     def _sequence(self, ir: SequenceIR) -> str:
         lines = ["direction: right"]

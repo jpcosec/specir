@@ -51,7 +51,7 @@ from sldb.api.notations.sync_constants import MODEL_REFS, NOTATIONS_DIR, PALETTE
 from sldb.api.notations.sync_constants import RELATION_TYPES_DIR as NOTATION_RELATION_TYPES_DIR
 
 from specir.models.domain import DOMAIN_MODELS
-from specir.own_notations import DEFAULT_NOTATIONS_BY_TYPE, default_notation_path, notations_dir, notation_paths, own_notation_path, own_notations
+from specir.own_notations import notations_dir, notation_paths
 from specir.visual.notation_style import load_notation, notation_palette
 
 #: Where the seeds land in the store's project, relative to its root.

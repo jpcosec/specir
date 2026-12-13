@@ -100,7 +100,7 @@ def activity_from_view(view: dict[str, Any]) -> SimpleNamespace:
     initial = next((n for n in nodes if (n.get("data") or {}).get("initial")), None)
     if initial is not None:
         start = next(
-            (element_of_doc(l["target"]) for l in links if l.get("source") == initial.get("doc")),
+            (element_of_doc(link["target"]) for link in links if link.get("source") == initial.get("doc")),
             None,
         )
     if start is None:
@@ -110,7 +110,7 @@ def activity_from_view(view: dict[str, Any]) -> SimpleNamespace:
     final = next((n for n in nodes if _element(n) == _FINAL), None)
     if final is not None:
         end = next(
-            (element_of_doc(l["source"]) for l in links if l.get("target") == final.get("doc")),
+            (element_of_doc(link["source"]) for link in links if link.get("target") == final.get("doc")),
             None,
         )
     if end is None:

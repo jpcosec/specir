@@ -76,7 +76,7 @@ def _index(view: dict[str, Any]):
         if link.get("draw") == "nest" and link.get("source") in ids and link.get("target") in ids:
             parent.setdefault(link["target"], link["source"])
             children.setdefault(link["source"], []).append(link["target"])
-    edges = [l for l in view.get("links") or [] if l.get("draw") != "nest" and l.get("source") in ids and l.get("target") in ids]
+    edges = [link for link in view.get("links") or [] if link.get("draw") != "nest" and link.get("source") in ids and link.get("target") in ids]
 
     def path(doc: str) -> str:
         parts = []
