@@ -11,6 +11,10 @@ _DEFAULT_COLOR = "#94A3B8"
 
 class VegaRenderer:
     def render(self, ir) -> dict:
+        if isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.notations.resolve_view`)
+            from specir.visual.renderers.view_vega import view_to_vega
+
+            return view_to_vega(ir)
         if not isinstance(ir, MatrixIR):
             raise RenderError(f"VegaRenderer expects MatrixIR, got {type(ir).__name__}")
         # orden de primera aparicion: spec2viz iteraba un set, y el orden del dominio cambiaba con
@@ -45,12 +49,12 @@ class VegaRenderer:
             ],
             "scales": [{"name": "kindColor", "type": "ordinal", "domain": kinds,
                         "range": [_KIND_COLORS.get(k, _DEFAULT_COLOR) for k in kinds]}],
-            "marks": self._marks(ir),
+            "marks": _marks(len(ir.rows)),
         }
 
-    def _marks(self, ir: MatrixIR) -> list[dict]:
-        n = len(ir.rows)
-        return [
+
+def _marks(n: int) -> list[dict]:
+    return [
             # View Labels
             {"type": "text", "from": {"data": "views"}, 
              "encode": {"enter": {

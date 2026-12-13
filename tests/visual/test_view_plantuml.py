@@ -114,8 +114,8 @@ def test_plantuml_from_view_boundary_hyphen_ids_and_neutral_colors():
 
 
 def test_plantuml_from_view_refuses_types_the_view_does_not_cover(tmp_path):
-    view = resolved_view(tmp_path, FIXTURES / "class.packages.yml")
-    with pytest.raises(ValueError, match="class.*no PlantUML-from-view"):
+    view = resolved_view(tmp_path, FIXTURES / "matrix.quotation-view.yml")
+    with pytest.raises(ValueError, match="component_view_matrix.*no PlantUML-from-view"):
         view_to_plantuml(view)
     with pytest.raises(ValueError, match="diagram_type ''"):
         view_to_plantuml({"nodes": [], "links": []})

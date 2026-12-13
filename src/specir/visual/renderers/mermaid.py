@@ -112,8 +112,16 @@ def _state_ids(ir: StateIR) -> dict[str, str]:
 class MermaidRenderer:
     def render(self, ir) -> str:
         if isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.notations.resolve_view`)
-            from specir.visual.renderers.view_mermaid import view_to_mermaid
+            from specir.visual.renderers.view_mermaid import (
+                view_to_mermaid, view_to_mermaid_activity, view_to_mermaid_class,
+            )
 
+            # el exporte de texto despacha clase/actividad a su sintaxis propia; el
+            # flowchart generico de `view_to_mermaid` queda para el catalogo
+            if ir.get("diagram_type") == "class":
+                return view_to_mermaid_class(ir)
+            if ir.get("diagram_type") == "activity":
+                return view_to_mermaid_activity(ir)
             return view_to_mermaid(ir)
         match ir:
             case ClassIR():      return render_mermaid_class(ir)

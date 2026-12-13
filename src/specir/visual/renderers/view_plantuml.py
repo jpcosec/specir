@@ -24,16 +24,20 @@ specs de fixture:
   orden, con la flecha segun `relation`/`data.kind`, `data.message`, `link.condition` y
   `data.group`. Su layout es `lanes`, pero un `sequenceDiagram` no es un grafo: no aplica.
 
-Pendientes declarados (la vista no los trae enteros; se piden a sldb, ver la nota de la tarea):
+- `class` (sldb 02adbe749): los compartimentos ya traen `visibility`/`static`/`abstract`
+  con los defaults del modelo, los paquetes llegan como nodos con su fill resuelto y las
+  relaciones con multiplicidades. Cambio de salida declarado: la direccion sale del layout
+  de la notacion (la vista no trae el `data.direction` del spec; ver `view_class`).
+- `activity`: el paseo `start`/`if-else`/`stop` con carriles se reconstruye de la vista
+  (`view_activity`: `data.next/branches/partition/notes`, pseudonodos inicial/final);
+  misma salida que el recorrido de la IR, salvo una correccion: las ramas se toman por
+  orden de `branches` (la IR buscaba las claves `yes`/`no` y perdia las ramas con otro
+  rotulo, p. ej. `si`/`no`). Los `groups` no se dibujan en PlantUML, igual que en la IR.
 
-- `class`: los compartimentos llegan sin `visibility`/`static`/`abstract` y sin los defaults
-  del compilador, que el texto PlantUML si emite.
-- `activity`: el recorrido `start`/`if-else`/`stop` con carriles se puede reconstruir de
-  `data.next/branches/partition`, pero es un paseo con manejo de ciclos propio; queda para
-  cuando migre BPMN, que comparte el recorrido.
-- `component_view_matrix` (Vega/matriz) y `bpmn`: la matriz deriva filas/profundidades de
-  varios `view` por etapa y BPMN usa ademas `groups` con `tone`/`detail`, que la vista no
-  trae como nodos. `bpmn.py` no se migra en esta pasada.
+Pendiente declarado:
+
+- `component_view_matrix`: no tiene exporte PlantUML (el de la IR tampoco); su exporte es
+  Vega (`view_vega`).
 """
 
 from __future__ import annotations
@@ -41,7 +45,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-_SUPPORTED = ("component", "state", "deployment", "sequence")
+_SUPPORTED = ("component", "state", "deployment", "sequence", "class", "activity")
 _COMPONENT_KW = {"boundary": "rectangle", "database": "database"}
 _DEPLOYMENT_KW = {"database": "database"}
 _PARTICIPANT_KW = {"actor": "actor", "boundary": "boundary", "database": "database"}
@@ -254,22 +258,136 @@ def _sequence(view: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-_RENDERERS = {"component": _component, "state": _state, "deployment": _deployment, "sequence": _sequence}
+def _class(view: dict[str, Any]) -> str:
+    from specir.visual.renderers.view_class import VISIBILITY, class_from_view, member_params
+
+    data = class_from_view(view)
+    safe = _safe_ids(list(view.get("nodes") or []))
+    doc_of = {(_id(n)): n.get("doc") for n in view.get("nodes") or []}
+
+    def alias(raw: str) -> str:
+        return safe.get(doc_of.get(raw, ""), _UNSAFE_ID.sub("_", raw) or "node")
+
+    lines = ["@startuml", "skinparam classAttributeIconSize 0"]
+    if data.direction == "LR":
+        lines.append("left to right direction")
+    by_id = {c.id: c for c in data.classes}
+    packages = {p.id: p for p in data.packages}
+    nested = {ref for p in data.packages for ref in p.contains if ref in packages}
+
+    def class_lines(node, indent: str) -> list[str]:
+        keyword = {"interface": "interface", "protocol": "interface", "abstract": "abstract class", "enum": "enum"}.get(node.kind, "class")
+        stereotype = f" <<{node.kind}>>" if node.kind in {"record", "protocol"} else ""
+        out = [f'{indent}{keyword} "{_esc(node.label)}" as {alias(node.id)}{stereotype} {{']
+        for attribute in node.attributes:
+            modifier = "{static} " if attribute.get("static") else ""
+            vis = VISIBILITY.get(str(attribute.get("visibility") or "public"), "+")
+            out.append(f"{indent}    {modifier}{vis}{attribute.get('name', '')}: {attribute.get('type', '')}")
+        for method in node.methods:
+            modifier = "{static} " if method.get("static") else "{abstract} " if method.get("abstract") else ""
+            vis = VISIBILITY.get(str(method.get("visibility") or "public"), "+")
+            out.append(f"{indent}    {modifier}{vis}{method.get('name', '')}({member_params(method)}): {method.get('returns', '')}")
+        out.append(f"{indent}}}")
+        return out
+
+    def emit_package(package, indent: str) -> None:
+        color = f" #{package.fill.lstrip('#')}" if package.fill else ""
+        lines.append(f'{indent}package "{_esc(package.label)}" as {alias(package.id)}{color} {{')
+        for ref in package.contains:
+            if ref in packages:
+                emit_package(packages[ref], indent + "    ")
+            elif ref in by_id:
+                lines.extend(class_lines(by_id[ref], indent + "    "))
+        lines.append(f"{indent}}}")
+
+    for package in data.packages:
+        if package.id not in nested:
+            emit_package(package, "")
+    for node in data.classes:
+        if node.id not in data.contained:
+            lines.extend(class_lines(node, ""))
+    for edge in data.relations:
+        source = alias(edge.from_)
+        target = alias(edge.to)
+        if edge.from_multiplicity:
+            source += f' "{edge.from_multiplicity}"'
+        if edge.to_multiplicity:
+            target = f'"{edge.to_multiplicity}" ' + target
+        arrow = {"inheritance": "--|>", "realization": "..|>", "composition": "*--", "aggregation": "o--", "association": "-->", "dependency": "..>"}.get(edge.relation, "-->")
+        line = f"{source} {arrow} {target}"
+        if edge.label:
+            line += f" : {_esc(edge.label)}"
+        lines.append(line)
+    lines.append("@enduml")
+    return "\n".join(lines)
+
+
+def _activity(view: dict[str, Any]) -> str:
+    from specir.visual.renderers.view_activity import activity_from_view
+
+    data = activity_from_view(view)
+    lines = ["@startuml"]
+    step_map = {s.id: s for s in data.steps}
+    first = step_map.get(data.start) if data.start else None
+    lane = [first.partition if first is not None and any(s.partition for s in data.steps) else None]
+    if lane[0]:
+        lines.append(f"|{lane[0]}|")
+    entry = data.start or (data.steps[0].id if data.steps else None)
+    if data.start:
+        lines.append("start")
+
+    def emit(current, end, visited) -> None:
+        while current and current != end and current not in visited:
+            visited.add(current)
+            step = step_map.get(current)
+            if step is None:
+                break
+            if step.partition and step.partition != lane[0]:
+                lines.append(f"|{step.partition}|")
+                lane[0] = step.partition
+            if step.kind == "merge":
+                current = step.next
+                continue
+            if step.kind == "start":
+                if step.notes:
+                    lines.append(f"note right: {step.notes}")
+                current = step.next
+                continue
+            if step.kind == "decision":
+                lines.append(f"if ({step.label}?) then (yes)")
+                targets = list((step.branches or {}).values())
+                emit(targets[0] if targets else None, end, set(visited))
+                lines.append("else (no)")
+                emit(targets[1] if len(targets) > 1 else None, end, set(visited))
+                lines.append("endif")
+                return
+            lines.append(f":{step.label};")
+            if step.notes:
+                lines.append(f"note right: {step.notes}")
+            current = step.next
+
+    emit(entry, data.end, set())
+    if data.end:
+        lines.append("stop")
+    lines.append("@enduml")
+    return "\n".join(lines)
+
+
+_RENDERERS = {"component": _component, "state": _state, "deployment": _deployment, "sequence": _sequence, "class": _class, "activity": _activity}
 
 
 def view_to_plantuml(view: dict[str, Any]) -> str:
     """PlantUML desde una vista resuelta de sldb (`resolve_view`).
 
-    Cubre `component`, `state`, `deployment` y `sequence` (ver el docstring del modulo);
-    cualquier otro `diagram_type` lanza `ValueError` y queda declarado pendiente.
+    Cubre `component`, `state`, `deployment`, `sequence`, `class` y `activity` (ver el
+    docstring del modulo); cualquier otro `diagram_type` lanza `ValueError`.
     """
     kind = view.get("diagram_type") or ""
     render = _RENDERERS.get(kind)
     if render is None:
         raise ValueError(
             f"diagram_type {kind!r} has no PlantUML-from-view exporter yet "
-            f"(supported: {', '.join(_SUPPORTED)}); class, activity, component_view_matrix "
-            "and bpmn stay on the IR renderers until sldb's view carries what they need"
+            f"(supported: {', '.join(_SUPPORTED)}); component_view_matrix has no PlantUML exporter"
         )
     return render(view)
 

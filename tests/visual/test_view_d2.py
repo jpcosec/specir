@@ -108,8 +108,8 @@ def test_d2_from_view_boundary_member_once_inside_with_neutral_colors():
 
 
 def test_d2_from_view_refuses_types_the_view_does_not_cover(tmp_path):
-    view = resolved_view(tmp_path, FIXTURES / "class.packages.yml")
-    with pytest.raises(ValueError, match="class.*no D2-from-view"):
+    view = resolved_view(tmp_path, FIXTURES / "matrix.quotation-view.yml")
+    with pytest.raises(ValueError, match="component_view_matrix.*no D2-from-view"):
         view_to_d2(view)
     with pytest.raises(ValueError, match="diagram_type ''"):
         view_to_d2({"nodes": [], "links": []})

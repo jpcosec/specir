@@ -6,12 +6,11 @@ compiled by specIR's compilers (IR11) and drawn by specIR's renderers. A text ou
 that names its spec and the specIR command that validates it; a BPMN output is written only as
 `<stem>.bpmn` (the XML) — the HTML of a diagram comes from graph_ui's reader mode.
 
-For `component`, `state`, `deployment` and `sequence` with a text renderer (`plantuml`, `mermaid`,
-`d2`) the renderer reads sldb's resolved view instead of the IR: the view is resolved in a scratch
+For `component`, `state`, `deployment`, `sequence`, `class` and `activity` with a text renderer
+(`plantuml`, `mermaid`, `d2`), for `component_view_matrix` with `vega`, and for `activity` with
+`bpmn`, the renderer reads sldb's resolved view instead of the IR: the view is resolved in a scratch
 store (`SpecSync` + `resolve_view`, as in `catalog.views._scratch_view`, the repository is not
-touched) and handed to the renderer as a dict. `class`, `activity`, `component_view_matrix` and
-`bpmn` stay on the IR (the view does not carry what they need yet, declared in
-`renderers/view_plantuml.py` / `view_d2.py`). If the scratch view cannot be resolved for a covered
+touched) and handed to the renderer as a dict. If the scratch view cannot be resolved for a covered
 type, the IR renderer is used as a fallback so a renderable spec never stops rendering."""
 
 from __future__ import annotations
@@ -26,12 +25,22 @@ from sldb.api.notations import SpecSync, load_spec, resolve_view, validate_spec
 from specir.own_notations import default_notation_for_spec
 
 from specir.visual.compilers import compile_ir
-from specir.visual.ir import ComponentIR, DeploymentIR, SequenceIR, StateIR
+from specir.visual.ir import ActivityIR, ClassIR, ComponentIR, DeploymentIR, MatrixIR, SequenceIR, StateIR
 from specir.visual.renderers import DEFAULT_RENDERER, EXT_MAP, render
 
 #: Diagram types whose resolved view the text renderers read (see the module docstring).
-_VIEW_DIAGRAM_TYPES = {ComponentIR: "component", StateIR: "state", DeploymentIR: "deployment", SequenceIR: "sequence"}
-_VIEW_RENDERERS = frozenset(("plantuml", "mermaid", "d2"))
+_VIEW_DIAGRAM_TYPES = {
+    ComponentIR: "component", StateIR: "state", DeploymentIR: "deployment", SequenceIR: "sequence",
+    ClassIR: "class", ActivityIR: "activity", MatrixIR: "component_view_matrix",
+}
+#: renderer -> tipos cuyo exporte sale de la vista (siempre presente en `_VIEW_DIAGRAM_TYPES`).
+_VIEW_RENDERERS_BY_TYPE = {
+    "plantuml": frozenset(("component", "state", "deployment", "sequence", "class", "activity")),
+    "mermaid": frozenset(("component", "state", "deployment", "sequence", "class", "activity")),
+    "d2": frozenset(("component", "state", "deployment", "sequence", "class", "activity")),
+    "vega": frozenset(("component_view_matrix",)),
+    "bpmn": frozenset(("activity",)),
+}
 
 #: The command that names the projections it writes (spec2viz wrote `spec2viz`).
 COMMAND = "specir"
@@ -54,10 +63,11 @@ def _render_text(path: Path, ir, renderer_name: str):
     """El texto del renderer para `ir`: desde la vista resuelta si el tipo y el renderer estan
     cubiertos (ver el docstring del modulo), con fallback a la IR si la vista no se resuelve.
     Devuelve `(texto, from_view)`."""
-    if renderer_name in _VIEW_RENDERERS and type(ir) in _VIEW_DIAGRAM_TYPES:
+    diagram_type = _VIEW_DIAGRAM_TYPES.get(type(ir))
+    if diagram_type in _VIEW_RENDERERS_BY_TYPE.get(renderer_name, frozenset()):
         try:
             view = _resolved_view(path)
-            if (view.get("diagram_type") or "") == _VIEW_DIAGRAM_TYPES[type(ir)]:
+            if (view.get("diagram_type") or "") == diagram_type:
                 return render(view, renderer_name), True
         except Exception:
             pass  # declarado: sin vista resoluble se dibuja desde la IR, como hasta ahora

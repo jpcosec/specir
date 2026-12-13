@@ -1,0 +1,121 @@
+"""De la vista resuelta de actividad a la estructura de pasos que recorren los exportes.
+
+Los exportes de texto de actividad (PlantUML con su paseo `start`/`if-else`/`stop`, el
+flowchart de mermaid con carriles, D2 y BPMN con su layout) comparten un recorrido propio
+sobre pasos, ramas, particiones, notas y grupos: aqui se traduce la vista de
+`resolve_view` a esa estructura (`SimpleNamespace`, sin pasar por `specir.visual.ir`),
+una sola vez, para que los cuatro exportes lean lo mismo.
+
+Lo que trae la vista (sldb 02adbe749): cada paso con su `kind`/`label` y en `data` el
+`next`, las `branches`, la `partition`, las `notes`, el `tone`/`detail` y el `group`;
+los grupos como nodos (`collection="groups"`) con `tone`/`detail` en `data`; y los
+pseudonodos inicial/final que sldb sintetiza (`data.initial`/`data.final`).
+
+Pendiente declarado para sldb: la contencion grupo->paso no llega como link `nest`
+(la notacion `activity` no declara un link `contains`, asi que esos links quedan en
+`view["skipped"]`); aqui se reconstruye desde `data.group` de cada paso, que la vista
+si trae. Si sldb la trajera como `nest`, este modulo podria leerla de ahi.
+"""
+
+from __future__ import annotations
+
+from types import SimpleNamespace
+from typing import Any
+
+_INITIAL = "__initial"
+_FINAL = "__final"
+
+
+def _element(node: dict[str, Any]) -> str:
+    return node.get("element") or str(node.get("doc", "")).split(":", 1)[-1].rsplit(".", 1)[-1]
+
+
+def _step_kind(node: dict[str, Any]) -> str:
+    kind = node.get("kind") or ""
+    if kind:
+        return kind
+    function = node.get("function") or ""
+    return function if function in ("decision", "merge", "start", "end") else "action"
+
+
+def activity_from_view(view: dict[str, Any]) -> SimpleNamespace:
+    """La estructura `title`/`start`/`end`/`steps`/`groups` de una vista de actividad.
+
+    `start`/`end` son los ids que nombra el spec: el destino del pseudonodo inicial
+    (o el paso `kind: start` si no hay pseudonodo) y el origen del pseudonodo final
+    (o el elemento del final sintetico cuando el spec no nombra un paso final). Los
+    pseudonodos sinteticos no son pasos; un paso real `kind: start`/`kind: end` si.
+    """
+    nodes = list(view.get("nodes") or [])
+    by_doc = {n["doc"]: n for n in nodes if n.get("doc")}
+    links = list(view.get("links") or [])
+
+    def element_of_doc(doc: str) -> str:
+        node = by_doc.get(doc)
+        return _element(node) if node is not None else str(doc).rsplit(".", 1)[-1]
+
+    steps: list[SimpleNamespace] = []
+    groups: dict[str, SimpleNamespace] = {}
+    for node in nodes:
+        data = node.get("data") or {}
+        if node.get("collection") == "groups":
+            groups[_element(node)] = SimpleNamespace(
+                id=_element(node), label=node.get("label") or node.get("title") or _element(node),
+                tone=data.get("tone"), detail=data.get("detail"),
+            )
+            continue
+        if data.get("initial") or data.get("final"):
+            continue  # pseudonodos sinteticos de sldb (`__initial`, `__final`, el final nombrado)
+        branches = dict(data.get("branches") or {})
+        next_id = data.get("next")
+        if not next_id:
+            for link in links:
+                if link.get("relation") == "next" and element_of_doc(link.get("source", "")) == _element(node):
+                    next_id = element_of_doc(link.get("target", ""))
+                    break
+        if not branches:
+            for link in links:
+                if link.get("relation") != "branch" or element_of_doc(link.get("source", "")) != _element(node):
+                    continue
+                label = (link.get("data") or {}).get("branch") or (link.get("label") or "").strip("[]")
+                branches[label] = element_of_doc(link.get("target", ""))
+        step_kind = _step_kind(node)
+        # el merge no lleva rotulo: su glifo declara label "" y el titulo es el id
+        label = "" if step_kind == "merge" else (node.get("label") or node.get("title") or _element(node))
+        steps.append(SimpleNamespace(
+            id=_element(node), label=label,
+            kind=_step_kind(node), next=next_id, branches=branches,
+            partition=data.get("partition"), notes=data.get("notes"),
+            tone=data.get("tone"), detail=data.get("detail"), group=data.get("group"),
+        ))
+
+    start = None
+    initial = next((n for n in nodes if (n.get("data") or {}).get("initial")), None)
+    if initial is not None:
+        start = next(
+            (element_of_doc(l["target"]) for l in links if l.get("source") == initial.get("doc")),
+            None,
+        )
+    if start is None:
+        start = next((s.id for s in steps if s.kind == "start"), None)
+
+    end = None
+    final = next((n for n in nodes if _element(n) == _FINAL), None)
+    if final is not None:
+        end = next(
+            (element_of_doc(l["source"]) for l in links if l.get("target") == final.get("doc")),
+            None,
+        )
+    if end is None:
+        synthetic = next(
+            (n for n in nodes if (n.get("data") or {}).get("final") and _element(n) != _FINAL),
+            None,
+        )
+        end = _element(synthetic) if synthetic is not None else None
+
+    return SimpleNamespace(
+        title=view.get("title") or "", start=start, end=end, steps=steps, groups=groups,
+    )
+
+
+__all__ = ["activity_from_view"]

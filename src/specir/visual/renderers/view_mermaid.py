@@ -9,9 +9,11 @@ Cubre las vistas de layout `graph` (component, deployment, activity, clase, refl
 `flowchart`, y despacha por `diagram_type` los dos tipos que en mermaid no son un flowchart:
 `state` (layout `graph`) como `stateDiagram-v2` y `sequence` (layout `lanes`) como
 `sequenceDiagram`. Las demas no-grafo (`grid`/matriz) lanzan `ValueError` y el catalogo usa su
-fuente renderizada. `class`, `activity`/`bpmn` y `component_view_matrix` siguen declarados
-sobre la IR en `render_to_file` (aunque en el catalogo la vista `graph` de clase/actividad ya
-sale como flowchart desde aqui).
+fuente renderizada. `class` y `activity` salen como flowchart generico desde aqui (lo usa el
+catalogo), pero el exporte de texto (`MermaidRenderer` con un dict) despacha a
+`view_to_mermaid_class`/`view_to_mermaid_activity`: el `classDiagram` y el flowchart de
+actividad con carriles/notas de la IR, ahora desde la vista. `component_view_matrix` sigue
+sobre Vega.
 
 Aproximaciones de forma (mermaid no tiene todas las de la notacion): `package` es `notch-rect`
 (mermaid no tiene la carpeta con pestana), `note` es `doc`, `node-box`/`artifact`/`class-box` son
@@ -286,4 +288,151 @@ def view_to_mermaid(view: dict[str, Any], theme: str = "dark", ink: str | None =
     return "\n".join(lines)
 
 
-__all__ = ["view_to_mermaid"]
+_CLASS_RELATION = {
+    "inheritance": "--|>", "realization": "..|>", "composition": "*--",
+    "aggregation": "o--", "association": "-->", "dependency": "..>",
+}
+
+
+def _class_type(value: str) -> str:
+    return str(value or "").replace("<", "~").replace(">", "~")
+
+
+def view_to_mermaid_class(view: dict[str, Any]) -> str:
+    """`classDiagram` desde una vista de clase (exporte de texto; ver el docstring del modulo).
+
+    Misma salida que `render_mermaid_class` sobre la IR salvo la direccion, que sale del
+    layout de la vista (declarado en `view_class`).
+    """
+    from specir.visual.renderers.view_class import VISIBILITY, class_from_view, member_params, package_ancestors
+
+    data = class_from_view(view)
+    lines = ["classDiagram", f"    direction {data.direction}"]
+
+    def class_lines(node, indent: str) -> list[str]:
+        out = [f'{indent}class {node.id}["{_esc(node.label)}"]', f"{indent}class {node.id} {{"]
+        if node.kind != "class":
+            annotation = "enumeration" if node.kind == "enum" else node.kind
+            out.append(f"{indent}    <<{annotation}>>")
+        for attribute in node.attributes:
+            modifier = "$" if attribute.get("static") else ""
+            vis = VISIBILITY.get(str(attribute.get("visibility") or "public"), "+")
+            out.append(f"{indent}    {vis}{_class_type(attribute.get('type', ''))} {attribute.get('name', '')}{modifier}")
+        for method in node.methods:
+            modifier = "$" if method.get("static") else "*" if method.get("abstract") else ""
+            vis = VISIBILITY.get(str(method.get("visibility") or "public"), "+")
+            out.append(f"{indent}    {vis}{method.get('name', '')}({member_params(method)}){modifier} {_class_type(method.get('returns', ''))}")
+        out.append(f"{indent}}}")
+        return out
+
+    by_package: dict[str | None, list] = {}
+    for node in data.classes:
+        owner = next((p.id for p in data.packages if node.id in p.contains), None)
+        by_package.setdefault(owner, []).append(node)
+    for node in by_package.get(None, []):
+        lines.extend(class_lines(node, "    "))
+    def ns_name(label: str) -> str:
+        return re.sub(r"[^0-9A-Za-z_]+", "_", label).strip("_") or "package"
+
+    for package in data.packages:
+        if package.id not in by_package:
+            continue
+        name = ".".join(ns_name(p.label) for p in package_ancestors(data.packages, package.id))
+        lines.append(f"    namespace {name} {{")
+        for node in by_package[package.id]:
+            lines.extend(class_lines(node, "        "))
+        lines.append("    }")
+    for edge in data.relations:
+        source, target = edge.from_, edge.to
+        if edge.from_multiplicity:
+            source += f' "{edge.from_multiplicity}"'
+        if edge.to_multiplicity:
+            target = f'"{edge.to_multiplicity}" ' + target
+        line = f"    {source} {_CLASS_RELATION.get(edge.relation, '-->')} {target}"
+        if edge.label:
+            line += f" : {_esc(edge.label)}"
+        lines.append(line)
+    groups: dict[tuple[str, str], list[str]] = {}
+    for node in data.classes:
+        owner = next((p.id for p in data.packages if node.id in p.contains), None)
+        if owner is None:
+            continue
+        for pkg in reversed(package_ancestors(data.packages, owner)):
+            if pkg.fill or pkg.stroke:
+                groups.setdefault((pkg.fill, pkg.stroke), []).append(node.id)
+                break
+    for index, ((fill, stroke), ids) in enumerate(groups.items()):
+        parts = [f"fill:{fill}"] if fill else []
+        parts += [f"stroke:{stroke}"] if stroke else []
+        lines.append(f"    classDef pkg{index} {','.join(parts)}")
+        lines.append(f'    cssClass "{",".join(ids)}" pkg{index}')
+    return "\n".join(lines)
+
+
+def view_to_mermaid_activity(view: dict[str, Any]) -> str:
+    """Flowchart de actividad desde la vista (exporte de texto; ver el docstring del modulo).
+
+    Misma salida que el `_activity` de la IR: carriles como subgraphs por `partition`,
+    notas como nodos, ramas con su rotulo y `__start`/`__end` sinteticos salvo paso
+    propio `kind: start`/`kind: end`.
+    """
+    from specir.visual.renderers.view_activity import activity_from_view
+
+    data = activity_from_view(view)
+    by_id = {s.id: s for s in data.steps}
+    start_step = by_id.get(data.start) if data.start else None
+    end_step = by_id.get(data.end) if data.end else None
+    own_start = start_step is not None and start_step.kind == "start"
+    own_end = end_step is not None and end_step.kind == "end"
+    lines = [*FLOWCHART_CONFIG.split("\n"), "flowchart TD"]
+    if data.start and not own_start:
+        lines.append("    __start([Start])")
+
+    def node_lines(step, indent: str) -> list[str]:
+        if step.kind in ("start", "end"):
+            out = [f'{indent}{step.id}(["{_esc(step.label)}"])']
+        elif step.kind in ("decision", "merge"):
+            out = [f'{indent}{step.id}{{\"{_esc(step.label) or " "}\"}}']
+        else:
+            out = [f'{indent}{step.id}["{_esc(step.label)}"]']
+        if step.notes:
+            out.append(f'{indent}{step.id}__note["{_esc(step.notes)}"]:::note')
+        return out
+
+    lanes: dict[str, list] = {}
+    for step in data.steps:
+        if step.partition:
+            lanes.setdefault(step.partition, []).append(step)
+    for step in data.steps:
+        if not step.partition:
+            lines.extend(node_lines(step, "    "))
+    for index, (lane, steps) in enumerate(lanes.items()):
+        lines.append(f'    subgraph __lane{index} ["{_esc(lane)}"]')
+        for step in steps:
+            lines.extend(node_lines(step, "        "))
+        lines.append("    end")
+    if data.end and not own_end:
+        lines.append("    __end([End])")
+    if data.start and not own_start:
+        lines.append(f"    __start --> {data.start}")
+
+    def dest(target: str) -> str:
+        return target if target in by_id else ("__end" if target == data.end else target)
+
+    for step in data.steps:
+        if step.kind == "decision":
+            for branch, target in step.branches.items():
+                lines.append(f'    {step.id} -->|"{_esc(branch)}"| {dest(target)}')
+        elif step.next:
+            lines.append(f"    {step.id} --> {dest(step.next)}")
+    if end_step is not None and not own_end:
+        lines.append(f"    {end_step.id} --> __end")
+    for step in data.steps:
+        if step.notes:
+            lines.append(f"    {step.id} -.- {step.id}__note")
+    if any(step.notes for step in data.steps):
+        lines.append("    classDef note fill:#fff8c5,stroke:#9a6700,color:#1f2328")
+    return "\n".join(lines)
+
+
+__all__ = ["view_to_mermaid", "view_to_mermaid_activity", "view_to_mermaid_class"]

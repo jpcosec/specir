@@ -265,10 +265,20 @@ class _Diagram:
 
 
 class BpmnRenderer:
-    """Renders an ActivityIR as BPMN 2.0 XML with diagram interchange (DI)."""
+    """Renders an ActivityIR as BPMN 2.0 XML with diagram interchange (DI).
+
+    Tambien acepta una vista resuelta de sldb (`dict` de `resolve_view`, `diagram_type`
+    `activity`): la traduce a la misma estructura de pasos/grupos (`view_activity`)
+    y de ahi sigue el mismo layout y la misma salida; los grupos llegan como nodos
+    con `tone`/`detail` y la contencion se reconstruye desde `data.group` (declarado
+    en `view_activity`)."""
 
     def render(self, ir) -> str:
-        if not isinstance(ir, ActivityIR):
+        if isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.notations.resolve_view`)
+            from specir.visual.renderers.view_activity import activity_from_view
+
+            ir = activity_from_view(ir)
+        elif not isinstance(ir, ActivityIR):
             raise RenderError(f"BpmnRenderer cannot render {type(ir).__name__}")
         diagram = self._build(ir)
         diagram.lane_geoms, diagram.pool = self._layout(diagram.nodes, diagram.edges, diagram.lanes, pool=True)

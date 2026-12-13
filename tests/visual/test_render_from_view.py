@@ -1,6 +1,6 @@
 """`render_to_file` (y por el CLI, que pasa por el) lee la vista resuelta de sldb para
-`component`, `state`, `deployment` y `sequence` con `plantuml`/`mermaid`/`d2`, y la IR solo
-para los tipos no cubiertos (`class`, `activity`, matriz, bpmn).
+`component`, `state`, `deployment`, `sequence`, `class` y `activity` con
+`plantuml`/`mermaid`/`d2`, para la matriz con `vega` y para `activity` con `bpmn`.
 
 La aceptacion: el archivo escrito es el texto del renderer-de-vista sobre la vista que
 `SpecSync`+`resolve_view` resuelven del mismo spec (con su cabecera de procedencia), nombra
@@ -18,8 +18,9 @@ from specir.own_notations import default_notation_for_spec
 
 from specir.visual.render_file import render_to_file, with_provenance
 from specir.visual.renderers.view_d2 import view_to_d2
-from specir.visual.renderers.view_mermaid import view_to_mermaid
+from specir.visual.renderers.view_mermaid import view_to_mermaid, view_to_mermaid_class
 from specir.visual.renderers.view_plantuml import view_to_plantuml
+from specir.visual.renderers.view_vega import view_to_vega
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "spec2viz" / "tests" / "fixtures"
 _VIEW = {"plantuml": view_to_plantuml, "mermaid": view_to_mermaid, "d2": view_to_d2}
@@ -78,14 +79,41 @@ def test_render_to_file_default_renderer_also_uses_the_view(tmp_path):
     assert default == text
 
 
-def test_render_to_file_class_stays_on_the_ir(tmp_path):
-    # `class` no esta cubierto por la vista: el mermaid es el de la IR (classDiagram),
-    # no el flowchart-de-vista.
-    text = _rendered(tmp_path, "class.packages.yml", "mermaid")
-    assert "classDiagram" in text
-    assert "flowchart" not in text
+def test_render_to_file_class_comes_from_the_view(tmp_path):
+    # el mermaid de clase es el classDiagram de la vista, no el flowchart generico
+    # del catalogo ni el de la IR (la direccion TB del layout, declarada en view_class)
+    spec = FIXTURES / "class.packages.yml"
+    text = _rendered(tmp_path, spec.name, "mermaid")
+    expected = with_provenance("mermaid", spec, view_to_mermaid_class(resolved_view(tmp_path, spec)))
+    assert text == expected
+    assert "classDiagram" in text and "flowchart" not in text and "direction TB" in text
 
 
-def test_render_to_file_activity_stays_on_the_ir(tmp_path):
-    text = _rendered(tmp_path, "activity.validation.yml", "plantuml")
-    assert "@startuml" in text and "start" in text  # recorrido propio de la IR, no de la vista
+def test_render_to_file_activity_comes_from_the_view(tmp_path):
+    spec = FIXTURES / "activity.validation.yml"
+    text = _rendered(tmp_path, spec.name, "plantuml")
+    expected = with_provenance("plantuml", spec, view_to_plantuml(resolved_view(tmp_path, spec)))
+    assert text == expected
+    assert "@startuml" in text and "start" in text  # recorrido de actividad desde la vista
+
+
+def test_render_to_file_matrix_vega_comes_from_the_view(tmp_path):
+    import json as _json
+
+    spec = FIXTURES / "matrix.quotation-view.yml"
+    text = _rendered(tmp_path, spec.name, "vega")
+    assert _json.loads(text) == view_to_vega(resolved_view(tmp_path, spec))
+
+
+def test_render_to_file_bpmn_comes_from_the_view(tmp_path):
+    from specir.visual.render_file import provenance_text
+    from specir.visual.renderers.bpmn import BpmnRenderer, with_xml_provenance
+    from specir.visual.renderers.view_activity import activity_from_view
+
+    spec = FIXTURES / "activity.groups.yml"
+    out = render_to_file(spec, out=tmp_path, renderer="bpmn")
+    view = resolved_view(tmp_path, spec)
+    expected = with_xml_provenance(BpmnRenderer().render(view), provenance_text(spec))
+    assert out.read_text(encoding="utf-8") == expected
+    assert "SubProcess_admission" in expected
+    assert activity_from_view(view).groups["admission"].tone == "info"

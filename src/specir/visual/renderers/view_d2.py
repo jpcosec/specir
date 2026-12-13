@@ -20,12 +20,16 @@ Cubre los mismos cuatro tipos que la vista trae enteros:
 - `sequence`: participantes y mensajes en orden (`a -> b: mensaje [condicion]`). D2 no tiene
   grupos de secuencia: el `data.group` no se emite (en la IR tampoco se emite).
 
-Pendientes declarados (la vista no los trae enteros; quedan sobre la IR):
+- `class` (nuevo: la IR de D2 no tenia exporte de clase): paquetes por ruta, miembros
+  como hijos del nodo de la clase (`+nombre: tipo` / `+metodo(params): retorno`, con
+  los defaults de la vista) y relaciones con su rotulo.
+- `activity`: misma salida que el `_activity` de la IR (carriles como contenedores,
+  formas por `kind`, notas, `__start`/`__end` sinteticos salvo paso propio).
 
-- `class` y `activity`: los compartimentos llegan sin `visibility`/`static`/`abstract` y el
-  recorrido `start`/`if-else`/`stop` con carriles es un paseo propio, como en PlantUML.
-- `component_view_matrix` (Vega/matriz) y `bpmn`: la matriz deriva de varios `view` por etapa
-  y BPMN usa ademas `groups` con `tone`/`detail`, que la vista no trae como nodos.
+Pendiente declarado:
+
+- `component_view_matrix` y `bpmn`: no tienen exporte D2 (la IR tampoco). Sus exportes
+  desde la vista son Vega (`view_vega`) y BPMN (`renderers/bpmn.py`), respectivamente.
 """
 
 from __future__ import annotations
@@ -34,7 +38,7 @@ import json
 import re
 from typing import Any
 
-_SUPPORTED = ("component", "state", "deployment", "sequence")
+_SUPPORTED = ("component", "state", "deployment", "sequence", "class", "activity")
 _UNSAFE = re.compile(r"[^A-Za-z0-9_-]")
 
 
@@ -161,11 +165,123 @@ def _sequence(view: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _class(view: dict[str, Any]) -> str:
+    from specir.visual.renderers.view_class import VISIBILITY, class_from_view, member_params
+
+    data = class_from_view(view)
+    lines = ["direction: right"]
+    taken: set[str] = set()
+
+    def seg(raw: str) -> str:
+        base = _UNSAFE.sub("_", str(raw)) or "node"
+        candidate, num = base, 2
+        while candidate in taken:
+            candidate, num = f"{base}_{num}", num + 1
+        taken.add(candidate)
+        return candidate
+
+    paths: dict[str, str] = {}
+    packages = {p.id: p for p in data.packages}
+    classes = {c.id: c for c in data.classes}
+
+    def member_lines(node, prefix: str) -> None:
+        for attribute in node.attributes:
+            vis = VISIBILITY.get(str(attribute.get("visibility") or "public"), "+")
+            text = f"{vis}{attribute.get('name', '')}: {attribute.get('type', '')}"
+            lines.append(f"{prefix}.{seg(str(attribute.get('name', 'attr')))}: {_q(text)}")
+        for method in node.methods:
+            vis = VISIBILITY.get(str(method.get("visibility") or "public"), "+")
+            text = f"{vis}{method.get('name', '')}({member_params(method)}): {method.get('returns', '')}"
+            lines.append(f"{prefix}.{seg(str(method.get('name', 'method')))}: {_q(text)}")
+
+    def emit_package(package, prefix: str) -> None:
+        ref = f"{prefix}{seg(package.id)}"
+        paths[package.id] = ref
+        lines.append(f"{ref}: {_q(package.label)}")
+        for child_id in package.contains:
+            if child_id in packages:
+                emit_package(packages[child_id], f"{ref}.")
+            elif child_id in classes:
+                node = classes[child_id]
+                cref = f"{ref}.{seg(node.id)}"
+                paths[node.id] = cref
+                lines.append(f"{cref}: {_q(node.label)}")
+                member_lines(node, cref)
+
+    nested = {ref for p in data.packages for ref in p.contains if ref in packages}
+    for package in data.packages:
+        if package.id not in nested:
+            emit_package(package, "")
+    for node in data.classes:
+        if node.id not in data.contained:
+            ref = seg(node.id)
+            paths[node.id] = ref
+            lines.append(f"{ref}: {_q(node.label)}")
+            member_lines(node, ref)
+    for pkg in data.packages:  # paquetes huerfanos de un ciclo de contains
+        if pkg.id not in paths:
+            emit_package(pkg, "")
+    for edge in data.relations:
+        src = paths.get(edge.from_, seg(edge.from_))
+        dst = paths.get(edge.to, seg(edge.to))
+        lines.append(f"{src} -> {dst}: {_q(edge.label or edge.relation)}")
+    return "\n".join(lines)
+
+
+def _activity(view: dict[str, Any]) -> str:
+    from specir.visual.renderers.view_activity import activity_from_view
+
+    data = activity_from_view(view)
+    by_id = {s.id: s for s in data.steps}
+    start_step = by_id.get(data.start) if data.start else None
+    end_step = by_id.get(data.end) if data.end else None
+    own_start = start_step is not None and start_step.kind == "start"
+    own_end = end_step is not None and end_step.kind == "end"
+    lines = ["direction: down"]
+    if data.start and not own_start:
+        lines.append("__start: Start")
+    lanes = list(dict.fromkeys(s.partition for s in data.steps if s.partition))
+    lane_key = {lane: f"__lane{i}" for i, lane in enumerate(lanes)}
+    path = {s.id: f"{lane_key[s.partition]}.{s.id}" if s.partition else s.id for s in data.steps}
+    for lane in lanes:
+        lines.append(f'{lane_key[lane]}: {_q(lane)}')
+    for step in data.steps:
+        ref = path[step.id]
+        lines.append(f"{ref}: {_q(step.label)}")
+        if step.kind in ("decision", "merge"):
+            lines.append(f"{ref}.shape: diamond")
+        elif step.kind in ("start", "end"):
+            lines.append(f"{ref}.shape: circle")
+        if step.notes:
+            lines.append(f"{ref}__note: {_q(step.notes)}")
+            lines.append(f"{ref}__note.shape: page")
+    if data.end and not own_end:
+        lines.append("__end: End")
+    if data.start and not own_start:
+        lines.append(f"__start -> {path.get(data.start, data.start)}")
+
+    def dest(target: str) -> str:
+        return path[target] if target in path else ("__end" if target == data.end else target)
+
+    for step in data.steps:
+        ref = path[step.id]
+        if step.kind == "decision":
+            for branch, target in step.branches.items():
+                lines.append(f"{ref} -> {dest(target)}: {_q(branch)}")
+        elif step.next:
+            lines.append(f"{ref} -> {dest(step.next)}")
+        if step.notes:
+            lines.append(f"{ref} -- {ref}__note: {{style.stroke-dash: 3}}")
+    if end_step is not None and not own_end:
+        lines.append(f"{path[end_step.id]} -> __end")
+    return "\n".join(lines)
+
+
 def view_to_d2(view: dict[str, Any]) -> str:
     """D2 desde una vista resuelta de sldb (`resolve_view`).
 
-    Cubre `component`, `state`, `deployment` y `sequence` (ver el docstring del modulo);
-    cualquier otro `diagram_type` lanza `ValueError` y queda declarado pendiente.
+    Cubre `component`, `state`, `deployment`, `sequence`, `class` y `activity` (ver el
+    docstring del modulo); cualquier otro `diagram_type` lanza `ValueError`.
     """
     kind = view.get("diagram_type") or ""
     if kind == "component":
@@ -176,10 +292,13 @@ def view_to_d2(view: dict[str, Any]) -> str:
         return _state(view)
     if kind == "sequence":
         return _sequence(view)
+    if kind == "class":
+        return _class(view)
+    if kind == "activity":
+        return _activity(view)
     raise ValueError(
         f"diagram_type {kind!r} has no D2-from-view exporter yet "
-        f"(supported: {', '.join(_SUPPORTED)}); class, activity, component_view_matrix "
-        "and bpmn stay on the IR renderers until sldb's view carries what they need"
+        f"(supported: {', '.join(_SUPPORTED)}); component_view_matrix and bpmn have no D2 exporter"
     )
 
 
