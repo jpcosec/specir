@@ -4,9 +4,17 @@
       "additionalProperties": false,
       "properties": {
         "start": {
-          "description": "Identifier of the first step in the activity flow.",
-          "title": "Start",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Identifier of the first step in the activity flow. Optional: a loop (or any flow without a single entry) omits it and no initial node is drawn.",
+          "title": "Start"
         },
         "steps": {
           "additionalProperties": {
@@ -17,9 +25,17 @@
           "type": "object"
         },
         "end": {
-          "description": "Identifier of the terminal step in the activity flow.",
-          "title": "End",
-          "type": "string"
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Identifier of the terminal step in the activity flow. Optional: a loop (or any flow without a single exit) omits it and no final node is drawn.",
+          "title": "End"
         },
         "groups": {
           "additionalProperties": {
@@ -31,9 +47,7 @@
         }
       },
       "required": [
-        "start",
-        "steps",
-        "end"
+        "steps"
       ],
       "title": "ActivityData",
       "type": "object"
@@ -667,7 +681,7 @@
         },
         "kind": {
           "default": "communication",
-          "description": "communication (default): a communication path between two nodes, or between two artifacts as before; deploy: \u00abdeploy\u00bb from an artifact to the node it is deployed on; manifest: \u00abmanifest\u00bb from an artifact to the node or artifact it manifests.",
+          "description": "communication (default): a communication path between two nodes, or between two artifacts as before; deploy: «deploy» from an artifact to the node it is deployed on; manifest: «manifest» from an artifact to the node or artifact it manifests.",
           "enum": [
             "communication",
             "deploy",
@@ -730,7 +744,7 @@
           "type": "object"
         },
         "connections": {
-          "description": "Communication paths between nodes (or artifacts) and \u00abdeploy\u00bb/\u00abmanifest\u00bb relations from artifacts.",
+          "description": "Communication paths between nodes (or artifacts) and «deploy»/«manifest» relations from artifacts.",
           "items": {
             "$ref": "#/$defs/ConnectionModel"
           },
@@ -1392,6 +1406,25 @@
           "default": null,
           "description": "Optional URL the node opens when clicked; the mermaid renderer emits it as a `click` line.",
           "title": "Href"
+        },
+        "partition": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional partition (lane) the node belongs to, such as a layer or group name; a `partition-lanes` layout can read it via `layout.by`. Like activity steps, it travels to the SpecNodeDoc as `data.partition`.",
+          "title": "Partition"
+        },
+        "extensions": {
+          "additionalProperties": true,
+          "description": "Project annotations: every node key that starts with `x-` (`x-capa`, `x-grupo`), kept as written (renderers ignore them, but a `partition-lanes` layout can read one via `layout.by`). Any other unknown key in a node is an error.",
+          "title": "Extensions",
+          "type": "object"
         }
       },
       "title": "NodeModel",
@@ -1999,6 +2032,81 @@
           "description": "Optional child states for composite (nested) states.",
           "title": "Contains"
         },
+        "initial": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional initial child state of this composite (SCXML `initial` attribute): the child in `contains` entered when the composite is entered without a specific target. SCXML has no single initial on a `parallel` state (all its regions are entered), and the diagram-level `data.initial` remains the initial of the top-level region.",
+          "title": "Initial"
+        },
+        "parallel": {
+          "default": false,
+          "description": "SCXML `parallel`: this composite's `contains` are orthogonal regions that are all active at once (each region is a child state, usually composite with its own `initial`), instead of the alternative children of an ordinary composite state. A parallel state has no `initial`.",
+          "title": "Parallel",
+          "type": "boolean"
+        },
+        "final": {
+          "default": false,
+          "description": "SCXML `final`: this is a final state (can only be a leaf; its result goes in `donedata` instead of being glued onto the label). A state with no outgoing transition and no `final` flag keeps validating as a final state as before.",
+          "title": "Final",
+          "type": "boolean"
+        },
+        "donedata": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional result carried when this `final` state is reached (SCXML `donedata`): a string for the plain result or a mapping of named values (SCXML `<param>`s), e.g. `{outcome: ready}`. Only meaningful together with `final: true`.",
+          "title": "Donedata"
+        },
+        "history": {
+          "anyOf": [
+            {
+              "enum": [
+                "shallow",
+                "deep"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "SCXML `history` state: `shallow` (re-enter the last direct child) or `deep` (re-enter the last active descendant configuration). A history state is a leaf pseudostate contained by the composite whose configuration it restores; a transition may target it.",
+          "title": "History"
+        },
+        "onentry": {
+          "description": "Optional actions executed when entering this state (SCXML `onentry` executable content), as opaque strings in order; a single string is accepted and normalized to a one-item list.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Onentry",
+          "type": "array"
+        },
+        "onexit": {
+          "description": "Optional actions executed when exiting this state (SCXML `onexit` executable content), as opaque strings in order; a single string is accepted and normalized to a one-item list.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Onexit",
+          "type": "array"
+        },
         "atoms": {
           "description": "Optional atom ids (desk/atoms) that explain this element; the catalog shows exactly these instead of fuzzy matching.",
           "items": {
@@ -2015,6 +2123,12 @@
           },
           "title": "Refs",
           "type": "array"
+        },
+        "extensions": {
+          "additionalProperties": true,
+          "description": "Project annotations: every state key that starts with `x-`, kept as written (renderers ignore them). Any other unknown key in a state is an error.",
+          "title": "Extensions",
+          "type": "object"
         }
       },
       "required": [
@@ -2180,7 +2294,7 @@
             "additionalProperties": true,
             "type": "object"
           },
-          "description": "Style per semantic kind. Neutral keys `fill`, `stroke` (a token of the default palette such as `database-fill`, a `#rrggbb` hex used in both themes, or a `{light, dark}` pair of hex or tokens) and `icon` (a name of the palette's Lucide icon set) apply to every renderer and to graph_ui, below the notation's glyph and above the default palette. A renderer-specific block (such as `plantuml: {background, border, font}`) is read only by that renderer.",
+          "description": "Style per semantic kind. Neutral keys `fill`, `stroke`, `font` (font color; a token of the default palette such as `database-fill`, a `#rrggbb` hex used in both themes, or a `{light, dark}` pair of hex or tokens) and `icon` (a name of the palette's Lucide icon set) apply to every renderer and to graph_ui, below the notation's glyph and above the default palette. A renderer-specific block (such as `plantuml: {background, border, font}`) is read only by that renderer.",
           "title": "Kinds",
           "type": "object"
         }
@@ -2201,12 +2315,7 @@
           "title": "To",
           "type": "string"
         },
-        "on": {
-          "description": "Event or trigger that causes the transition.",
-          "title": "On",
-          "type": "string"
-        },
-        "guard": {
+        "event": {
           "anyOf": [
             {
               "type": "string"
@@ -2216,8 +2325,31 @@
             }
           ],
           "default": null,
-          "description": "Optional guard condition that must be true for the transition.",
-          "title": "Guard"
+          "description": "SCXML section 3.5 attribute `event` of <transition>: the event descriptor(s) that enable the transition (a space-separated list in the standard). `on` is accepted as a legacy sldb alias on input. Absent is an eventless transition: it fires whenever `cond` holds, with no event matched.",
+          "title": "Event"
+        },
+        "type": {
+          "default": "external",
+          "description": "SCXML transition `type`: `external` (default; exiting and re-entering the source if the target is inside it changes active configuration) or `internal` (the source state is not exited nor re-entered; only valid from a composite state to one of its descendants).",
+          "enum": [
+            "external",
+            "internal"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "cond": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "SCXML section 3.5 attribute `cond` of <transition>: the boolean guard expression that must hold for the transition to be taken (in the machine's datamodel in the standard; here an opaque label). `guard` is accepted as a legacy sldb alias on input and in attributes.",
+          "title": "Cond"
         },
         "action": {
           "anyOf": [
@@ -2231,12 +2363,60 @@
           "default": null,
           "description": "Optional action executed during the transition.",
           "title": "Action"
+        },
+        "trigger_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "sldb extension requested by consumers, not a term of the SCXML standard. Optional declared kind of trigger, e.g. `message`, `data_event`, `timer` or `api`: what kind of thing raises `event` (or satisfies `cond`, for an eventless transition). Free vocabulary, declared as an attribute instead of being glued onto `event`.",
+          "title": "Trigger Type"
+        },
+        "decider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "sldb extension requested by consumers, not a term of the SCXML standard. Optional declared decider of the transition, e.g. `llm`, `classifier`, `rule` or `person`: who or what evaluates `cond` and takes the transition. Free vocabulary.",
+          "title": "Decider"
+        },
+        "atoms": {
+          "description": "Optional atom ids (desk/atoms) that explain this element; the catalog shows exactly these instead of fuzzy matching.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Atoms",
+          "type": "array"
+        },
+        "refs": {
+          "description": "Optional sldb document refs `Model:name` (or `store:Model:name` for a linked store) this element points at; the catalog resolves and lists them.",
+          "items": {
+            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*:)?[A-Za-z_][A-Za-z0-9_]*:[^\\s:]+$",
+            "type": "string"
+          },
+          "title": "Refs",
+          "type": "array"
+        },
+        "extensions": {
+          "additionalProperties": true,
+          "description": "Project annotations: every transition key that starts with `x-`, kept as written (renderers ignore them). Any other unknown key in a transition is an error.",
+          "title": "Extensions",
+          "type": "object"
         }
       },
       "required": [
         "from",
-        "to",
-        "on"
+        "to"
       ],
       "title": "TransitionModel",
       "type": "object"
