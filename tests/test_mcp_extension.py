@@ -1,7 +1,7 @@
 """specIR on the MCP server of sldb: the real `sldb mcp --extension specir.mcp_extension:register`,
 reached by the real MCP client over stdio, over an isolated copy of this repo's store (with a
-session copy of the deskops store linked, and a temporary specs store built from this repo's spec fixture
-linked as `spec2viz`). At level 0 there is no write tool, and reading through every tool, sldb's
+synthetic deskops store linked, built from the installed deskops package's models, and a temporary
+specs store built from this repo's spec fixture linked as `spec2viz`). At level 0 there is no write tool, and reading through every tool, sldb's
 and specIR's, changes no file of any store."""
 
 from __future__ import annotations
@@ -89,7 +89,7 @@ def test_a_spec_of_the_linked_spec2viz_store_is_read_through_the_server(mcp, spe
         assert document["payload"][key] == value, key
 
 
-def test_the_deskops_store_linked_is_the_session_copy(store_copy: Path, federated: dict[str, Path]) -> None:
+def test_the_deskops_store_linked_is_the_synthetic_one(store_copy: Path, federated: dict[str, Path]) -> None:
     linked = linked_stores(store_copy)
     assert linked["deskops"] == federated["deskops"].resolve()
     assert not linked["deskops"].is_relative_to(WORKSPACE.resolve()), linked["deskops"]

@@ -4,10 +4,10 @@ SLDB's public CLI, and the real MCP server of sldb (`sldb mcp`) with specIR's ex
 
 Nothing is fabricated: the copy holds this repo's `.sldb/`, `sldb/` and `desk/` as they
 are, plus every `runs/subagents/*/run.md` at its own relative path. The store linked as `deskops`
-is not the real one: it is a copy of deskops's `.sldb/` and git-tracked files, taken once per
-session (`deskops_copy`), with its links to other stores removed (or, where sldb refuses, pointed
-at copies of those stores), so other desks writing to deskops during the run neither move the
-digest nor are read by the server; it is only read. The store linked as `spec2viz` is not spec2viz's: it is a new sldb store
+is not any real desk's: it is a synthetic store built once per session (`deskops_store`) in a
+temporary directory, with the models of the installed `deskops` package declared in it by
+`sldb.api` and the `board` view seeded from the package's own data, so no test reads a real
+desk and the suite runs from any checkout, with no `../deskops` sibling; it is only read. The store linked as `spec2viz` is not spec2viz's: it is a new sldb store
 in a temporary directory, built with `sldb.api` from a spec fixture of this repo
 (`spec_store`), and also only read."""
 
@@ -38,8 +38,6 @@ WORKSPACE = workspace_root()
 COPIED = (".sldb", "sldb", "desk", "specir")
 #: The store registers RunDocs, which live outside `.sldb/` and `desk/`.
 RUN_DOCS = "runs/subagents/*/run.md"
-#: The git-tracked files of each store copy, listed once when the copy was made.
-TRACKED: dict[Path, list[str]] = {}
 #: The spec synced into the temporary specs store (`spec_store`), at the same relative path
 #: under that store's project as under the fixture root.
 SPEC_FIXTURES = REPO / "tests" / "visual" / "fixtures" / "spec2viz"
@@ -72,24 +70,6 @@ def file_digest(path: Path) -> str:
         return hashlib.sha256("\n".join(connection.iterdump()).encode()).hexdigest()
 
 
-def copy_store_project(source: Path, root: Path) -> Path:
-    """Copy a store's project: `<source>/.sldb/` (cache left out) and the files `git ls-files`
-    lists in `source`, into `root`; its `.sldb` path. The list is taken once, here."""
-    listed = subprocess.run(["git", "-C", str(source), "ls-files", "-z"], check=True, capture_output=True).stdout.decode()
-    tracked = [rel for rel in listed.split("\0") if rel]
-    shutil.copytree(source / ".sldb", root / ".sldb", ignore=shutil.ignore_patterns(CACHE), symlinks=True)
-    for rel in tracked:
-        origin = source / rel
-        target = root / rel
-        if rel.startswith(".sldb/") or CACHE in Path(rel).parts or not (origin.is_file() or origin.is_symlink()):
-            continue
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(origin, target, follow_symlinks=False)
-    store = root / ".sldb"
-    TRACKED[store] = tracked
-    return store
-
-
 def linked_stores(root: Path) -> dict[str, Path]:
     """The stores the store of the project at `root` links, by name, resolved (`sldb.api.store_links`)."""
     from sldb.api import store_links
@@ -97,71 +77,68 @@ def linked_stores(root: Path) -> dict[str, Path]:
     return {link["name"]: Path(link["resolved"]).resolve() for link in store_links(root / ".sldb")}
 
 
-def remove_link(root: Path, name: str) -> subprocess.CompletedProcess:
-    """`sldb stores remove <name>` on the store of the project at `root` (sldb refuses it while
-    a model there is inherited from that store), then `sldb stores declare --write` so the
-    store's declaration (`.sldb/store.yaml`) drops the link too and no rebuild brings it back."""
-    sldb_cli = str(Path(sys.executable).with_name("sldb"))
-    removed = subprocess.run([sldb_cli, "stores", "remove", name, "--store", ".sldb"], cwd=root, capture_output=True, text=True)
-    if removed.returncode != 0:
-        return removed
-    return subprocess.run([sldb_cli, "stores", "declare", "--write", "--store", ".sldb"], cwd=root, capture_output=True, text=True)
+def build_deskops_store(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """A synthetic deskops store, made once, that leads nowhere: a new sldb store in a temporary
+    directory (`init_store`) with every model of the installed `deskops` package declared by its
+    `model_ref` (`deskops.bootstrap.MODEL_REFS`, the same declaration `deskops init` writes when
+    no owner store ships with the package), the builtin relations of sldb (`init_relations`), and
+    the package's `board` view seeded as a `ViewDoc` document under `deskops/data/views/`, the
+    path the real deskops store tracks it at. No desk on disk is read. Its `.sldb` path."""
+    from sldb.api import DeclaredStore, build_store, init_relations, init_store
 
+    from deskops.bootstrap import MODEL_REFS
+    from deskops.paths import data_path
 
-def build_deskops_copy(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """A copy of the deskops store, made once, that does not lead out of `<tmp>`: `<tmp>/deskops`
-    (`copy_store_project`) with its links removed by `sldb stores remove`. A link sldb refuses to
-    remove is served by a copy of that store at `<tmp>/<name>`, so its links back to `../deskops`
-    resolve to the copy, and that copy's links leading out of `<tmp>` are removed; if sldb refuses
-    that too, the test fails. Its `.sldb` path."""
-    source = WORKSPACE / "deskops"
-    if not (source / ".sldb" / "core").is_dir():
-        pytest.fail(f"the deskops store is missing: {source / '.sldb'}")
-    base = tmp_path_factory.mktemp("deskops-copy").resolve()
-    root = base / "deskops"
-    store = copy_store_project(source, root)
-    pending = [root]
-    while pending:
-        project = pending.pop()
-        for name, linked in linked_stores(project).items():
-            if linked.is_relative_to(base) and (linked / "core").is_dir():
-                continue
-            removed = remove_link(project, name)
-            if removed.returncode == 0:
-                continue
-            if project != root:
-                pytest.fail(f"sldb refused to remove the link {name} -> {linked} of the copy {project}, which leads out of {base} ({removed.returncode}):\n{removed.stdout}\n{removed.stderr}")
-            copied = base / name
-            if copied.exists() or not (linked / "core").is_dir():
-                pytest.fail(f"sldb refused to remove the link {name} -> {linked} of the deskops copy and it cannot be copied to {copied} ({removed.returncode}):\n{removed.stdout}\n{removed.stderr}")
-            copy_store_project(linked.parent, copied)
-            if linked_stores(root)[name] != (copied / ".sldb").resolve():
-                pytest.fail(f"the link {name} of the deskops copy does not resolve to its copy {copied}")
-            pending.append(copied)
+    root = tmp_path_factory.mktemp("deskops-synthetic").resolve() / "deskops"
+    root.mkdir()
+    init_store(root)
+    store = root / ".sldb"
+    init_relations(store)
+    declared = DeclaredStore.at(store)
+    exists = declared.declaration_path().is_file()
+    declaration = declared.load_declaration() if exists else declared.declare()
+    known = {model["name"] for model in declaration.models}
+    wanted = [{"name": name, "model_ref": ref} for name, ref in MODEL_REFS.items() if name not in known]
+    if "ViewDoc" not in known:
+        wanted.append({"name": "ViewDoc", "model_ref": "sldb.models.notation_models:ViewDoc"})
+    board_rule = {"model": "ViewDoc", "glob": "deskops/data/views/*.md"}
+    declared.save_declaration(
+        declaration.model_copy(
+            update={
+                "models": [*declaration.models, *wanted],
+                "include": [*(declaration.include or []), board_rule],
+            }
+        )
+    )
+    board = root / "deskops" / "data" / "views" / "board.md"
+    board.parent.mkdir(parents=True)
+    shutil.copy2(data_path("data", "views", "board.md"), board)
+    report = build_store(store)
+    if report.get("models_missing"):
+        pytest.fail(f"the synthetic deskops store could not import its models: {report['models_missing']}")
     return store
 
 
 @pytest.fixture(scope="session")
-def deskops_copy(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """The `.sldb` of the session's copy of the deskops store (`build_deskops_copy`)."""
-    return build_deskops_copy(tmp_path_factory)
+def deskops_store(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """The `.sldb` of the session's synthetic deskops store (`build_deskops_store`)."""
+    return build_deskops_store(tmp_path_factory)
 
 
 @pytest.fixture(scope="session")
-def federated(deskops_copy: Path) -> dict[str, Path]:
-    """The stores linked by alias in every mounted copy, besides the specs store: the deskops copy."""
-    return {"deskops": deskops_copy}
+def federated(deskops_store: Path) -> dict[str, Path]:
+    """The stores linked by alias in every mounted copy, besides the specs store: the synthetic deskops store."""
+    return {"deskops": deskops_store}
 
 
 def federated_digest(federated: dict[str, Path]) -> dict[str, str]:
-    """The linked stores' `.sldb/` trees and the documents they track (the files of each store's
-    project that git listed when the copy was made, read in the copy, outside the cache)."""
+    """The linked stores' `.sldb/` trees and the documents of their projects (every `.md` under
+    each store's project root, outside the cache: the synthetic deskops store is not a git repo,
+    so there is no tracked-file list to read)."""
     digest = tree_digest(*federated.values())
     for store in federated.values():
-        root = store.parent
-        for rel in TRACKED[store]:
-            path = root / rel
-            if path.is_file() and path.suffix == ".md" and CACHE not in path.parts:
+        for path in sorted(store.parent.rglob("*.md")):
+            if path.is_file() and CACHE not in path.parts:
                 digest[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
     return digest
 
@@ -231,7 +208,7 @@ def check_store(root: Path) -> None:
 
 def mount_copy(tmp_path_factory: pytest.TempPathFactory, name: str, spec_store: Path, federated: dict[str, Path]) -> Path:
     """The project root of a new isolated copy of this repo's store, mounted and checked, with
-    the `federated` stores (the deskops copy) and the specs store `spec_store` (as `spec2viz`) linked."""
+    the `federated` stores (the synthetic deskops store) and the specs store `spec_store` (as `spec2viz`) linked."""
     for alias, store in federated.items():
         if not (store / "core").is_dir():
             pytest.fail(f"the {alias} store is missing: {store}")
@@ -243,6 +220,15 @@ def mount_copy(tmp_path_factory: pytest.TempPathFactory, name: str, spec_store: 
         target = root / run_doc.relative_to(REPO)
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(run_doc, target)
+    # The copied index also describes the real deskops store's documents (its task reviews) that
+    # the synthetic federation does not carry: drop the stale index (the sqlite and its readable
+    # export under `core/`) so `stores update` rebuilds it from this copy's own files and the
+    # linked stores, instead of failing on documents that are not here.
+    stale_index = root / ".sldb" / "core"
+    for stale in (stale_index / "index.sqlite", stale_index / "store_index.yaml"):
+        stale.unlink(missing_ok=True)
+    for stale in (stale_index / "documents", stale_index / "models"):
+        shutil.rmtree(stale, ignore_errors=True)
     sldb("stores", "add", str(federated["deskops"]), "--name", "deskops", "--replace", "--store", ".sldb", cwd=root)
     sldb("stores", "add", str(spec_store), "--name", "spec2viz", "--store", ".sldb", cwd=root)
     sldb("stores", "update", "--store", ".sldb", cwd=root)
