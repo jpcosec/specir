@@ -876,9 +876,6 @@ include:
 - model: TaskDoc
   glob: desk/drawer/tasks/task-*.md
   name_prefix: drawer-
-- model: TaskDebugDoc
-  paths:
-  - desk/tasks/task-la-prueba-de-lectura-de-mcp-falla-solo-dentro-de-la-suite-completa-de-specir.md
 graph_backend: networkx
 policy: {}
 tag_models:
