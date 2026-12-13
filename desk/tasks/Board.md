@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-13T12:31:32Z'
+  at: '2026-12-13T13:00:18Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -14,6 +14,7 @@ tasks:
 - desk/tasks/task-se-borran-la-pagina-del-catalogo-de-specir-y-catalogannotationsdoc-que-reemplaza-la-composicion-en-s.md
 - desk/tasks/task-test-reading-through-every-tool-leaves-every-store-untouched-falla-solo-en-la-suite-completa-de-spec.md
 - desk/tasks/task-specir-queda-sin-avisos-de-ruff-en-src-imports-sin-uso-variable-muerta-en-impact-e701-e741-e402.md
+- desk/tasks/task-las-funciones-de-specir-con-complejidad-ciclomatica-mayor-a-25-se-parten-sin-cambiar-su-salida.md
 # List of pill-xxx paths
 pills:
 - desk/contexts/pills.md
@@ -51,3 +52,4 @@ _Generated from the task references above._
 - se borran la página del catálogo de specIR y CatalogAnnotationsDoc, que reemplaza la composición en surface [draft] - Que el catálogo se vea y se exporte solo desde surface.
 - test_reading_through_every_tool_leaves_every_store_untouched falla solo en la suite completa de specIR [draft] - Que la prueba pase de forma estable en la suite completa, o que el digest excluya con criterio lo que sldb escribe legítimamente al leer (y decirlo).
 - specIR queda sin avisos de ruff en src (imports sin uso, variable muerta en impact, E701, E741, E402) [draft] - ruff check src sin avisos, sin cambiar comportamiento.
+- las funciones de specIR con complejidad ciclomática mayor a 25 se parten sin cambiar su salida [draft] - Que lizard -l python -C 25 -w src no marque ninguna función, con la salida de cada exporte y de impact idéntica.

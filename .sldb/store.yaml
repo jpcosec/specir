@@ -847,6 +847,7 @@ include:
   - desk/tasks/task-specir-install-siembra-la-composicion-de-la-pantalla-del-catalogo-como-documento-del-store.md
   - desk/tasks/task-test-reading-through-every-tool-leaves-every-store-untouched-falla-solo-en-la-suite-completa-de-spec.md
   - desk/tasks/task-specir-queda-sin-avisos-de-ruff-en-src-imports-sin-uso-variable-muerta-en-impact-e701-e741-e402.md
+  - desk/tasks/task-las-funciones-de-specir-con-complejidad-ciclomatica-mayor-a-25-se-parten-sin-cambiar-su-salida.md
 - model: CapabilityDoc
   paths:
   - specir/capabilities/capacidad-1-ver-los-8-tipos-de-diagrama.md
