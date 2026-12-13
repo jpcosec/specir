@@ -81,12 +81,12 @@ def test_render_to_file_default_renderer_also_uses_the_view(tmp_path):
 
 def test_render_to_file_class_comes_from_the_view(tmp_path):
     # el mermaid de clase es el classDiagram de la vista, no el flowchart generico
-    # del catalogo ni el de la IR (la direccion TB del layout, declarada en view_class)
+    # del catalogo ni el de la IR (con la direction LR del spec, que la vista trae)
     spec = FIXTURES / "class.packages.yml"
     text = _rendered(tmp_path, spec.name, "mermaid")
     expected = with_provenance("mermaid", spec, view_to_mermaid_class(resolved_view(tmp_path, spec)))
     assert text == expected
-    assert "classDiagram" in text and "flowchart" not in text and "direction TB" in text
+    assert "classDiagram" in text and "flowchart" not in text and "direction LR" in text
 
 
 def test_render_to_file_activity_comes_from_the_view(tmp_path):

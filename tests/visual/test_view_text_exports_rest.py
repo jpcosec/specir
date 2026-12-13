@@ -97,13 +97,13 @@ def test_plantuml_class_from_view_nests_packages_and_members(tmp_path):
     assert 'class "Invoice" as Invoice {' in out and "+id: int" in out
     assert "Payment --> Invoice : pays" in out
     assert "AuditLog ..> User" in out
-    assert "left to right direction" not in out  # la vista trae el layout TB (declarado)
+    assert "left to right direction" in out  # la vista trae la direction LR del spec
 
 
 def test_mermaid_class_from_view_is_a_classdiagram_with_namespaces(tmp_path):
     view = resolved_view(tmp_path, FIXTURES / "class.packages.yml")
     out = view_to_mermaid_class(view)
-    assert out.startswith("classDiagram\n    direction TB")
+    assert out.startswith("classDiagram\n    direction LR")
     assert "namespace Core.Billing {" in out and "namespace Shared {" in out
     assert "+int id" in out and "+Decimal total" in out
     assert "Payment --> Invoice : pays" in out
@@ -146,14 +146,12 @@ def test_d2_class_from_view_names_packages_classes_and_relations(tmp_path):
     assert D2Renderer().render(view) == out
 
 
-def test_class_from_view_matches_ir_except_direction(tmp_path):
+def test_class_from_view_matches_ir_with_the_spec_direction(tmp_path):
+    # sldb e51d0e866: la vista trae la direction del spec (LR aqui), igual que la IR
     spec = FIXTURES / "class.packages.yml"
     view = resolved_view(tmp_path, spec)
-    assert view_to_plantuml(view).replace("skinparam classAttributeIconSize 0\n", "", 1) == \
-        render(_ir(spec), "plantuml").replace(
-            "skinparam classAttributeIconSize 0\nleft to right direction\n", "", 1)
-    assert view_to_mermaid_class(view).replace("direction TB", "direction LR") == \
-        render(_ir(spec), "mermaid")
+    assert view_to_plantuml(view) == render(_ir(spec), "plantuml")
+    assert view_to_mermaid_class(view) == render(_ir(spec), "mermaid")
 
 
 # ── activity ──────────────────────────────────────────────────────────────────
