@@ -1,12 +1,16 @@
 ---
 sldb:
   by: agent
-  at: '2026-11-25T22:54:47Z'
+  at: '2026-12-13T12:34:05Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-se-borran-la-pagina-del-catalogo-de-specir-y-catalogannotationsdoc-que-reemplaza-la-composicion-en-s
 status: draft
-summary: ''
+summary: 'Decisión de coordinación (2026-12-13): NO se borra hasta que surface muestre
+  la composición del catálogo (tarea hermana) y pueda exportarla; borrar antes deja
+  a specIR sin forma de ver su catálogo. Condición para ejecutarla: surface abre la
+  composición sembrada por specir install con la lista por categoría, el diagrama
+  y el documento del nodo.'
 tags: []
 current_node: ritual-execution
 history: []

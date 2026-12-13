@@ -1,12 +1,19 @@
 ---
 sldb:
   by: agent
-  at: '2026-11-25T22:53:45Z'
+  at: '2026-12-13T12:34:04Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-specir-install-siembra-la-composicion-de-la-pantalla-del-catalogo-como-documento-del-store
 status: draft
-summary: ''
+summary: 'DESBLOQUEADA por decisión de coordinación (2026-12-13, JP pidió decidir
+  los bloqueos): sldb 6b0cb0e95 permite que un paquete declare la composición como
+  semilla document de un modelo que él registra (docs/architecture/packages.md). specIR
+  registra su modelo de pantalla del catálogo y siembra el documento (categorías desde
+  el catálogo como datos, editor de grafo, editor de texto con el documento del nodo
+  seleccionado). La lectura desde surface va como nota a sldb; Done When se acota
+  al lado specIR: el store tiene la composición válida contra el modelo de specIR
+  después de install.'
 tags: []
 current_node: ritual-execution
 history: []
