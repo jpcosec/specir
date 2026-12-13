@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-13T06:28:06Z'
+  at: '2026-12-13T06:53:02Z'
   authority: generated
   via: save_document_payload
 # board-xxx
@@ -13,7 +13,6 @@ tasks:
 - desk/tasks/task-specir-install-siembra-la-composicion-de-la-pantalla-del-catalogo-como-documento-del-store.md
 - desk/tasks/task-se-borran-la-pagina-del-catalogo-de-specir-y-catalogannotationsdoc-que-reemplaza-la-composicion-en-s.md
 - desk/tasks/task-la-notacion-activity-de-specir-declara-contains-como-nest-para-que-la-vista-traiga-la-contencion-gru.md
-- desk/tasks/task-specir-lee-event-y-cond-de-las-transiciones-de-state-en-vez-de-on-y-guard.md
 - desk/tasks/task-specir-exporta-un-statechart-a-scxml-y-a-python-statemachine-desde-la-vista-resuelta.md
 - desk/tasks/task-el-extract-de-django-usa-el-target-resuelto-de-sldb-para-los-foreignkey-simbolicos-settings-auth-use.md
 # List of pill-xxx paths
@@ -52,6 +51,5 @@ _Generated from the task references above._
 - specir install siembra la composición de la pantalla del catálogo como documento del store [draft] - Que la pantalla del catálogo de specIR exista como dato que surface arma, sin interfaz en specIR.
 - se borran la página del catálogo de specIR y CatalogAnnotationsDoc, que reemplaza la composición en surface [draft] - Que el catálogo se vea y se exporte solo desde surface.
 - la notación activity de specIR declara contains como nest para que la vista traiga la contención grupo-paso [draft] - Que activity.yml declare el link contains con draw: nest (como component.yml) y los exportes de actividad lean la contención de la vista en vez de data.group.
-- specIR lee event y cond de las transiciones de state en vez de on y guard [draft] - Que los exportadores y lo que lea transiciones de state en specIR use event/cond (y type internal/external donde aplique), sin depender de on/guard.
 - specIR exporta un statechart a SCXML y a python-statemachine desde la vista resuelta [draft] - Que un spec state se exporte a SCXML 1.0 válido y a la definición de python-statemachine 3.x, ejecutable.
 - el extract de Django usa el target resuelto de sldb para los ForeignKey simbólicos (settings.AUTH_USER_MODEL, import, self) [draft] - Que el extract arme la arista relates_to hacia la entidad que sldb resuelve, y que lo unresolved quede como advertencia con su via.
