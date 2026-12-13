@@ -40,6 +40,8 @@ _VIEW_RENDERERS_BY_TYPE = {
     "d2": frozenset(("component", "state", "deployment", "sequence", "class", "activity")),
     "vega": frozenset(("component_view_matrix",)),
     "bpmn": frozenset(("activity",)),
+    "scxml": frozenset(("state",)),
+    "python-statemachine": frozenset(("state",)),
 }
 
 #: The command that names the projections it writes (spec2viz wrote `spec2viz`).
@@ -125,7 +127,7 @@ def _write_bpmn(spec_path: Path, output_path: Path, xml: str) -> Path:
 
 
 # sintaxis de comentario de linea de cada salida de texto
-_COMMENT_PREFIX = {"mermaid": "%%", "plantuml": "'", "d2": "#"}
+_COMMENT_PREFIX = {"mermaid": "%%", "plantuml": "'", "d2": "#", "python-statemachine": "#"}
 
 
 def with_provenance(renderer_name: str, spec_path: str | Path, text: str) -> str:

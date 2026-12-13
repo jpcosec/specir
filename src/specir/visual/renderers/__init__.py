@@ -11,7 +11,9 @@ from specir.visual.renderers.mermaid  import MermaidRenderer
 from specir.visual.renderers.d2       import D2Renderer
 from specir.visual.renderers.bpmn import BpmnRenderer
 from specir.visual.renderers.json_out import JsonRenderer
+from specir.visual.renderers.python_statemachine import PythonStatemachineRenderer
 from specir.visual.renderers.reader_html import ReaderHtmlRenderer
+from specir.visual.renderers.scxml import ScxmlRenderer
 from specir.visual.exceptions import RenderError
 from specir.visual.ir import ClassIR
 
@@ -24,6 +26,8 @@ RENDERER_MAP = {
     "bpmn":     BpmnRenderer,
     "reader-html": ReaderHtmlRenderer,
     "json":     JsonRenderer,
+    "scxml":    ScxmlRenderer,
+    "python-statemachine": PythonStatemachineRenderer,
 }
 
 EXT_MAP = {
@@ -34,6 +38,8 @@ EXT_MAP = {
     "bpmn":     ".bpmn",
     "reader-html": ".reader.html",
     "json":     ".artifact.json",
+    "scxml":    ".scxml",
+    "python-statemachine": ".py",
 }
 
 DEFAULT_RENDERER = {

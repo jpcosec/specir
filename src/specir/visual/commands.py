@@ -25,7 +25,7 @@ from specir.visual.renderers import RENDERER_MAP
 from specir.visual.schema import json_schema, write_json_schema
 
 #: The values of `--renderer`, in spec2viz's order (the keys of the render dispatch).
-DIAGRAM_RENDERERS = ["plantuml", "mermaid", "vega", "d2", "bpmn", "reader-html", "json"]
+DIAGRAM_RENDERERS = ["plantuml", "mermaid", "vega", "d2", "bpmn", "reader-html", "json", "scxml", "python-statemachine"]
 assert set(DIAGRAM_RENDERERS) == set(RENDERER_MAP)
 
 #: What a spec, a render or a lint can fail with: specIR's visual errors and sldb's notation errors.
