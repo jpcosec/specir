@@ -14,7 +14,7 @@ specs de fixture:
   caracteres que PlantUML no acepta en un alias (`-`, `.`, …) se sanitizan (`ZONA-afuera` ->
   `ZONA_afuera`, desambiguando colisiones): el texto original queda en el rotulo entrecomillado.
 - `state`: `element`/`label`, el inicial por `data.initial` (o el marker `initial`), el
-  anidamiento por `nest` y las transiciones con `data.on/guard/action` y el `label` ya
+  anidamiento por `nest` y las transiciones con `data.event/cond/action` y el `label` ya
   compuesto por la notacion. Sin estado de origen anonimo: eso (`ANY_STATE`) solo existe en
   la proyeccion grafo->IR, no en la vista de un SpecDoc.
 - `deployment`: nodos y artefactos (`collection`), el anidamiento por `nest` y las conexiones
@@ -189,9 +189,10 @@ def _state(view: dict[str, Any]) -> str:
     lines.append("")
     for link in edges:
         data = link.get("data") or {}
-        text = link.get("label") or data.get("on") or ""
-        if data.get("guard") and f"[{data['guard']}]" not in text:
-            text = f"{text} [{data['guard']}]".strip()
+        text = link.get("label") or data.get("event") or ""
+        cond = data.get("cond")
+        if cond and f"[{cond}]" not in text:
+            text = f"{text} [{cond}]".strip()
         if data.get("action") and data["action"] not in text:
             text = f"{text} / {data['action']}".strip(" /")
         lines.append(f"{ids[link['source']]} --> {ids[link['target']]} : {_esc(text)}")

@@ -31,4 +31,4 @@ def test_state_ir():
     ir = StateIR("T", "Order", "new",
                  [StateNode("new", "New")],
                  [Transition("new", "done", "complete")])
-    assert ir.transitions[0].guard is None
+    assert ir.transitions[0].cond is None

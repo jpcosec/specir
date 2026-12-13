@@ -168,9 +168,10 @@ ANY_STATE = "*"
 class Transition:
     from_: str
     to: str
-    on: str
-    guard: str | None = None
+    event: str | None = None
+    cond: str | None = None
     action: str | None = None
+    type: str = "external"
 
 
 @dataclass

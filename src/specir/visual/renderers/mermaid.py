@@ -187,9 +187,9 @@ class MermaidRenderer:
         if top_initial:
             lines.append(f"    [*] --> {sid[top_initial]}")
         for t in ir.transitions:
-            label = t.on or ""
-            if t.guard:
-                label += f" [{t.guard}]"
+            label = t.event or ""
+            if t.cond:
+                label += f" [{t.cond}]" if label else f"[{t.cond}]"
             if t.action and t.action not in label:
                 label += f" / {t.action}"
             source = ANY_STATE_ID if t.from_ == ANY_STATE else sid[t.from_]

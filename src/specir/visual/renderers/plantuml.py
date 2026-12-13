@@ -118,11 +118,12 @@ class PlantUMLRenderer:
         lines.append("")
         for t in ir.transitions:
             source = ANY_STATE_ID if t.from_ == ANY_STATE else t.from_
-            line = f"{source} --> {t.to} : {t.on}"
-            if t.guard:
-                line += f" [{t.guard}]"
+            label = t.event or ""
+            if t.cond:
+                label += f" [{t.cond}]" if label else f"[{t.cond}]"
             if t.action:
-                line += f" / {t.action}"
+                label += f" / {t.action}" if label else f"/ {t.action}"
+            line = f"{source} --> {t.to} : {label}" if label else f"{source} --> {t.to}"
             lines.append(line)
         lines.append("@enduml")
         return "\n".join(lines)

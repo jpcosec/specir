@@ -73,7 +73,7 @@ def test_state_projection_shows_post_and_writes_nothing(blog_store: Path, blog_r
     assert ir.entity == "Post"
     assert [(s.id, s.label) for s in ir.states] == [("post-draft", "Draft"), ("post-published", "Published")]
     assert ir.initial == "post-draft"
-    assert [(t.from_, t.to, t.on) for t in ir.transitions] == [(ANY_STATE, "post-published", "PublishPost")]
+    assert [(t.from_, t.to, t.event) for t in ir.transitions] == [(ANY_STATE, "post-published", "PublishPost")]
     assert tree_digest(blog_root) == before
     assert documents_named_post(blog_root) == [POST]
 

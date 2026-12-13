@@ -29,6 +29,7 @@ from specir.visual.renderers.json_out import JsonRenderer
 from specir.visual.renderers.mermaid import MermaidRenderer
 from specir.visual.renderers.plantuml import PlantUMLRenderer
 from specir.visual.renderers.view_mermaid import view_to_mermaid
+from specir.visual.renderers.view_d2 import view_to_d2
 from specir.visual.renderers.view_plantuml import view_to_plantuml
 
 SPEC = textwrap.dedent(
@@ -53,12 +54,12 @@ SPEC = textwrap.dedent(
       transitions:
         - from: open
           to: closed
-          "on": finish
+          event: finish
           action: notify_customer
         - from: pending
           to: done_inside
-          "on": approve
-          guard: paid
+          event: approve
+          cond: paid
           action: send_receipt
     """
 )
@@ -84,8 +85,8 @@ def test_json_export_of_a_state_spec_does_not_fail(spec, tmp_path):
     states = {s["id"]: s for s in payload["states"]}
     assert states["open"]["contains"] == ["pending", "done_inside"]
     transitions = payload["transitions"]
-    assert transitions[0]["on"] == "finish" and transitions[0]["action"] == "notify_customer"
-    assert transitions[1]["action"] == "send_receipt" and transitions[1]["guard"] == "paid"
+    assert transitions[0]["event"] == "finish" and transitions[0]["action"] == "notify_customer" and transitions[0]["type"] == "external"
+    assert transitions[1]["action"] == "send_receipt" and transitions[1]["cond"] == "paid"
     # el renderer, directo sobre la IR dataclass, tambien devuelve un dict serializable
     assert json.loads(json.dumps(JsonRenderer().render(_ir(spec))))["entity"] == "Order"
 
@@ -112,7 +113,7 @@ def test_mermaid_ir_draws_action_and_internal_initial():
             StateNode(id="done_inside", label="Done Inside"),
             StateNode(id="closed", label="Closed"),
         ],
-        transitions=[Transition(from_="open", to="closed", on="finish", action="notify_customer")],
+        transitions=[Transition(from_="open", to="closed", event="finish", action="notify_customer")],
     )
     out = MermaidRenderer().render(ir)
     assert "finish / notify_customer" in out
@@ -133,7 +134,7 @@ def test_plantuml_ir_draws_internal_initial():
             StateNode(id="pending", label="Pending", initial=True),
             StateNode(id="done_inside", label="Done Inside"),
         ],
-        transitions=[Transition(from_="pending", to="done_inside", on="approve")],
+        transitions=[Transition(from_="pending", to="done_inside", event="approve")],
     )
     out = PlantUMLRenderer().render(ir)
     block = out.split('state "Open" as open {')[1].split("}")[0]
@@ -173,7 +174,7 @@ def _view_with_internal_initial() -> dict:
             link("open", "pending", "contains", draw="nest"),
             link("open", "done_inside", "contains", draw="nest"),
             link("pending", "done_inside", "transitions_to",
-                 data={"on": "approve", "action": "send_receipt"}, label="approve"),
+                 data={"event": "approve", "cond": "paid", "action": "send_receipt"}, label="approve"),
         ],
     }
 
@@ -187,7 +188,19 @@ def test_view_plantuml_and_mermaid_draw_the_internal_initial():
     assert lint_mermaid(view_to_mermaid(view)) == []
 
 
-def test_render_help_warns_to_quote_the_on_key():
+def test_view_without_on_guard_alias_reads_event_and_cond():
+    # una vista solo con los nombres SCXML (`event`/`cond`), sin `on`/`guard` ni label compuesto:
+    # los tres exportes de vista componen el rotulo desde `event`/`cond`/`action`.
+    view = _view_with_internal_initial()
+    link = view["links"][2]
+    link["data"] = {"event": "approve", "cond": "paid", "action": "send_receipt"}
+    link["label"] = ""
+    for out in (view_to_plantuml(view), view_to_mermaid(view), view_to_d2(view)):
+        assert "approve [paid]" in out, out
+        assert "send_receipt" in out, out
+
+
+def test_render_help_no_longer_warns_to_quote_the_on_key():
     r = CliRunner().invoke(main, ["diagram", "render", "--help"])
     assert r.exit_code == 0
-    assert '"on": finish' in r.output
+    assert '"on":' not in r.output

@@ -195,9 +195,10 @@ def _view_state(view: dict[str, Any]) -> str:
             break
     for link in edges:
         data = link.get("data") or {}
-        text = link.get("label") or data.get("on") or ""
-        if data.get("guard") and f"[{data['guard']}]" not in text:
-            text = f"{text} [{data['guard']}]"
+        text = link.get("label") or data.get("event") or ""
+        cond = data.get("cond")
+        if cond and f"[{cond}]" not in text:
+            text = f"{text} [{cond}]" if text else f"[{cond}]"
         if data.get("action") and data["action"] not in text:
             text = f"{text} / {data['action']}".strip(" /")
         suffix = f" : {_esc_message(text)}" if text else ""

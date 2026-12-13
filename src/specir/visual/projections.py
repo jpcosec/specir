@@ -151,7 +151,7 @@ def state_from_view(store: Path | str, ref: str, params: dict[str, str] | None =
     entity_id = entity_id if entity_id.startswith(DOCUMENT) else f"{DOCUMENT}{entity_id}"
     entity = nodes[entity_id]["title"] if entity_id in nodes else entity_id[len(DOCUMENT):]
     transitions = [
-        Transition(from_=ANY_STATE, to=nodes[t]["name"], on=nodes[s]["title"])
+        Transition(from_=ANY_STATE, to=nodes[t]["name"], event=nodes[s]["title"])
         for s, t, r in graph["edges"] if r == "transitions" and t in states and s in nodes
     ]
     entered = {t.to for t in transitions}
@@ -215,8 +215,9 @@ def from_spec_doc(store: Path | str, spec_ref: str) -> ComponentIR | StateIR:
         ]
         return ComponentIR(title=view["title"], nodes=nodes, edges=edges)
     transitions = [
-        Transition(from_=source, to=target, on=(link.get("data") or {}).get("on", ""),
-                   guard=(link.get("data") or {}).get("guard"), action=(link.get("data") or {}).get("action"))
+        Transition(from_=source, to=target, event=(link.get("data") or {}).get("event"),
+                   cond=(link.get("data") or {}).get("cond"), action=(link.get("data") or {}).get("action"),
+                   type=(link.get("data") or {}).get("type") or "external")
         for source, target, link in links
     ]
     initial = next((n["element"] for n in view["nodes"] if (n.get("data") or {}).get("initial")), "")

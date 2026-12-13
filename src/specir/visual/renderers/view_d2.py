@@ -11,7 +11,7 @@ Cubre los mismos cuatro tipos que la vista trae enteros:
   con el `label` ya renderizado por la notacion. Cada miembro se emite una sola vez, dentro
   de su contenedor (las aristas usan esa ruta), y el `fill`/`stroke` resueltos de la vista
   (de `style.kinds` del spec) se vuelcan como `style.fill`/`style.stroke` de D2.
-- `state`: estados por ruta, las transiciones con el `label` compuesto (evento, `[guard]` y
+- `state`: estados por ruta, las transiciones con el `label` compuesto (evento, `[cond]` y
   `/ accion` si la vista no los trae ya en el rotulo) y el inicial como un circulo que apunta
   a su estado, dentro del composito si el inicial es subestado. Sin estado de origen anonimo:
   eso (`ANY_STATE`) solo existe en la proyeccion grafo->IR, no en la vista de un SpecDoc.
@@ -140,9 +140,10 @@ def _state(view: dict[str, Any]) -> str:
         lines.append(f"{pseudo} -> {path(node['doc'])}")
     for link in edges:
         data = link.get("data") or {}
-        text = link.get("label") or data.get("on") or ""
-        if data.get("guard") and f"[{data['guard']}]" not in text:
-            text = f"{text} [{data['guard']}]"
+        text = link.get("label") or data.get("event") or ""
+        cond = data.get("cond")
+        if cond and f"[{cond}]" not in text:
+            text = f"{text} [{cond}]" if text else f"[{cond}]"
         if data.get("action") and data["action"] not in text:
             text = f"{text} / {data['action']}".strip(" /")
         src, dst = path(link["source"]), path(link["target"])

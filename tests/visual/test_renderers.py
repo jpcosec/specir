@@ -284,7 +284,7 @@ def test_plantuml_state_transition_with_action():
         entity="Order",
         initial="open",
         states=[StateNode(id="open", label="Open"), StateNode(id="closed", label="Closed")],
-        transitions=[Transition(from_="open", to="closed", on="finish", action="doSomething")],
+        transitions=[Transition(from_="open", to="closed", event="finish", action="doSomething")],
     )
     out = PlantUMLRenderer().render(ir)
     assert " / doSomething" in out

@@ -76,9 +76,9 @@ class D2Renderer:
         if any(t.from_ == ANY_STATE for t in ir.transitions):
             lines.append(f'{ANY_STATE_ID}: "{ANY_STATE}" {{style.stroke-dash: 3}}')
         for t in ir.transitions:
-            label = t.on
-            if t.guard:
-                label += f" [{t.guard}]"
+            label = t.event or ""
+            if t.cond:
+                label += f" [{t.cond}]" if label else f"[{t.cond}]"
             source = ANY_STATE_ID if t.from_ == ANY_STATE else t.from_
             lines.append(f"{source} -> {t.to}: {label}")
         return "\n".join(lines)

@@ -677,7 +677,7 @@ def _explicit_project(tmp_path, state_atoms_a, state_atoms_b):
     _atom(atoms, "atom-ruido", "Otro tema")
     spec = {
         "id": "ciclo", "title": "Ciclo", "type": "state", "version": "1.0",
-        "data": {"entity": "OC", "initial": "nueva", "transitions": [{"from": "nueva", "to": "cerrada", "on": "cierra"}], "states": [
+        "data": {"entity": "OC", "initial": "nueva", "transitions": [{"from": "nueva", "to": "cerrada", "event": "cierra"}], "states": [
             {"id": "nueva", "label": "4 Nueva", **({"atoms": state_atoms_a} if state_atoms_a is not None else {})},
             {"id": "cerrada", "label": "Cerrada", **({"atoms": state_atoms_b} if state_atoms_b is not None else {})}]},
     }

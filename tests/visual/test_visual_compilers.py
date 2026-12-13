@@ -48,7 +48,7 @@ def test_state_ir():
     assert ir.initial == "browsing"
     assert ir.entity == "Quotation"
     assert len(ir.states) == 3
-    assert ir.transitions[1].guard == "all validations passed"
+    assert ir.transitions[1].cond == "all validations passed"
 
 
 def test_component_ir():

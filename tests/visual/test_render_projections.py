@@ -52,7 +52,7 @@ def _any_state_ir(initial: str = "draft") -> StateIR:
     return StateIR(
         title="Post", entity="Post", initial=initial,
         states=[StateNode(id="draft", label="Draft"), StateNode(id="published", label="Published")],
-        transitions=[Transition(from_=ANY_STATE, to="published", on="PublishPost"), Transition(from_="published", to="draft", on="Unpublish")],
+        transitions=[Transition(from_=ANY_STATE, to="published", event="PublishPost"), Transition(from_="published", to="draft", event="Unpublish")],
     )
 
 
@@ -79,8 +79,8 @@ def test_mermaid_state_ids_with_a_hyphen_become_ids_the_real_engine_accepts():
         title="Post", entity="Post", initial="post-draft",
         states=[StateNode(id="post-draft", label="Draft"), StateNode(id="post-published", label="Published"),
                 StateNode(id="post_published", label="Taken")],
-        transitions=[Transition(from_=ANY_STATE, to="post-published", on="PublishPost"),
-                     Transition(from_="post-published", to="post-draft", on="Unpublish")],
+        transitions=[Transition(from_=ANY_STATE, to="post-published", event="PublishPost"),
+                     Transition(from_="post-published", to="post-draft", event="Unpublish")],
     )
     lines = [l.strip() for l in render(ir, "mermaid").splitlines()]
     assert 'state "Draft" as post_draft' in lines and 'state "Taken" as post_published' in lines
@@ -92,7 +92,7 @@ def test_mermaid_state_ids_with_a_hyphen_become_ids_the_real_engine_accepts():
 
 def test_without_any_state_or_initial_nothing_extra_is_drawn():
     ir = _any_state_ir(initial="")
-    ir.transitions = [Transition(from_="draft", to="published", on="PublishPost")]
+    ir.transitions = [Transition(from_="draft", to="published", event="PublishPost")]
     for name in ("mermaid", "plantuml", "d2"):
         out = render(ir, name)
         assert ANY_STATE_ID not in out and "[*]" not in out, name
