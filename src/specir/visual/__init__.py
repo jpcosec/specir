@@ -23,7 +23,7 @@ header (`with_provenance`, `provenance_header`, `provenance_text`), `json_schema
 `load_spec` and `validate_spec` (`sldb.api.notations`), used directly and not re-exported here. The
 `specir` command is `specir.cli`."""
 
-from specir.visual.catalog import AnnotationsTarget, build_catalog, render_catalog
+from specir.visual.catalog import AnnotationsTarget, CatalogBuildParams, CatalogParams, build_catalog, render_catalog
 from specir.visual.compilers import compile_ir
 from specir.visual.compilers.activity import ActivityCompiler
 from specir.visual.compilers.class_diagram import ClassCompiler
@@ -72,5 +72,5 @@ __all__ = [
     "provenance_header", "provenance_text", "render_to_file", "with_provenance",
     "json_schema", "write_json_schema",
     "MermaidLintError", "assert_mermaid_ok", "lint_mermaid",
-    "AnnotationsTarget", "build_catalog", "render_catalog",
+    "AnnotationsTarget", "CatalogBuildParams", "CatalogParams", "build_catalog", "render_catalog",
 ]

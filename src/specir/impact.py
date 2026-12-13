@@ -13,6 +13,7 @@ justifies it, never what to edit."""
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass, field
 from importlib import resources
 from pathlib import Path
 from typing import Any, Literal
@@ -255,16 +256,30 @@ def _add_found(found: dict[tuple[str, str, str], dict[str, Any]], doc: str, mode
     found[(doc, via, node)] = {"doc": doc, "model": model, "via": via, "node": node}
 
 
-def _covering_documents(found: dict[tuple[str, str, str], dict[str, Any]], work_by_doc: dict[str, dict[str, Any]], other: Path, file: str, nodes: list[dict[str, Any]], pythonpath: str | None) -> None:
-    for row in _covering(other, file, pythonpath):
+@dataclass(frozen=True)
+class _StoreDocumentsParams:
+    """El contexto por store de la búsqueda de documentos de trabajo de un archivo."""
+
+    other: Path
+    file: str
+    nodes: list[dict[str, Any]]
+    candidates: list[str]
+    pythonpath: str | None
+    tag_cache: dict[str, Any] = field(default_factory=dict)
+
+
+def _covering_documents(found: dict[tuple[str, str, str], dict[str, Any]], work_by_doc: dict[str, dict[str, Any]], params: _StoreDocumentsParams) -> None:
+    for row in _covering(params.other, params.file, params.pythonpath):
         hit = work_by_doc.get(row["doc"])
         if hit is None:
             continue
-        for node in nodes:
+        for node in params.nodes:
             _add_found(found, hit["doc"], hit["model"], row["via"], node["export_id"])
 
 
-def _pointer_documents(found: dict[tuple[str, str, str], dict[str, Any]], row: dict[str, Any], other: Path, file: str, nodes: list[dict[str, Any]], candidates: list[str], pythonpath: str | None, tag_cache: dict[str, Any]) -> None:
+def _pointer_documents(found: dict[tuple[str, str, str], dict[str, Any]], row: dict[str, Any], params: _StoreDocumentsParams) -> None:
+    other, file, nodes, candidates, pythonpath, tag_cache = (params.other, params.file, params.nodes,
+        params.candidates, params.pythonpath, params.tag_cache)
     payload = row["payload"]
     pointers = [str(p) for p in (payload.get("pointers") or []) if isinstance(p, str)]
     # An ADR also names what it applies to in `references` (free text in deskops):
@@ -286,19 +301,28 @@ def _pointer_documents(found: dict[tuple[str, str, str], dict[str, Any]], row: d
             _add_found(found, row["doc"], row["model"], "direct", export)
 
 
-def _store_documents(found: dict[tuple[str, str, str], dict[str, Any]], other: Path, file: str, nodes: list[dict[str, Any]], candidates: list[str], pythonpath: str | None) -> None:
-    work = _work_documents(other)
+def _store_documents(found: dict[tuple[str, str, str], dict[str, Any]], params: _StoreDocumentsParams) -> None:
+    work = _work_documents(params.other)
     work_by_doc = {row["doc"]: row for row in work}
-    _covering_documents(found, work_by_doc, other, file, nodes, pythonpath)
-    tag_cache: dict[str, Any] = {}
+    _covering_documents(found, work_by_doc, params)
     for row in work:
-        _pointer_documents(found, row, other, file, nodes, candidates, pythonpath, tag_cache)
+        _pointer_documents(found, row, params)
 
 
-def _file_documents(found: dict[tuple[str, str, str], dict[str, Any]], others: list[Path], store_path: Any, file: str, nodes: list[dict[str, Any]], pythonpath: str | None) -> None:
-    candidates = _path_candidates(store_path, file)
+@dataclass(frozen=True)
+class _FileDocumentsParams:
+    """El contexto por archivo (sin store) de la búsqueda en todos los otros stores."""
+
+    store_path: Any
+    file: str
+    nodes: list[dict[str, Any]]
+    pythonpath: str | None
+
+
+def _file_documents(found: dict[tuple[str, str, str], dict[str, Any]], others: list[Path], params: _FileDocumentsParams) -> None:
+    candidates = _path_candidates(params.store_path, params.file)
     for other in others:
-        _store_documents(found, other, file, nodes, candidates, pythonpath)
+        _store_documents(found, _StoreDocumentsParams(other, params.file, params.nodes, candidates, params.pythonpath))
 
 
 def _by_file(nodes_by_file: dict[str, list[dict[str, Any]]], documents: list[dict[str, Any]]) -> dict[str, Any]:
@@ -317,7 +341,7 @@ def work_documents_for_files(store_path: Any, files: list[str], stores: list[Any
         nodes = nodes_by_file[file]
         if not nodes:
             continue
-        _file_documents(found, others, store_path, file, nodes, pythonpath)
+        _file_documents(found, others, _FileDocumentsParams(store_path, file, nodes, pythonpath))
     documents = sorted(found.values(), key=lambda r: (r["doc"], r["node"], r["via"]))
     nodes = sorted({node["export_id"] for rows in nodes_by_file.values() for node in rows})
     return {"files": list(files), "nodes": nodes, "documents": documents, "by_file": _by_file(nodes_by_file, documents)}

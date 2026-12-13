@@ -19,7 +19,7 @@ from sldb.api.code import code_facts
 from specir.extract.facts import Fact, Facts
 from specir.extract.plan import Planned, edge_name, node_name, sentence
 from specir.extract.python_cli import _is_test
-from specir.extract.write import ExtractionReport, write_plan
+from specir.extract.write import ExtractionReport, WritePlanParams, write_plan
 from specir.install import package_pythonpath
 
 RULE = "module-imports-top-level-package-of-another-piece"
@@ -78,6 +78,6 @@ def extract_dependencies(root: str | Path, store: str | Path | None = None, path
     store_path = Path(store).resolve() if store is not None else root / ".sldb"
     result = code_facts(root, paths)
     nodes, edges, not_derived = interpret_dependencies(Facts(result["facts"]))
-    report = write_plan(store_path, root, package_pythonpath(), list(nodes.values()), list(edges.values()), list(dict.fromkeys(not_derived)), retire=RELATION)
+    report = write_plan(WritePlanParams(store_path, root, package_pythonpath(), list(nodes.values()), list(edges.values()), list(dict.fromkeys(not_derived)), retire=RELATION))
     report.skipped = [s for s in result.get("skipped", []) if s.endswith(".py")]
     return report

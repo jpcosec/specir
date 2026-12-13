@@ -9,8 +9,10 @@ With an `AnnotationsTarget` the page also reads and saves its annotations with `
 from __future__ import annotations
 
 import sys
+from dataclasses import dataclass
 from importlib import resources
 from pathlib import Path
+from typing import Any
 
 from specir.visual.catalog.annotations import AnnotationsTarget, annotations_script
 from specir.visual.catalog.atoms import atoms_script, catalog_atoms
@@ -42,32 +44,66 @@ def _fill(template: str, catalog: CatalogConfig, base_dir: Path) -> str:
     return page
 
 
-def render_catalog(
-    config_path: Path,
-    base_dir: Path | None = None,
-    atoms_dir: Path | None = None,
-    atoms_tags: list[str] | None = None,
-    strict_atoms: bool = False,
-    annotations: AnnotationsTarget | None = None,
-) -> str:
+@dataclass(frozen=True)
+class CatalogParams:
+    """Los parámetros de la página del catálogo que viajan juntos de la CLI a `render_catalog`."""
+
+    config_path: Path
+    base_dir: Path | None = None
+    atoms_dir: Path | None = None
+    atoms_tags: list[str] | None = None
+    strict_atoms: bool = False
+    annotations: AnnotationsTarget | None = None
+
+
+@dataclass(frozen=True)
+class CatalogBuildParams:
+    """`CatalogParams` más el archivo HTML de salida de `build_catalog`."""
+
+    params: CatalogParams
+    out_path: Path
+
+
+def _catalog_params(params: CatalogParams | Path, args: tuple[Any, ...], kwargs: dict[str, Any]) -> CatalogParams:
+    # Compatibilidad: la firma anterior recibía los campos sueltos (posicionales o por nombre).
+    if isinstance(params, CatalogParams):
+        if args or kwargs:
+            raise TypeError("render_catalog: con CatalogParams no van argumentos sueltos")
+        return params
+    fields = ("base_dir", "atoms_dir", "atoms_tags", "strict_atoms", "annotations")
+    values: dict[str, Any] = dict(zip(fields, args, strict=False))
+    values.update(kwargs)
+    return CatalogParams(params, **values)
+
+
+def render_catalog(params: CatalogParams | Path, *args: Any, **kwargs: Any) -> str:
     """The catalog's HTML. `strict_atoms` turns an unknown `atoms:`/`refs:` id into sldb's
-    `UnknownAtomError`; otherwise it is a warning on stderr and in the page."""
-    catalog = load_catalog(config_path)
-    base_dir = base_dir if base_dir is not None else config_path.parent
+    `UnknownAtomError`; otherwise it is a warning on stderr and in the page. Acepta un
+    `CatalogParams` o, por compatibilidad, la ruta y los campos sueltos como antes."""
+    params = _catalog_params(params, args, kwargs)
+    catalog = load_catalog(params.config_path)
+    base_dir = params.base_dir if params.base_dir is not None else params.config_path.parent
     page = _fill(catalog_template(catalog, base_dir), catalog, base_dir)
-    atoms = catalog_atoms(catalog.items, atoms_dir, atoms_tags, strict_atoms)
+    atoms = catalog_atoms(catalog.items, params.atoms_dir, params.atoms_tags, params.strict_atoms)
     page = page.replace("{{ATOMS_DB}}", "{}")
     tail = atoms_script(atoms, render_catalog_metadata(catalog, catalog.items))
-    if annotations is not None:
-        tail = annotations_script(annotations, catalog.title, catalog.project_name) + tail
+    if params.annotations is not None:
+        tail = annotations_script(params.annotations, catalog.title, catalog.project_name) + tail
     return page.replace("</body>", tail)
 
 
-def build_catalog(config_path: Path, out_path: Path, base_dir: Path | None = None, atoms_dir: Path | None = None,
-                  atoms_tags: list[str] | None = None, strict_atoms: bool = False, annotations: AnnotationsTarget | None = None) -> Path:
-    """Writes the catalog's HTML to `out_path`."""
-    out_path.write_text(render_catalog(config_path, base_dir, atoms_dir, atoms_tags, strict_atoms, annotations), encoding="utf-8")
-    return out_path
+def build_catalog(params: CatalogBuildParams | Path, *args: Any, **kwargs: Any) -> Path:
+    """Writes the catalog's HTML to `out_path`. Acepta un `CatalogBuildParams` o, por
+    compatibilidad, la ruta de config, la de salida y los campos sueltos como antes."""
+    if isinstance(params, CatalogBuildParams):
+        if args or kwargs:
+            raise TypeError("build_catalog: con CatalogBuildParams no van argumentos sueltos")
+        build = params
+    else:
+        out_path, rest = args[0], args[1:]
+        build = CatalogBuildParams(_catalog_params(params, rest, kwargs), out_path)
+    build.out_path.write_text(render_catalog(build.params), encoding="utf-8")
+    return build.out_path
 
 
-__all__ = ["build_catalog", "catalog_template", "render_catalog"]
+__all__ = ["CatalogBuildParams", "CatalogParams", "build_catalog", "catalog_template", "render_catalog"]

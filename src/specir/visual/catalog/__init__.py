@@ -15,13 +15,13 @@ Syncing and validating a catalog are sldb's, used directly: `sldb.api.notations.
 
 from specir.visual.catalog.annotations import AnnotationsTarget, CatalogAnnotationsDoc, annotations_id, register_annotations_model
 from specir.visual.catalog.atoms import CatalogAtoms, catalog_atoms, spec_view, split_shared_atoms
-from specir.visual.catalog.build import build_catalog, render_catalog
+from specir.visual.catalog.build import CatalogBuildParams, CatalogParams, build_catalog, render_catalog
 from specir.visual.catalog.loader import CatalogConfig, CatalogItem, CatalogLoader, load_catalog
 from specir.visual.catalog.sections import render_catalog_metadata, render_filter_bar, render_nav, render_sections, resolve_item_path
 from specir.visual.catalog.views import resolved_board, resolved_views
 
 __all__ = [
-    "AnnotationsTarget", "CatalogAnnotationsDoc", "CatalogAtoms", "CatalogConfig", "CatalogItem", "CatalogLoader",
+    "AnnotationsTarget", "CatalogAnnotationsDoc", "CatalogAtoms", "CatalogBuildParams", "CatalogConfig", "CatalogItem", "CatalogLoader", "CatalogParams",
     "annotations_id", "build_catalog", "catalog_atoms", "load_catalog", "register_annotations_model", "render_catalog",
     "render_catalog_metadata", "render_filter_bar", "render_nav", "render_sections", "resolve_item_path", "resolved_board",
     "resolved_views", "spec_view", "split_shared_atoms",

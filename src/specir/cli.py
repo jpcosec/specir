@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 import click
@@ -121,14 +122,34 @@ def about():
 # ── catalog build and its alias ─────────────────────────────────────────────────────────────────
 
 
-def _build_catalog(config: Path, out: Path, base_dir: Path | None, atoms_dir: Path | None, atoms_tags: tuple[str, ...],
-                   strict_atoms: bool, annotations: bool, sldb_url: str | None, annotations_doc: str | None):
-    from specir.visual.catalog import AnnotationsTarget, build_catalog
+@dataclass(frozen=True)
+class _CatalogBuildParams:
+    """Las opciones de `catalog build` (y su alias `build`) que viajan juntas hasta el catálogo."""
 
-    target = AnnotationsTarget(server=sldb_url or "", doc=annotations_doc or "") if (annotations or sldb_url or annotations_doc) else None
+    config: Path
+    out: Path
+    base_dir: Path | None
+    atoms_dir: Path | None
+    atoms_tags: tuple[str, ...]
+    strict_atoms: bool
+    annotations: bool
+    sldb_url: str | None
+    annotations_doc: str | None
+
+
+def _build_catalog(params: _CatalogBuildParams):
+    from specir.visual.catalog import (
+        AnnotationsTarget,
+        CatalogBuildParams,
+        CatalogParams,
+        build_catalog,
+    )
+
+    target = AnnotationsTarget(server=params.sldb_url or "", doc=params.annotations_doc or "") if (params.annotations or params.sldb_url or params.annotations_doc) else None
+    catalog = CatalogParams(params.config, params.base_dir, params.atoms_dir, list(params.atoms_tags) or None, params.strict_atoms, target)
     try:
-        build_catalog(config, out, base_dir, atoms_dir, list(atoms_tags) or None, strict_atoms, target)
-        click.echo(f"Rendered catalog -> {out}")
+        build_catalog(CatalogBuildParams(catalog, params.out))
+        click.echo(f"Rendered catalog -> {params.out}")
     except Exception as exc:
         click.echo(f"Error building catalog: {exc}", err=True)
         sys.exit(1)
@@ -153,18 +174,18 @@ def _catalog_build_options(function):
 
 @catalog.command("build", short_help="Build catalog HTML from a vistas registry or diagram store.")
 @_catalog_build_options
-def catalog_build(config: Path, out: Path, base_dir: Path | None, atoms_dir: Path | None, atoms_tags: tuple[str, ...], strict_atoms: bool,
+def catalog_build(config: Path, out: Path, base_dir: Path | None, atoms_dir: Path | None, atoms_tags: tuple[str, ...], strict_atoms: bool,  # noqa: PLR0913 - firma pública de click: un parámetro por opción de la CLI
                   annotations: bool, sldb_url: str | None, annotations_doc: str | None):
     """Build a diagram catalog HTML bundle from a vistas registry or diagram store."""
-    _build_catalog(config, out, base_dir, atoms_dir, atoms_tags, strict_atoms, annotations, sldb_url, annotations_doc)
+    _build_catalog(_CatalogBuildParams(config, out, base_dir, atoms_dir, atoms_tags, strict_atoms, annotations, sldb_url, annotations_doc))
 
 
 @main.command("build", short_help="Build catalog HTML from a vistas registry or diagram store.")
 @_catalog_build_options
-def build(config: Path, out: Path, base_dir: Path | None, atoms_dir: Path | None, atoms_tags: tuple[str, ...], strict_atoms: bool,
+def build(config: Path, out: Path, base_dir: Path | None, atoms_dir: Path | None, atoms_tags: tuple[str, ...], strict_atoms: bool,  # noqa: PLR0913 - firma pública de click: un parámetro por opción de la CLI
           annotations: bool, sldb_url: str | None, annotations_doc: str | None):
     """Legacy alias for `catalog build`."""
-    _build_catalog(config, out, base_dir, atoms_dir, atoms_tags, strict_atoms, annotations, sldb_url, annotations_doc)
+    _build_catalog(_CatalogBuildParams(config, out, base_dir, atoms_dir, atoms_tags, strict_atoms, annotations, sldb_url, annotations_doc))
 
 
 # ── the other top-level aliases ─────────────────────────────────────────────────────────────────

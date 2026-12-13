@@ -72,12 +72,25 @@ def _anchor_is_fresh(name: str, ref: str, fact: dict[str, Any], held: dict[str, 
     return name in held and states.get(ref) == "intact" and held[name].payload.get("claim") == claim_of(fact)
 
 
-def _write_new_anchors(store: Path, pythonpath: str, root: Path, facts: dict[str, dict[str, Any]], blocks: dict[str, dict[str, Any]], states: dict[str, str], held: dict[str, Any]) -> None:
-    for ref, fact in facts.items():
+@dataclass(frozen=True)
+class _NewAnchorsParams:
+    """Lo que la escritura de anclas nuevas necesita del plan y del store."""
+
+    store: Path
+    pythonpath: str
+    root: Path
+    facts: dict[str, dict[str, Any]]
+    blocks: dict[str, dict[str, Any]]
+    states: dict[str, str]
+    held: dict[str, Any]
+
+
+def _write_new_anchors(params: _NewAnchorsParams) -> None:
+    for ref, fact in params.facts.items():
         name = anchor_name(ref)
-        if _anchor_is_fresh(name, ref, fact, held, states):
+        if _anchor_is_fresh(name, ref, fact, params.held, params.states):
             continue
-        write_anchor(store, pythonpath, root / ANCHOR_DIR / f"{name}.md", blocks[ref], claim_of(fact), name)
+        write_anchor(params.store, params.pythonpath, params.root / ANCHOR_DIR / f"{name}.md", params.blocks[ref], claim_of(fact), name)
 
 
 def _anchors_moved(refs: Any, states: dict[str, str]) -> bool:
@@ -107,55 +120,91 @@ def _apply_planned(planned: Planned, states: dict[str, str], old: Any, report: E
         report.unchanged.append(planned.export_id)
 
 
-def _retire_relation(key: tuple[str, str], old: Any, planned_ids: set[str], retire: str | None, report: ExtractionReport, changes: list[dict[str, Any]]) -> bool:
+@dataclass(frozen=True)
+class _ScanParams:
+    """El contexto del barrido de documentos actuales que el plan ya no produce."""
+
+    planned_ids: set[str]
+    retire: str | None
+    anchored: dict[str, Any]
+    states: dict[str, str]
+    report: ExtractionReport
+    changes: list[dict[str, Any]]
+
+
+def _retire_relation(key: tuple[str, str], old: Any, params: _ScanParams) -> bool:
     export_id = f"{key[0]}:{key[1]}"
-    if not (retire and key[0] == "RelationDoc" and export_id not in planned_ids and old.payload.get("relation_type") == retire):
+    if not (params.retire and key[0] == "RelationDoc" and export_id not in params.planned_ids and old.payload.get("relation_type") == params.retire):
         return False
     edge = old.payload.get("attributes") or {}
     if edge.get("origen") == "observado" and edge.get("verificacion") == UNVERIFIED:
-        changes.append({"action": "delete", "id": key[1]})
-        report.retired.append(export_id)
+        params.changes.append({"action": "delete", "id": key[1]})
+        params.report.retired.append(export_id)
         return True
     return False
 
 
-def _flag_moved_legacy(key: tuple[str, str], old: Any, planned_ids: set[str], anchored: dict[str, Any], states: dict[str, str], report: ExtractionReport) -> None:
+def _flag_moved_legacy(key: tuple[str, str], old: Any, params: _ScanParams) -> None:
     export_id = f"{key[0]}:{key[1]}"
     fields = old.payload.get("attributes") or old.payload if key[0] == "RelationDoc" else old.payload
-    if export_id in planned_ids or fields.get("origen") not in ("observado", "derivado"):
+    if export_id in params.planned_ids or fields.get("origen") not in ("observado", "derivado"):
         return
     text = old.payload.get("description") or old.payload.get("notes") or ""
-    refs = [anchored[n] for n in ANCHOR_NAME.findall(text) if n in anchored]
+    refs = [params.anchored[n] for n in ANCHOR_NAME.findall(text) if n in params.anchored]
     # Written by the extractor and anchored to code that moved, and the new plan no longer produces it:
     # flagged, never deleted nor modified.
-    if refs and _anchors_moved(refs, states):
-        report.changed.append(export_id)
+    if refs and _anchors_moved(refs, params.states):
+        params.report.changed.append(export_id)
 
 
-def _scan_current(current: dict[tuple[str, str], Any], planned_ids: set[str], retire: str | None, anchored: dict[str, Any], states: dict[str, str], report: ExtractionReport, changes: list[dict[str, Any]]) -> None:
+def _scan_current(current: dict[tuple[str, str], Any], params: _ScanParams) -> None:
     for key, old in sorted(current.items()):
-        if _retire_relation(key, old, planned_ids, retire, report, changes):
+        if _retire_relation(key, old, params):
             continue
-        _flag_moved_legacy(key, old, planned_ids, anchored, states, report)
+        _flag_moved_legacy(key, old, params)
 
 
-def write_plan(store: Path, root: Path, pythonpath: str, nodes: list[Planned], edges: list[Planned], not_derived: list[str], retire: str | None = None) -> ExtractionReport:
+@dataclass(frozen=True)
+class WritePlanParams:
+    """Los parámetros de `write_plan` que viajan juntos desde cada extractor."""
+
+    store: Path
+    root: Path
+    pythonpath: str
+    nodes: list[Planned]
+    edges: list[Planned]
+    not_derived: list[str]
+    retire: str | None = None
+
+
+def write_plan(params: WritePlanParams | Path, *args: Any, **kwargs: Any) -> ExtractionReport:
     """Write the plan. `retire` names a relation type whose observed, unverified edges are removed when
-    the plan no longer produces them (the fact they stood on is gone); anything else is never deleted."""
+    the plan no longer produces them (the fact they stood on is gone); anything else is never deleted.
+    Acepta un `WritePlanParams` o, por compatibilidad, los campos sueltos como antes."""
+    if isinstance(params, WritePlanParams):
+        if args or kwargs:
+            raise TypeError("write_plan: con WritePlanParams no van argumentos sueltos")
+    else:  # compatibilidad con la firma anterior (store, root, pythonpath, nodes, edges, not_derived[, retire])
+        fields = ("root", "pythonpath", "nodes", "edges", "not_derived", "retire")
+        values: dict[str, Any] = dict(zip(fields, args, strict=False))
+        values.update(kwargs)
+        params = WritePlanParams(params, **values)
+    store, root, pythonpath = params.store, params.root, params.pythonpath
+    nodes, edges = params.nodes, params.edges
     facts = {ref_of(f): f for p in (*nodes, *edges) for f in p.facts}
     blocks = checked_blocks(root, facts)
     if not api.is_model_registered(store, ANCHOR_MODEL):
         api.add_model(store, ANCHOR_REF, pythonpath=pythonpath)
     states = {r.ref: r.state.value for r in check_anchors(store, pythonpath)}
     held = {d.name: d for d in api.load_runtime_documents(store, pythonpath) if d.model_name == ANCHOR_MODEL}
-    _write_new_anchors(store, pythonpath, root, facts, blocks, states, held)
+    _write_new_anchors(_NewAnchorsParams(store, pythonpath, root, facts, blocks, states, held))
     current = {(d.model_name, d.name): d for d in api.load_runtime_documents(store, pythonpath) if d.model_name != ANCHOR_MODEL}
-    report, changes = ExtractionReport(not_derived=list(not_derived)), []
+    report, changes = ExtractionReport(not_derived=list(params.not_derived)), []
     for planned in (*nodes, *edges):
         _apply_planned(planned, states, current.get((planned.model, planned.name)), report, changes)
     planned_ids = {p.export_id for p in (*nodes, *edges)}
     anchored = {d.name: d.payload.get("ref") for d in held.values()}
-    _scan_current(current, planned_ids, retire, anchored, states, report, changes)
+    _scan_current(current, _ScanParams(planned_ids, params.retire, anchored, states, report, changes))
     if changes:
         api.apply_batch(store, changes, pythonpath)
     return report

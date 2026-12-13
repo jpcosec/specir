@@ -32,6 +32,19 @@ WRITES = "django-method-calls-save"
 TRANSITION = "django-method-assigns-choice"
 
 
+@dataclass(frozen=True)
+class EdgeParams:
+    """Los parámetros de una relación (edge) que las reglas pasan a `Plan.edge`."""
+
+    relation: str
+    source: Planned
+    target: Planned
+    rule: str
+    facts: list[Fact]
+    what: str
+    attributes: dict | None = None
+
+
 @dataclass
 class Plan:
     nodes: dict[str, Planned] = field(default_factory=dict)
@@ -44,7 +57,9 @@ class Plan:
         kept.facts.extend(f for f in planned.facts if f not in kept.facts)
         return kept
 
-    def edge(self, relation: str, source: Planned, target: Planned, rule: str, facts: list[Fact], what: str, attributes: dict | None = None) -> Planned:
+    def edge(self, params: EdgeParams) -> Planned:
+        relation, source, target, rule, facts, what, attributes = (params.relation, params.source, params.target,
+            params.rule, params.facts, params.what, params.attributes)
         name = edge_name(source, relation, target)
         if attributes and attributes.get("field"):
             # Two relational fields of one entity may point at the same entity: the field distinguishes the edges.
@@ -100,7 +115,7 @@ def _persist(plan: Plan, facts: Facts, cls: Fact, entity: Planned, tables: dict[
         plan.not_derived.append(f"{entity.export_id} persisted_in: el SQL leído no tiene la tabla {table_name!r} de {cls['qualified_name']}")
         return None
     source = [cls, *used, table.facts[0]]
-    plan.edge("persisted_in", entity, table, TABLE_OF, source, f"La tabla sale de {'Meta.db_table' if used else 'la convención <app>_<modelo> de Django'}.")
+    plan.edge(EdgeParams("persisted_in", entity, table, TABLE_OF, source, f"La tabla sale de {'Meta.db_table' if used else 'la convención <app>_<modelo> de Django'}."))
     return table, [*used, table.facts[0]]
 
 
@@ -185,7 +200,7 @@ def _attributes(plan: Plan, facts: Facts, cls: Fact, entity: Planned, entities: 
         fields = {"title": assignment["qualified_name"], "entity": entity.export_id, "field_type": field_type,
                   "description": sentence(FIELD, [assignment], derived=False)}
         attribute = plan.node(Planned("EntityAttributeDoc", node_name("EntityAttributeDoc", assignment["qualified_name"]), fields, "observado", FIELD, [assignment]))
-        plan.edge("has_attribute", entity, attribute, HAS_ATTRIBUTE, [assignment], f"El modelo declara el campo {assignment['qualified_name']} como {field_type}.")
+        plan.edge(EdgeParams("has_attribute", entity, attribute, HAS_ATTRIBUTE, [assignment], f"El modelo declara el campo {assignment['qualified_name']} como {field_type}."))
         if field_type not in RELATIONAL:
             continue
         target, written = _relational_target(assignment, entity, entities)
@@ -195,9 +210,9 @@ def _attributes(plan: Plan, facts: Facts, cls: Fact, entity: Planned, entities: 
                 f"que no es una entidad extraída de los facts; sin destino resuelto a una entidad extraída "
                 f"la relación no se deriva y no se inventa.")
             continue
-        plan.edge("relates_to", entity, target, RELATES, [assignment],
+        plan.edge(EdgeParams("relates_to", entity, target, RELATES, [assignment],
                   f"El campo {assignment['qualified_name']} ({field_type}) apunta a {target.fields['title']}.",
-                  {"field": assignment["qualified_name"], "cardinality": RELATIONAL[field_type]})
+                  {"field": assignment["qualified_name"], "cardinality": RELATIONAL[field_type]}))
 
 
 # -- routes: urlpatterns, router.register, @action ------------------------------------------------
@@ -290,11 +305,33 @@ def _routes(plan: Plan, facts: Facts, entities: dict[str, Planned], table_of: di
             if action is None:
                 continue
             for prefix, mount in _prefixes(facts, register["attrs"]["module"]):
-                operations += _action_routes(plan, facts, viewset, method, action, register, router, exposed, mount, prefix, slash, model, entities)
+                operations += _action_routes(_ActionRouteParams(plan, facts, viewset, method, action, register, router, exposed, mount, prefix, slash, model, entities))
     return operations
 
 
-def _action_routes(plan, facts, viewset, method, action, register, router, exposed, mount, prefix, slash, model, entities):
+@dataclass(frozen=True)
+class _ActionRouteParams:
+    """Todo lo que una ruta de `@action` necesita de su register, router y viewset."""
+
+    plan: Plan
+    facts: Facts
+    viewset: Fact
+    method: Fact
+    action: dict
+    register: Fact
+    router: Fact
+    exposed: list
+    mount: list
+    prefix: str
+    slash: str
+    model: tuple | None
+    entities: dict
+
+
+def _action_routes(params: _ActionRouteParams):
+    plan, facts, method, action, register, router, exposed, mount, prefix, slash, model, entities = (
+        params.plan, params.facts, params.method, params.action, params.register, params.router,
+        params.exposed, params.mount, params.prefix, params.slash, params.model, params.entities)
     kwargs = action.get("kwargs") or {}
     verbs = [v.upper() for v in (literal_list(kwargs.get("methods")) or ["get"]) if v.lower() in VERBS]
     detail = kwargs.get("detail") == "True"
@@ -310,13 +347,24 @@ def _action_routes(plan, facts, viewset, method, action, register, router, expos
         title = f"{verb} {route}"
         fields = {"title": title, "method": verb, "route": route, "description": sentence(ROUTE, sources, derived=True)}
         api = plan.node(Planned("ApiOperationDoc", node_name("ApiOperationDoc", title), fields, "derivado", ROUTE, sources))
-        plan.edge("handled_by", api, handler, ROUTE, [register, method], "")
+        plan.edge(EdgeParams("handled_by", api, handler, ROUTE, [register, method], ""))
     if model is not None:
-        found = _executes(plan, facts, method, handler, model, entities)
+        found = _executes(_ExecutesParams(plan, facts, method, handler, model, entities))
     return found
 
 
-def _executes(plan, facts, method, handler, model, entities):
+@dataclass(frozen=True)
+class _ExecutesParams:
+    plan: Plan
+    facts: Facts
+    method: Fact
+    handler: Planned
+    model: tuple
+    entities: dict
+
+
+def _executes(params: _ExecutesParams):
+    plan, facts, method, handler, model = params.plan, params.facts, params.method, params.handler, params.model
     cls, served = model
     found = []
     for call in method["attrs"].get("calls") or []:
@@ -326,7 +374,7 @@ def _executes(plan, facts, method, handler, model, entities):
             continue
         fields = {"title": target["qualified_name"], "symbol": target["qualified_name"], "description": sentence("django-model-method", [target], derived=False)}
         operation = plan.node(Planned("DomainOperationDoc", node_name("DomainOperationDoc", target["qualified_name"]), fields, "observado", "django-model-method", [target]))
-        plan.edge("executes", handler, operation, EXECUTES, [method, *served, target], f"La llamada {call['name']} (línea {call['line']}) es a un método del modelo servido por el viewset.")
+        plan.edge(EdgeParams("executes", handler, operation, EXECUTES, [method, *served, target], f"La llamada {call['name']} (línea {call['line']}) es a un método del modelo servido por el viewset."))
         found.append((operation, target, cls))
     return found
 
@@ -344,16 +392,27 @@ def _policies_writes_transitions(plan: Plan, facts: Facts, operations: list, ent
                     for function in facts.functions(module, call["name"]):
                         _policy(plan, operation, method, function, call)
                 else:
-                    _unfiltered(plan, facts, operation, method, module, call)
+                    _unfiltered(_UnfilteredParams(plan, facts, operation, method, module, call))
             if call["name"] in ("self.save", "self.delete") and table_of.get(cls["id"]):
                 table, used = table_of[cls["id"]]
-                plan.edge("writes", operation, table, WRITES, [method, *used], f"La llamada {call['name']} (línea {call['line']}) escribe en la tabla del modelo.")
-        _transitions(plan, facts, operation, method, cls, entities)
+                plan.edge(EdgeParams("writes", operation, table, WRITES, [method, *used], f"La llamada {call['name']} (línea {call['line']}) escribe en la tabla del modelo."))
+        _transitions(_TransitionsParams(plan, facts, operation, method, cls, entities))
 
 
-def _unfiltered(plan: Plan, facts: Facts, operation: Planned, method: Fact, module: str, call: dict) -> None:
+@dataclass(frozen=True)
+class _UnfilteredParams:
+    plan: Plan
+    facts: Facts
+    operation: Planned
+    method: Fact
+    module: str
+    call: dict
+
+
+def _unfiltered(params: _UnfilteredParams) -> None:
     """A call to a module function of the analyzed tree (this module or one it imports) that the
     predicate-prefix convention does not take as a policy is reported, never dropped in silence."""
+    plan, facts, operation, method, module, call = params.plan, params.facts, params.operation, params.method, params.module, params.call
     imported = facts.by_id.get(module, {}).get("attrs", {}).get("imports", [])
     for function in [f for m in (module, *imported) for f in facts.functions(m, call["name"])]:
         note = (f"{operation.export_id} governed_by: llamada a función del proyecto sin señal de política: {call['name']} "
@@ -375,12 +434,23 @@ def _policy(plan: Plan, operation: Planned, method: Fact, function: Fact, call: 
     what = (f"La llamada {call['name']} (línea {call['line']}) es a una función predicado por la convención de specIR de que un nombre con prefijo {'/'.join(PREDICATE_PREFIXES)} "
             "es un predicado de política (no es un fact del código); "
             "los facts no dan la condición que decide el raise, así que la regla usa solo la llamada.")
-    plan.edge("governed_by", operation, policy, GOVERNED, [method, function], what)
+    plan.edge(EdgeParams("governed_by", operation, policy, GOVERNED, [method, function], what))
 
 
-def _transitions(plan: Plan, facts: Facts, operation: Planned, method: Fact, cls: Fact, entities: dict) -> None:
+@dataclass(frozen=True)
+class _TransitionsParams:
+    plan: Plan
+    facts: Facts
+    operation: Planned
+    method: Fact
+    cls: Fact
+    entities: dict
+
+
+def _transitions(params: _TransitionsParams) -> None:
     """`transitions` only when a fact shows the operation assigning a member of the entity's choices;
     the facts of assignment are of module and class level, so a body assignment is not one."""
+    plan, facts, operation, method, cls, entities = params.plan, params.facts, params.operation, params.method, params.cls, params.entities
     entity = entities[cls["id"]]
     states = [n for n in plan.nodes.values() if n.model == "StateDoc" and n.fields["entity"] == entity.export_id]
     shown = [f for f in facts.members(method, "assignment")]
@@ -391,4 +461,4 @@ def _transitions(plan: Plan, facts: Facts, operation: Planned, method: Fact, cls
         plan.not_derived.append(f"{operation.export_id} transitions: ningún fact de assignment dentro de {method['qualified_name']} muestra el estado al que pasa ({', '.join(s.fields['title'] for s in states)})")
         return
     for fact, state in reached:
-        plan.edge("transitions", operation, state, TRANSITION, [method, fact], "")
+        plan.edge(EdgeParams("transitions", operation, state, TRANSITION, [method, fact], ""))

@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import html
 import re
+from dataclasses import dataclass
 from typing import Any
 
 from specir.visual.renderers.mermaid import FLOWCHART_CONFIG
@@ -217,12 +218,23 @@ def _flow_nest(view: dict, ids: dict):
     return parent, children
 
 
-def _flow_emit(doc: str, indent: str, by_doc: dict, children: dict, ids: dict, lines: list) -> None:
+@dataclass(frozen=True)
+class _FlowEmitParams:
+    """El contexto que la emisión del flowchart pasa de un nodo a sus hijos."""
+
+    by_doc: dict
+    children: dict
+    ids: dict
+    lines: list
+
+
+def _flow_emit(doc: str, indent: str, params: _FlowEmitParams) -> None:
+    by_doc, children, ids, lines = params.by_doc, params.children, params.ids, params.lines
     node = by_doc[doc]
     if doc in children:
         lines.append(f'{indent}subgraph {ids[doc]} ["{_label({**node, "compartments": []})}"]')
         for child in children[doc]:
-            _flow_emit(child, indent + "    ", by_doc, children, ids, lines)
+            _flow_emit(child, indent + "    ", params)
         lines.append(f"{indent}end")
         return
     shape = node.get("shape", "")
@@ -299,7 +311,7 @@ def view_to_mermaid(view: dict[str, Any], theme: str = "dark", ink: str | None =
     lines = [*FLOWCHART_CONFIG.split("\n"), f"flowchart {_DIRECTIONS.get(str(layout.get('direction') or 'TB'), 'TD')}"]
     for node in nodes:
         if node["doc"] not in parent:
-            _flow_emit(node["doc"], "    ", by_doc, children, ids, lines)
+            _flow_emit(node["doc"], "    ", _FlowEmitParams(by_doc, children, ids, lines))
     lines.extend(_flow_marker_lines(nodes, ids))
     edge_index = sum(len(n.get("markers") or []) for n in nodes)
     edge_lines, link_styles = _flow_edge_lines(view, ids, theme, edge_index)

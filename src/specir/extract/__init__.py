@@ -25,7 +25,7 @@ from specir.extract.plan import Planned
 from specir.extract.python_cli import extract_python_cli
 from specir.extract.react_tsx import interpret_frontend
 from specir.extract.routes import extract_routes
-from specir.extract.write import ExtractionReport, write_plan
+from specir.extract.write import ExtractionReport, WritePlanParams, write_plan
 from specir.install import package_pythonpath
 
 __all__ = ["ControlCheckReport", "ExtractionReport", "check_controls", "extract", "extract_dependencies", "extract_frontend", "extract_python_cli", "extract_routes", "has_locator", "locator_from_attributes"]
@@ -44,7 +44,7 @@ def extract(root: str | Path, store: str | Path | None = None, paths: list[str] 
     plan = interpret(Facts(facts))
     nodes = [p for p in plan.nodes.values()]
     edges = [p for p in plan.edges.values()]
-    return write_plan(store_path, root, package_pythonpath(), nodes, edges, list(dict.fromkeys(plan.not_derived)))
+    return write_plan(WritePlanParams(store_path, root, package_pythonpath(), nodes, edges, list(dict.fromkeys(plan.not_derived))))
 
 
 def extract_frontend(root: str | Path, store: str | Path | None = None, paths: list[str] | None = None) -> ExtractionReport:
@@ -62,6 +62,6 @@ def extract_frontend(root: str | Path, store: str | Path | None = None, paths: l
     held = [d for d in api.load_runtime_documents(store_path, package_pythonpath()) if d.model_name == "ApiOperationDoc"]
     operations = [Planned("ApiOperationDoc", d.name, {"title": d.payload["title"], "method": d.payload.get("method"), "route": d.payload.get("route") or ""}, "derivado", "") for d in held if d.payload.get("method")]
     plan = interpret_frontend(Facts(facts), operations)
-    report = write_plan(store_path, root, package_pythonpath(), list(plan.nodes.values()), list(plan.edges.values()), list(dict.fromkeys(plan.not_derived)))
+    report = write_plan(WritePlanParams(store_path, root, package_pythonpath(), list(plan.nodes.values()), list(plan.edges.values()), list(dict.fromkeys(plan.not_derived))))
     report.skipped = list(result.get("skipped", []))
     return report

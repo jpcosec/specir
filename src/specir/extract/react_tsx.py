@@ -22,8 +22,10 @@ non-literal `to` is a declared gap."""
 
 from __future__ import annotations
 
+from dataclasses import dataclass, replace
+
 from specir.extract.control_locator import locator_from_attributes
-from specir.extract.django_drf import Plan
+from specir.extract.django_drf import EdgeParams, Plan
 from specir.extract.facts import Fact, Facts, last
 from specir.extract.plan import Planned, node_name, sentence
 
@@ -104,9 +106,16 @@ def _route_screen(plan: Plan, containing: Fact, route: str) -> Planned:
         "description": sentence(SCREEN, [containing], derived=False)}, "observado", SCREEN, [containing]))
 
 
-def _destination_screen(plan: Plan, component: Fact, owner: Fact, route: str,
-                        routes_by_component: dict[str, str] | None = None,
-                        routed_by_route: dict[tuple[str, ...], Fact] | None = None) -> Planned:
+@dataclass(frozen=True)
+class _RoutesParams:
+    """Los mapas de rutas que la interpretación del frontend pasa entre funciones."""
+
+    routes_by_component: dict[str, str] | None = None
+    routed_by_route: dict[tuple[str, ...], Fact] | None = None
+
+
+def _destination_screen(plan: Plan, component: Fact, owner: Fact, route: str, routes: _RoutesParams) -> Planned:
+    routes_by_component, routed_by_route = routes.routes_by_component, routes.routed_by_route
     wanted = normalize(route)
     for node in plan.nodes.values():
         if node.model == "InterfaceScreenDoc" and node.fields.get("route") and normalize(node.fields["route"]) == wanted:
@@ -182,17 +191,17 @@ def interpret_frontend(facts: Facts, operations: list[Planned]) -> Plan:
         for entry in handlers:
             key = f"{entry['element']}.{entry['attribute']}"
             seen[key] = seen.get(key, 0) + 1
-            _handler(plan, frontend, functions, operations, component, entry, seen[key], len(handlers), routes_by_component, routed_by_route)
+            _handler(_HandlerParams(plan, frontend, functions, operations, component, entry, seen[key], len(handlers), _RoutesParams(routes_by_component, routed_by_route)))
         for index, entry in enumerate(component["attrs"].get("links") or [], start=1):
-            _link(plan, component, entry, index, routes_by_component, routed_by_route)
+            _link(plan, component, entry, index, _RoutesParams(routes_by_component, routed_by_route))
     return plan
 
 
-def _link(plan: Plan, component: Fact, entry: dict, index: int,
-          routes_by_component: dict[str, str], routed_by_route: dict[tuple[str, ...], Fact]) -> None:
+def _link(plan: Plan, component: Fact, entry: dict, index: int, routes: _RoutesParams) -> None:
     """A `<Link>`/`<NavLink>` of a component: a control of its screen whose action `navigates_to`
     the screen of the literal `to` (the routed component's screen when the route is served by
     one). A non-literal `to` is a declared gap."""
+    routes_by_component = routes.routes_by_component
     element, to = entry.get("element") or "Link", entry.get("to")
     if not (isinstance(to, str) and to.startswith("/")):
         plan.not_derived.append(f"{component['path']}:{entry.get('line')} {element}: el destino no es un literal con / inicial en los facts (hueco declarado: destino dinámico); no se sabe la pantalla de destino")
@@ -209,14 +218,30 @@ def _link(plan: Plan, component: Fact, entry: dict, index: int,
     control = plan.node(Planned("InterfaceControlDoc", node_name("InterfaceControlDoc", f"{component['id']}.{element}.link{index}"), fields, "observado", CONTROL, [component]))
     action = plan.node(Planned("InterfaceActionDoc", node_name("InterfaceActionDoc", f"{component['id']}.{element}.navigates:{to}"), {
         "title": f"{element} a {to}", "event": "click", "description": sentence(NAVIGATES_TO, [component], derived=False)}, "observado", NAVIGATES_TO, [component]))
-    plan.edge("triggers", control, action, TRIGGERS, [component], f"El elemento {element} (línea {entry.get('line')}) se activa con un clic y lleva a {to}.")
+    plan.edge(EdgeParams("triggers", control, action, TRIGGERS, [component], f"El elemento {element} (línea {entry.get('line')}) se activa con un clic y lleva a {to}."))
     screen = _screen(plan, component, routes_by_component)
-    plan.edge("belongs_to", control, screen, BELONGS_TO, [component], f"El control {element} se muestra en la pantalla {component['qualified_name']}.")
-    destination = _destination_screen(plan, component, component, to, routes_by_component, routed_by_route)
-    plan.edge("navigates_to", action, destination, NAVIGATES_TO, [component], f"El {element} (línea {entry.get('line')}) trae to={to!r}, la pantalla de destino es la de esa ruta.")
+    plan.edge(EdgeParams("belongs_to", control, screen, BELONGS_TO, [component], f"El control {element} se muestra en la pantalla {component['qualified_name']}."))
+    destination = _destination_screen(plan, component, component, to, routes)
+    plan.edge(EdgeParams("navigates_to", action, destination, NAVIGATES_TO, [component], f"El {element} (línea {entry.get('line')}) trae to={to!r}, la pantalla de destino es la de esa ruta."))
 
 
-def _handler(plan, facts, functions, operations, component, entry, index, total, routes_by_component=None, routed_by_route=None) -> None:
+@dataclass(frozen=True)
+class _HandlerParams:
+    plan: Plan
+    facts: Facts
+    functions: dict
+    operations: list
+    component: Fact
+    entry: dict
+    index: int
+    total: int
+    routes: _RoutesParams
+
+
+def _handler(params: _HandlerParams) -> None:
+    plan, facts, functions, operations, component, entry, index, total = (params.plan, params.facts, params.functions,
+        params.operations, params.component, params.entry, params.index, params.total)
+    routes_by_component = params.routes.routes_by_component
     where = f"{component['path']}:{component['span']['start_line']}"
     element, attribute, name = entry["element"], entry["attribute"], entry["handler"]
     suffix = "" if index == 1 else f".{index}"
@@ -236,9 +261,9 @@ def _handler(plan, facts, functions, operations, component, entry, index, total,
     event = attribute[2:].lower() if attribute.startswith("on") else attribute.lower()
     action = plan.node(Planned("InterfaceActionDoc", node_name("InterfaceActionDoc", f"{component['id']}.{name}"), {
         "title": name, "event": event, "description": sentence(ACTION, used, derived=False)}, "observado", ACTION, used))
-    plan.edge("triggers", control, action, TRIGGERS, [component], f"El elemento {element} liga {attribute} a {name} (línea {component['span']['start_line']}).")
+    plan.edge(EdgeParams("triggers", control, action, TRIGGERS, [component], f"El elemento {element} liga {attribute} a {name} (línea {component['span']['start_line']})."))
     screen = _screen(plan, component, routes_by_component)
-    plan.edge("belongs_to", control, screen, BELONGS_TO, [component], f"El control {element} se muestra en la pantalla {component['qualified_name']}.")
+    plan.edge(EdgeParams("belongs_to", control, screen, BELONGS_TO, [component], f"El control {element} se muestra en la pantalla {component['qualified_name']}."))
     if handler is not None:
         calls, owner = handler["attrs"].get("calls") or [], handler
     elif not own and total == 1:
@@ -248,16 +273,32 @@ def _handler(plan, facts, functions, operations, component, entry, index, total,
         plan.not_derived.append(f"{where} {name}: el handler no es un fact único y el componente tiene más de un handler; no se sabe qué llamadas son suyas")
         return
     for call in calls:
-        _call(plan, facts, functions, operations, action, component, owner, call, depth=0, routes_by_component=routes_by_component, routed_by_route=routed_by_route)
+        _call(_CallParams(plan, facts, functions, operations, action, component, owner, call, 0, params.routes))
 
 
-def _call(plan, facts, functions, operations, action, component, owner, call, depth, routes_by_component=None, routed_by_route=None) -> None:
+@dataclass(frozen=True)
+class _CallParams:
+    plan: Plan
+    facts: Facts
+    functions: dict
+    operations: list
+    action: Planned
+    component: Fact
+    owner: Fact
+    call: dict
+    depth: int
+    routes: _RoutesParams
+
+
+def _call(params: _CallParams) -> None:
+    plan, facts, functions, operations, action, component, owner, call, depth = (params.plan, params.facts, params.functions,
+        params.operations, params.action, params.component, params.owner, params.call, params.depth)
     here = f"{owner['path']}:{call['line']}"
     route = navigation_route(call)
     if route is not None:
-        destination = _destination_screen(plan, component, owner, route, routes_by_component, routed_by_route)
+        destination = _destination_screen(plan, component, owner, route, params.routes)
         facts = [owner] if owner is component else [component, owner]
-        plan.edge("navigates_to", action, destination, NAVIGATES_TO, facts, f"La llamada {call['name']} (línea {call['line']}) cambia la ruta a {route}, la pantalla de destino.")
+        plan.edge(EdgeParams("navigates_to", action, destination, NAVIGATES_TO, facts, f"La llamada {call['name']} (línea {call['line']}) cambia la ruta a {route}, la pantalla de destino."))
         return
     if last(call["name"]) == "useNavigate":
         return  # declares the navigate hook; it calls nothing the interface does
@@ -266,7 +307,7 @@ def _call(plan, facts, functions, operations, action, component, owner, call, de
         return
     method = http_method(call)
     if method is not None:
-        _resolve(plan, operations, action, component, owner, call, method, here)
+        _resolve(_ResolveParams(plan, operations, action, component, owner, call, method, here))
     elif _is_hole(call):
         why = "fetch no da el método en los facts (hueco declarado)" if last(call["name"]) == "fetch" else "la URL no es un literal con / inicial (hueco declarado: template con expresiones, variable o llamada no canónica)"
         plan.not_derived.append(f"{here} {call['name']}: {why}")
@@ -276,10 +317,24 @@ def _call(plan, facts, functions, operations, action, component, owner, call, de
             plan.not_derived.append(f"{here} {call['name']}: {'ninguna función' if not found else 'más de una función'} de los facts del frontend con ese nombre; no se sigue la llamada")
             return
         for inner in found[0]["attrs"].get("calls") or []:
-            _call(plan, facts, functions, operations, action, component, found[0], inner, depth=1, routes_by_component=routes_by_component, routed_by_route=routed_by_route)
+            _call(replace(params, owner=found[0], call=inner, depth=1))
 
 
-def _resolve(plan, operations, action, component, owner, call, method, here) -> None:
+@dataclass(frozen=True)
+class _ResolveParams:
+    plan: Plan
+    operations: list
+    action: Planned
+    component: Fact
+    owner: Fact
+    call: dict
+    method: str
+    here: str
+
+
+def _resolve(params: _ResolveParams) -> None:
+    plan, operations, action, component, owner, call, method, here = (params.plan, params.operations, params.action,
+        params.component, params.owner, params.call, params.method, params.here)
     wanted = normalize(call["first_arg"])
     matches = [o for o in operations if o.fields["method"] == method and normalize(o.fields["route"]) == wanted]
     if len(matches) != 1:
@@ -287,4 +342,4 @@ def _resolve(plan, operations, action, component, owner, call, method, here) -> 
         plan.not_derived.append(f"{here} {call['name']}({call['first_arg']!r}): {reason}: {method} {call['first_arg']}")
         return
     facts = [owner] if owner is component else [component, owner]
-    plan.edge("invokes", action, matches[0], INVOKES, facts, f"La llamada {call['name']} (línea {call['line']}) es {method} {call['first_arg']}, que casa con {matches[0].fields['title']}.")
+    plan.edge(EdgeParams("invokes", action, matches[0], INVOKES, facts, f"La llamada {call['name']} (línea {call['line']}) es {method} {call['first_arg']}, que casa con {matches[0].fields['title']}."))

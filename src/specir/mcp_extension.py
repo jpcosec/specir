@@ -110,7 +110,7 @@ class DomainTools:
         explanation = None if registered else "the store does not register specIR's domain types; `python -m specir.install --store <store>` installs them"
         return {**page(rows, offset, limit), **({"explanation": explanation} if explanation else {})}
 
-    def specir_nodes(
+    def specir_nodes(  # noqa: PLR0913 - firma pública MCP: un parámetro por campo del esquema de la herramienta
         self,
         kind: str | None = None,
         layer: Literal["interface", "api", "backend", "domain", "data"] | None = None,
@@ -154,7 +154,7 @@ class DomainTools:
         rows.sort(key=lambda r: (r["severity"], r["rule"], r["subject"]))
         return page(rows, offset, limit, None if rows else "no specIR rule reports a finding")
 
-    def specir_impact(
+    def specir_impact(  # noqa: PLR0913 - firma pública MCP: un parámetro por campo del esquema de la herramienta
         self,
         node: str | None = None,
         field: str | None = None,

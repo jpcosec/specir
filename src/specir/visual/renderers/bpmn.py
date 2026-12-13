@@ -243,6 +243,57 @@ class _LaneGeom:
     content_bottom: int = 0  # bottom of the lane content (back-edge corridors run below it)
 
 
+@dataclass(frozen=True)
+class _LayersParams:
+    """Las capas y vecindades que el barrido de barycentros ordena."""
+
+    layers: list[list[str]]
+    all_nodes: dict[str, _Node]
+    pred: dict[str, list[str]]
+    succ: dict[str, list[str]]
+    laned: bool
+
+
+@dataclass(frozen=True)
+class _LanedCentersParams:
+    """Las capas y vecindades de la colocación Y dentro de cada carril."""
+
+    layers: list[list[str]]
+    all_nodes: dict[str, _Node]
+    pred: dict[str, list[str]]
+    succ: dict[str, list[str]]
+    lane_names: list[str]
+    center: dict[str, float]
+
+
+@dataclass(frozen=True)
+class _LaneBandsParams:
+    """La geometría de columnas y carriles de la que salen las bandas horizontales."""
+
+    nodes: dict[str, _Node]
+    all_nodes: dict[str, _Node]
+    edges: list[_Edge]
+    lane_names: list[str]
+    center: dict[str, float]
+    col_x: list[int]
+    col_w: list[int]
+    left: int
+    pool: bool
+    lane_prefix: str
+
+
+@dataclass(frozen=True)
+class _RouteParams:
+    """Los nodos, aristas y columnas del ruteo de segmentos."""
+
+    nodes: dict[str, _Node]
+    edges: list[_Edge]
+    col_x: list[int]
+    col_w: list[int]
+    col_gap: list[int]
+    lane_geoms: list[_LaneGeom] | None = None
+
+
 @dataclass
 class _Plane:
     """The BPMNDiagram of a collapsed subProcess: its own nodes, edges and layout."""
@@ -843,8 +894,8 @@ class BpmnRenderer:
         return pred[n] + succ[n]
 
     @classmethod
-    def _layout_sweep(cls, layers: list[list[str]], all_nodes: dict[str, _Node],
-                      pred: dict[str, list[str]], succ: dict[str, list[str]], laned: bool, down: bool) -> None:
+    def _layout_sweep(cls, params: _LayersParams, down: bool) -> None:
+        layers, all_nodes, pred, succ, laned = params.layers, params.all_nodes, params.pred, params.succ, params.laned
         rng = range(1, len(layers)) if down else range(len(layers) - 2, -1, -1)
         for r in rng:
             ref = layers[r - 1] if down else layers[r + 1]
@@ -887,10 +938,11 @@ class BpmnRenderer:
                 layer.sort(key=lambda n: (all_nodes[n].lane, disc.get(n, dkey.get(n, 0.0))))
             else:
                 layer.sort(key=lambda n: disc.get(n, dkey.get(n, 0.0)))
+        sweep = _LayersParams(layers, all_nodes, pred, succ, laned)
         for _ in range(4):
-            cls._layout_sweep(layers, all_nodes, pred, succ, laned, True)
-            cls._layout_sweep(layers, all_nodes, pred, succ, laned, False)
-        cls._layout_sweep(layers, all_nodes, pred, succ, laned, True)
+            cls._layout_sweep(sweep, True)
+            cls._layout_sweep(sweep, False)
+        cls._layout_sweep(sweep, True)
         return layers, pred, succ
 
     @staticmethod
@@ -939,9 +991,9 @@ class BpmnRenderer:
             node.y = int(round(center[nid] + shift - node.h / 2))
 
     @classmethod
-    def _layout_place_laned_centers(cls, layers: list[list[str]], all_nodes: dict[str, _Node],
-                                    pred: dict[str, list[str]], succ: dict[str, list[str]],
-                                    lane_names: list[str], center: dict[str, float]) -> None:
+    def _layout_place_laned_centers(cls, params: _LanedCentersParams) -> None:
+        layers, all_nodes, pred, succ, lane_names, center = (params.layers, params.all_nodes, params.pred,
+            params.succ, params.lane_names, params.center)
         # y per lane: each band stacks its own ranks, pulled only toward same-lane neighbors,
         # so every shape stays inside its lane band
         for lane in range(len(lane_names)):
@@ -968,9 +1020,9 @@ class BpmnRenderer:
                         cls._place_layer(layer, all_nodes, center, both_lane)
 
     @classmethod
-    def _layout_lane_bands(cls, nodes: dict[str, _Node], all_nodes: dict[str, _Node], edges: list[_Edge],
-                           lane_names: list[str], center: dict[str, float], col_x: list[int],
-                           col_w: list[int], left: int, pool: bool, lane_prefix: str):
+    def _layout_lane_bands(cls, params: _LaneBandsParams):
+        nodes, all_nodes, edges, lane_names, center = params.nodes, params.all_nodes, params.edges, params.lane_names, params.center
+        col_x, col_w, left, pool, lane_prefix = params.col_x, params.col_w, params.left, params.pool, params.lane_prefix
         corridors = [0] * len(lane_names)
         for e in edges:
             if e.back:
@@ -1064,15 +1116,15 @@ class BpmnRenderer:
         if not laned:
             self._layout_place_unlaned(layers, all_nodes, pred, succ, center)
         else:
-            self._layout_place_laned_centers(layers, all_nodes, pred, succ, lane_names, center)
+            self._layout_place_laned_centers(_LanedCentersParams(layers, all_nodes, pred, succ, lane_names, center))
             lane_geoms, pool_rect = self._layout_lane_bands(
-                nodes, all_nodes, edges, lane_names, center, col_x, col_w, left, pool, lane_prefix)
+                _LaneBandsParams(nodes, all_nodes, edges, lane_names, center, col_x, col_w, left, pool, lane_prefix))
             self._layout_straight_flows(all_nodes, nodes, edges, layers)
         for r, layer in enumerate(layers):
             for nid in layer:
                 node = all_nodes[nid]
                 node.x = col_x[r] + (col_w[r] - node.w) // 2
-        self._route(all_nodes, edges, col_x, col_w, col_gap, lane_geoms)
+        self._route(_RouteParams(all_nodes, edges, col_x, col_w, col_gap, lane_geoms))
         return lane_geoms, pool_rect
 
     @staticmethod
@@ -1173,8 +1225,9 @@ class BpmnRenderer:
                 h = _wrap(e.name, w) * LINE_H
                 e.label = (min(src.x, tgt.x) + src.w // 2 + 6, yl + 3, w, h)
 
-    def _route(self, nodes: dict[str, _Node], edges: list[_Edge], col_x: list[int],
-               col_w: list[int], col_gap: list[int], lane_geoms: list[_LaneGeom] | None = None) -> None:
+    def _route(self, params: _RouteParams) -> None:
+        nodes, edges, col_x, col_w, col_gap, lane_geoms = (params.nodes, params.edges, params.col_x,
+            params.col_w, params.col_gap, params.lane_geoms)
         # hops in each gap that change height get a vertical lane: fan-outs near the source column,
         # fan-ins near the target column
         lane_x = self._route_lane_x(nodes, edges, col_x, col_w, col_gap)

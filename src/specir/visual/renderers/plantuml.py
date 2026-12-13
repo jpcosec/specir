@@ -1,11 +1,23 @@
 from __future__ import annotations
 import re
+from dataclasses import dataclass, replace
 from specir.visual.exceptions import RenderError
 from specir.visual.ir import ANY_STATE, ClassIR, SequenceIR, StateIR, ComponentIR, ActivityIR, DeploymentIR
 from specir.visual.renderers.class_diagram import render_plantuml_class
 from specir.visual.renderers.mermaid import ANY_STATE_ID
 
 _UNSAFE_ID = re.compile(r"[^A-Za-z0-9_]")
+
+
+@dataclass(frozen=True)
+class _EmitStepsParams:
+    """El contexto que la emisión de pasos de actividad pasa entre ramas."""
+
+    lines: list
+    step_map: dict
+    end: str | None
+    visited: set
+    lane: list | None = None
 
 
 def _safe_ids(raw_ids) -> dict[str, str]:
@@ -258,14 +270,17 @@ class PlantUMLRenderer:
         entry = ir.start or (ir.steps[0].id if ir.steps else None)
         if ir.start:
             lines.append("start")
-        self._emit_steps(lines, step_map, entry, ir.end, set(), lane)
+        self._emit_steps(entry, _EmitStepsParams(lines, step_map, ir.end, set(), lane))
         if ir.end:
             lines.append("stop")
         lines.append("@enduml")
         return "\n".join(lines)
 
-    def _emit_steps(self, lines, step_map, current, end, visited, lane=None):
-        lane = lane if lane is not None else [None]
+    def _emit_steps(self, current, params: _EmitStepsParams):
+        lines, step_map, end, visited = params.lines, params.step_map, params.end, params.visited
+        lane = params.lane if params.lane is not None else [None]
+        if params.lane is None:
+            params = replace(params, lane=lane)
         while current and current != end and current not in visited:
             visited.add(current)
             step = step_map.get(current)
@@ -288,10 +303,10 @@ class PlantUMLRenderer:
             if step.kind == "decision":
                 lines.append(f"if ({step.label}?) then (yes)")
                 yes = step.branches.get("yes")
-                self._emit_steps(lines, step_map, yes, end, set(visited), lane)
+                self._emit_steps(yes, replace(params, visited=set(visited)))
                 lines.append("else (no)")
                 no = step.branches.get("no")
-                self._emit_steps(lines, step_map, no, end, set(visited), lane)
+                self._emit_steps(no, replace(params, visited=set(visited)))
                 lines.append("endif")
                 return
             else:

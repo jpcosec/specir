@@ -16,14 +16,15 @@ handler; it is reported as `desconocido`, one per builder function."""
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from pathlib import Path
 
 from sldb.api.code import code_facts
 
-from specir.extract.django_drf import Plan
+from specir.extract.django_drf import EdgeParams, Plan
 from specir.extract.facts import Fact, Facts, last, literal
 from specir.extract.plan import Planned, node_name, sentence
-from specir.extract.write import ExtractionReport, write_plan
+from specir.extract.write import ExtractionReport, WritePlanParams, write_plan
 from specir.install import package_pythonpath
 
 COMMAND_CONTROL = "argparse-add-parser"
@@ -101,9 +102,16 @@ class Index:
 
 # -- commands -------------------------------------------------------------------------------------
 
+@dataclass(frozen=True)
 class Command:
-    def __init__(self, path: list[str], help: str, handler: str | None, kind: str, facts: list[Fact], module: str) -> None:
-        self.path, self.help, self.handler, self.kind, self.facts, self.module = path, help, handler, kind, facts, module
+    """Un comando de CLI declarado en los facts, con su handler y módulo."""
+
+    path: list[str]
+    help: str
+    handler: str | None
+    kind: str
+    facts: list[Fact]
+    module: str
 
 
 def _declared_parsers(scope: list[Fact], module: Fact) -> tuple[dict[str, tuple[list[str], Fact]], dict[str, tuple[str, Fact]]]:
@@ -254,12 +262,12 @@ def interpret_python_cli(facts: Facts) -> Plan:
     plan.not_derived.extend(_builders(facts))
     callers: dict[str, set[str]] = {}
     for command in commands:
-        _command(plan, facts, index, public, command, callers)
+        _command(_CommandParams(plan, facts, index, public, command, callers))
     for api_id, handlers in sorted(callers.items()):
         api_node = plan.nodes[api_id]
         if len(handlers) == 1:
             handler = plan.nodes[next(iter(handlers))]
-            plan.edge("handled_by", api_node, handler, HANDLED_BY, [*api_node.facts, *handler.facts], "La función pública la llama este handler y solo él.")
+            plan.edge(EdgeParams("handled_by", api_node, handler, HANDLED_BY, [*api_node.facts, *handler.facts], "La función pública la llama este handler y solo él."))
         else:
             plan.not_derived.append(_unknown(f"{api_node.export_id} handled_by: la llaman {len(handlers)} handlers y una operación tiene uno solo"))
     for cls in _models(facts):
@@ -271,7 +279,20 @@ def interpret_python_cli(facts: Facts) -> Plan:
     return plan
 
 
-def _command(plan: Plan, facts: Facts, index: Index, public: dict[str, Fact], command: Command, callers: dict[str, set[str]]) -> None:
+@dataclass(frozen=True)
+class _CommandParams:
+    """El contexto de interpretación de un comando contra el plan y el índice."""
+
+    plan: Plan
+    facts: Facts
+    index: Index
+    public: dict[str, Fact]
+    command: Command
+    callers: dict[str, set[str]]
+
+
+def _command(params: _CommandParams) -> None:
+    plan, facts, index, public, command, callers = params.plan, params.facts, params.index, params.public, params.command, params.callers
     title = " ".join(command.path)
     control_rule, action_rule = (COMMAND_CONTROL, COMMAND_ACTION) if command.kind == "argparse" else (CLICK_CONTROL, CLICK_ACTION)
     key = f"{command.module}:{title}"
@@ -280,7 +301,7 @@ def _command(plan: Plan, facts: Facts, index: Index, public: dict[str, Fact], co
         "description": " ".join(x for x in (command.help, sentence(control_rule, command.facts, derived=False)) if x)}, "observado", control_rule, command.facts))
     action = plan.node(Planned("InterfaceActionDoc", node_name("InterfaceActionDoc", key), {
         "title": title, "event": "cli_invocation", "description": sentence(action_rule, command.facts, derived=False)}, "observado", action_rule, command.facts))
-    plan.edge("triggers", control, action, TRIGGERS, command.facts, "El comando de la CLI ejecuta su acción.")
+    plan.edge(EdgeParams("triggers", control, action, TRIGGERS, command.facts, "El comando de la CLI ejecuta su acción."))
     if command.handler is None:
         plan.not_derived.append(_unknown(f"{control.export_id}: el subcomando no declara handler con set_defaults(func=...) en los hechos"))
         return
@@ -305,13 +326,13 @@ def _command(plan: Plan, facts: Facts, index: Index, public: dict[str, Fact], co
         operation = plan.node(Planned("DomainOperationDoc", node_name("DomainOperationDoc", target["id"]), {
             "title": target["id"], "symbol": target["id"], "description": sentence(OPERATION, [anchor, target], derived=False)},
             "observado", OPERATION, [target]))
-        plan.edge("executes", handler, operation, EXECUTES, [anchor, target], "El handler llama a la función dentro del paquete.")
+        plan.edge(EdgeParams("executes", handler, operation, EXECUTES, [anchor, target], "El handler llama a la función dentro del paquete."))
         if target["id"] in public:
             api_node = plan.node(Planned("ApiOperationDoc", node_name("ApiOperationDoc", target["id"]), {
                 "title": target["id"], "method": None, "route": None,
                 "desconocidos": {"method": NO_METHOD, "route": NO_ROUTE},
                 "description": sentence(PUBLIC, [target], derived=False)}, "observado", PUBLIC, [target]))
-            plan.edge("invokes", action, api_node, INVOKES, [start, anchor, target], "La acción llama, por su handler, a la función pública.")
+            plan.edge(EdgeParams("invokes", action, api_node, INVOKES, [start, anchor, target], "La acción llama, por su handler, a la función pública."))
             callers.setdefault(api_node.export_id, set()).add(handler.export_id)
 
 
@@ -328,6 +349,6 @@ def extract_python_cli(root: str | Path, store: str | Path | None = None, paths:
     result = code_facts(root, paths)
     code = [f for f in result["facts"] if f["path"].endswith(".py") and not _is_test(f["path"])]
     plan = interpret_python_cli(Facts(code))
-    report = write_plan(store_path, root, package_pythonpath(), list(plan.nodes.values()), list(plan.edges.values()), list(dict.fromkeys(plan.not_derived)))
+    report = write_plan(WritePlanParams(store_path, root, package_pythonpath(), list(plan.nodes.values()), list(plan.edges.values()), list(dict.fromkeys(plan.not_derived))))
     report.skipped = [s for s in result.get("skipped", []) if s.endswith(".py")]
     return report
