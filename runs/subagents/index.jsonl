@@ -112,3 +112,4 @@
 {"task_id": "task-specir-se-declara-como-paquete-de-sldb-packagedeclaration-entry-point-sldb-plugins-y-specir-install", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-los-exportes-de-texto-leen-la-vista-que-resuelve-sldb-y-se-borra-la-representacion-paralela-de-speci", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-specir-lee-event-y-cond-de-las-transiciones-de-state-en-vez-de-on-y-guard", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-la-notacion-activity-de-specir-declara-contains-como-nest-para-que-la-vista-traiga-la-contencion-gru", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
