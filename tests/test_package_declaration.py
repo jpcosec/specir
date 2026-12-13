@@ -15,9 +15,8 @@ from types import SimpleNamespace
 
 import pytest
 import sldb.api as api
+from sldb.api.mcp import discover_extensions
 from sldb.api.packages.discovery import discover_packages, normalize_plugin
-from sldb.mcp.extension import discover_extensions
-from sldb.models.builtin_relation_types import BUILTIN_RELATION_TYPES, builtin_payload
 
 from specir.install import SLDB_MODELS, install, package_declaration
 from specir.models.domain import DOMAIN_MODELS
@@ -69,22 +68,25 @@ def test_the_declaration_is_the_package_as_data(declared: api.PackageDeclaration
         "sldb.models.relation_type_doc:RelationTypeDoc",
         *SLDB_MODELS.values(),
     ]
-    assert declared.predicates == {
-        spec["name"]: {"axis": spec["axis"], "description": spec["description"]} for spec in BUILTIN_RELATION_TYPES
-    }
+    # No builtin predicates: sldb seeds its builtin relation types itself on install.
+    assert declared.predicates == {}
     by_model = Counter(seed.document["model"] for seed in declared.seeds if seed.document)
-    # 16 own relation types + 15 notation relation types + the 15 builtin ones of sldb.
+    # 16 own relation types + 17 notation relation types (incl. the builtin `contains` and
+    # `references` a notation declares); the other builtin ones are sldb's, never seeds here.
     assert by_model == Counter(
-        {"RelationTypeDoc": 46, "RuleDoc": 12, "ViewDoc": 3, "NotationDoc": 12, "GlyphDoc": 62, "LinkDoc": 46, "PaletteDoc": 1}
+        {"RelationTypeDoc": 33, "RuleDoc": 12, "ViewDoc": 3, "NotationDoc": 12, "GlyphDoc": 62, "LinkDoc": 46, "PaletteDoc": 1}
     )
-    assert len(declared.seeds) == 182
+    assert len(declared.seeds) == 169
     assert {seed.document["name"] for seed in declared.seeds if seed.document and seed.document["model"] == "NotationDoc"} == {
         "activity", "bpmn", "component", "component-view-matrix", "deployment", "ifml", "orca",
         "reflection", "specir-layers", "statechart", "uml-class", "uml-sequence",
     }
-    # Where a notation declares a builtin relation, sldb's builtin payload is the seed.
+    # Where a notation declares a builtin relation (`contains`), the declaration carries only
+    # the generic `if_missing` notation seed: `install_package`'s `init_relations` refreshes
+    # it to sldb's builtin payload in the installed store (asserted against the inventory below).
     contains = next(seed for seed in declared.seeds if seed.document and seed.document["name"] == "reltype-contains")
-    assert contains.document["payload"] == builtin_payload(next(s for s in BUILTIN_RELATION_TYPES if s["name"] == "contains"))
+    assert contains.mode == "if_missing"
+    assert contains.document["payload"]["name"] == "contains"
 
 
 def test_the_entry_point_discovers_the_declaration_and_the_extension() -> None:
@@ -123,7 +125,11 @@ def test_install_package_leaves_the_same_store_as_specir_install(
     assert markdown_files(package_store) == markdown_files(specir_store)
     assert package_inventory == specir_inventory
     documents = package_inventory
+    # 33 declared here + the builtin-only ones sldb seeded itself on install.
     assert sum(name.startswith("RelationTypeDoc:") for name in documents) == 46
+    # `contains` arrived as a generic notation seed and sldb refreshed it to its builtin payload.
+    contains = documents["RelationTypeDoc:reltype-contains"]
+    assert contains["cardinality"] == "one_to_many" and contains["axis"] == "WHERE"
     assert sum(name.startswith("NotationDoc:") for name in documents) == 12
     assert (package_store / "sldb" / "relation_types" / "has_model.md").is_file()
 

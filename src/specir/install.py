@@ -2,7 +2,7 @@
 
 `package_declaration()` is the whole contribution as data (a `sldb.api.PackageDeclaration`,
 the contract of sldb's `docs/architecture/packages.md`): specIR's domain models and the SLDB
-models its data needs, SLDB's builtin relation types as predicates, and seeds for its relation
+models its data needs, and seeds for its relation
 types, rules and views (`specir/data/*.yaml`, `managed` document seeds a store keeps as its
 own editable copy) and for its twelve notations (`specir/data/notations/*.yml`: the layers
 notation, one glyph per domain type, the eight UML notations it owns, `ifml`, `orca` and the
@@ -12,12 +12,14 @@ payloads SLDB's `sync_notation` writes (`sldb.api.notations`): one `NotationDoc`
 spec classes stay in SLDB (see `specir.visual.spec_models`): SLDB's own `load_spec`/
 `validate_spec` union is bound to them, so specIR only re-exports them.
 
-SLDB's builtin relation types are seeds too, with `sldb`'s own payloads: they reach a store
-today through `sldb.api.init_relations`, which `install_package` does not run, so declaring
-them (and as predicates) is what leaves a store installed by `sldb stores install-package
-specir` with the same documents as one installed by `specir install`. Where a notation
-declares a builtin relation (`contains`, `references`) the builtin payload wins, as it did
-when `init_relations` wrote the file before the `if_missing` notation seed.
+SLDB's builtin relation types are sldb's own: `install_package` seeds them itself
+(`init_relations` after the build, reported in `relation_types_seeded`), so this package
+never declares them as predicates or seeds and never imports
+`sldb.models.builtin_relation_types`. Where a notation declares a builtin relation
+(`contains`, `references`) its `if_missing` notation seed creates the file in the build
+and `init_relations` then refreshes it to sldb's builtin payload, so a store installed
+by `sldb stores install-package specir` has the same documents as one installed by
+`specir install` (both go through `install_package`).
 
 `specir.plugin:PLUGIN` exposes this declaration and the MCP extension under the `sldb.plugins`
 entry point, and `install()` below is a thin adapter over `sldb.api.install_package`: same
@@ -47,7 +49,6 @@ from sldb.api.notations.link_payload import link_payload
 from sldb.api.notations.notation_payloads import notation_payload, palette_payload, relation_type_payload
 from sldb.api.notations.sync_constants import MODEL_REFS, NOTATIONS_DIR, PALETTES_DIR
 from sldb.api.notations.sync_constants import RELATION_TYPES_DIR as NOTATION_RELATION_TYPES_DIR
-from sldb.models.builtin_relation_types import BUILTIN_RELATION_TYPES, builtin_payload
 
 from specir.models.domain import DOMAIN_MODELS
 from specir.own_notations import DEFAULT_NOTATIONS_BY_TYPE, default_notation_path, notations_dir, notation_paths, own_notation_path, own_notations
@@ -132,7 +133,9 @@ def notation_seeds() -> list[api.Seed]:
     # specIR's own relation types (`relation_types.yaml`, seeded as `type-*` with source and target
     # types) already declare some of these relations; seeding SLDB's empty `reltype-*` beside them
     # would shadow them in the edge check, which allows any types. Only a relation specIR does not
-    # declare gets one here, and never over SLDB's own (`init_relations` seeds `references`).
+    # declare gets one here — including a builtin one (`contains`, `references`): that seed is
+    # `if_missing` and generic, and `install_package`'s `init_relations` refreshes it to sldb's
+    # builtin payload right after the build.
     declared = {spec["name"] for spec in _data("relation_types.yaml")}
     for path in notation_paths():
         notation = load_notation(path)
@@ -160,36 +163,17 @@ RELATION_MODEL_REFS = (
 )
 
 
-def builtin_relation_seeds() -> list[api.Seed]:
-    """One managed document seed per builtin relation type of SLDB (what `init_relations` tracks)."""
-    return [
-        api.Seed(
-            path=f"{NOTATION_RELATION_TYPES_DIR.as_posix()}/{spec['name']}.md",
-            mode="managed",
-            document={"model": "RelationTypeDoc", "name": f"reltype-{spec['name']}", "payload": builtin_payload(spec)},
-            track=True,
-        )
-        for spec in BUILTIN_RELATION_TYPES
-    ]
-
-
 def package_declaration() -> api.PackageDeclaration:
-    """specIR as a package of sldb, as data: models, builtin predicates and every seed.
+    """specIR as a package of sldb, as data: models and every seed (no builtin predicates).
 
     The twelve notations travel as seeds, not as `notations:` syncs: `sync_notation` would
     also create a `reltype-*` RelationTypeDoc beside each declared `type-*` of
-    `relation_types.yaml`, which the seeded payloads here avoid on purpose."""
-    builtin_names = {spec["name"] for spec in BUILTIN_RELATION_TYPES}
-    notation = [
-        seed
-        for seed in notation_seeds()
-        if not (seed.document and seed.document["model"] == "RelationTypeDoc" and seed.document["name"].removeprefix("reltype-") in builtin_names)
-    ]
+    `relation_types.yaml`, which the seeded payloads here avoid on purpose. SLDB's builtin
+    relation types are not declared here at all: `install_package` seeds them itself."""
     return api.PackageDeclaration(
         name="specir",
         models=[model_ref(model) for model in DOMAIN_MODELS] + list(RELATION_MODEL_REFS) + list(SLDB_MODELS.values()),
-        predicates={spec["name"]: {"axis": spec["axis"], "description": spec["description"]} for spec in BUILTIN_RELATION_TYPES},
-        seeds=[*relation_type_seeds(), *rule_seeds(), *view_seeds(), *notation, *builtin_relation_seeds()],
+        seeds=[*relation_type_seeds(), *rule_seeds(), *view_seeds(), *notation_seeds()],
     )
 
 
@@ -204,40 +188,27 @@ class InstallReport:
     conflicts: list[str] = field(default_factory=list)
 
 
-def _builtin_only_seed_paths() -> set[str]:
-    """Seed paths of SLDB's builtin relation types that no owned notation declares.
-
-    The old installer reached them through `init_relations`, outside its scaffold report, so
-    `install()` keeps them out of its own counts (a second install still reports the same
-    169 present) while the declaration carries them for `install-package` parity."""
-    declared = {spec["name"] for spec in _data("relation_types.yaml")}
-    by_notations = {relation for notation in owned_notations() for relation in notation.relations} - declared
-    return {
-        f"{NOTATION_RELATION_TYPES_DIR.as_posix()}/{spec['name']}.md"
-        for spec in BUILTIN_RELATION_TYPES
-        if spec["name"] not in by_notations
-    }
-
-
 def install(store: str | Path) -> InstallReport:
-    """Install `package_declaration()` in the store: `sldb.api.install_package`, reported as before."""
+    """Install `package_declaration()` in the store: `sldb.api.install_package`, reported as before.
+
+    The scaffold lists need no filtering to keep the historical counts (a second install
+    still reports the same 169 present): the builtin relation types are no longer seeds of
+    this package, so the build's scaffold never counted the builtin-only ones, and
+    `install_package` seeds those itself outside the scaffold (its report names them in
+    `relation_types_seeded`). The notation seeds for builtin relations (`contains`,
+    `references`) are ordinary seeds here, counted as they always were."""
     given = Path(store).resolve()
     store_path = given if given.name == ".sldb" else given / ".sldb"
     result = api.install_package(store_path.parent, package_declaration(), apply=True)
-    excluded = _builtin_only_seed_paths()
     scaffold = result.build.get("scaffold") or {}
-
-    def kept(paths: Any) -> list[str]:
-        return [path for path in paths or [] if path not in excluded]
-
     return InstallReport(
         store=str(store_path),
         registered=list(result.models_added),
         notations=sorted(notation.name for notation in owned_notations()),
-        created=kept(scaffold.get("created")),
-        rewritten=kept(scaffold.get("rewritten")),
-        present=kept(scaffold.get("present")),
-        conflicts=kept(result.seeds_conflicts),
+        created=list(scaffold.get("created") or []),
+        rewritten=list(scaffold.get("rewritten") or []),
+        present=list(scaffold.get("present") or []),
+        conflicts=list(result.seeds_conflicts),
     )
 
 
