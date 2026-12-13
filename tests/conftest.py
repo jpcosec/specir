@@ -80,14 +80,18 @@ def linked_stores(root: Path) -> dict[str, Path]:
 def build_deskops_store(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """A synthetic deskops store, made once, that leads nowhere: a new sldb store in a temporary
     directory (`init_store`) with every model of the installed `deskops` package declared by its
-    `model_ref` (`deskops.bootstrap.MODEL_REFS`, the same declaration `deskops init` writes when
+    `model_ref` (`MODEL_REFS` of the package, the same declaration `deskops init` writes when
     no owner store ships with the package), the builtin relations of sldb (`init_relations`), and
     the package's `board` view seeded as a `ViewDoc` document under `deskops/data/views/`, the
     path the real deskops store tracks it at. No desk on disk is read. Its `.sldb` path."""
     from sldb.api import DeclaredStore, build_store, init_relations, init_store
 
-    from deskops.bootstrap import MODEL_REFS
-    from deskops.paths import data_path
+    from importlib.resources import files
+
+    try:  # deskops has no public door for its model refs yet (asked by note); its layout moves.
+        from deskops.core.models.registry import MODEL_REFS
+    except ImportError:
+        from deskops.bootstrap import MODEL_REFS
 
     root = tmp_path_factory.mktemp("deskops-synthetic").resolve() / "deskops"
     root.mkdir()
@@ -112,7 +116,7 @@ def build_deskops_store(tmp_path_factory: pytest.TempPathFactory) -> Path:
     )
     board = root / "deskops" / "data" / "views" / "board.md"
     board.parent.mkdir(parents=True)
-    shutil.copy2(data_path("data", "views", "board.md"), board)
+    shutil.copy2(files("deskops").joinpath("data", "views", "board.md"), board)
     report = build_store(store)
     if report.get("models_missing"):
         pytest.fail(f"the synthetic deskops store could not import its models: {report['models_missing']}")
