@@ -27,11 +27,7 @@ def _element(node: dict[str, Any]) -> str:
     return node.get("element") or str(node.get("doc", "")).split(":", 1)[-1].rsplit(".", 1)[-1]
 
 
-def view_to_vega(view: dict[str, Any]) -> dict:
-    """El spec Vega de una vista `component_view_matrix` resuelta por sldb."""
-    nodes = list(view.get("nodes") or [])
-    by_doc = {n["doc"]: n for n in nodes if n.get("doc")}
-
+def _stage_ids(view: dict, by_doc: dict) -> dict[str, str]:
     stage_id: dict[str, str] = {}
     for link in view.get("links") or []:
         if link.get("relation") == "occupies":
@@ -39,7 +35,10 @@ def view_to_vega(view: dict[str, Any]) -> dict:
             stage = (link.get("data") or {}).get("stage")
             if target is not None and stage:
                 stage_id[_element(target)] = str(stage)
+    return stage_id
 
+
+def _stages(nodes: list, stage_id: dict) -> list:
     stages = []
     stage_nodes = [n for n in nodes if n.get("collection") == "stages"]
     for index, node in enumerate(stage_nodes):
@@ -53,7 +52,10 @@ def view_to_vega(view: dict[str, Any]) -> dict:
             "label": node.get("label") or node.get("title") or sid,
             "view": data.get("view_label"),
         })
+    return stages
 
+
+def _rows_spans(nodes: list):
     rows = []
     spans = []
     for node in nodes:
@@ -74,7 +76,15 @@ def view_to_vega(view: dict[str, Any]) -> dict:
                 "end": int(span.get("end_order") or span.get("start_order") or 1),
                 "kind": node.get("kind") or "", "depth": depth,
             })
+    return rows, spans
 
+
+def view_to_vega(view: dict[str, Any]) -> dict:
+    """El spec Vega de una vista `component_view_matrix` resuelta por sldb."""
+    nodes = list(view.get("nodes") or [])
+    by_doc = {n["doc"]: n for n in nodes if n.get("doc")}
+    stages = _stages(nodes, _stage_ids(view, by_doc))
+    rows, spans = _rows_spans(nodes)
     kinds = list(dict.fromkeys(s["kind"] for s in spans))
     n = len(rows)
     return {

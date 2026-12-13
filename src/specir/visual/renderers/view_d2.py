@@ -229,50 +229,70 @@ def _class(view: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def _activity(view: dict[str, Any]) -> str:
-    from specir.visual.renderers.view_activity import activity_from_view
-
-    data = activity_from_view(view)
+def _activity_ends(data):
     by_id = {s.id: s for s in data.steps}
     start_step = by_id.get(data.start) if data.start else None
     end_step = by_id.get(data.end) if data.end else None
     own_start = start_step is not None and start_step.kind == "start"
     own_end = end_step is not None and end_step.kind == "end"
-    lines = ["direction: down"]
-    if data.start and not own_start:
-        lines.append("__start: Start")
+    return by_id, start_step, end_step, own_start, own_end
+
+
+def _activity_paths(data):
     lanes = list(dict.fromkeys(s.partition for s in data.steps if s.partition))
     lane_key = {lane: f"__lane{i}" for i, lane in enumerate(lanes)}
     path = {s.id: f"{lane_key[s.partition]}.{s.id}" if s.partition else s.id for s in data.steps}
-    for lane in lanes:
-        lines.append(f'{lane_key[lane]}: {_q(lane)}')
-    for step in data.steps:
-        ref = path[step.id]
-        lines.append(f"{ref}: {_q(step.label)}")
-        if step.kind in ("decision", "merge"):
-            lines.append(f"{ref}.shape: diamond")
-        elif step.kind in ("start", "end"):
-            lines.append(f"{ref}.shape: circle")
-        if step.notes:
-            lines.append(f"{ref}__note: {_q(step.notes)}")
-            lines.append(f"{ref}__note.shape: page")
-    if data.end and not own_end:
-        lines.append("__end: End")
-    if data.start and not own_start:
-        lines.append(f"__start -> {path.get(data.start, data.start)}")
+    return lanes, lane_key, path
 
-    def dest(target: str) -> str:
-        return path[target] if target in path else ("__end" if target == data.end else target)
 
+def _activity_node_lines(step, ref: str) -> list[str]:
+    out = [f"{ref}: {_q(step.label)}"]
+    if step.kind in ("decision", "merge"):
+        out.append(f"{ref}.shape: diamond")
+    elif step.kind in ("start", "end"):
+        out.append(f"{ref}.shape: circle")
+    if step.notes:
+        out.append(f"{ref}__note: {_q(step.notes)}")
+        out.append(f"{ref}__note.shape: page")
+    return out
+
+
+def _activity_dest(path: dict, data, target: str) -> str:
+    return path[target] if target in path else ("__end" if target == data.end else target)
+
+
+def _activity_edge_lines(data, path: dict) -> list[str]:
+    lines = []
     for step in data.steps:
         ref = path[step.id]
         if step.kind == "decision":
             for branch, target in step.branches.items():
-                lines.append(f"{ref} -> {dest(target)}: {_q(branch)}")
+                lines.append(f"{ref} -> {_activity_dest(path, data, target)}: {_q(branch)}")
         elif step.next:
-            lines.append(f"{ref} -> {dest(step.next)}")
+            lines.append(f"{ref} -> {_activity_dest(path, data, step.next)}")
         if step.notes:
             lines.append(f"{ref} -- {ref}__note: {{style.stroke-dash: 3}}")
+    return lines
+
+
+def _activity(view: dict[str, Any]) -> str:
+    from specir.visual.renderers.view_activity import activity_from_view
+
+    data = activity_from_view(view)
+    _by_id, _start_step, end_step, own_start, own_end = _activity_ends(data)
+    lines = ["direction: down"]
+    if data.start and not own_start:
+        lines.append("__start: Start")
+    lanes, lane_key, path = _activity_paths(data)
+    for lane in lanes:
+        lines.append(f'{lane_key[lane]}: {_q(lane)}')
+    for step in data.steps:
+        lines.extend(_activity_node_lines(step, path[step.id]))
+    if data.end and not own_end:
+        lines.append("__end: End")
+    if data.start and not own_start:
+        lines.append(f"__start -> {path.get(data.start, data.start)}")
+    lines.extend(_activity_edge_lines(data, path))
     if end_step is not None and not own_end:
         lines.append(f"{path[end_step.id]} -> __end")
     return "\n".join(lines)

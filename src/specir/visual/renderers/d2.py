@@ -48,6 +48,44 @@ def _kind_colors(style_kinds: dict) -> dict[str, dict[str, str]]:
     return colors
 
 
+
+def _d2_activity_node_lines(step, ref: str) -> list[str]:
+    out = []
+    if step.kind in ("decision", "merge"):
+        out.append(f'{ref}: "{step.label}"')
+        out.append(f"{ref}.shape: diamond")
+    elif step.kind in ("start", "end"):
+        out.append(f'{ref}: "{step.label}"')
+        out.append(f"{ref}.shape: circle")
+    else:
+        out.append(f'{ref}: "{step.label}"')
+    if step.notes:
+        out.append(f'{ref}__note: "{step.notes}"')
+        out.append(f"{ref}__note.shape: page")
+    return out
+
+
+def _d2_activity_dest(ir, path: dict, target: str) -> str:
+    # el fin es un paso: las flechas llegan a ese paso (antes quedaba suelto)
+    if target in path:
+        return path[target]
+    return "__end" if target == ir.end else target
+
+
+def _d2_activity_edge_lines(ir, path: dict) -> list[str]:
+    lines = []
+    for step in ir.steps:
+        ref = path[step.id]
+        if step.kind == "decision":
+            for branch, target in step.branches.items():
+                lines.append(f'{ref} -> {_d2_activity_dest(ir, path, target)}: "{branch}"')
+        elif step.next:
+            lines.append(f"{ref} -> {_d2_activity_dest(ir, path, step.next)}")
+        if step.notes:
+            lines.append(f"{ref} -- {ref}__note: {{style.stroke-dash: 3}}")
+    return lines
+
+
 class D2Renderer:
     def render(self, ir) -> str:
         if isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.notations.resolve_view`)
@@ -142,45 +180,18 @@ class D2Renderer:
         lines = ["direction: down"]
         if ir.start and not own_start:
             lines.append("__start: Start")
-        # con particiones, cada carril es un contenedor y los pasos se nombran `carril.paso`
         lanes = list(dict.fromkeys(s.partition for s in ir.steps if s.partition))
         lane_key = {lane: f"__lane{i}" for i, lane in enumerate(lanes)}
         path = {s.id: f"{lane_key[s.partition]}.{s.id}" if s.partition else s.id for s in ir.steps}
         for lane in lanes:
             lines.append(f'{lane_key[lane]}: "{lane}"')
         for step in ir.steps:
-            ref = path[step.id]
-            if step.kind in ("decision", "merge"):
-                lines.append(f"{ref}: \"{step.label}\"")
-                lines.append(f"{ref}.shape: diamond")
-            elif step.kind in ("start", "end"):
-                lines.append(f"{ref}: \"{step.label}\"")
-                lines.append(f"{ref}.shape: circle")
-            else:
-                lines.append(f"{ref}: \"{step.label}\"")
-            if step.notes:
-                lines.append(f'{ref}__note: "{step.notes}"')
-                lines.append(f"{ref}__note.shape: page")
+            lines.extend(_d2_activity_node_lines(step, path[step.id]))
         if ir.end and not own_end:
             lines.append("__end: End")
         if ir.start and not own_start:
             lines.append(f"__start -> {path.get(ir.start, ir.start)}")
-
-        def dest(target: str) -> str:
-            # el fin es un paso: las flechas llegan a ese paso (antes quedaba suelto)
-            if target in path:
-                return path[target]
-            return "__end" if target == ir.end else target
-
-        for step in ir.steps:
-            ref = path[step.id]
-            if step.kind == "decision":
-                for branch, target in step.branches.items():
-                    lines.append(f"{ref} -> {dest(target)}: \"{branch}\"")
-            elif step.next:
-                lines.append(f"{ref} -> {dest(step.next)}")
-            if step.notes:
-                lines.append(f"{ref} -- {ref}__note: {{style.stroke-dash: 3}}")
+        lines.extend(_d2_activity_edge_lines(ir, path))
         if end_step is not None and not own_end:
             lines.append(f"{path[end_step.id]} -> __end")
         return "\n".join(lines)

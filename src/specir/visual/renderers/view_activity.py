@@ -37,6 +37,84 @@ def _step_kind(node: dict[str, Any]) -> str:
     return function if function in ("decision", "merge", "start", "end") else "action"
 
 
+def _element_of_doc(by_doc: dict, doc: str) -> str:
+    node = by_doc.get(doc)
+    return _element(node) if node is not None else str(doc).rsplit(".", 1)[-1]
+
+
+def _nest_group(links: list, element_of_doc) -> dict[str, str]:
+    return {
+        element_of_doc(link.get("target", "")): element_of_doc(link.get("source", ""))
+        for link in links
+        if link.get("relation") == "contains" and link.get("draw") == "nest"
+    }
+
+
+def _next_id(node: dict, data: dict, links: list, element_of_doc) -> Any:
+    next_id = data.get("next")
+    if not next_id:
+        for link in links:
+            if link.get("relation") == "next" and element_of_doc(link.get("source", "")) == _element(node):
+                next_id = element_of_doc(link.get("target", ""))
+                break
+    return next_id
+
+
+def _branches(node: dict, data: dict, links: list, element_of_doc) -> dict:
+    branches = dict(data.get("branches") or {})
+    if not branches:
+        for link in links:
+            if link.get("relation") != "branch" or element_of_doc(link.get("source", "")) != _element(node):
+                continue
+            label = (link.get("data") or {}).get("branch") or (link.get("label") or "").strip("[]")
+            branches[label] = element_of_doc(link.get("target", ""))
+    return branches
+
+
+def _step(node: dict, links: list, element_of_doc, nest_group: dict) -> SimpleNamespace:
+    data = node.get("data") or {}
+    step_kind = _step_kind(node)
+    # el merge no lleva rotulo: su glifo declara label "" y el titulo es el id
+    label = "" if step_kind == "merge" else (node.get("label") or node.get("title") or _element(node))
+    return SimpleNamespace(
+        id=_element(node), label=label,
+        kind=step_kind, next=_next_id(node, data, links, element_of_doc),
+        branches=_branches(node, data, links, element_of_doc),
+        partition=data.get("partition"), notes=data.get("notes"),
+        tone=data.get("tone"), detail=data.get("detail"),
+        group=nest_group.get(_element(node), data.get("group")),
+    )
+
+
+def _start_id(nodes: list, links: list, steps: list, element_of_doc) -> Any:
+    initial = next((n for n in nodes if (n.get("data") or {}).get("initial")), None)
+    start = None
+    if initial is not None:
+        start = next(
+            (element_of_doc(link["target"]) for link in links if link.get("source") == initial.get("doc")),
+            None,
+        )
+    if start is None:
+        start = next((s.id for s in steps if s.kind == "start"), None)
+    return start
+
+
+def _end_id(nodes: list, links: list, element_of_doc) -> Any:
+    final = next((n for n in nodes if _element(n) == _FINAL), None)
+    if final is not None:
+        end = next(
+            (element_of_doc(link["source"]) for link in links if link.get("target") == final.get("doc")),
+            None,
+        )
+        if end is not None:
+            return end
+    synthetic = next(
+        (n for n in nodes if (n.get("data") or {}).get("final") and _element(n) != _FINAL),
+        None,
+    )
+    return _element(synthetic) if synthetic is not None else None
+
+
 def activity_from_view(view: dict[str, Any]) -> SimpleNamespace:
     """La estructura `title`/`start`/`end`/`steps`/`groups` de una vista de actividad.
 
@@ -50,15 +128,10 @@ def activity_from_view(view: dict[str, Any]) -> SimpleNamespace:
     links = list(view.get("links") or [])
 
     def element_of_doc(doc: str) -> str:
-        node = by_doc.get(doc)
-        return _element(node) if node is not None else str(doc).rsplit(".", 1)[-1]
+        return _element_of_doc(by_doc, doc)
 
     # contencion grupo->paso desde los links `nest` (contains): paso -> grupo
-    nest_group = {
-        element_of_doc(link.get("target", "")): element_of_doc(link.get("source", ""))
-        for link in links
-        if link.get("relation") == "contains" and link.get("draw") == "nest"
-    }
+    nest_group = _nest_group(links, element_of_doc)
 
     steps: list[SimpleNamespace] = []
     groups: dict[str, SimpleNamespace] = {}
@@ -72,56 +145,13 @@ def activity_from_view(view: dict[str, Any]) -> SimpleNamespace:
             continue
         if data.get("initial") or data.get("final"):
             continue  # pseudonodos sinteticos de sldb (`__initial`, `__final`, el final nombrado)
-        branches = dict(data.get("branches") or {})
-        next_id = data.get("next")
-        if not next_id:
-            for link in links:
-                if link.get("relation") == "next" and element_of_doc(link.get("source", "")) == _element(node):
-                    next_id = element_of_doc(link.get("target", ""))
-                    break
-        if not branches:
-            for link in links:
-                if link.get("relation") != "branch" or element_of_doc(link.get("source", "")) != _element(node):
-                    continue
-                label = (link.get("data") or {}).get("branch") or (link.get("label") or "").strip("[]")
-                branches[label] = element_of_doc(link.get("target", ""))
-        step_kind = _step_kind(node)
-        # el merge no lleva rotulo: su glifo declara label "" y el titulo es el id
-        label = "" if step_kind == "merge" else (node.get("label") or node.get("title") or _element(node))
-        steps.append(SimpleNamespace(
-            id=_element(node), label=label,
-            kind=_step_kind(node), next=next_id, branches=branches,
-            partition=data.get("partition"), notes=data.get("notes"),
-            tone=data.get("tone"), detail=data.get("detail"),
-            group=nest_group.get(_element(node), data.get("group")),
-        ))
-
-    start = None
-    initial = next((n for n in nodes if (n.get("data") or {}).get("initial")), None)
-    if initial is not None:
-        start = next(
-            (element_of_doc(link["target"]) for link in links if link.get("source") == initial.get("doc")),
-            None,
-        )
-    if start is None:
-        start = next((s.id for s in steps if s.kind == "start"), None)
-
-    end = None
-    final = next((n for n in nodes if _element(n) == _FINAL), None)
-    if final is not None:
-        end = next(
-            (element_of_doc(link["source"]) for link in links if link.get("target") == final.get("doc")),
-            None,
-        )
-    if end is None:
-        synthetic = next(
-            (n for n in nodes if (n.get("data") or {}).get("final") and _element(n) != _FINAL),
-            None,
-        )
-        end = _element(synthetic) if synthetic is not None else None
+        steps.append(_step(node, links, element_of_doc, nest_group))
 
     return SimpleNamespace(
-        title=view.get("title") or "", start=start, end=end, steps=steps, groups=groups,
+        title=view.get("title") or "",
+        start=_start_id(nodes, links, steps, element_of_doc),
+        end=_end_id(nodes, links, element_of_doc),
+        steps=steps, groups=groups,
     )
 
 

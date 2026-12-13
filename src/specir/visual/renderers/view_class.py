@@ -52,22 +52,12 @@ def _light(node: dict[str, Any], prop: str) -> str:
     return str(value or "")
 
 
-def class_from_view(view: dict[str, Any]) -> SimpleNamespace:
-    """`classes`/`packages`/`relations`/`direction` de una vista de clase.
+def _element_of_doc(by_doc: dict, doc: str) -> str:
+    node = by_doc.get(doc)
+    return _element(node) if node is not None else str(doc).rsplit(".", 1)[-1]
 
-    Cada clase: `id`, `label`, `kind`, `attributes` y `methods` (dicts del
-    compartimento, con defaults). Cada paquete: `id`, `label`, `kind`, `contains`
-    (ids en el orden de los links `nest`) y `style` (fill/stroke claros). Cada
-    relacion: `from_`/`to` (ids), `relation`, `label`, `from_multiplicity`,
-    `to_multiplicity`. `direction` es la del layout de la vista.
-    """
-    nodes = list(view.get("nodes") or [])
-    by_doc = {n["doc"]: n for n in nodes if n.get("doc")}
 
-    def element_of_doc(doc: str) -> str:
-        node = by_doc.get(doc)
-        return _element(node) if node is not None else str(doc).rsplit(".", 1)[-1]
-
+def _children_relations(view: dict, element_of_doc):
     children: dict[str, list[str]] = {}
     relations: list[SimpleNamespace] = []
     for link in view.get("links") or []:
@@ -82,15 +72,21 @@ def class_from_view(view: dict[str, Any]) -> SimpleNamespace:
             from_multiplicity=data.get("from_multiplicity") or link.get("source_label") or None,
             to_multiplicity=data.get("to_multiplicity") or link.get("target_label") or None,
         ))
+    return children, relations
 
-    classes = [
+
+def _classes(nodes: list) -> list:
+    return [
         SimpleNamespace(
             id=_element(n), label=n.get("label") or n.get("title") or _element(n), kind=_class_kind(n),
             attributes=_items(n, "data.attributes"), methods=_items(n, "data.methods"),
         )
         for n in nodes if n.get("collection") == "classes"
     ]
-    packages = [
+
+
+def _packages(nodes: list, children: dict) -> list:
+    return [
         SimpleNamespace(
             id=_element(n), label=n.get("label") or n.get("title") or _element(n),
             kind=n.get("kind") or "package", contains=children.get(_element(n), []),
@@ -98,6 +94,26 @@ def class_from_view(view: dict[str, Any]) -> SimpleNamespace:
         )
         for n in nodes if n.get("collection") == "packages"
     ]
+
+
+def class_from_view(view: dict[str, Any]) -> SimpleNamespace:
+    """`classes`/`packages`/`relations`/`direction` de una vista de clase.
+
+    Cada clase: `id`, `label`, `kind`, `attributes` y `methods` (dicts del
+    compartimento, con defaults). Cada paquete: `id`, `label`, `kind`, `contains`
+    (ids en el orden de los links `nest`) y `style` (fill/stroke claros). Cada
+    relacion: `from_`/`to` (ids), `relation`, `label`, `from_multiplicity`,
+    `to_multiplicity`. `direction` es la del layout de la vista.
+    """
+    nodes = list(view.get("nodes") or [])
+    by_doc = {n["doc"]: n for n in nodes if n.get("doc")}
+
+    def element_of_doc(doc: str) -> str:
+        return _element_of_doc(by_doc, doc)
+
+    children, relations = _children_relations(view, element_of_doc)
+    classes = _classes(nodes)
+    packages = _packages(nodes, children)
     contained = {child for pkg in packages for child in pkg.contains}
     class_ids = {c.id for c in classes}
     direction = str((view.get("layout") or {}).get("direction") or "TB")

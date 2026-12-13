@@ -206,6 +206,71 @@ def _view_state(view: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _flow_nest(view: dict, ids: dict):
+    nest = [link for link in view.get("links") or [] if link.get("draw") == "nest" and link["source"] in ids and link["target"] in ids]
+    parent = {}
+    for link in nest:
+        parent.setdefault(link["target"], link["source"])
+    children: dict[str, list[str]] = {}
+    for child, owner in parent.items():
+        children.setdefault(owner, []).append(child)
+    return parent, children
+
+
+def _flow_emit(doc: str, indent: str, by_doc: dict, children: dict, ids: dict, lines: list) -> None:
+    node = by_doc[doc]
+    if doc in children:
+        lines.append(f'{indent}subgraph {ids[doc]} ["{_label({**node, "compartments": []})}"]')
+        for child in children[doc]:
+            _flow_emit(child, indent + "    ", by_doc, children, ids, lines)
+        lines.append(f"{indent}end")
+        return
+    shape = node.get("shape", "")
+    if shape in _BARE:
+        lines.append(f"{indent}{ids[doc]}{_BARE[shape]}")
+    else:
+        lines.append(f"{indent}{ids[doc]}{_SHAPES.get(shape, _SHAPES['box']).format(l=_label(node))}")
+
+
+def _flow_marker_lines(nodes: list, ids: dict) -> list[str]:
+    # marcas (el pseudoestado inicial de un statechart): un punto que apunta a su elemento
+    lines = []
+    for node in nodes:
+        for index, marker in enumerate(node.get("markers") or []):
+            mid = f"{ids[node['doc']]}m{index}"
+            lines.append(f"    {mid}{_BARE.get(marker.get('shape', ''), '@{ shape: sm-circ }')}")
+            lines.append(f"    {mid} --> {ids[node['doc']]}")
+    return lines
+
+
+def _flow_edge_lines(view: dict, ids: dict, theme: str, edge_index: int):
+    lines: list[str] = []
+    link_styles: list[str] = []
+    for link in view.get("links") or []:
+        if link.get("draw") == "nest" or link["source"] not in ids or link["target"] not in ids:
+            continue
+        dashed = link.get("line") in ("dashed", "dotted")
+        headless = link.get("target_end", "open-arrow") == "none"
+        arrow = ("-.-" if headless else "-.->") if dashed else ("---" if headless else "-->")
+        text = " ".join(t for t in (link.get("source_label"), link.get("label"), link.get("target_label")) if t)
+        label = f'|"{_esc(text)}"|' if text else ""
+        lines.append(f"    {ids[link['source']]} {arrow}{label} {ids[link['target']]}")
+        if link.get("color"):
+            link_styles.append(f"    linkStyle {edge_index} stroke:{link['color'][theme]}")
+        edge_index += 1
+    return lines, link_styles
+
+
+def _flow_style_lines(nodes: list, ids: dict, theme: str, ink: str) -> list[str]:
+    lines = []
+    for node in nodes:
+        style = node.get("style") or {}
+        parts = [f"{prop}:{style[prop][theme]}" for prop in ("fill", "stroke") if prop in style]
+        if parts:
+            lines.append(f"    style {ids[node['doc']]} {','.join(parts)},color:{ink}")
+    return lines
+
+
 def view_to_mermaid(view: dict[str, Any], theme: str = "dark", ink: str | None = None) -> str:
     """Mermaid desde una vista resuelta de sldb.
 
@@ -230,62 +295,17 @@ def view_to_mermaid(view: dict[str, Any], theme: str = "dark", ink: str | None =
     nodes = list(view.get("nodes") or [])
     ids = {node["doc"]: f"n{i}" for i, node in enumerate(nodes)}
     by_doc = {node["doc"]: node for node in nodes}
-    nest = [link for link in view.get("links") or [] if link.get("draw") == "nest" and link["source"] in ids and link["target"] in ids]
-    parent = {}
-    for link in nest:
-        parent.setdefault(link["target"], link["source"])
-    children: dict[str, list[str]] = {}
-    for child, owner in parent.items():
-        children.setdefault(owner, []).append(child)
-
+    parent, children = _flow_nest(view, ids)
     lines = [*FLOWCHART_CONFIG.split("\n"), f"flowchart {_DIRECTIONS.get(str(layout.get('direction') or 'TB'), 'TD')}"]
-
-    def emit(doc: str, indent: str) -> None:
-        node = by_doc[doc]
-        if doc in children:
-            lines.append(f'{indent}subgraph {ids[doc]} ["{_label({**node, "compartments": []})}"]')
-            for child in children[doc]:
-                emit(child, indent + "    ")
-            lines.append(f"{indent}end")
-            return
-        shape = node.get("shape", "")
-        if shape in _BARE:
-            lines.append(f"{indent}{ids[doc]}{_BARE[shape]}")
-        else:
-            lines.append(f"{indent}{ids[doc]}{_SHAPES.get(shape, _SHAPES['box']).format(l=_label(node))}")
-
     for node in nodes:
         if node["doc"] not in parent:
-            emit(node["doc"], "    ")
-
-    # marcas (el pseudoestado inicial de un statechart): un punto que apunta a su elemento
-    for node in nodes:
-        for index, marker in enumerate(node.get("markers") or []):
-            mid = f"{ids[node['doc']]}m{index}"
-            lines.append(f"    {mid}{_BARE.get(marker.get('shape', ''), '@{ shape: sm-circ }')}")
-            lines.append(f"    {mid} --> {ids[node['doc']]}")
-
-    link_styles: list[str] = []
+            _flow_emit(node["doc"], "    ", by_doc, children, ids, lines)
+    lines.extend(_flow_marker_lines(nodes, ids))
     edge_index = sum(len(n.get("markers") or []) for n in nodes)
-    for link in view.get("links") or []:
-        if link.get("draw") == "nest" or link["source"] not in ids or link["target"] not in ids:
-            continue
-        dashed = link.get("line") in ("dashed", "dotted")
-        headless = link.get("target_end", "open-arrow") == "none"
-        arrow = ("-.-" if headless else "-.->") if dashed else ("---" if headless else "-->")
-        text = " ".join(t for t in (link.get("source_label"), link.get("label"), link.get("target_label")) if t)
-        label = f'|"{_esc(text)}"|' if text else ""
-        lines.append(f"    {ids[link['source']]} {arrow}{label} {ids[link['target']]}")
-        if link.get("color"):
-            link_styles.append(f"    linkStyle {edge_index} stroke:{link['color'][theme]}")
-        edge_index += 1
+    edge_lines, link_styles = _flow_edge_lines(view, ids, theme, edge_index)
+    lines.extend(edge_lines)
     lines.extend(link_styles)
-
-    for node in nodes:
-        style = node.get("style") or {}
-        parts = [f"{prop}:{style[prop][theme]}" for prop in ("fill", "stroke") if prop in style]
-        if parts:
-            lines.append(f"    style {ids[node['doc']]} {','.join(parts)},color:{ink}")
+    lines.extend(_flow_style_lines(nodes, ids, theme, ink))
     return "\n".join(lines)
 
 
@@ -370,6 +390,40 @@ def view_to_mermaid_class(view: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _view_act_node_lines(step, indent: str) -> list[str]:
+    if step.kind in ("start", "end"):
+        out = [f'{indent}{step.id}(["{_esc(step.label)}"])']
+    elif step.kind in ("decision", "merge"):
+        out = [f'{indent}{step.id}{{"{_esc(step.label) or " "}"}}']
+    else:
+        out = [f'{indent}{step.id}["{_esc(step.label)}"]']
+    if step.notes:
+        out.append(f'{indent}{step.id}__note["{_esc(step.notes)}"]:::note')
+    return out
+
+
+def _view_act_dest(by_id: dict, data, target: str) -> str:
+    return target if target in by_id else ("__end" if target == data.end else target)
+
+
+def _view_act_edge_lines(data, by_id: dict, end_step, own_end: bool) -> list[str]:
+    lines = []
+    for step in data.steps:
+        if step.kind == "decision":
+            for branch, target in step.branches.items():
+                lines.append(f'    {step.id} -->|"{_esc(branch)}"| {_view_act_dest(by_id, data, target)}')
+        elif step.next:
+            lines.append(f"    {step.id} --> {_view_act_dest(by_id, data, step.next)}")
+    if end_step is not None and not own_end:
+        lines.append(f"    {end_step.id} --> __end")
+    for step in data.steps:
+        if step.notes:
+            lines.append(f"    {step.id} -.- {step.id}__note")
+    if any(step.notes for step in data.steps):
+        lines.append("    classDef note fill:#fff8c5,stroke:#9a6700,color:#1f2328")
+    return lines
+
+
 def view_to_mermaid_activity(view: dict[str, Any]) -> str:
     """Flowchart de actividad desde la vista (exporte de texto; ver el docstring del modulo).
 
@@ -388,51 +442,23 @@ def view_to_mermaid_activity(view: dict[str, Any]) -> str:
     lines = [*FLOWCHART_CONFIG.split("\n"), "flowchart TD"]
     if data.start and not own_start:
         lines.append("    __start([Start])")
-
-    def node_lines(step, indent: str) -> list[str]:
-        if step.kind in ("start", "end"):
-            out = [f'{indent}{step.id}(["{_esc(step.label)}"])']
-        elif step.kind in ("decision", "merge"):
-            out = [f'{indent}{step.id}{{\"{_esc(step.label) or " "}\"}}']
-        else:
-            out = [f'{indent}{step.id}["{_esc(step.label)}"]']
-        if step.notes:
-            out.append(f'{indent}{step.id}__note["{_esc(step.notes)}"]:::note')
-        return out
-
     lanes: dict[str, list] = {}
     for step in data.steps:
         if step.partition:
             lanes.setdefault(step.partition, []).append(step)
     for step in data.steps:
         if not step.partition:
-            lines.extend(node_lines(step, "    "))
+            lines.extend(_view_act_node_lines(step, "    "))
     for index, (lane, steps) in enumerate(lanes.items()):
         lines.append(f'    subgraph __lane{index} ["{_esc(lane)}"]')
         for step in steps:
-            lines.extend(node_lines(step, "        "))
+            lines.extend(_view_act_node_lines(step, "        "))
         lines.append("    end")
     if data.end and not own_end:
         lines.append("    __end([End])")
     if data.start and not own_start:
         lines.append(f"    __start --> {data.start}")
-
-    def dest(target: str) -> str:
-        return target if target in by_id else ("__end" if target == data.end else target)
-
-    for step in data.steps:
-        if step.kind == "decision":
-            for branch, target in step.branches.items():
-                lines.append(f'    {step.id} -->|"{_esc(branch)}"| {dest(target)}')
-        elif step.next:
-            lines.append(f"    {step.id} --> {dest(step.next)}")
-    if end_step is not None and not own_end:
-        lines.append(f"    {end_step.id} --> __end")
-    for step in data.steps:
-        if step.notes:
-            lines.append(f"    {step.id} -.- {step.id}__note")
-    if any(step.notes for step in data.steps):
-        lines.append("    classDef note fill:#fff8c5,stroke:#9a6700,color:#1f2328")
+    lines.extend(_view_act_edge_lines(data, by_id, end_step, own_end))
     return "\n".join(lines)
 
 

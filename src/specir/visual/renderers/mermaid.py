@@ -109,6 +109,66 @@ def _state_ids(ir: StateIR) -> dict[str, str]:
     return mapping
 
 
+
+def _mermaid_act_node_lines(step, indent: str) -> list[str]:
+    # decision y merge son rombos; una nota es un nodo aparte unido por una linea punteada
+    if step.kind in ("start", "end"):
+        out = [f"{indent}{step.id}([\"{_esc_label(step.label)}\"])"]
+        if step.notes:
+            out.append(f"{indent}{step.id}__note[\"{_esc_label(step.notes)}\"]:::note")
+        return out
+    if step.kind in ("decision", "merge"):
+        # mermaid no acepta un rombo con rotulo vacio (el merge UML no lleva rotulo)
+        out = [f"{indent}{step.id}{{\"{_esc_label(step.label) or ' '}\"}}"]
+    else:
+        out = [f"{indent}{step.id}[\"{_esc_label(step.label)}\"]"]
+    if step.notes:
+        out.append(f"{indent}{step.id}__note[\"{_esc_label(step.notes)}\"]:::note")
+    return out
+
+
+def _mermaid_act_dest(ir, by_id: dict, target: str) -> str:
+    # el fin es un paso: las flechas llegan a ese paso (antes quedaba suelto)
+    return target if target in by_id else ("__end" if target == ir.end else target)
+
+
+def _mermaid_activity_body(ir, by_id: dict, end_step, own_end: bool) -> list[str]:
+    lines: list[str] = []
+    start_step = by_id.get(ir.start) if ir.start else None
+    own_start = start_step is not None and start_step.kind == "start"
+    # particiones (swimlanes): un subgraph por particion, en orden de aparicion
+    lanes: dict[str, list] = {}
+    for step in ir.steps:
+        if step.partition:
+            lanes.setdefault(step.partition, []).append(step)
+    for step in ir.steps:
+        if not step.partition:
+            lines.extend(_mermaid_act_node_lines(step, "    "))
+    for index, (lane, steps) in enumerate(lanes.items()):
+        lines.append(f'    subgraph __lane{index} ["{_esc_label(lane)}"]')
+        for step in steps:
+            lines.extend(_mermaid_act_node_lines(step, "        "))
+        lines.append("    end")
+    if ir.end and not own_end:
+        lines.append("    __end([End])")
+    if ir.start and not own_start:
+        lines.append(f"    __start --> {ir.start}")
+    for step in ir.steps:
+        if step.kind == "decision":
+            for branch, target in step.branches.items():
+                lines.append(f'    {step.id} -->|"{_esc_label(branch)}"| {_mermaid_act_dest(ir, by_id, target)}')
+        elif step.next:
+            lines.append(f"    {step.id} --> {_mermaid_act_dest(ir, by_id, step.next)}")
+    if end_step is not None and not own_end:
+        lines.append(f"    {end_step.id} --> __end")
+    for step in ir.steps:
+        if step.notes:
+            lines.append(f"    {step.id} -.- {step.id}__note")
+    if any(step.notes for step in ir.steps):
+        lines.append("    classDef note fill:#fff8c5,stroke:#9a6700,color:#1f2328")
+    return lines
+
+
 class MermaidRenderer:
     def render(self, ir) -> str:
         if isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.notations.resolve_view`)
@@ -246,58 +306,7 @@ class MermaidRenderer:
         lines = _flowchart("TD")
         if ir.start and not own_start:
             lines.append("    __start([Start])")
-
-        def node_lines(step, indent: str) -> list[str]:
-            # decision y merge son rombos; una nota es un nodo aparte unido por una linea punteada
-            if step.kind in ("start", "end"):
-                out = [f"{indent}{step.id}([\"{_esc_label(step.label)}\"])"]
-                if step.notes:
-                    out.append(f"{indent}{step.id}__note[\"{_esc_label(step.notes)}\"]:::note")
-                return out
-            if step.kind in ("decision", "merge"):
-                # mermaid no acepta un rombo con rotulo vacio (el merge UML no lleva rotulo)
-                out = [f"{indent}{step.id}{{\"{_esc_label(step.label) or ' '}\"}}"]
-            else:
-                out = [f"{indent}{step.id}[\"{_esc_label(step.label)}\"]"]
-            if step.notes:
-                out.append(f"{indent}{step.id}__note[\"{_esc_label(step.notes)}\"]:::note")
-            return out
-
-        # particiones (swimlanes): un subgraph por particion, en orden de aparicion
-        lanes: dict[str, list] = {}
-        for step in ir.steps:
-            if step.partition:
-                lanes.setdefault(step.partition, []).append(step)
-        for step in ir.steps:
-            if not step.partition:
-                lines.extend(node_lines(step, "    "))
-        for index, (lane, steps) in enumerate(lanes.items()):
-            lines.append(f'    subgraph __lane{index} ["{_esc_label(lane)}"]')
-            for step in steps:
-                lines.extend(node_lines(step, "        "))
-            lines.append("    end")
-        if ir.end and not own_end:
-            lines.append("    __end([End])")
-        if ir.start and not own_start:
-            lines.append(f"    __start --> {ir.start}")
-
-        def dest(target: str) -> str:
-            # el fin es un paso: las flechas llegan a ese paso (antes quedaba suelto)
-            return target if target in by_id else ("__end" if target == ir.end else target)
-
-        for step in ir.steps:
-            if step.kind == "decision":
-                for branch, target in step.branches.items():
-                    lines.append(f'    {step.id} -->|"{_esc_label(branch)}"| {dest(target)}')
-            elif step.next:
-                lines.append(f"    {step.id} --> {dest(step.next)}")
-        if end_step is not None and not own_end:
-            lines.append(f"    {end_step.id} --> __end")
-        for step in ir.steps:
-            if step.notes:
-                lines.append(f"    {step.id} -.- {step.id}__note")
-        if any(step.notes for step in ir.steps):
-            lines.append("    classDef note fill:#fff8c5,stroke:#9a6700,color:#1f2328")
+        lines.extend(_mermaid_activity_body(ir, by_id, end_step, own_end))
         lines.extend(_kind_classes(ir.style_kinds, {st.id: st.kind for st in ir.steps}))
         return "\n".join(lines)
 
