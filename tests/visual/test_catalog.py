@@ -345,7 +345,7 @@ def test_catalog_build_uses_the_builtin_notation_without_the_field(tmp_path):
 
 
 def test_own_notations_resolve_by_name_and_default_by_diagram_type():
-    from specir.install import DEFAULT_NOTATIONS_BY_TYPE, default_notation_path, own_notation_path, own_notations
+    from specir.own_notations import DEFAULT_NOTATIONS_BY_TYPE, default_notation_path, own_notation_path, own_notations
 
     assert set(DEFAULT_NOTATIONS_BY_TYPE.values()) <= set(own_notations())
     assert default_notation_path("class") == own_notation_path("uml-class")
