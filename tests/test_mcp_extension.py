@@ -141,10 +141,10 @@ def test_reading_through_every_tool_leaves_every_store_untouched(mcp, store_copy
     assert {tool for tool, _ in calls} == {t.name for t in mcp.list_tools()}
     after = copy_digest(store_copy, spec_store, federated)
     changed = sorted(path for path in set(copy_digest_before) | set(after) if copy_digest_before.get(path) != after.get(path))
-    assert not changed, f"reading wrote to: {changed}"
+    assert not changed, "reading wrote to: " + repr({p: (copy_digest_before.get(p), after.get(p)) for p in changed})
     now = tree_digest(REPO / ".sldb", REPO / "desk")
-    moved = sorted(path for path in set(original_digest) | set(now) if original_digest.get(path) != now.get(path))
-    assert not moved, f"the repo's own store changed during the tests: {moved}"
+    moved = sorted(p for p in set(original_digest) | set(now) if original_digest.get(p) != now.get(p))
+    assert not moved, "the repo's own store changed during the tests: " + repr({p: (original_digest.get(p), now.get(p)) for p in moved})
 
 
 # --- IR05 D2-E: an agent does not verify through the MCP. specIR registers it as a batch validator of
