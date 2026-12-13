@@ -219,6 +219,16 @@ include:
   - desk/lifecycle/testing-task_returns_to_execution.md
   - specir/edges/capacidad-7-validar-una-spec-y-sincronizarla-al-store-accepted-by.md
   - specir/edges/capacidad-8-exportar-a-plantuml-mermaid-d2-o-bpmn-xml-accepted-by.md
+  - desk/lifecycle/execution-task_hands_to_testing.md
+  - desk/lifecycle/execution-superseded.md
+  - desk/lifecycle/execution-resolved-by.md
+  - desk/lifecycle/execution-legacy-resolved.md
+  - desk/lifecycle/testing-superseded.md
+  - desk/lifecycle/testing-resolved-by.md
+  - desk/lifecycle/testing-legacy-resolved.md
+  - desk/lifecycle/closeout-superseded.md
+  - desk/lifecycle/closeout-resolved-by.md
+  - desk/lifecycle/closeout-legacy-resolved.md
 - model: RelationTypeDoc
   paths:
   - desk/lifecycle/type-task_activates.md
@@ -266,6 +276,10 @@ include:
     name: reltype-semantic_parent
   - path: sldb/relation_types/tagged_as.md
     name: reltype-tagged_as
+  - desk/lifecycle/type-legacy-resolved.md
+  - desk/lifecycle/type-resolved-by.md
+  - desk/lifecycle/type-superseded.md
+  - desk/lifecycle/type-task_hands_to_testing.md
 - model: RelationTypeDoc
   paths:
   - path: sldb/relation_types/applies_to_source.md
@@ -2396,6 +2410,9 @@ include:
     name: drawer-task-un-diagrama-de-anillos-concentricos-por-ejes-se-declara-como-notacion-o-vista-y-lo-dibuja-graph-ui
   - path: desk/drawer/tasks/task-specir-exporta-un-statechart-a-scxml-y-a-python-statemachine.md
     name: drawer-task-specir-exporta-un-statechart-a-scxml-y-a-python-statemachine
+- model: TaskDoc
+  glob: desk/drawer/tasks/task-*.md
+  name_prefix: drawer-
 graph_backend: networkx
 policy: {}
 tag_models:
