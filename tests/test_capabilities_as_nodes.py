@@ -9,6 +9,7 @@ test; the other six have none, and the rule reports them (no test is invented fo
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -110,10 +111,20 @@ def _items(answer: dict[str, Any]) -> list[dict[str, Any]]:
     raise AssertionError(f"no neighbours in {sorted(answer)}")
 
 
-def test_the_anchors_of_the_two_tests_are_intact() -> None:
-    """`sldb anchors check` over this repo's store: the anchor of each test (`code:<path>::<name>`)
-    is intact, and no anchor of a capability's test is reported."""
-    done = sldb("anchors", "check", "--store", ".sldb", "--format", "json", cwd=REPO)
+def test_the_anchors_of_the_two_tests_are_intact(store_copy: Path) -> None:
+    """`sldb anchors check` over the isolated copy of this repo's store: the anchor of each test
+    (`code:<path>::<name>`) is intact, and no anchor of a capability's test is reported. Over the
+    real repo the command would leave a resident living over `.sldb/` and refresh its index
+    when the committed one is stale, changing the repo's own store from a read.
+
+    The copy does not carry `tests/`, so the two anchored test files are copied into it first:
+    `tests/` is outside the digest of the copy, and the anchors resolve against the copy root."""
+    for target in WITH_TEST.values():
+        path, _name = target.split("::")
+        destination = store_copy / path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(REPO / path, destination)
+    done = sldb("anchors", "check", "--store", ".sldb", "--format", "json", cwd=store_copy)
     report = json.loads(done.stdout)
     rows = report if isinstance(report, list) else next(v for v in report.values() if isinstance(v, list))
     ours = {r.get("ref"): r for r in rows if str(r.get("ref", "")).startswith("code:tests/visual/")}
