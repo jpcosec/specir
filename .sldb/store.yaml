@@ -848,6 +848,7 @@ include:
   - desk/tasks/task-la-notacion-activity-de-specir-declara-contains-como-nest-para-que-la-vista-traiga-la-contencion-gru.md
   - desk/tasks/task-specir-lee-event-y-cond-de-las-transiciones-de-state-en-vez-de-on-y-guard.md
   - desk/tasks/task-specir-exporta-un-statechart-a-scxml-y-a-python-statemachine-desde-la-vista-resuelta.md
+  - desk/tasks/task-el-extract-de-django-usa-el-target-resuelto-de-sldb-para-los-foreignkey-simbolicos-settings-auth-use.md
 - model: CapabilityDoc
   paths:
   - specir/capabilities/capacidad-1-ver-los-8-tipos-de-diagrama.md
