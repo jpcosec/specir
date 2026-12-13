@@ -116,3 +116,4 @@
 {"task_id": "task-specir-exporta-un-statechart-a-scxml-y-a-python-statemachine-desde-la-vista-resuelta", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-el-extract-de-django-usa-el-target-resuelto-de-sldb-para-los-foreignkey-simbolicos-settings-auth-use", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-las-pruebas-de-mcp-y-capacidades-de-specir-usan-un-store-federado-sintetico-en-vez-de-copiar-el-stor", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-specir-queda-sin-avisos-de-ruff-en-src-imports-sin-uso-variable-muerta-en-impact-e701-e741-e402", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
