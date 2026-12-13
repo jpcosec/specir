@@ -23,6 +23,9 @@ test = [
     "structuredLanguageDB[mcp,code,postgres]>=0.1.16",
     "pytest>=8",
     "pyyaml>=6.0",
+    # The SCXML exporter's test validates against the W3C schema and runs the machine.
+    "xmlschema>=3",
+    "python-statemachine>=3",
 ]
 
 [project.scripts]
