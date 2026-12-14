@@ -197,6 +197,19 @@ def interpret_frontend(facts: Facts, operations: list[Planned]) -> Plan:
     return plan
 
 
+def _control_fields(component, element, locator) -> dict:
+    """Los campos de un InterfaceControlDoc observado, con los atributos estáticos que faltan."""
+    fields = {
+        "title": f"{component['qualified_name']} {element}", "kind": element, "component": component["qualified_name"],
+        **locator,
+        "description": sentence(CONTROL, [component], derived=False),
+    }
+    missing = {k: "el elemento no trae ese atributo estático en los facts" for k in ("test_id", "accessible_name") if not locator[k]}
+    if missing:
+        fields["desconocidos"] = missing
+    return fields
+
+
 def _link(plan: Plan, component: Fact, entry: dict, index: int, routes: _RoutesParams) -> None:
     """A `<Link>`/`<NavLink>` of a component: a control of its screen whose action `navigates_to`
     the screen of the literal `to` (the routed component's screen when the route is served by
@@ -207,14 +220,7 @@ def _link(plan: Plan, component: Fact, entry: dict, index: int, routes: _RoutesP
         plan.not_derived.append(f"{component['path']}:{entry.get('line')} {element}: el destino no es un literal con / inicial en los facts (hueco declarado: destino dinámico); no se sabe la pantalla de destino")
         return
     locator = locator_from_attributes(element, entry.get("attributes"))
-    fields = {
-        "title": f"{component['qualified_name']} {element}", "kind": element, "component": component["qualified_name"],
-        **locator,
-        "description": sentence(CONTROL, [component], derived=False),
-    }
-    missing = {k: "el elemento no trae ese atributo estático en los facts" for k in ("test_id", "accessible_name") if not locator[k]}
-    if missing:
-        fields["desconocidos"] = missing
+    fields = _control_fields(component, element, locator)
     control = plan.node(Planned("InterfaceControlDoc", node_name("InterfaceControlDoc", f"{component['id']}.{element}.link{index}"), fields, "observado", CONTROL, [component]))
     action = plan.node(Planned("InterfaceActionDoc", node_name("InterfaceActionDoc", f"{component['id']}.{element}.navigates:{to}"), {
         "title": f"{element} a {to}", "event": "click", "description": sentence(NAVIGATES_TO, [component], derived=False)}, "observado", NAVIGATES_TO, [component]))
@@ -256,14 +262,7 @@ def _handler(params: _HandlerParams) -> None:
     element, attribute, name = entry["element"], entry["attribute"], entry["handler"]
     suffix = "" if index == 1 else f".{index}"
     locator = locator_from_attributes(element, entry.get("attributes"))
-    fields = {
-        "title": f"{component['qualified_name']} {element}", "kind": element, "component": component["qualified_name"],
-        **locator,
-        "description": sentence(CONTROL, [component], derived=False),
-    }
-    missing = {k: "el elemento no trae ese atributo estático en los facts" for k in ("test_id", "accessible_name") if not locator[k]}
-    if missing:
-        fields["desconocidos"] = missing
+    fields = _control_fields(component, element, locator)
     control = plan.node(Planned("InterfaceControlDoc", node_name("InterfaceControlDoc", f"{component['id']}.{element}.{attribute}{suffix}"), fields, "observado", CONTROL, [component]))
     own = [f for f in functions.get(name, []) if f["attrs"]["module"] == component["attrs"]["module"] and f is not component]
     handler = own[0] if len(own) == 1 else None

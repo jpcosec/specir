@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from specir.visual.renderers.vega import _KIND_COLORS, _DEFAULT_COLOR, _marks
+from specir.visual.renderers.vega import _KIND_COLORS, _DEFAULT_COLOR, _marks, matrix_signals
 
 # los marks son los mismos que el renderer de IR (`vega._marks`); aqui solo cambian los datos.
 
@@ -93,13 +93,7 @@ def view_to_vega(view: dict[str, Any]) -> dict:
         "width": 220 + len(stages) * 140 + 20,
         "height": max(120, 70 + n * 34 + 20),
         "padding": 5,
-        "signals": [
-            {"name": "left",       "value": 220},
-            {"name": "top",        "value": 70},
-            {"name": "cellWidth",  "value": 140},
-            {"name": "rowHeight",  "value": 34},
-            {"name": "barPadding", "value": 6},
-        ],
+        "signals": matrix_signals(),
         "data": [
             {"name": "stages",         "values": stages},
             {"name": "views", "source": "stages", "transform": [

@@ -44,6 +44,7 @@ from __future__ import annotations
 
 import re
 from typing import Any
+from specir.visual.renderers.view_common import light as _light, view_index, transition_text
 
 _SUPPORTED = ("component", "state", "deployment", "sequence", "class", "activity")
 _COMPONENT_KW = {"boundary": "rectangle", "database": "database"}
@@ -87,27 +88,7 @@ def _safe_ids(nodes: list[dict[str, Any]]) -> dict[str, str]:
 
 
 def _index(view: dict[str, Any]):
-    nodes = list(view.get("nodes") or [])
-    ids = _safe_ids(nodes)
-    by_doc = {node["doc"]: node for node in nodes if node.get("doc")}
-    parent: dict[str, str] = {}
-    children: dict[str, list[str]] = {}
-    for link in view.get("links") or []:
-        if link.get("draw") == "nest" and link.get("source") in ids and link.get("target") in ids:
-            parent.setdefault(link["target"], link["source"])
-            children.setdefault(link["source"], []).append(link["target"])
-    edges = [
-        link for link in view.get("links") or []
-        if link.get("draw") != "nest" and link.get("source") in ids and link.get("target") in ids
-    ]
-    return nodes, ids, by_doc, parent, children, edges
-
-
-def _light(node: dict[str, Any], prop: str) -> str:
-    value = (node.get("style") or {}).get(prop)
-    if isinstance(value, dict):
-        return str(value.get("light") or "")
-    return str(value or "")
+    return view_index(view, _safe_ids)
 
 
 def _color_suffix(node: dict[str, Any]) -> str:
@@ -181,13 +162,7 @@ def _emit_view_state(doc: str, indent: str, by_doc, children, ids, lines) -> Non
 def _view_state_transitions(edges, ids) -> list[str]:
     lines = []
     for link in edges:
-        data = link.get("data") or {}
-        text = link.get("label") or data.get("event") or ""
-        cond = data.get("cond")
-        if cond and f"[{cond}]" not in text:
-            text = f"{text} [{cond}]".strip()
-        if data.get("action") and data["action"] not in text:
-            text = f"{text} / {data['action']}".strip(" /")
+        text = transition_text(link)
         lines.append(f"{ids[link['source']]} --> {ids[link['target']]} : {_esc(text)}")
     return lines
 

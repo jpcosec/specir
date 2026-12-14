@@ -3,7 +3,7 @@ import json
 import re
 from specir.visual.exceptions import RenderError
 from specir.visual.ir import ANY_STATE, SequenceIR, StateIR, ComponentIR, ActivityIR, DeploymentIR
-from specir.visual.renderers.mermaid import ANY_STATE_ID
+from specir.visual.renderers.mermaid import ANY_STATE_ID, activity_own_steps
 
 _UNSAFE_ID = re.compile(r"[^A-Za-z0-9_-]")
 
@@ -96,15 +96,6 @@ def _d2_activity_edge_lines(ir, path: dict) -> list[str]:
             lines.append(f"{ref} -- {ref}__note: {{style.stroke-dash: 3}}")
     return lines
 
-
-def _d2_activity_own_steps(ir, by_id):
-    start_step = by_id.get(ir.start) if ir.start else None
-    end_step = by_id.get(ir.end) if ir.end else None
-    # un paso `kind: start`/`kind: end` nombrado por start/end es el propio evento
-    # (con su rotulo); si no, Start/End aparte, como en spec2viz
-    own_start = start_step is not None and start_step.kind == "start"
-    own_end = end_step is not None and end_step.kind == "end"
-    return end_step, own_start, own_end
 
 
 def _d2_activity_paths(ir):
@@ -217,7 +208,7 @@ class D2Renderer:
 
     def _activity(self, ir: ActivityIR) -> str:
         by_id = {step.id: step for step in ir.steps}
-        end_step, own_start, own_end = _d2_activity_own_steps(ir, by_id)
+        _start_step, end_step, own_start, own_end = activity_own_steps(ir, by_id)
         lanes, lane_key, path = _d2_activity_paths(ir)
         lines = _d2_activity_header_lines(ir, own_start, lanes, lane_key)
         for step in ir.steps:

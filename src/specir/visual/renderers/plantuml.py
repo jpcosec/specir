@@ -1,10 +1,9 @@
 from __future__ import annotations
 import re
 from dataclasses import dataclass, replace
-from specir.visual.exceptions import RenderError
 from specir.visual.ir import ANY_STATE, ClassIR, SequenceIR, StateIR, ComponentIR, ActivityIR, DeploymentIR
 from specir.visual.renderers.class_diagram import render_plantuml_class
-from specir.visual.renderers.mermaid import ANY_STATE_ID
+from specir.visual.renderers.mermaid import ANY_STATE_ID, dispatch_ir
 
 _UNSAFE_ID = re.compile(r"[^A-Za-z0-9_]")
 
@@ -134,10 +133,7 @@ class PlantUMLRenderer:
             ActivityIR: self._activity,
             DeploymentIR: self._deployment,
         }
-        for model, handler in handlers.items():
-            if isinstance(ir, model):
-                return handler(ir)
-        raise RenderError(f"PlantUMLRenderer cannot render {type(ir).__name__}")
+        return dispatch_ir(ir, handlers, "PlantUMLRenderer")
 
     def _sequence(self, ir: SequenceIR) -> str:
         lines = ["@startuml"]

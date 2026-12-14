@@ -37,6 +37,7 @@ from __future__ import annotations
 import json
 import re
 from typing import Any
+from specir.visual.renderers.view_common import light as _light, nest_index, transition_text
 
 _SUPPORTED = ("component", "state", "deployment", "sequence", "class", "activity")
 _UNSAFE = re.compile(r"[^A-Za-z0-9_-]")
@@ -75,13 +76,7 @@ def _index(view: dict[str, Any]):
     nodes = list(view.get("nodes") or [])
     by_doc = {node["doc"]: node for node in nodes if node.get("doc")}
     ids = _unique_ids(nodes)
-    parent: dict[str, str] = {}
-    children: dict[str, list[str]] = {}
-    for link in view.get("links") or []:
-        if link.get("draw") == "nest" and link.get("source") in ids and link.get("target") in ids:
-            parent.setdefault(link["target"], link["source"])
-            children.setdefault(link["source"], []).append(link["target"])
-    edges = [link for link in view.get("links") or [] if link.get("draw") != "nest" and link.get("source") in ids and link.get("target") in ids]
+    parent, children, edges = nest_index(view, ids)
 
     def path(doc: str) -> str:
         parts = []
@@ -94,13 +89,6 @@ def _index(view: dict[str, Any]):
         return ".".join(reversed(parts))
 
     return nodes, ids, by_doc, parent, children, edges, path
-
-
-def _light(node: dict[str, Any], prop: str) -> str:
-    value = (node.get("style") or {}).get(prop)
-    if isinstance(value, dict):
-        return str(value.get("light") or "")
-    return str(value or "")
 
 
 def _graph(view: dict[str, Any], *, dashed_relations: tuple[str, ...] = ()) -> str:
@@ -145,13 +133,7 @@ def _state_initial_lines(nodes, parent, ids, path) -> list[str]:
 def _state_transition_lines(edges, path) -> list[str]:
     lines = []
     for link in edges:
-        data = link.get("data") or {}
-        text = link.get("label") or data.get("event") or ""
-        cond = data.get("cond")
-        if cond and f"[{cond}]" not in text:
-            text = f"{text} [{cond}]" if text else f"[{cond}]"
-        if data.get("action") and data["action"] not in text:
-            text = f"{text} / {data['action']}".strip(" /")
+        text = transition_text(link)
         src, dst = path(link["source"]), path(link["target"])
         lines.append(f"{src} -> {dst}: {_q(text)}" if text else f"{src} -> {dst}")
     return lines

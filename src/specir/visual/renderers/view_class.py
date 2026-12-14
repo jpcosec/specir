@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 from typing import Any
+from specir.visual.renderers.view_common import light as _light
 
 VISIBILITY = {"public": "+", "private": "-", "protected": "#", "package": "~"}
 
@@ -43,13 +44,6 @@ def _items(node: dict[str, Any], path: str) -> list[dict[str, Any]]:
             return [item for item in compartment.get("items") or [] if isinstance(item, dict)]
     data = (node.get("data") or {}).get(path.rsplit(".", 1)[-1]) or []
     return [item for item in data if isinstance(item, dict)]
-
-
-def _light(node: dict[str, Any], prop: str) -> str:
-    value = (node.get("style") or {}).get(prop)
-    if isinstance(value, dict):
-        return str(value.get("light") or "")
-    return str(value or "")
 
 
 def _element_of_doc(by_doc: dict, doc: str) -> str:

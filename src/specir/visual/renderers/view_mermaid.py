@@ -29,6 +29,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from specir.visual.renderers.mermaid import FLOWCHART_CONFIG
+from specir.visual.renderers.view_common import view_index, transition_text
 
 # forma de la notacion -> nodo de mermaid; `{l}` es el rotulo ya escapado
 _SHAPES = {
@@ -123,17 +124,7 @@ def _safe_ids(nodes: list[dict[str, Any]]) -> dict[str, str]:
 
 
 def _index(view: dict[str, Any]):
-    nodes = list(view.get("nodes") or [])
-    ids = _safe_ids(nodes)
-    by_doc = {node["doc"]: node for node in nodes if node.get("doc")}
-    parent: dict[str, str] = {}
-    children: dict[str, list[str]] = {}
-    for link in view.get("links") or []:
-        if link.get("draw") == "nest" and link.get("source") in ids and link.get("target") in ids:
-            parent.setdefault(link["target"], link["source"])
-            children.setdefault(link["source"], []).append(link["target"])
-    edges = [link for link in view.get("links") or [] if link.get("draw") != "nest" and link.get("source") in ids and link.get("target") in ids]
-    return nodes, ids, by_doc, parent, children, edges
+    return view_index(view, _safe_ids)
 
 
 def _is_initial(node: dict[str, Any]) -> bool:
@@ -201,13 +192,7 @@ def _emit_view_state(doc: str, indent: str, by_doc, children, ids, lines) -> Non
 def _view_state_transitions(edges, ids) -> list[str]:
     lines = []
     for link in edges:
-        data = link.get("data") or {}
-        text = link.get("label") or data.get("event") or ""
-        cond = data.get("cond")
-        if cond and f"[{cond}]" not in text:
-            text = f"{text} [{cond}]" if text else f"[{cond}]"
-        if data.get("action") and data["action"] not in text:
-            text = f"{text} / {data['action']}".strip(" /")
+        text = transition_text(link)
         suffix = f" : {_esc_message(text)}" if text else ""
         lines.append(f"    {ids[link['source']]} --> {ids[link['target']]}{suffix}")
     return lines

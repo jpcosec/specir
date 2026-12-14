@@ -210,6 +210,24 @@ def _mermaid_state_transitions(ir, sid) -> list[str]:
     return lines
 
 
+
+def activity_own_steps(ir, by_id):
+    """Los pasos de inicio y fin, y si son el propio evento: un paso `kind: start`/`kind: end`
+    nombrado por start/end es el evento (con su rotulo); si no, Start/End aparte, como en spec2viz."""
+    start_step = by_id.get(ir.start) if ir.start else None
+    end_step = by_id.get(ir.end) if ir.end else None
+    own_start = start_step is not None and start_step.kind == "start"
+    own_end = end_step is not None and end_step.kind == "end"
+    return start_step, end_step, own_start, own_end
+
+
+def dispatch_ir(ir, handlers, renderer: str) -> str:
+    """Llama al handler del tipo de IR, o falla nombrando el renderer."""
+    for model, handler in handlers.items():
+        if isinstance(ir, model):
+            return handler(ir)
+    raise RenderError(f"{renderer} cannot render {type(ir).__name__}")
+
 class MermaidRenderer:
     def render(self, ir) -> str:
         if isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.notations.resolve_view`)
@@ -222,10 +240,7 @@ class MermaidRenderer:
             ActivityIR: self._activity,
             DeploymentIR: self._deployment,
         }
-        for model, handler in handlers.items():
-            if isinstance(ir, model):
-                return handler(ir)
-        raise RenderError(f"MermaidRenderer cannot render {type(ir).__name__}")
+        return dispatch_ir(ir, handlers, "MermaidRenderer")
 
     @staticmethod
     def _render_view(ir) -> str:
@@ -316,12 +331,7 @@ class MermaidRenderer:
 
     def _activity(self, ir: ActivityIR) -> str:
         by_id = {step.id: step for step in ir.steps}
-        start_step = by_id.get(ir.start) if ir.start else None
-        end_step = by_id.get(ir.end) if ir.end else None
-        # un paso `kind: start`/`kind: end` nombrado por start/end es el propio evento
-        # (con su rotulo); si no, Start/End aparte, como en spec2viz
-        own_start = start_step is not None and start_step.kind == "start"
-        own_end = end_step is not None and end_step.kind == "end"
+        start_step, end_step, own_start, own_end = activity_own_steps(ir, by_id)
         lines = _flowchart("TD")
         if ir.start and not own_start:
             lines.append("    __start([Start])")

@@ -9,6 +9,17 @@ _KIND_COLORS = {
 _DEFAULT_COLOR = "#94A3B8"
 
 
+
+def matrix_signals() -> list[dict]:
+    """Las señales de geometría de la matriz (margen, celda, fila, relleno de barra)."""
+    return [
+        {"name": "left",       "value": 220},
+        {"name": "top",        "value": 70},
+        {"name": "cellWidth",  "value": 140},
+        {"name": "rowHeight",  "value": 34},
+        {"name": "barPadding", "value": 6},
+    ]
+
 class VegaRenderer:
     def render(self, ir) -> dict:
         if isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.notations.resolve_view`)
@@ -26,13 +37,7 @@ class VegaRenderer:
             "width": 220 + len(ir.stages) * 140 + 20,
             "height": max(120, 70 + len(ir.rows) * 34 + 20),
             "padding": 5,
-            "signals": [
-                {"name": "left",       "value": 220},
-                {"name": "top",        "value": 70},
-                {"name": "cellWidth",  "value": 140},
-                {"name": "rowHeight",  "value": 34},
-                {"name": "barPadding", "value": 6},
-            ],
+            "signals": matrix_signals(),
             "data": [
                 {"name": "stages",         "values": [{"id": s.id, "index": s.index, "label": s.label, "view": s.view} for s in ir.stages]},
                 {"name": "views", "source": "stages", "transform": [
