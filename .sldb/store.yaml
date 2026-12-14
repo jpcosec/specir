@@ -844,7 +844,6 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-specir-extract-describe-una-libreria-de-python-con-cli-con-los-tipos-que-ya-tiene-y-sobre-el-repo-de.md
-  - desk/tasks/task-specir-queda-sin-clones-de-codigo-en-src.md
   - desk/tasks/task-specir-adopta-las-reglas-b-c4-perf-ret-y-sim-de-ruff-y-queda-sin-avisos.md
   - desk/tasks/task-un-mmdc-que-no-puede-correr-salta-el-chequeo-real-del-lint-de-mermaid.md
 - model: CapabilityDoc

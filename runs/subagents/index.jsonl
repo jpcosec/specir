@@ -125,3 +125,4 @@
 {"task_id": "task-bpmn-py-de-specir-se-parte-en-modulos-y-queda-sin-avisos-de-diseno-de-ruff", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-las-pruebas-de-specir-quedan-sin-avisos-de-ruff", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-ninguna-funcion-de-specir-supera-ccn-15", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-specir-queda-sin-clones-de-codigo-en-src", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
