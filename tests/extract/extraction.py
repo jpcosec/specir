@@ -18,7 +18,7 @@ from conftest import REPO, sldb
 from specir.install import package_pythonpath
 
 FIXTURE = REPO / "tests" / "fixtures" / "blog_app"
-BACKEND_AND_DATA = ("ApiOperationDoc", "HandlerDoc", "DomainOperationDoc", "PolicyDoc", "StateDoc", "DomainEntityDoc", "TableDoc")
+BACKEND_AND_DATA = ("ApiOperationDoc", "ApiFieldDoc", "HandlerDoc", "DomainOperationDoc", "PolicyDoc", "StateDoc", "DomainEntityDoc", "TableDoc")
 
 
 def new_project(base: Path, name: str = "blog_app") -> Path:

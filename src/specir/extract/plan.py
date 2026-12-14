@@ -13,7 +13,7 @@ ANCHOR_DIR = "specir/anchors"
 
 #: Name prefix by model: document names are unique in a store whatever their model.
 PREFIXES = {
-    "ApiOperationDoc": "api", "HandlerDoc": "handler", "DomainOperationDoc": "op", "PolicyDoc": "policy",
+    "ApiOperationDoc": "api", "ApiFieldDoc": "field", "HandlerDoc": "handler", "DomainOperationDoc": "op", "PolicyDoc": "policy",
     "StateDoc": "state", "InterfaceScreenDoc": "screen", "InterfaceControlDoc": "control", "InterfaceActionDoc": "action", "DomainEntityDoc": "entity", "EntityAttributeDoc": "attribute", "TableDoc": "table", "RelationDoc": "edge", "PieceDoc": "piece",
 }
 

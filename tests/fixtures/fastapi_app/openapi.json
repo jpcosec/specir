@@ -1,0 +1,46 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "Items", "version": "1.0.0"},
+  "paths": {
+    "/api/v1/items/": {
+      "post": {
+        "operationId": "create_item",
+        "summary": "Create an item.",
+        "requestBody": {
+          "required": true,
+          "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ItemIn"}}}
+        },
+        "responses": {
+          "200": {"description": "ok", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ItemOut"}}}}
+        },
+        "security": [{"bearerAuth": []}]
+      }
+    },
+    "/api/v1/items/{item_id}": {
+      "get": {
+        "operationId": "read_item",
+        "parameters": [{"name": "item_id", "in": "path", "required": true, "schema": {"type": "integer"}}],
+        "responses": {
+          "200": {"description": "ok", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ItemOut"}}}}
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {"bearerAuth": {"type": "http", "scheme": "bearer"}},
+    "schemas": {
+      "ItemIn": {
+        "title": "ItemIn",
+        "type": "object",
+        "required": ["name"],
+        "properties": {"name": {"type": "string"}, "qty": {"type": "integer"}}
+      },
+      "ItemOut": {
+        "title": "ItemOut",
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {"id": {"type": "integer"}, "name": {"type": "string"}, "qty": {"type": "integer"}}
+      }
+    }
+  }
+}
