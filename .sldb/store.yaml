@@ -829,7 +829,6 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-specir-extract-describe-una-libreria-de-python-con-cli-con-los-tipos-que-ya-tiene-y-sobre-el-repo-de.md
-  - desk/tasks/task-specir-catalog-compose-escribe-en-el-store-del-proyecto-la-composicion-de-su-catalogo.md
   - desk/tasks/task-los-items-de-la-composicion-del-catalogo-llevan-descripcion-notas-etiquetas-rotulo-y-el-src-de-las-v.md
 - model: CapabilityDoc
   paths:
