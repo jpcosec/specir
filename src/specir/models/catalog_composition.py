@@ -18,7 +18,7 @@ from typing import Any
 from pydantic import BaseModel, Field, model_validator
 from sldb.api import StructuredNLDoc
 
-#: The category of a catalog item that declares none, as in `specir.visual.catalog.loader`.
+#: The category of a catalog item that declares none, as in `specir.catalog.loader`.
 DEFAULT_CATEGORY = "Otras Vistas"
 
 #: The surface view that edits a graph; the text panel's view and what it binds to.
@@ -28,11 +28,20 @@ SELECTED_NODE = "selected_node"
 
 
 class CatalogDiagram(BaseModel):
-    """One diagram of the catalog: the view (its id and title) and its diagram type."""
+    """One diagram of the catalog: the view (its id and title) and its diagram type, plus the
+    catalog item's description, notes, tags, label, nav and src — the fields surface shows for
+    the selected item. A `src`-only vista (image/mmd/puml, no spec) carries its vista id and
+    its `src` (relative to the project root); surface renders it inline, read-only."""
 
-    id: str = Field(description="The diagram's id in the catalog (a `CatalogItem.id`).")
+    id: str = Field(description="The diagram's id in the catalog (the `SpecDoc` id of its spec, surface's `activeSpecId`; a `src`-only vista's own id).")
     title: str = Field(default="", description="The diagram's title, shown in the category list.")
     diagram_type: str = Field(default="", description="The diagram's type (a notation's `diagram_type`), when the catalog data carries it.")
+    description: str = Field(default="", description="The catalog item's description (`desc`).")
+    notes: list[str] = Field(default_factory=list, description="The catalog item's notes.")
+    tags: list[str] = Field(default_factory=list, description="The catalog item's tags (`tags`), for filtering.")
+    label: str = Field(default="", description="The catalog item's label (`lbl`).")
+    nav: str = Field(default="", description="The catalog item's nav label (`nav`).")
+    src: str = Field(default="", description="The catalog item's source path (`src`), relative to the project root; set on `src`-only vistas.")
 
 
 class CatalogCategory(BaseModel):
@@ -108,6 +117,28 @@ def _field(item: Any, name: str) -> Any:
     return item.get(name) if isinstance(item, dict) else getattr(item, name, None)
 
 
+def _str_list(value: Any) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return [value] if value.strip() else []
+    return [str(v) for v in value if str(v).strip()]
+
+
+def _diagram_of(item: Any) -> CatalogDiagram:
+    return CatalogDiagram(
+        id=str(_field(item, "id") or ""),
+        title=str(_field(item, "title") or ""),
+        diagram_type=str(_field(item, "diagram_type") or ""),
+        description=str(_field(item, "description") or _field(item, "desc") or ""),
+        notes=_str_list(_field(item, "notes")),
+        tags=_str_list(_field(item, "tags")),
+        label=str(_field(item, "label") or _field(item, "lbl") or ""),
+        nav=str(_field(item, "nav") or ""),
+        src=str(_field(item, "src") or ""),
+    )
+
+
 def categories_from_items(items: Iterable[Any]) -> list[CatalogCategory]:
     """The catalog's categories from its items (`CatalogItem`s, or mappings with the same fields):
     grouped by category in first-seen order, each category with its diagrams — the grouping
@@ -115,7 +146,5 @@ def categories_from_items(items: Iterable[Any]) -> list[CatalogCategory]:
     grouped: dict[str, list[CatalogDiagram]] = {}
     for item in items:
         category = _field(item, "category") or DEFAULT_CATEGORY
-        grouped.setdefault(category, []).append(
-            CatalogDiagram(id=str(_field(item, "id") or ""), title=str(_field(item, "title") or ""), diagram_type=str(_field(item, "diagram_type") or ""))
-        )
+        grouped.setdefault(category, []).append(_diagram_of(item))
     return [CatalogCategory(name=name, diagrams=diagrams) for name, diagrams in grouped.items()]

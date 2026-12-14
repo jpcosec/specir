@@ -180,6 +180,24 @@ def catalog_build(config: Path, out: Path, base_dir: Path | None, atoms_dir: Pat
     _build_catalog(_CatalogBuildParams(config, out, base_dir, atoms_dir, atoms_tags, strict_atoms, annotations, sldb_url, annotations_doc))
 
 
+@catalog.command("compose", short_help="Write the catalog's composition document into a store.")
+@click.option("--config", required=True, type=click.Path(exists=True, path_type=Path), help="Path to a legacy vistas.yml registry or a hierarchical diagram store config.")
+@click.option("--store", required=True, type=click.Path(path_type=Path), help="The sldb store (.sldb directory or its project) that keeps the composition.")
+def catalog_compose(config: Path, store: Path):
+    """Create or update the project's CatalogCompositionDoc from the catalog's vistas.
+
+    The document takes the catalog's categories and diagrams (in loader order), its
+    title and surface's diagram/source panels; running it twice changes nothing."""
+    from specir.catalog.compose import compose_catalog
+
+    try:
+        result = compose_catalog(config, store)
+    except Exception as exc:
+        click.echo(f"Error composing catalog: {exc}", err=True)
+        sys.exit(1)
+    click.echo(f"{result.action}: CatalogCompositionDoc/{result.name} ({result.categories} categories, {result.diagrams} diagrams) -> {store}")
+
+
 @main.command("build", short_help="Build catalog HTML from a vistas registry or diagram store.")
 @_catalog_build_options
 def build(config: Path, out: Path, base_dir: Path | None, atoms_dir: Path | None, atoms_tags: tuple[str, ...], strict_atoms: bool,  # noqa: PLR0913 - firma pública de click: un parámetro por opción de la CLI

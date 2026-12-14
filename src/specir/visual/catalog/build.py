@@ -16,7 +16,7 @@ from typing import Any
 
 from specir.visual.catalog.annotations import AnnotationsTarget, annotations_script
 from specir.visual.catalog.atoms import atoms_script, catalog_atoms
-from specir.visual.catalog.loader import CatalogConfig, load_catalog
+from specir.catalog.loader import CatalogConfig, load_catalog
 from specir.visual.catalog.sections import render_catalog_metadata, render_filter_bar, render_nav, render_sections
 
 

@@ -31,7 +31,7 @@ from sldb.api.matching import (
 )
 from sldb.api.notations import find_store
 
-from specir.visual.catalog.loader import CatalogItem, find_monorepo_root, resolve_spec_path
+from specir.catalog.loader import CatalogItem, find_monorepo_root, resolve_spec_path
 from specir.visual.catalog.sections import resolve_item_path
 
 

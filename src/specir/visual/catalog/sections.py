@@ -16,7 +16,7 @@ from pathlib import Path
 from sldb.api.notations.catalog_paths import resolve_catalog_path
 
 from specir.visual.catalog.fragments import extract_html_fragment
-from specir.visual.catalog.loader import DEFAULT_CATEGORY, CatalogConfig, CatalogItem, resolve_spec_path
+from specir.catalog.loader import DEFAULT_CATEGORY, CatalogConfig, CatalogItem, resolve_spec_path
 from specir.visual.catalog.views import resolved_board
 from specir.visual.lint_mermaid import assert_mermaid_ok
 from specir.visual.notation_style import UnknownNotationError, UnknownReferenceError

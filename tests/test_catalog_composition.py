@@ -20,7 +20,7 @@ from specir.models.catalog_composition import (
     categories_from_items,
 )
 from specir.own_notations import notation_paths
-from specir.visual.catalog.loader import CatalogItem
+from specir.catalog.loader import CatalogItem
 from specir.visual.notation_style import load_notation
 
 SEED_PATH = "specir/catalog-composition.md"
@@ -66,7 +66,8 @@ def test_the_panels_name_the_existing_surface_views() -> None:
 def test_categories_from_items_groups_a_catalog_the_same_way_by_category_does() -> None:
     def item(id: str, category: str = "") -> CatalogItem:
         return CatalogItem(
-            id=id, anchor_id=id, title=f"Title {id}", category=category,
+            id=id, anchor_id=id, title=f"Title {id}", category=category, desc=f"Desc {id}",
+            nav=f"Nav {id}", lbl=f"Lbl {id}", src=f"{id}.mmd", notes=[f"note {id}"], tags=[f"tag-{id}"],
             diagram_type="component", store_path="store.yml", source_base_dir=".",
         )
 
@@ -76,7 +77,18 @@ def test_categories_from_items_groups_a_catalog_the_same_way_by_category_does() 
         ("Flujos", ["b"]),
         ("Otras Vistas", ["d"]),
     ]
-    assert categories[0].diagrams[0] == CatalogDiagram(id="a", title="Title a", diagram_type="component")
+    assert categories[0].diagrams[0] == CatalogDiagram(
+        id="a", title="Title a", diagram_type="component", description="Desc a",
+        notes=["note a"], tags=["tag-a"], label="Lbl a", nav="Nav a", src="a.mmd",
+    )
+    # Sin los campos del loader, los nuevos quedan con su default vacío (la forma de surface no cambia).
+    bare = categories_from_items([{"id": "x", "title": "X"}])[0].diagrams[0]
+    assert bare == CatalogDiagram(id="x", title="X")
+    assert (bare.description, bare.notes, bare.tags, bare.label, bare.nav, bare.src) == ("", [], [], "", "", "")
+    first = categories[0].diagrams[0]
+    assert (first.description, first.notes, first.tags, first.label, first.nav, first.src) == (
+        "Desc a", ["note a"], ["tag-a"], "Lbl a", "Nav a", "a.mmd",
+    )
 
 
 def test_the_model_rejects_a_text_panel_not_bound_to_the_selected_node() -> None:
