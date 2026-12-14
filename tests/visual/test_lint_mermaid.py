@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 
@@ -19,6 +20,8 @@ sys.path.insert(0, str(HERE))
 
 from specir.cli import main  # noqa: E402
 from specir.visual.exceptions import RenderError  # noqa: E402
+import importlib  # noqa: E402
+lint_mermaid_module = importlib.import_module("specir.visual.lint_mermaid")
 from specir.visual.lint_mermaid import MermaidLintError, assert_mermaid_ok, lint_mermaid, mmdc_path  # noqa: E402
 
 _MMDC = mmdc_path() is not None
@@ -109,3 +112,19 @@ def test_diagram_lint_command(tmp_path, monkeypatch):
     result = runner.invoke(main, ["diagram", "lint", str(good), str(bad)])
     assert result.exit_code == 1
     assert "good.mmd: OK" in result.output and "bad.mmd: 2 issue(s)" in result.output and "<<--" in result.output
+
+
+@pytest.mark.parametrize("error", [subprocess.TimeoutExpired(cmd="mmdc", timeout=60), OSError("broken binary")])
+def test_mmdc_that_cannot_run_skips_the_real_parser_check(monkeypatch, tmp_path, error):
+    fake = tmp_path / "mmdc"
+    fake.write_text("#!/bin/sh\n", encoding="utf-8")
+    monkeypatch.setenv("SPECIR_MMDC", str(fake))
+
+    def boom(*args, **kwargs):
+        raise error
+
+    monkeypatch.setattr(lint_mermaid_module.subprocess, "run", boom)
+    with pytest.warns(RuntimeWarning, match="mmdc could not run"):
+        problems = lint_mermaid("flowchart TD\n  a --> b\n")
+
+    assert problems == []

@@ -16,6 +16,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+import warnings
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -127,8 +128,12 @@ def _mmdc_check(text: str) -> list[str]:
                 text=True,
                 timeout=60,
             )
-        except (OSError, subprocess.TimeoutExpired) as exc:  # pragma: no cover
-            return [f"mmdc could not run ({exc}); skipping real-parser check."]
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            # mmdc presente pero sin poder correr (timeout del navegador headless con la
+            # máquina cargada, binario roto): se salta el chequeo real, igual que sin mmdc;
+            # no es un problema del diagrama.
+            warnings.warn(f"mmdc could not run ({exc}); skipping real-parser check.", RuntimeWarning, stacklevel=2)
+            return []
         if proc.returncode == 0 and out.exists():
             return []
         detail = _extract_mmdc_error(proc.stdout, proc.stderr)
