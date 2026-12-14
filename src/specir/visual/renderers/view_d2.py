@@ -58,9 +58,7 @@ def _q(text: Any) -> str:
     return json.dumps(str(text or ""), ensure_ascii=False)
 
 
-def _index(view: dict[str, Any]):
-    nodes = list(view.get("nodes") or [])
-    by_doc = {node["doc"]: node for node in nodes if node.get("doc")}
+def _unique_ids(nodes) -> dict[str, str]:
     ids: dict[str, str] = {}
     taken: set[str] = set()
     for node in nodes:
@@ -70,6 +68,13 @@ def _index(view: dict[str, Any]):
             candidate, num = f"{base}_{num}", num + 1
         taken.add(candidate)
         ids[node["doc"]] = candidate
+    return ids
+
+
+def _index(view: dict[str, Any]):
+    nodes = list(view.get("nodes") or [])
+    by_doc = {node["doc"]: node for node in nodes if node.get("doc")}
+    ids = _unique_ids(nodes)
     parent: dict[str, str] = {}
     children: dict[str, list[str]] = {}
     for link in view.get("links") or []:
@@ -122,22 +127,23 @@ def _graph(view: dict[str, Any], *, dashed_relations: tuple[str, ...] = ()) -> s
     return "\n".join(lines)
 
 
-def _state(view: dict[str, Any]) -> str:
-    nodes, ids, by_doc, parent, children, edges, path = _index(view)
-    lines = ["direction: right"]
-    for node in nodes:
-        lines.append(f"{path(node['doc'])}: {_q(_label(node))}")
+def _state_initial_lines(nodes, parent, ids, path) -> list[str]:
+    lines = []
     for node in nodes:
         data = node.get("data") or {}
         initial = data.get("initial") or any(m.get("id") == "initial" for m in node.get("markers") or [])
         if not initial:
             continue
-        # el pseudo-inicial vive junto al estado (dentro del composito si es subestado)
         prefix = f"{path(parent[node['doc']])}." if node["doc"] in parent else ""
         pseudo = f"{prefix}__initial_{ids[node['doc']]}"
         lines.append(f"{pseudo}: \"\"")
         lines.append(f"{pseudo}.shape: circle")
         lines.append(f"{pseudo} -> {path(node['doc'])}")
+    return lines
+
+
+def _state_transition_lines(edges, path) -> list[str]:
+    lines = []
     for link in edges:
         data = link.get("data") or {}
         text = link.get("label") or data.get("event") or ""
@@ -148,6 +154,16 @@ def _state(view: dict[str, Any]) -> str:
             text = f"{text} / {data['action']}".strip(" /")
         src, dst = path(link["source"]), path(link["target"])
         lines.append(f"{src} -> {dst}: {_q(text)}" if text else f"{src} -> {dst}")
+    return lines
+
+
+def _state(view: dict[str, Any]) -> str:
+    nodes, ids, by_doc, parent, children, edges, path = _index(view)
+    lines = ["direction: right"]
+    for node in nodes:
+        lines.append(f"{path(node['doc'])}: {_q(_label(node))}")
+    lines.extend(_state_initial_lines(nodes, parent, ids, path))
+    lines.extend(_state_transition_lines(edges, path))
     return "\n".join(lines)
 
 

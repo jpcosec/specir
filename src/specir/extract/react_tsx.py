@@ -238,9 +238,19 @@ class _HandlerParams:
     routes: _RoutesParams
 
 
+def _handler_calls(params: _HandlerParams, own: list, handler, where: str):
+    if handler is not None:
+        return handler["attrs"].get("calls") or [], handler
+    if not own and params.total == 1:
+        # the handler is declared inside the component: sldb gives its calls with the component's own
+        return params.component["attrs"].get("calls") or [], params.component
+    params.plan.not_derived.append(f"{where} {params.entry['handler']}: el handler no es un fact único y el componente tiene más de un handler; no se sabe qué llamadas son suyas")
+    return None
+
+
 def _handler(params: _HandlerParams) -> None:
-    plan, facts, functions, operations, component, entry, index, total = (params.plan, params.facts, params.functions,
-        params.operations, params.component, params.entry, params.index, params.total)
+    plan, facts, functions, operations, component, entry, index = (params.plan, params.facts, params.functions,
+        params.operations, params.component, params.entry, params.index)
     routes_by_component = params.routes.routes_by_component
     where = f"{component['path']}:{component['span']['start_line']}"
     element, attribute, name = entry["element"], entry["attribute"], entry["handler"]
@@ -264,14 +274,10 @@ def _handler(params: _HandlerParams) -> None:
     plan.edge(EdgeParams("triggers", control, action, TRIGGERS, [component], f"El elemento {element} liga {attribute} a {name} (línea {component['span']['start_line']})."))
     screen = _screen(plan, component, routes_by_component)
     plan.edge(EdgeParams("belongs_to", control, screen, BELONGS_TO, [component], f"El control {element} se muestra en la pantalla {component['qualified_name']}."))
-    if handler is not None:
-        calls, owner = handler["attrs"].get("calls") or [], handler
-    elif not own and total == 1:
-        # the handler is declared inside the component: sldb gives its calls with the component's own
-        calls, owner = component["attrs"].get("calls") or [], component
-    else:
-        plan.not_derived.append(f"{where} {name}: el handler no es un fact único y el componente tiene más de un handler; no se sabe qué llamadas son suyas")
+    resolved = _handler_calls(params, own, handler, where)
+    if resolved is None:
         return
+    calls, owner = resolved
     for call in calls:
         _call(_CallParams(plan, facts, functions, operations, action, component, owner, call, 0, params.routes))
 

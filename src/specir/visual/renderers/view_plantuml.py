@@ -240,29 +240,42 @@ def _deployment(view: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def _sequence(view: dict[str, Any]) -> str:
-    nodes, ids, by_doc, _parent, _children, edges = _index(view)
-    lines = ["@startuml"]
+def _seq_participant_lines(nodes, ids) -> list[str]:
+    lines = []
     for node in nodes:
         kw = _PARTICIPANT_KW.get(node.get("kind") or "") or _SHAPE_PARTICIPANT_KW.get(node.get("shape") or "", "participant")
         lines.append(f"{kw} {ids[node['doc']]}")
-    lines.append("")
+    return lines
+
+
+def _seq_group_transition(link, data, current, lines) -> str:
+    group = data.get("group")
+    if group == current:
+        return current
+    if current is not None:
+        lines.append("end")
+    if group is not None:
+        lines.append(f"group {group}")
+    return group
+
+
+def _seq_message_line(link, data, ids) -> str:
+    arrow = _SEQ_ARROW.get(str(data.get("kind") or "")) or _SEQ_RELATION_ARROW.get(link.get("relation") or "", "->")
+    text = data.get("message") or link.get("label") or ""
+    line = f"{ids[link['source']]} {arrow} {ids[link['target']]}: {text}"
+    if link.get("condition"):
+        line += f"  [{link['condition']}]"
+    return line
+
+
+def _sequence(view: dict[str, Any]) -> str:
+    nodes, ids, by_doc, _parent, _children, edges = _index(view)
+    lines = ["@startuml", *_seq_participant_lines(nodes, ids), ""]
     current = None
     for link in edges:
         data = link.get("data") or {}
-        group = data.get("group")
-        if group != current:
-            if current is not None:
-                lines.append("end")
-            if group is not None:
-                lines.append(f"group {group}")
-            current = group
-        arrow = _SEQ_ARROW.get(str(data.get("kind") or "")) or _SEQ_RELATION_ARROW.get(link.get("relation") or "", "->")
-        text = data.get("message") or link.get("label") or ""
-        line = f"{ids[link['source']]} {arrow} {ids[link['target']]}: {text}"
-        if link.get("condition"):
-            line += f"  [{link['condition']}]"
-        lines.append(line)
+        current = _seq_group_transition(link, data, current, lines)
+        lines.append(_seq_message_line(link, data, ids))
     if current is not None:
         lines.append("end")
     lines.append("@enduml")

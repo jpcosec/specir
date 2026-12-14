@@ -217,8 +217,7 @@ def state_export_from_view(view: dict[str, Any]) -> StateExport:
     return _finish(export)
 
 
-def state_export_from_ir(ir: StateIR) -> StateExport:
-    export = StateExport(title=ir.title or ir.entity or "state", initial=ir.initial or None)
+def _link_ir_children(export: StateExport, ir: StateIR) -> None:
     for s in ir.states:
         export.nodes[s.id] = ExportNode(id=s.id, label=s.label or s.id, is_initial=bool(s.initial))
     for s in ir.states:
@@ -228,8 +227,12 @@ def state_export_from_ir(ir: StateIR) -> StateExport:
                 node.children.append(child_id)
                 export.nodes[child_id].parent = s.id
     for node in export.nodes.values():
-        init = next((c for c in node.children if export.nodes[c].is_initial), None)
-        node.initial_child = init
+        node.initial_child = next((c for c in node.children if export.nodes[c].is_initial), None)
+
+
+def state_export_from_ir(ir: StateIR) -> StateExport:
+    export = StateExport(title=ir.title or ir.entity or "state", initial=ir.initial or None)
+    _link_ir_children(export, ir)
     export.roots = [n.id for n in export.nodes.values() if n.parent is None]
     export.transitions = [
         ExportTransition(source=t.from_, target=t.to, event=t.event, cond=t.cond,

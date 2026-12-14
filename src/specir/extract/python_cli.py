@@ -291,8 +291,42 @@ class _CommandParams:
     callers: dict[str, set[str]]
 
 
+@dataclass(frozen=True)
+class _CommandCallParams:
+    ctx: _CommandParams
+    anchor: Fact
+    handler: Planned
+    action: Planned
+    start: Fact
+    seen: set[str]
+
+
+def _command_call(params: _CommandCallParams, call: dict) -> None:
+    plan, public, callers = params.ctx.plan, params.ctx.public, params.ctx.callers
+    anchor, handler, action, start, seen = params.anchor, params.handler, params.action, params.start, params.seen
+    target, why = params.ctx.index.resolve(anchor, call["name"])
+    if target is None:
+        if why:
+            plan.not_derived.append(_unknown(f"{handler.export_id} executes: {why}"))
+        return
+    if target["id"] in seen or target["id"] == anchor["id"] or _is_test(target["path"]):
+        return
+    seen.add(target["id"])
+    operation = plan.node(Planned("DomainOperationDoc", node_name("DomainOperationDoc", target["id"]), {
+        "title": target["id"], "symbol": target["id"], "description": sentence(OPERATION, [anchor, target], derived=False)},
+        "observado", OPERATION, [target]))
+    plan.edge(EdgeParams("executes", handler, operation, EXECUTES, [anchor, target], "El handler llama a la función dentro del paquete."))
+    if target["id"] in public:
+        api_node = plan.node(Planned("ApiOperationDoc", node_name("ApiOperationDoc", target["id"]), {
+            "title": target["id"], "method": None, "route": None,
+            "desconocidos": {"method": NO_METHOD, "route": NO_ROUTE},
+            "description": sentence(PUBLIC, [target], derived=False)}, "observado", PUBLIC, [target]))
+        plan.edge(EdgeParams("invokes", action, api_node, INVOKES, [start, anchor, target], "La acción llama, por su handler, a la función pública."))
+        callers.setdefault(api_node.export_id, set()).add(handler.export_id)
+
+
 def _command(params: _CommandParams) -> None:
-    plan, facts, index, public, command, callers = params.plan, params.facts, params.index, params.public, params.command, params.callers
+    plan, facts, command = params.plan, params.facts, params.command
     title = " ".join(command.path)
     control_rule, action_rule = (COMMAND_CONTROL, COMMAND_ACTION) if command.kind == "argparse" else (CLICK_CONTROL, CLICK_ACTION)
     key = f"{command.module}:{title}"
@@ -314,26 +348,9 @@ def _command(params: _CommandParams) -> None:
         "title": anchor["id"], "framework": command.kind, "symbol": anchor["id"], "description": sentence(HANDLER, [anchor], derived=False)},
         "observado", HANDLER, [anchor]))
     seen: set[str] = set()
+    call_params = _CommandCallParams(params, anchor, handler, action, start, seen)
     for call in anchor["attrs"].get("calls", []):
-        target, why = index.resolve(anchor, call["name"])
-        if target is None:
-            if why:
-                plan.not_derived.append(_unknown(f"{handler.export_id} executes: {why}"))
-            continue
-        if target["id"] in seen or target["id"] == anchor["id"] or _is_test(target["path"]):
-            continue
-        seen.add(target["id"])
-        operation = plan.node(Planned("DomainOperationDoc", node_name("DomainOperationDoc", target["id"]), {
-            "title": target["id"], "symbol": target["id"], "description": sentence(OPERATION, [anchor, target], derived=False)},
-            "observado", OPERATION, [target]))
-        plan.edge(EdgeParams("executes", handler, operation, EXECUTES, [anchor, target], "El handler llama a la función dentro del paquete."))
-        if target["id"] in public:
-            api_node = plan.node(Planned("ApiOperationDoc", node_name("ApiOperationDoc", target["id"]), {
-                "title": target["id"], "method": None, "route": None,
-                "desconocidos": {"method": NO_METHOD, "route": NO_ROUTE},
-                "description": sentence(PUBLIC, [target], derived=False)}, "observado", PUBLIC, [target]))
-            plan.edge(EdgeParams("invokes", action, api_node, INVOKES, [start, anchor, target], "La acción llama, por su handler, a la función pública."))
-            callers.setdefault(api_node.export_id, set()).add(handler.export_id)
+        _command_call(call_params, call)
 
 
 def extract_python_cli(root: str | Path, store: str | Path | None = None, paths: list[str] | None = None) -> ExtractionReport:

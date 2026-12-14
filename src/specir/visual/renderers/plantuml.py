@@ -116,6 +116,10 @@ def _merged_kind_style(kind: str, config: dict, base: dict) -> dict[str, str]:
     return merged
 
 
+def _plantuml_top_initial(ir, contained) -> str:
+    return ir.initial if ir.initial and ir.initial not in contained else next((s.id for s in ir.states if s.id not in contained and s.initial), "")
+
+
 class PlantUMLRenderer:
     def render(self, ir) -> str:
         if isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.notations.resolve_view`)
@@ -171,7 +175,7 @@ class PlantUMLRenderer:
         for s in ir.states:
             if s.id not in contained and s.contains:
                 _emit_plantuml_state(s, "", lines, state_map, ir.initial)
-        top_initial = ir.initial if ir.initial and ir.initial not in contained else next((s.id for s in ir.states if s.id not in contained and s.initial), "")
+        top_initial = _plantuml_top_initial(ir, contained)
         if top_initial:
             lines.append(f"[*] --> {top_initial}")
         lines.append("")

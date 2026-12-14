@@ -291,27 +291,32 @@ def _covering_documents(found: dict[tuple[str, str, str], dict[str, Any]], work_
             _add_found(found, hit["doc"], hit["model"], row["via"], node["export_id"])
 
 
+def _pointer_via(pointer: str, node: dict[str, Any], params: _StoreDocumentsParams) -> str | None:
+    export = node["export_id"]
+    if pointer == f"doc:{export}":
+        return "direct"
+    if pointer.startswith("code:"):
+        return "direct" if pointer.removeprefix("code:").split("::", 1)[0] in params.candidates else None
+    if pointer.startswith("tag:") and _tag_of_layer(pointer, node["layer"]):
+        return pointer
+    if pointer.startswith("tag:") and _tag_covers(params.tag_cache, params.other, pointer.removeprefix("tag:"), params.candidates, params.pythonpath):
+        return pointer
+    return None
+
+
 def _pointer_documents(found: dict[tuple[str, str, str], dict[str, Any]], row: dict[str, Any], params: _StoreDocumentsParams) -> None:
-    other, file, nodes, candidates, pythonpath, tag_cache = (params.other, params.file, params.nodes,
-        params.candidates, params.pythonpath, params.tag_cache)
     payload = row["payload"]
     pointers = [str(p) for p in (payload.get("pointers") or []) if isinstance(p, str)]
     # An ADR also names what it applies to in `references` (free text in deskops):
     # only an exact export id or code reference there counts as pointing at the node/file.
     references = [str(p) for p in (payload.get("references") or []) if isinstance(p, str)]
-    for node in nodes:
+    for node in params.nodes:
         export = node["export_id"]
         for pointer in pointers:
-            if pointer == f"doc:{export}":
-                _add_found(found, row["doc"], row["model"], "direct", export)
-            elif pointer.startswith("code:"):
-                if pointer.removeprefix("code:").split("::", 1)[0] in candidates:
-                    _add_found(found, row["doc"], row["model"], "direct", export)
-            elif pointer.startswith("tag:") and _tag_of_layer(pointer, node["layer"]):
-                _add_found(found, row["doc"], row["model"], pointer, export)
-            elif pointer.startswith("tag:") and _tag_covers(tag_cache, other, pointer.removeprefix("tag:"), candidates, pythonpath):
-                _add_found(found, row["doc"], row["model"], pointer, export)
-        if export in references or file in references or any(c in references for c in candidates):
+            via = _pointer_via(pointer, node, params)
+            if via is not None:
+                _add_found(found, row["doc"], row["model"], via, export)
+        if export in references or params.file in references or any(c in references for c in params.candidates):
             _add_found(found, row["doc"], row["model"], "direct", export)
 
 

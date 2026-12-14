@@ -177,18 +177,23 @@ class WritePlanParams:
     retire: str | None = None
 
 
+def _write_plan_params(params: WritePlanParams | Path, args: tuple[Any, ...], kwargs: dict[str, Any]) -> WritePlanParams:
+    if isinstance(params, WritePlanParams):
+        if args or kwargs:
+            raise TypeError("write_plan: con WritePlanParams no van argumentos sueltos")
+        return params
+    # compatibilidad con la firma anterior (store, root, pythonpath, nodes, edges, not_derived[, retire])
+    fields = ("root", "pythonpath", "nodes", "edges", "not_derived", "retire")
+    values: dict[str, Any] = dict(zip(fields, args, strict=False))
+    values.update(kwargs)
+    return WritePlanParams(params, **values)
+
+
 def write_plan(params: WritePlanParams | Path, *args: Any, **kwargs: Any) -> ExtractionReport:
     """Write the plan. `retire` names a relation type whose observed, unverified edges are removed when
     the plan no longer produces them (the fact they stood on is gone); anything else is never deleted.
     Acepta un `WritePlanParams` o, por compatibilidad, los campos sueltos como antes."""
-    if isinstance(params, WritePlanParams):
-        if args or kwargs:
-            raise TypeError("write_plan: con WritePlanParams no van argumentos sueltos")
-    else:  # compatibilidad con la firma anterior (store, root, pythonpath, nodes, edges, not_derived[, retire])
-        fields = ("root", "pythonpath", "nodes", "edges", "not_derived", "retire")
-        values: dict[str, Any] = dict(zip(fields, args, strict=False))
-        values.update(kwargs)
-        params = WritePlanParams(params, **values)
+    params = _write_plan_params(params, args, kwargs)
     store, root, pythonpath = params.store, params.root, params.pythonpath
     nodes, edges = params.nodes, params.edges
     facts = {ref_of(f): f for p in (*nodes, *edges) for f in p.facts}

@@ -97,6 +97,41 @@ def _d2_activity_edge_lines(ir, path: dict) -> list[str]:
     return lines
 
 
+def _d2_activity_own_steps(ir, by_id):
+    start_step = by_id.get(ir.start) if ir.start else None
+    end_step = by_id.get(ir.end) if ir.end else None
+    # un paso `kind: start`/`kind: end` nombrado por start/end es el propio evento
+    # (con su rotulo); si no, Start/End aparte, como en spec2viz
+    own_start = start_step is not None and start_step.kind == "start"
+    own_end = end_step is not None and end_step.kind == "end"
+    return end_step, own_start, own_end
+
+
+def _d2_activity_paths(ir):
+    lanes = list(dict.fromkeys(s.partition for s in ir.steps if s.partition))
+    lane_key = {lane: f"__lane{i}" for i, lane in enumerate(lanes)}
+    path = {s.id: f"{lane_key[s.partition]}.{s.id}" if s.partition else s.id for s in ir.steps}
+    return lanes, lane_key, path
+
+
+def _d2_activity_header_lines(ir, own_start: bool, lanes, lane_key) -> list[str]:
+    lines = ["direction: down"]
+    if ir.start and not own_start:
+        lines.append("__start: Start")
+    for lane in lanes:
+        lines.append(f'{lane_key[lane]}: "{lane}"')
+    return lines
+
+
+def _d2_activity_trailer_lines(ir, own_start: bool, own_end: bool, path: dict) -> list[str]:
+    lines = []
+    if ir.end and not own_end:
+        lines.append("__end: End")
+    if ir.start and not own_start:
+        lines.append(f"__start -> {path.get(ir.start, ir.start)}")
+    return lines
+
+
 class D2Renderer:
     def render(self, ir) -> str:
         if isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.notations.resolve_view`)
@@ -182,26 +217,12 @@ class D2Renderer:
 
     def _activity(self, ir: ActivityIR) -> str:
         by_id = {step.id: step for step in ir.steps}
-        start_step = by_id.get(ir.start) if ir.start else None
-        end_step = by_id.get(ir.end) if ir.end else None
-        # un paso `kind: start`/`kind: end` nombrado por start/end es el propio evento
-        # (con su rotulo); si no, Start/End aparte, como en spec2viz
-        own_start = start_step is not None and start_step.kind == "start"
-        own_end = end_step is not None and end_step.kind == "end"
-        lines = ["direction: down"]
-        if ir.start and not own_start:
-            lines.append("__start: Start")
-        lanes = list(dict.fromkeys(s.partition for s in ir.steps if s.partition))
-        lane_key = {lane: f"__lane{i}" for i, lane in enumerate(lanes)}
-        path = {s.id: f"{lane_key[s.partition]}.{s.id}" if s.partition else s.id for s in ir.steps}
-        for lane in lanes:
-            lines.append(f'{lane_key[lane]}: "{lane}"')
+        end_step, own_start, own_end = _d2_activity_own_steps(ir, by_id)
+        lanes, lane_key, path = _d2_activity_paths(ir)
+        lines = _d2_activity_header_lines(ir, own_start, lanes, lane_key)
         for step in ir.steps:
             lines.extend(_d2_activity_node_lines(step, path[step.id]))
-        if ir.end and not own_end:
-            lines.append("__end: End")
-        if ir.start and not own_start:
-            lines.append(f"__start -> {path.get(ir.start, ir.start)}")
+        lines.extend(_d2_activity_trailer_lines(ir, own_start, own_end, path))
         lines.extend(_d2_activity_edge_lines(ir, path))
         if end_step is not None and not own_end:
             lines.append(f"{path[end_step.id]} -> __end")

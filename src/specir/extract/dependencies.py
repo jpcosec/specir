@@ -31,19 +31,21 @@ def top(module: str) -> str:
     return module.split(".", 1)[0]
 
 
-def interpret_dependencies(facts: Facts) -> tuple[dict[str, Planned], dict[str, Planned], list[str]]:
-    modules = [m for m in facts.of_kind("module") if m["path"].endswith(".py") and not _is_test(m["path"])]
-    pieces = {top(m["attrs"]["module"]) for m in modules}
-    nodes: dict[str, Planned] = {}
+def _piece_nodes(modules: list[Fact], pieces: set[str]) -> dict[str, Planned]:
     anchors: dict[str, Fact] = {}
     for module in modules:
         if module["path"].endswith("__init__.py") and "." not in module["attrs"]["module"]:
             anchors[top(module["attrs"]["module"])] = module
+    nodes: dict[str, Planned] = {}
     for name in sorted(pieces):
         anchor = anchors.get(name)
         text = sentence(PIECE_RULE, [anchor], derived=False) if anchor else f"Observado por la regla {PIECE_RULE}: paquete de primer nivel {name} del árbol."
         planned = Planned("PieceDoc", node_name("PieceDoc", name), {"title": name, "description": text}, "observado", PIECE_RULE, [anchor] if anchor else [])
         nodes[planned.export_id] = planned
+    return nodes
+
+
+def _imports_between_pieces(modules: list[Fact], pieces: set[str]) -> tuple[dict[tuple[str, str], list[Fact]], list[str]]:
     uses: dict[tuple[str, str], list[Fact]] = {}
     not_derived: list[str] = []
     for module in modules:
@@ -52,6 +54,10 @@ def interpret_dependencies(facts: Facts) -> tuple[dict[str, Planned], dict[str, 
         for target in sorted({top(i) for i in imported if not i.startswith(".")} & pieces - {source}):
             not_derived.append(f"desconocido: la línea del import de {target} en {module['path']}; los hechos de sldb traen el módulo que importa pero no la línea (pedido a sldb en su inbox)")
             uses.setdefault((source, target), []).append(module)
+    return uses, not_derived
+
+
+def _dependency_edges(nodes: dict[str, Planned], uses: dict[tuple[str, str], list[Fact]]) -> dict[str, Planned]:
     edges: dict[str, Planned] = {}
     for (source, target), sites in sorted(uses.items()):
         src, dst = nodes[f"PieceDoc:{node_name('PieceDoc', source)}"], nodes[f"PieceDoc:{node_name('PieceDoc', target)}"]
@@ -63,7 +69,15 @@ def interpret_dependencies(facts: Facts) -> tuple[dict[str, Planned], dict[str, 
             "notes": f"{sentence(RULE, used, derived=False)} Importa en: {'; '.join(listed)}.",
         }
         edges[f"RelationDoc:{name}"] = Planned("RelationDoc", name, fields, "observado", RULE, used, {"sitios": listed})
-    return nodes, edges, not_derived
+    return edges
+
+
+def interpret_dependencies(facts: Facts) -> tuple[dict[str, Planned], dict[str, Planned], list[str]]:
+    modules = [m for m in facts.of_kind("module") if m["path"].endswith(".py") and not _is_test(m["path"])]
+    pieces = {top(m["attrs"]["module"]) for m in modules}
+    nodes = _piece_nodes(modules, pieces)
+    uses, not_derived = _imports_between_pieces(modules, pieces)
+    return nodes, _dependency_edges(nodes, uses), not_derived
 
 
 def extract_dependencies(root: str | Path, store: str | Path | None = None, paths: list[str] | None = None) -> ExtractionReport:

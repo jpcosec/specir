@@ -76,20 +76,28 @@ def _composed_graph(store: Path, name: str, sections: list[dict[str, Any]], para
     edges: set[tuple[str, str, str]] = set()
     for section in sections:
         rows = _rows(result["sections"].get(section["key"], {}))
-        for row in rows:
-            nodes[node_id(row["model"], row["name"])] = {
-                "model": row["model"], "name": row["name"], "title": (row.get("fields") or {}).get("title") or row["name"],
-            }
-        for declared in section.get("edges") or []:
-            key = declared.get("as") or f"{declared['direction']}:{declared['relation']}"
-            for row in rows:
-                here = node_id(row["model"], row["name"])
-                for other in row.get(key) or []:
-                    there = other if other.startswith(DOCUMENT) else f"{DOCUMENT}{other}"
-                    pair = (here, there) if declared["direction"] == "out" else (there, here)
-                    edges.add((*pair, declared["relation"]))
+        _section_nodes(rows, nodes)
+        _section_edges(section, rows, edges)
     kept = sorted((s, t, r) for s, t, r in edges if s in nodes and t in nodes)
     return {"title": result["view"], "nodes": nodes, "edges": kept}
+
+
+def _section_nodes(rows, nodes) -> None:
+    for row in rows:
+        nodes[node_id(row["model"], row["name"])] = {
+            "model": row["model"], "name": row["name"], "title": (row.get("fields") or {}).get("title") or row["name"],
+        }
+
+
+def _section_edges(section, rows, edges) -> None:
+    for declared in section.get("edges") or []:
+        key = declared.get("as") or f"{declared['direction']}:{declared['relation']}"
+        for row in rows:
+            here = node_id(row["model"], row["name"])
+            for other in row.get(key) or []:
+                there = other if other.startswith(DOCUMENT) else f"{DOCUMENT}{other}"
+                pair = (here, there) if declared["direction"] == "out" else (there, here)
+                edges.add((*pair, declared["relation"]))
 
 
 def _rows(section: dict[str, Any]) -> list[dict[str, Any]]:
@@ -136,6 +144,22 @@ def component_from_view(store: Path | str, ref: str, params: dict[str, str] | No
     return compile_ir(diagram)
 
 
+def _state_entity(graph, nodes, states, ref: str) -> str:
+    entities = {(nodes[s].get("payload") or {}).get("entity") or _referenced(graph, s) for s in states} - {None, ""}
+    if len(entities) != 1:
+        raise CompileError(f"{ref}: the states name {len(entities)} entities, a state diagram draws one: {sorted(entities)}")
+    entity_id = next(iter(entities))
+    entity_id = entity_id if entity_id.startswith(DOCUMENT) else f"{DOCUMENT}{entity_id}"
+    return nodes[entity_id]["title"] if entity_id in nodes else entity_id[len(DOCUMENT):]
+
+
+def _state_transitions(graph, nodes, states) -> list[Transition]:
+    return [
+        Transition(from_=ANY_STATE, to=nodes[t]["name"], event=nodes[s]["title"])
+        for s, t, r in graph["edges"] if r == "transitions" and t in states and s in nodes
+    ]
+
+
 def state_from_view(store: Path | str, ref: str, params: dict[str, str] | None = None) -> StateIR:
     """The StateIR of a ViewDoc that selects StateDoc, their DomainEntityDoc and the
     DomainOperationDoc that lead to them (see the module docstring)."""
@@ -144,16 +168,8 @@ def state_from_view(store: Path | str, ref: str, params: dict[str, str] | None =
     states = sorted((nid for nid, n in nodes.items() if n["model"] == "StateDoc"), key=lambda nid: nodes[nid]["name"])
     if not states:
         raise CompileError(f"{ref} selects no StateDoc: it is not a state diagram")
-    entities = {(nodes[s].get("payload") or {}).get("entity") or _referenced(graph, s) for s in states} - {None, ""}
-    if len(entities) != 1:
-        raise CompileError(f"{ref}: the states name {len(entities)} entities, a state diagram draws one: {sorted(entities)}")
-    entity_id = next(iter(entities))
-    entity_id = entity_id if entity_id.startswith(DOCUMENT) else f"{DOCUMENT}{entity_id}"
-    entity = nodes[entity_id]["title"] if entity_id in nodes else entity_id[len(DOCUMENT):]
-    transitions = [
-        Transition(from_=ANY_STATE, to=nodes[t]["name"], event=nodes[s]["title"])
-        for s, t, r in graph["edges"] if r == "transitions" and t in states and s in nodes
-    ]
+    entity = _state_entity(graph, nodes, states, ref)
+    transitions = _state_transitions(graph, nodes, states)
     entered = {t.to for t in transitions}
     initial = [nodes[s]["name"] for s in states if nodes[s]["name"] not in entered]
     return StateIR(
@@ -204,16 +220,24 @@ def from_spec_doc(store: Path | str, spec_ref: str) -> ComponentIR | StateIR:
         for link in sorted(view["links"], key=lambda link: link["order"]) if link["relation"] != CONTAINS
     ]
     if kind == "component":
-        nodes = [
-            ComponentNode(id=n["element"], label=n["title"] or n["element"], kind=n["kind"],
-                          contains=contains.get(n["element"], []), href=(n.get("data") or {}).get("href"))
-            for n in view["nodes"]
-        ]
-        edges = [
-            ComponentEdge(from_=source, to=target, relation=link["relation"], label=notes.get(link["doc"].split(":", 1)[-1]) or None)
-            for source, target, link in links
-        ]
-        return ComponentIR(title=view["title"], nodes=nodes, edges=edges)
+        return _component_ir_from_spec(view, links, notes, contains)
+    return _state_ir_from_spec(view, links, contains)
+
+
+def _component_ir_from_spec(view, links, notes, contains) -> ComponentIR:
+    nodes = [
+        ComponentNode(id=n["element"], label=n["title"] or n["element"], kind=n["kind"],
+                      contains=contains.get(n["element"], []), href=(n.get("data") or {}).get("href"))
+        for n in view["nodes"]
+    ]
+    edges = [
+        ComponentEdge(from_=source, to=target, relation=link["relation"], label=notes.get(link["doc"].split(":", 1)[-1]) or None)
+        for source, target, link in links
+    ]
+    return ComponentIR(title=view["title"], nodes=nodes, edges=edges)
+
+
+def _state_ir_from_spec(view, links, contains) -> StateIR:
     transitions = [
         Transition(from_=source, to=target, event=(link.get("data") or {}).get("event"),
                    cond=(link.get("data") or {}).get("cond"), action=(link.get("data") or {}).get("action"),

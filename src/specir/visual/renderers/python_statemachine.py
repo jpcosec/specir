@@ -91,31 +91,48 @@ def _state_args(export: StateExport, node, stubs: _Stubs, is_initial: bool = Fal
     return ", ".join(args)
 
 
-def _emit_node(export: StateExport, node, stubs: _Stubs, lines: list[str], indent: str) -> None:
-    py = export.py_id(node.id)
-    parent = export.nodes.get(node.parent or "")
+def _node_is_initial(export: StateExport, node, parent) -> bool:
     in_parallel = parent is not None and parent.kind == "parallel"
-    is_initial = not in_parallel and (
+    return not in_parallel and (
         node.is_initial
         or (parent is not None and parent.initial_child == node.id)
         or (parent is None and export.initial == node.id))
+
+
+def _emit_history_node(node, py: str, lines: list[str], indent: str) -> None:
+    htype = "DEEP" if (node.history_type or "").lower() == "deep" else "SHALLOW"
+    lines.append(f"{indent}# history {node.history_type or 'shallow'}: {node.label}")
+    lines.append(f"{indent}{py} = HistoryState(HistoryType.{htype})")
+
+
+def _compound_kw(node, stubs: _Stubs, is_initial: bool) -> str:
+    kw = ", initial=True" if is_initial else ""
+    if node.onentry:
+        names = ", ".join(repr(stubs.action(a)) for a in node.onentry)
+        kw += f", enter=[{names}]" if len(node.onentry) > 1 else f", enter={names}"
+    if node.onexit:
+        names = ", ".join(repr(stubs.action(a)) for a in node.onexit)
+        kw += f", exit=[{names}]" if len(node.onexit) > 1 else f", exit={names}"
+    return kw
+
+
+def _emit_compound_node(export: StateExport, node, stubs: _Stubs, lines: list[str], indent: str, py: str, is_initial: bool) -> None:
+    base = "State.Parallel" if node.kind == "parallel" else "State.Compound"
+    kw = _compound_kw(node, stubs, is_initial)
+    lines.append(f"{indent}class {py}({base}{kw}):")
+    for child_id in node.children:
+        _emit_node(export, export.nodes[child_id], stubs, lines, indent + "    ")
+
+
+def _emit_node(export: StateExport, node, stubs: _Stubs, lines: list[str], indent: str) -> None:
+    py = export.py_id(node.id)
+    parent = export.nodes.get(node.parent or "")
+    is_initial = _node_is_initial(export, node, parent)
     if node.kind == "history":
-        htype = "DEEP" if (node.history_type or "").lower() == "deep" else "SHALLOW"
-        lines.append(f"{indent}# history {node.history_type or 'shallow'}: {node.label}")
-        lines.append(f"{indent}{py} = HistoryState(HistoryType.{htype})")
+        _emit_history_node(node, py, lines, indent)
         return
     if node.children:
-        base = "State.Parallel" if node.kind == "parallel" else "State.Compound"
-        kw = ", initial=True" if is_initial else ""
-        if node.onentry:
-            names = ", ".join(repr(stubs.action(a)) for a in node.onentry)
-            kw += f", enter=[{names}]" if len(node.onentry) > 1 else f", enter={names}"
-        if node.onexit:
-            names = ", ".join(repr(stubs.action(a)) for a in node.onexit)
-            kw += f", exit=[{names}]" if len(node.onexit) > 1 else f", exit={names}"
-        lines.append(f"{indent}class {py}({base}{kw}):")
-        for child_id in node.children:
-            _emit_node(export, export.nodes[child_id], stubs, lines, indent + "    ")
+        _emit_compound_node(export, node, stubs, lines, indent, py, is_initial)
         return
     if node.donedata is not None:
         lines.append(f"{indent}# donedata: {node.donedata!r}")

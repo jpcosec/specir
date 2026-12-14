@@ -134,16 +134,15 @@ def _step_pairs(step, src: str, target, end_id) -> list[tuple[str, str, str]]:
     return [(src, tgt, label) for label, tgt in outs]
 
 
-def build_graph(ir: ActivityIR) -> tuple[dict[str, _Node], list[_Edge], list[str]]:
-    uid = _make_uid(set())
-    steps_by_id = {step.id: step for step in ir.steps}
+def _own_events(ir: ActivityIR, steps_by_id: dict) -> tuple[bool, bool]:
     # un paso `kind: start`/`kind: end` nombrado por start/end es el propio evento
     # (con su rotulo); si no, se genera el evento inicial/final, como en spec2viz
     own_start = ir.start is not None and steps_by_id.get(ir.start) is not None and steps_by_id[ir.start].kind == "start"
     own_end = ir.end is not None and steps_by_id.get(ir.end) is not None and steps_by_id[ir.end].kind == "end"
-    nodes, by_step, start, end, end_id = _graph_nodes(ir, uid, own_start, own_end)
-    pairs = _graph_pairs(ir, by_step, start, end_id)
+    return own_start, own_end
 
+
+def _flow_edges(uid, pairs, by_step, start, end) -> list[_Edge]:
     key = {}
     if start is not None:
         key[start.id] = "start"
@@ -154,7 +153,21 @@ def build_graph(ir: ActivityIR) -> tuple[dict[str, _Node], list[_Edge], list[str
     for src, tgt, label in pairs:
         base = f"Flow_{key[src]}__{key[tgt]}"
         edges.append(_Edge(uid(base), src, tgt, label))
-    lanes = list(dict.fromkeys(step.partition for step in ir.steps if step.partition))
+    return edges
+
+
+def _lane_names(ir: ActivityIR) -> list[str]:
+    return list(dict.fromkeys(step.partition for step in ir.steps if step.partition))
+
+
+def build_graph(ir: ActivityIR) -> tuple[dict[str, _Node], list[_Edge], list[str]]:
+    uid = _make_uid(set())
+    steps_by_id = {step.id: step for step in ir.steps}
+    own_start, own_end = _own_events(ir, steps_by_id)
+    nodes, by_step, start, end, end_id = _graph_nodes(ir, uid, own_start, own_end)
+    pairs = _graph_pairs(ir, by_step, start, end_id)
+    edges = _flow_edges(uid, pairs, by_step, start, end)
+    lanes = _lane_names(ir)
     if lanes:
         index = {name: i for i, name in enumerate(lanes)}
         lane_of = {by_step[s.id]: (index[s.partition] if s.partition else None) for s in ir.steps}

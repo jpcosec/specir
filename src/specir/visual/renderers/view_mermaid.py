@@ -140,30 +140,44 @@ def _is_initial(node: dict[str, Any]) -> bool:
     return bool((node.get("data") or {}).get("initial")) or any(m.get("id") == "initial" for m in node.get("markers") or [])
 
 
-def _view_sequence(view: dict[str, Any]) -> str:
-    nodes, ids, by_doc, _parent, _children, edges = _index(view)
-    lines = ["sequenceDiagram"]
+def _sequence_participants(nodes, ids) -> list[str]:
+    lines = []
     for node in nodes:
         kw = "actor" if node.get("kind") == "actor" or node.get("shape") in ("stick-figure",) else "participant"
         label = node.get("label") or node.get("title") or _node_id(node)
         alias = f" as {_esc_message(label)}" if label != ids[node["doc"]] else ""
         lines.append(f"    {kw} {ids[node['doc']]}{alias}")
+    return lines
+
+
+def _sequence_group_lines(link, data, current, ids, lines) -> str:
+    group = data.get("group")
+    if group == current:
+        return current
+    if current is not None:
+        lines.append("    end")
+    if group is not None:
+        lines.append("    rect rgba(127, 127, 127, 0.1)")
+        lines.append(f"    Note over {ids[link['source']]},{ids[link['target']]}: {_esc_message(group)}")
+    return group
+
+
+def _sequence_message_line(link, data, ids) -> str:
+    arrow = _SEQ_ARROW.get(str(data.get("kind") or "")) or _SEQ_RELATION_ARROW.get(link.get("relation") or "", "->>")
+    text = data.get("message") or link.get("label") or ""
+    if link.get("condition"):
+        text = f"{text} [{link['condition']}]" if text else f"[{link['condition']}]"
+    return f"    {ids[link['source']]}{arrow}{ids[link['target']]}: {_esc_message(text)}"
+
+
+def _view_sequence(view: dict[str, Any]) -> str:
+    nodes, ids, by_doc, _parent, _children, edges = _index(view)
+    lines = ["sequenceDiagram", *_sequence_participants(nodes, ids)]
     current = None
     for link in edges:
         data = link.get("data") or {}
-        group = data.get("group")
-        if group != current:
-            if current is not None:
-                lines.append("    end")
-            if group is not None:
-                lines.append("    rect rgba(127, 127, 127, 0.1)")
-                lines.append(f"    Note over {ids[link['source']]},{ids[link['target']]}: {_esc_message(group)}")
-            current = group
-        arrow = _SEQ_ARROW.get(str(data.get("kind") or "")) or _SEQ_RELATION_ARROW.get(link.get("relation") or "", "->>")
-        text = data.get("message") or link.get("label") or ""
-        if link.get("condition"):
-            text = f"{text} [{link['condition']}]" if text else f"[{link['condition']}]"
-        lines.append(f"    {ids[link['source']]}{arrow}{ids[link['target']]}: {_esc_message(text)}")
+        current = _sequence_group_lines(link, data, current, ids, lines)
+        lines.append(_sequence_message_line(link, data, ids))
     if current is not None:
         lines.append("    end")
     return "\n".join(lines)
@@ -478,6 +492,13 @@ def view_to_mermaid_activity(view: dict[str, Any]) -> str:
     own_start = start_step is not None and start_step.kind == "start"
     own_end = end_step is not None and end_step.kind == "end"
     lines = [*FLOWCHART_CONFIG.split("\n"), "flowchart TD"]
+    lines.extend(_view_activity_node_lines(data, own_start, own_end))
+    lines.extend(_view_act_edge_lines(data, by_id, end_step, own_end))
+    return "\n".join(lines)
+
+
+def _view_activity_node_lines(data, own_start: bool, own_end: bool) -> list[str]:
+    lines: list[str] = []
     if data.start and not own_start:
         lines.append("    __start([Start])")
     lanes: dict[str, list] = {}
@@ -496,8 +517,7 @@ def view_to_mermaid_activity(view: dict[str, Any]) -> str:
         lines.append("    __end([End])")
     if data.start and not own_start:
         lines.append(f"    __start --> {data.start}")
-    lines.extend(_view_act_edge_lines(data, by_id, end_step, own_end))
-    return "\n".join(lines)
+    return lines
 
 
 __all__ = ["view_to_mermaid", "view_to_mermaid_activity", "view_to_mermaid_class"]

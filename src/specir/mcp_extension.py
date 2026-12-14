@@ -29,6 +29,7 @@ This is the only module of specIR that reaches `sldb.api.mcp`; the rest uses `sl
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Any, Literal
 
 import sldb.api as api
@@ -90,6 +91,17 @@ def _batch_claims_verified(change: Any, store_path: Any = None) -> bool:
 
 def change_name(change: Any) -> str:
     return getattr(change, "name", None) or getattr(change, "id", "")
+
+
+@dataclass(frozen=True)
+class _ImpactNodeParams:
+    store_path: Any
+    node: str
+    field: str | None
+    direction: str
+    layer: str | None
+    offset: int
+    limit: int
 
 
 class DomainTools:
@@ -191,17 +203,22 @@ class DomainTools:
             return {"changed": {"files": list(files)}, "nodes": answer["nodes"], **page_rows}
         if node is None:
             return {**page([], offset, limit), "explanation": "specir_impact takes a node (Model:name) or files (paths); specir_nodes lists the nodes"}
+        return self._impact_for_node(_ImpactNodeParams(self.store_path, node, field, direction, layer, offset, limit))
+
+    def _impact_for_node(self, params: _ImpactNodeParams) -> dict[str, Any]:
+        node, field, direction, layer = params.node, params.field, params.direction, params.layer
+        offset, limit = params.offset, params.limit
         ref = export_id(node)
         model_name = ref.split(":", 1)[0]
-        if model_name not in KINDS or not api.is_model_registered(self.store_path, model_name):
+        if model_name not in KINDS or not api.is_model_registered(params.store_path, model_name):
             return {**page([], offset, limit), "explanation": f"{node!r} is not a node of a specIR type registered in this store; specir_nodes lists them", "signal": {"class": "unknown_model", "name": model_name, "candidates": sorted(KINDS)}}
         try:
-            payload = api.serialize_document(api.runtime_document(self.store_path, None, ref.replace(":", "/", 1)))["payload"]
+            payload = api.serialize_document(api.runtime_document(params.store_path, None, ref.replace(":", "/", 1)))["payload"]
         except Exception:
             return {**page([], offset, limit), "explanation": f"the store has no document {ref}; specir_nodes lists the nodes", "signal": {"class": "unknown_document", "name": ref}}
         if field is not None and field not in (payload.get("columns") or []) and field not in payload:
             return {**page([], offset, limit), "explanation": f"{ref} has no field or column {field!r}", "signal": {"class": "unknown_field", "name": field}}
-        rows = [r for r in affected(self.store_path, ref, direction) if layer in (None, r["layer"])]
+        rows = [r for r in affected(params.store_path, ref, direction) if layer in (None, r["layer"])]
         rows.sort(key=lambda r: (len(r["path"]["steps"]), r["layer"], r["export_id"]))
         answer = page(rows, offset, limit, None if rows else f"no node of another layer {'depends on' if direction == 'dependents' else 'is reached from'} {ref}")
         return {"changed": {"node": ref, "field": field, "direction": direction}, **answer}
