@@ -14,7 +14,7 @@ from typing import Any
 import pytest
 from sldb.api import extract_document_payload
 
-from conftest import REPO, WORKSPACE, copy_digest, linked_stores, mount_copy, served, sldb, tree_digest
+from conftest import WORKSPACE, copy_digest, linked_stores, mount_copy, served, repo_inputs_digest, sldb
 
 #: sldb's read surface (sldb.mcp.registry.READ_TOOLS) and its signal log.
 SLDB_READ = {
@@ -141,7 +141,7 @@ def test_reading_through_every_tool_leaves_every_store_untouched(mcp, store_copy
     after = copy_digest(store_copy, spec_store, federated)
     changed = sorted(path for path in set(copy_digest_before) | set(after) if copy_digest_before.get(path) != after.get(path))
     assert not changed, "reading wrote to: " + repr({p: (copy_digest_before.get(p), after.get(p)) for p in changed})
-    now = tree_digest(REPO / ".sldb", REPO / "desk")
+    now = repo_inputs_digest()
     moved = sorted(p for p in set(original_digest) | set(now) if original_digest.get(p) != now.get(p))
     assert not moved, "the repo's own store changed during the tests: " + repr({p: (original_digest.get(p), now.get(p)) for p in moved})
 

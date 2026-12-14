@@ -162,10 +162,18 @@ def spec_store(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return build_spec_store(tmp_path_factory)
 
 
+def repo_inputs_digest() -> dict[str, str]:
+    """This repo's `.sldb/` and `desk/` without the derived index `.sldb/core/`: it is out of git
+    and rebuilt from `store.yaml` and the Markdown (sldb 17e729e5c), so a fresh checkout has none
+    and the first test that opens the repo's store creates it without changing any input."""
+    core = REPO / ".sldb" / "core"
+    return {path: digest for path, digest in tree_digest(REPO / ".sldb", REPO / "desk").items() if not Path(path).is_relative_to(core)}
+
+
 @pytest.fixture(scope="session")
 def original_digest() -> dict[str, str]:
-    """This repo's `.sldb/` and `desk/` before any test ran."""
-    return tree_digest(REPO / ".sldb", REPO / "desk")
+    """This repo's `.sldb/` and `desk/` inputs before any test ran (`repo_inputs_digest`)."""
+    return repo_inputs_digest()
 
 
 #: The one rule whose errors the store of this repo carries by design: the capabilities without an
