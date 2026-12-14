@@ -269,9 +269,8 @@ def served(root: Path, *options: str) -> Iterator[McpSession]:
         # specIR is put first on the path by its absolute location.
         env={**os.environ, "PYTHONPATH": os.pathsep.join(p for p in (str(REPO / "src"), os.environ.get("PYTHONPATH", "")) if p)},
     )
-    with start_blocking_portal() as portal:
-        with portal.wrap_async_context_manager(Client(params, read_timeout_seconds=TOOL_TIMEOUT)) as client:
-            yield McpSession(portal, client)
+    with start_blocking_portal() as portal, portal.wrap_async_context_manager(Client(params, read_timeout_seconds=TOOL_TIMEOUT)) as client:
+        yield McpSession(portal, client)
 
 
 @pytest.fixture(scope="session")

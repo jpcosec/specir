@@ -71,7 +71,7 @@ def _check_structure(root: ET.Element) -> dict[str, int]:
     for e in edges.values():
         pts = [(int(w.get("x")), int(w.get("y"))) for w in e.findall("di:waypoint", NS)]
         assert len(pts) >= 2
-        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:], strict=False):
             assert x0 == x1 or y0 == y1, "waypoints are orthogonal"
     # no two shapes overlap
     boxes = [tuple(int(s.find("dc:Bounds", NS).get(k)) for k in ("x", "y", "width", "height")) for s in shapes.values()]
@@ -310,7 +310,7 @@ def _column_gaps(xml: str) -> list[int]:
             merged.append([a, b])
     ends = [m[1] for m in merged]
     starts = [m[0] for m in merged[1:]]
-    return [start - end for end, start in zip(ends, starts)]
+    return [start - end for end, start in zip(ends, starts, strict=False)]
 
 
 def test_text_width_is_estimated_per_character_class():
@@ -815,7 +815,7 @@ def test_las_notas_tambien_van_dentro_de_los_subprocesos():
     for sub_id, expects in (("SubProcess_g1", {"Task_a": "Etapa 1", "Task_b": "Orquestación"}),
                             ("SubProcess_g2", {"Task_d": "Equipo"})):
         plane = _plane(root, sub_id)
-        ann_ids = {aid for aid in _annotations(root, subs[sub_id])}
+        ann_ids = set(_annotations(root, subs[sub_id]))
         shapes = _assert_annotations_sin_solapes(plane, ann_ids)
         for ann_id in ann_ids:
             assert f"Association_{ann_id.removeprefix('TextAnnotation_')}_di" in {

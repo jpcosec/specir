@@ -137,8 +137,7 @@ class PlantUMLRenderer:
 
     def _sequence(self, ir: SequenceIR) -> str:
         lines = ["@startuml"]
-        for p in ir.participants:
-            lines.append(f"{_PARTICIPANT_KW.get(p.kind, 'participant')} {p.id}")
+        lines.extend(f"{_PARTICIPANT_KW.get(p.kind, 'participant')} {p.id}" for p in ir.participants)
         lines.append("")
         # Consecutive messages sharing a group render as one group block.
         current = None
@@ -325,11 +324,10 @@ class PlantUMLRenderer:
                 self._emit_steps(no, replace(params, visited=set(visited)))
                 lines.append("endif")
                 return
-            else:
-                lines.append(f":{step.label};")
-                if step.notes:
-                    lines.append(f"note right: {step.notes}")
-                current = step.next
+            lines.append(f":{step.label};")
+            if step.notes:
+                lines.append(f"note right: {step.notes}")
+            current = step.next
 
     def _deployment(self, ir: DeploymentIR) -> str:
         art_map = {a.id: a for a in ir.artifacts}

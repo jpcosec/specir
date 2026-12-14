@@ -91,7 +91,7 @@ def render_mermaid_class(ir: ClassIR) -> str:
             lines.extend(_mermaid_class_lines(node, "        "))
         lines.append("    }")
     lines.extend('    ' + _relation(edge, MERMAID_RELATION, _mermaid_label) for edge in ir.relations)
-    for index, (kind, style, ids) in enumerate(_package_styles(ir)):
+    for index, (_kind, style, ids) in enumerate(_package_styles(ir)):
         parts = [f"{prop}:{style[prop]['light']}" for prop in ("fill", "stroke") if prop in style]
         lines.append(f"    classDef pkg{index} {','.join(parts)}")
         lines.append(f'    cssClass "{",".join(ids)}" pkg{index}')

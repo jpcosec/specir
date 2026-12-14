@@ -94,8 +94,7 @@ def _index(view: dict[str, Any]):
 def _graph(view: dict[str, Any], *, dashed_relations: tuple[str, ...] = ()) -> str:
     nodes, _ids, _by_doc, _parent, _children, edges, path = _index(view)
     lines = ["direction: right"]
-    for node in nodes:
-        lines.append(f"{path(node['doc'])}: {_q(_label(node))}")
+    lines.extend(f"{path(node['doc'])}: {_q(_label(node))}" for node in nodes)
     # colores ya resueltos por la vista (tema claro), tras declarar los nodos
     for node in nodes:
         for prop in ("fill", "stroke"):
@@ -142,8 +141,7 @@ def _state_transition_lines(edges, path) -> list[str]:
 def _state(view: dict[str, Any]) -> str:
     nodes, ids, by_doc, parent, children, edges, path = _index(view)
     lines = ["direction: right"]
-    for node in nodes:
-        lines.append(f"{path(node['doc'])}: {_q(_label(node))}")
+    lines.extend(f"{path(node['doc'])}: {_q(_label(node))}" for node in nodes)
     lines.extend(_state_initial_lines(nodes, parent, ids, path))
     lines.extend(_state_transition_lines(edges, path))
     return "\n".join(lines)
@@ -152,8 +150,7 @@ def _state(view: dict[str, Any]) -> str:
 def _sequence(view: dict[str, Any]) -> str:
     nodes, _ids, _by_doc, _parent, _children, edges, _path = _index(view)
     lines = ["direction: right"]
-    for node in nodes:
-        lines.append(f"{_ids[node['doc']]}: {_q(_label(node))}")
+    lines.extend(f"{_ids[node['doc']]}: {_q(_label(node))}" for node in nodes)
     for link in edges:
         data = link.get("data") or {}
         text = data.get("message") or link.get("label") or ""
@@ -259,7 +256,7 @@ def _activity_node_lines(step, ref: str) -> list[str]:
 
 
 def _activity_dest(path: dict, data, target: str) -> str:
-    return path[target] if target in path else ("__end" if target == data.end else target)
+    return path.get(target, "__end" if target == data.end else target)
 
 
 def _activity_edge_lines(data, path: dict) -> list[str]:
@@ -285,8 +282,7 @@ def _activity(view: dict[str, Any]) -> str:
     if data.start and not own_start:
         lines.append("__start: Start")
     lanes, lane_key, path = _activity_paths(data)
-    for lane in lanes:
-        lines.append(f'{lane_key[lane]}: {_q(lane)}')
+    lines.extend(f'{lane_key[lane]}: {_q(lane)}' for lane in lanes)
     for step in data.steps:
         lines.extend(_activity_node_lines(step, path[step.id]))
     if data.end and not own_end:

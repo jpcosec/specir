@@ -71,7 +71,7 @@ def test_the_orca_view_shows_object_attributes_relations_and_actions_without_gap
     styled_edges = result["notation"]["edges"]
     assert result["edges"], "the extracted blog must contribute relations"
     assert {edge["relation_type"] for edge in result["edges"]} == set(LINK_RELATIONS)
-    for edge, look in zip(result["edges"], styled_edges):
+    for edge, look in zip(result["edges"], styled_edges, strict=False):
         assert look is not None and look["link"], (edge, look)
     assert {edge["relation_type"] for edge in result["edges"] if edge["relation_type"] == "relates_to"} == {"relates_to"}
     legend = result["notation"]["legend"]

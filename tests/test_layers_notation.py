@@ -63,7 +63,7 @@ def test_the_blog_view_resolves_with_a_glyph_per_node_and_a_link_per_edge(blog, 
     styled_edges = result["notation"]["edges"]
     assert result["edges"], "the blog chain must contribute relations"
     assert {edge["relation_type"] for edge in result["edges"]} == BLOG_RELATIONS
-    for edge, look in zip(result["edges"], styled_edges):
+    for edge, look in zip(result["edges"], styled_edges, strict=False):
         # StateDoc.entity is a field reference, not a RelationDoc: sldb draws it too (d5fb2a804)
         # with the `state-of` link the notation declares.
         assert look is not None and look["link"], (edge, look)

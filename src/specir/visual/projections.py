@@ -126,7 +126,7 @@ def view_graph(store: Path | str, ref: str, params: dict[str, str] | None = None
 
 def component_spec_of(graph: Graph, spec_id: str) -> dict[str, Any]:
     """The component spec of an evaluated view, by D2's `component_spec_from_graph`."""
-    nodes = {nid: "document" for nid in graph["nodes"]}
+    nodes = dict.fromkeys(graph["nodes"], "document")
     attrs = {nid: {"label": node["title"], "kind": node["model"]} for nid, node in graph["nodes"].items()}
     relations = sorted({r for _, _, r in graph["edges"]})
     return component_spec_from_graph(

@@ -453,9 +453,7 @@ def _view_act_edge_lines(data, by_id: dict, end_step, own_end: bool) -> list[str
             lines.append(f"    {step.id} --> {_view_act_dest(by_id, data, step.next)}")
     if end_step is not None and not own_end:
         lines.append(f"    {end_step.id} --> __end")
-    for step in data.steps:
-        if step.notes:
-            lines.append(f"    {step.id} -.- {step.id}__note")
+    lines.extend(f"    {step.id} -.- {step.id}__note" for step in data.steps if step.notes)
     if any(step.notes for step in data.steps):
         lines.append("    classDef note fill:#fff8c5,stroke:#9a6700,color:#1f2328")
     return lines

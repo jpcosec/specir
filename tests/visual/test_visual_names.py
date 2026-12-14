@@ -75,7 +75,7 @@ def test_no_class_has_the_name_of_a_visual_vocabulary_model_of_sldb() -> None:
 
 def test_no_class_has_the_name_of_a_diagram_spec_model() -> None:
     names = spec_model_names()
-    assert EIGHT <= names and {"NodeModel", "EdgeModel", "EnforcementArtifact"} <= names
+    assert names >= EIGHT and {"NodeModel", "EdgeModel", "EnforcementArtifact"} <= names
     clashes = {name: where for name, where in specir_classes().items() if name in names}
     assert not clashes, clashes
 

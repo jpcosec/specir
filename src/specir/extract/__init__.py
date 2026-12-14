@@ -42,8 +42,8 @@ def extract(root: str | Path, store: str | Path | None = None, paths: list[str] 
     store_path = Path(store).resolve() if store is not None else root / ".sldb"
     facts = code_facts(root, paths)["facts"]
     plan = interpret(Facts(facts))
-    nodes = [p for p in plan.nodes.values()]
-    edges = [p for p in plan.edges.values()]
+    nodes = list(plan.nodes.values())
+    edges = list(plan.edges.values())
     return write_plan(WritePlanParams(store_path, root, package_pythonpath(), nodes, edges, list(dict.fromkeys(plan.not_derived))))
 
 

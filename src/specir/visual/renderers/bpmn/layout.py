@@ -14,7 +14,7 @@ from specir.visual.renderers.bpmn.text import _text_w
 def _layout_out_in(nodes: dict[str, _Node], edges: list[_Edge]):
     real = list(nodes)
     out: dict[str, list[_Edge]] = {n: [] for n in real}
-    in_count = {n: 0 for n in real}
+    in_count = dict.fromkeys(real, 0)
     for e in edges:
         out[e.src].append(e)
         in_count[e.tgt] += 1
@@ -57,11 +57,11 @@ def _layout_ranks(real: list[str], nodes: dict[str, _Node], edges: list[_Edge],
                   out: dict[str, list[_Edge]], order: list[str]) -> None:
     # longest-path ranks on the DAG (Kahn's order)
     fwd = [e for e in edges if not e.back]
-    indeg = {n: 0 for n in real}
+    indeg = dict.fromkeys(real, 0)
     for e in fwd:
         indeg[e.tgt] += 1
     queue = [n for n in order if indeg[n] == 0]
-    rank = {n: 0 for n in real}
+    rank = dict.fromkeys(real, 0)
     while queue:
         n = queue.pop(0)
         for e in out[n]:
@@ -143,7 +143,7 @@ def _place_layer(layer: list[str], all_nodes: dict[str, _Node],
                  center: dict[str, float], neighbors) -> None:
     offs = _slot_offsets(layer, all_nodes)
     z = []
-    for nid, off in zip(layer, offs):
+    for nid, off in zip(layer, offs, strict=True):
         nb = [center[m] for m in neighbors(nid)]
         z.append((_median(nb) if nb else center[nid]) - off)
     blocks: list[list[float]] = []  # pool adjacent violators: non-decreasing fit of z
@@ -154,7 +154,7 @@ def _place_layer(layer: list[str], all_nodes: dict[str, _Node],
             blocks[-1][0] += s_
             blocks[-1][1] += c_
     fit = [b[0] / b[1] for b in blocks for _ in range(int(b[1]))]
-    for nid, f, off in zip(layer, fit, offs):
+    for nid, f, off in zip(layer, fit, offs, strict=True):
         center[nid] = f + off
 
 def _both_neighbors(n: str, all_nodes: dict[str, _Node],
@@ -175,8 +175,8 @@ def _layout_sweep(params: _LayersParams, down: bool) -> None:
         cur = {n: i for i, n in enumerate(layers[r])}
 
         def bary(n: str) -> float:
-            nb = [pos[m] for m in (pred[n] if down else succ[n]) if m in pos]
-            return sum(nb) / len(nb) if nb else float(cur[n])
+            nb = [pos[m] for m in (pred[n] if down else succ[n]) if m in pos]  # noqa: B023 -- la función se usa en la misma iteración del barrido
+            return sum(nb) / len(nb) if nb else float(cur[n])  # noqa: B023 -- la función se usa en la misma iteración del barrido
 
         if laned:
             layers[r].sort(key=lambda n: (all_nodes[n].lane, bary(n), cur[n]))
@@ -192,7 +192,7 @@ def _layout_layers(all_nodes: dict[str, _Node], edges: list[_Edge],
     for e in edges:
         if e.back:
             continue
-        for a, b in zip(e.chain, e.chain[1:]):
+        for a, b in zip(e.chain, e.chain[1:], strict=False):
             succ[a].append(b)
             pred[b].append(a)
     max_rank = max(n.rank for n in all_nodes.values())
@@ -200,7 +200,7 @@ def _layout_layers(all_nodes: dict[str, _Node], edges: list[_Edge],
     # dummies are discovered right after their edge's source
     dkey: dict[str, float] = {}
     for e in edges:
-        for j, d in enumerate(e.chain[1:-1]):
+        for d in e.chain[1:-1]:
             dkey[d] = disc[e.src] + 0.001 * (edges.index(e) + 1)
     for nid, n in all_nodes.items():
         layers[n.rank].append(nid)
@@ -271,7 +271,7 @@ def _place_one_lane(params: _LanedCentersParams, lane: int) -> None:
         params.succ, params.center)
     sublayers = [[n for n in layer if all_nodes[n].lane == lane] for layer in layers]
     for layer in sublayers:
-        for nid, off in zip(layer, _slot_offsets(layer, all_nodes)):
+        for nid, off in zip(layer, _slot_offsets(layer, all_nodes), strict=True):
             center[nid] = off
     pred_same = {n: [m for m in pred[n] if all_nodes[m].lane == lane] for n in all_nodes}
     succ_same = {n: [m for m in succ[n] if all_nodes[m].lane == lane] for n in all_nodes}
@@ -388,9 +388,7 @@ def _layout(nodes: dict[str, _Node], edges: list[_Edge], lane_names: list[str] |
     # y: each rank starts stacked, then every slot is pulled toward the median of its neighbors
     # in the next/previous rank; the order and minimum gaps hold (isotonic regression per rank)
     center: dict[str, float] = {}
-    for layer in layers:
-        for nid, off in zip(layer, _slot_offsets(layer, all_nodes)):
-            center[nid] = off
+    center.update({nid: off for layer in layers for nid, off in zip(layer, _slot_offsets(layer, all_nodes), strict=True)})
 
     lane_geoms: list[_LaneGeom] = []
     pool_rect = None

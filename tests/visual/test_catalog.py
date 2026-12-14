@@ -64,10 +64,9 @@ def _own_notation_config(config: Path) -> Path:
         if not isinstance(vista, dict):
             continue
         text = vista.get("notation")
-        if isinstance(text, str) and "/" not in text and "\\" not in text and not text.endswith((".yml", ".yaml")):
-            if (own := own_notation_path(text)) is not None:
-                vista["notation"] = str(own)
-                changed = True
+        if isinstance(text, str) and "/" not in text and "\\" not in text and not text.endswith((".yml", ".yaml")) and (own := own_notation_path(text)) is not None:
+            vista["notation"] = str(own)
+            changed = True
     if not changed:
         return config
     rewritten = Path(config).with_suffix(".own.yml")

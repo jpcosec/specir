@@ -74,7 +74,7 @@ def test_package_imports_only_the_public_sldb_api() -> None:
 
 def test_sldb_is_reached_only_through_sldb_api() -> None:
     for path in sorted(PACKAGE.rglob("*.py")):
-        assert "sldb" not in {m for m in imported_modules(path)}, f"{path}: bare `import sldb`"
+        assert "sldb" not in set(imported_modules(path)), f"{path}: bare `import sldb`"
 
 
 def test_only_the_extension_reaches_mcp() -> None:
@@ -143,9 +143,11 @@ def test_specir_defines_no_atom_matching_and_no_catalog_path_rule() -> None:
     defined = []
     for path in sorted(PACKAGE.rglob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-        for node in ast.walk(tree):
-            if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and node.name in MATCHING_IN_SLDB:
-                defined.append(f"{path.relative_to(PACKAGE.parent)}: {node.name}")
+        defined.extend(
+            f"{path.relative_to(PACKAGE.parent)}: {node.name}"
+            for node in ast.walk(tree)
+            if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and node.name in MATCHING_IN_SLDB
+        )
     assert not defined, defined
 
 

@@ -63,8 +63,7 @@ def _found(page: Any, fields: dict[str, Any], timeout_ms: int) -> bool:
 
 
 def _substitute(name: str) -> str:
-    name = name.replace("\\", "\\\\").replace('"', '\\"')
-    return name
+    return name.replace("\\", "\\\\").replace('"', '\\"')
 
 
 def evaluate_page(page: Any, controls: list[tuple[str, dict[str, Any]]], timeout_ms: int = 2000) -> dict[str, bool]:

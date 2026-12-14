@@ -519,11 +519,11 @@ def test_catalog_build_embeds_the_annotations_saver_of_ir13b(tmp_path):
 
 
 def correspondence_rows() -> list[list[str]]:
-    rows = []
-    for line in CORRESPONDENCE.read_text(encoding="utf-8").splitlines():
-        if line.startswith("| SV-K"):
-            rows.append([cell.strip() for cell in line.strip().strip("|").split("|")])
-    return rows
+    return [
+        [cell.strip() for cell in line.strip().strip("|").split("|")]
+        for line in CORRESPONDENCE.read_text(encoding="utf-8").splitlines()
+        if line.startswith("| SV-K")
+    ]
 
 
 def _command_and_options(text: str) -> tuple[list[str], list[str]]:

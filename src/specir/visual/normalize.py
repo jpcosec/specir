@@ -70,7 +70,7 @@ def normalize(value: Any, unordered: bool = False) -> Any:
     if isinstance(value, (list, tuple)):
         items = [normalize(v) for v in value]
         return sorted(items, key=_key) if unordered else items
-    if hasattr(value, "value") and type(value).__module__ != "builtins" and isinstance(getattr(value, "value"), (str, int)):
+    if hasattr(value, "value") and type(value).__module__ != "builtins" and isinstance(value.value, (str, int)):
         return value.value  # enums
     return value
 
@@ -94,7 +94,7 @@ def differences(left: Any, right: Any, path: str = "$") -> list[str]:
     if isinstance(left, list) and isinstance(right, list):
         if len(left) != len(right):
             return [f"{path}: {len(left)} items != {len(right)} items"]
-        return [d for i, (a, b) in enumerate(zip(left, right)) for d in differences(a, b, f"{path}[{i}]")]
+        return [d for i, (a, b) in enumerate(zip(left, right, strict=True)) for d in differences(a, b, f"{path}[{i}]")]
     return [] if left == right else [f"{path}: {left!r} != {right!r}"]
 
 

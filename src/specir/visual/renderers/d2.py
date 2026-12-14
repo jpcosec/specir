@@ -109,8 +109,7 @@ def _d2_activity_header_lines(ir, own_start: bool, lanes, lane_key) -> list[str]
     lines = ["direction: down"]
     if ir.start and not own_start:
         lines.append("__start: Start")
-    for lane in lanes:
-        lines.append(f'{lane_key[lane]}: "{lane}"')
+    lines.extend(f'{lane_key[lane]}: "{lane}"' for lane in lanes)
     return lines
 
 
@@ -145,10 +144,8 @@ class D2Renderer:
 
     def _sequence(self, ir: SequenceIR) -> str:
         lines = ["direction: right"]
-        for p in ir.participants:
-            lines.append(f"{p.id}: {p.id}")
-        for msg in ir.messages:
-            lines.append(f"{msg.from_} -> {msg.to}: {msg.message}")
+        lines.extend(f"{p.id}: {p.id}" for p in ir.participants)
+        lines.extend(f"{msg.from_} -> {msg.to}: {msg.message}" for msg in ir.messages)
         return "\n".join(lines)
 
     def _state(self, ir: StateIR) -> str:

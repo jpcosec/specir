@@ -50,3 +50,14 @@ specir = ["data/*.yaml", "data/notations/*.yml", "visual/templates/*.html", "vis
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+# Se fijan los grupos clásicos por defecto (E4/E7/E9/F) porque el ruff actual
+# trae por defecto todas las reglas; las nuevas se suman con extend-select.
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+extend-select = ["B", "C4", "PERF", "PIE", "RET", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# B017 a propósito: el validador puede fallar con cualquier error de validación
+# y la aserción solo exige que NodeModel rechace la referencia.
+"tests/visual/test_refs_models.py" = ["B017"]

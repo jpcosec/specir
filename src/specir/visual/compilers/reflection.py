@@ -13,15 +13,15 @@ class ReflectionCompiler:
         facts = []
         
         # 1. Extract facts from edges
-        for edge in diagram.data.edges:
-            facts.append(
-                EnforcementFact(
-                    source=edge.from_,
-                    target=edge.to,
-                    relation=edge.relation,
-                    context=edge.metadata.model_dump() if edge.metadata else {}
-                )
+        facts.extend(
+            EnforcementFact(
+                source=edge.from_,
+                target=edge.to,
+                relation=edge.relation,
+                context=edge.metadata.model_dump() if edge.metadata else {}
             )
+            for edge in diagram.data.edges
+        )
             
         # 2. Extract facts from nodes (e.g. kind/label facts)
         for node_id, node in diagram.data.nodes.items():

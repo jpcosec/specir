@@ -154,7 +154,7 @@ def _parser_handlers(scope: list[Fact]) -> dict[str, tuple[str, Fact]]:
 
 
 def _module_argparse_commands(facts: Facts, module: Fact) -> list[Command]:
-    scope = [f for f in facts.members(module, "assignment", "call")]
+    scope = list(facts.members(module, "assignment", "call"))
     parsers, subparsers = _declared_parsers(scope, module)
     parser_facts = _parser_paths(scope, parsers, subparsers)
     handlers = _parser_handlers(scope)

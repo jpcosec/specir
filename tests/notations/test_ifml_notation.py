@@ -41,7 +41,7 @@ def project(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 
 def test_ifml_is_a_seeded_notation_with_standard(ifml) -> None:
-    assert REPO / "src" / "specir" / "data" / "notations" / "ifml.yml" in [p for p in notation_paths()]
+    assert REPO / "src" / "specir" / "data" / "notations" / "ifml.yml" in list(notation_paths())
     assert ifml.name == "ifml"
     assert ifml.standard.name == "IFML"
     assert [glyph.model for glyph in ifml.glyphs] == GLYPH_MODELS
@@ -68,7 +68,7 @@ def test_the_ifml_view_resolves_without_documents_without_a_glyph(project, ifml)
     styled_edges = result["notation"]["edges"]
     assert result["edges"], "the extracted frontend must contribute relations"
     assert {edge["relation_type"] for edge in result["edges"]} == {"belongs_to", "triggers", "navigates_to"}
-    for edge, look in zip(result["edges"], styled_edges):
+    for edge, look in zip(result["edges"], styled_edges, strict=False):
         assert look is not None and look["link"], (edge, look)
     legend = result["notation"]["legend"]
     assert {entry["glyph"] for entry in legend["glyphs"]} == {f"GlyphDoc:ifml.{glyph.id}" for glyph in ifml.glyphs}

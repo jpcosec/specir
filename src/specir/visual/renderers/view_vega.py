@@ -69,13 +69,12 @@ def _rows_spans(nodes: list):
             "id": element, "label": node.get("label") or node.get("title") or element,
             "row": row, "depth": depth,
         })
-        for span in data.get("spans") or []:
-            spans.append({
-                "component": element, "row": row,
-                "start": int(span.get("start_order") or 1) - 1,
-                "end": int(span.get("end_order") or span.get("start_order") or 1),
-                "kind": node.get("kind") or "", "depth": depth,
-            })
+        spans.extend({
+            "component": element, "row": row,
+            "start": int(span.get("start_order") or 1) - 1,
+            "end": int(span.get("end_order") or span.get("start_order") or 1),
+            "kind": node.get("kind") or "", "depth": depth,
+        } for span in data.get("spans") or [])
     return rows, spans
 
 

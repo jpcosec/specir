@@ -453,7 +453,7 @@ def _transitions(params: _TransitionsParams) -> None:
     plan, facts, operation, method, cls, entities = params.plan, params.facts, params.operation, params.method, params.cls, params.entities
     entity = entities[cls["id"]]
     states = [n for n in plan.nodes.values() if n.model == "StateDoc" and n.fields["entity"] == entity.export_id]
-    shown = [f for f in facts.members(method, "assignment")]
+    shown = list(facts.members(method, "assignment"))
     if not states:
         return
     reached = [(f, s) for f in shown for s in states if (f["attrs"].get("value") or "").endswith(f".{plan.members[s.export_id]}")]

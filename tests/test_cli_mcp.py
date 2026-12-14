@@ -19,7 +19,7 @@ def test_the_server_with_the_extension_has_the_four_specir_tools(tmp_path) -> No
     tools = built.list_tools() if hasattr(built, "list_tools") else built._tool_manager.list_tools()
     if asyncio.iscoroutine(tools):
         tools = asyncio.run(tools)
-    assert DOMAIN <= {t.name for t in tools}
+    assert {t.name for t in tools} >= DOMAIN
 
 
 def test_help_names_store() -> None:
