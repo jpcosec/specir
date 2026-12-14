@@ -1,10 +1,11 @@
 """Renderer BPMN 2.0 partido por responsabilidad (constantes, texto, modelo, grafo,
 grupos/carriles, layout, ruteo, XML semantico y DI). Los nombres historicos de
 `specir.visual.renderers.bpmn` se reexportan aqui para no romper los imports."""
+# ruff: noqa: F401  (fachada: cada import es un reexport historico)
 from __future__ import annotations
 
 from specir.visual.renderers.bpmn.constants import *  # noqa: F401,F403
-from specir.visual.renderers.bpmn.constants import _q as _q
+from specir.visual.renderers.bpmn.constants import _q
 from specir.visual.renderers.bpmn.di import _bounds, _compress, _tone_colors, provenance_comment, with_xml_provenance
 from specir.visual.renderers.bpmn.graph import _graph_nodes, _graph_pairs, _make_uid, _short, _step_node, assign_lanes, build_graph
 from specir.visual.renderers.bpmn.groups import _GroupedBuilder
