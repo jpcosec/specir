@@ -129,3 +129,4 @@
 {"task_id": "task-specir-adopta-las-reglas-b-c4-perf-ret-y-sim-de-ruff-y-queda-sin-avisos", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-un-mmdc-que-no-puede-correr-salta-el-chequeo-real-del-lint-de-mermaid", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-specir-catalog-compose-escribe-en-el-store-del-proyecto-la-composicion-de-su-catalogo", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-los-items-de-la-composicion-del-catalogo-llevan-descripcion-notas-etiquetas-rotulo-y-el-src-de-las-v", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
