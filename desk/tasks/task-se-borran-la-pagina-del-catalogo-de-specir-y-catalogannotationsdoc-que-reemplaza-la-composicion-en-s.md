@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-13T12:34:05Z'
+  at: '2026-12-14T18:56:56Z'
   authority: generated
   via: save_document_payload
 id: task-se-borran-la-pagina-del-catalogo-de-specir-y-catalogannotationsdoc-que-reemplaza-la-composicion-en-s
@@ -14,7 +14,10 @@ summary: 'Decisión de coordinación (2026-12-13): NO se borra hasta que surface
 tags: []
 current_node: ritual-execution
 history: []
-references: []
+references:
+- sldb:451660077 contrato de editores decidido (w6Y:p2 2026-12-14)
+- sldb:0eaf547d1 surface monta la composición (bloqueo, detrás de la CLI por taxonomía)
+- 05a8de0 specIR siembra la composición del catálogo
 depends_on:
 - task-specir-install-siembra-la-composicion-de-la-pantalla-del-catalogo-como-documento-del-store
 pills: []
