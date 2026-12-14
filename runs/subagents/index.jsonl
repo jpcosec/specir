@@ -123,3 +123,4 @@
 {"task_id": "task-las-funciones-de-specir-con-mas-de-5-parametros-reciben-un-objeto-de-parametros-sin-cambiar-su-salid", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-la-prueba-de-lectura-de-mcp-falla-solo-dentro-de-la-suite-completa-de-specir", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-bpmn-py-de-specir-se-parte-en-modulos-y-queda-sin-avisos-de-diseno-de-ruff", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-las-pruebas-de-specir-quedan-sin-avisos-de-ruff", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
