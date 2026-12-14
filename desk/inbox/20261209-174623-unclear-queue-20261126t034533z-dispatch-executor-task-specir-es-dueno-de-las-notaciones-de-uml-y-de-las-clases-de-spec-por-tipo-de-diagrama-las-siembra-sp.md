@@ -1,5 +1,10 @@
 ---
-# unclear | suggestion
+sldb:
+  by: agent
+  at: '2026-12-14T23:32:37Z'
+  authority: generated
+  via: save_document_payload
+# unclear | suggestion | alert
 kind: unclear
 # e.g., other_repo
 sender_project: specir
@@ -8,11 +13,14 @@ target_project: specir
 # ISO 8601 timestamp
 created_at: '2026-12-09T17:46:23'
 # open | closed
-status: open
+status: closed
 # project identity that acknowledged the note
+acknowledged_by: specir
 # ISO 8601 timestamp, set when acknowledged
+acknowledged_at: '2026-12-14T20:32:21'
 # why the note was acknowledged; empty when no reason was given
-ack_reason: ''
+ack_reason: 'Obsoleta: aviso de una cola de despacho del 26-11 que falló; la tarea
+  se cerró después (048dd05).'
 # conversation thread/message the note came from, e.g. #hilo/1234
 ---
 

@@ -1,5 +1,10 @@
 ---
-# unclear | suggestion
+sldb:
+  by: agent
+  at: '2026-12-14T23:32:14Z'
+  authority: generated
+  via: save_document_payload
+# unclear | suggestion | alert
 kind: suggestion
 # e.g., other_repo
 sender_project: antonia-lab
@@ -8,11 +13,15 @@ target_project: specir
 # ISO 8601 timestamp
 created_at: '2026-12-11T12:40:48'
 # open | closed
-status: open
+status: closed
 # project identity that acknowledged the note
+acknowledged_by: specir
 # ISO 8601 timestamp, set when acknowledged
+acknowledged_at: '2026-12-14T20:32:00'
 # why the note was acknowledged; empty when no reason was given
-ack_reason: ''
+ack_reason: 'Resuelta en sldb, que es dueño de lo genérico: sldb.api.export_static_site
+  (6bedf0368) exporta un store a sitio HTML estático desde un ViewDoc o una composición
+  como portada, con renderizador por ítem (119b4896a). Ya reenviada como 20261214-161926.'
 # conversation thread/message the note came from, e.g. #hilo/1234
 ---
 
