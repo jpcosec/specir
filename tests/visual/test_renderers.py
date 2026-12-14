@@ -3,7 +3,6 @@ case by case, over the same fixtures (`fixtures/spec2viz/`), loading with sldb (
 compiling and rendering with specIR. The drawing of a transition without a source state is in
 `test_render_projections.py`."""
 
-import json
 import pytest
 from pathlib import Path
 
@@ -17,7 +16,7 @@ from specir.visual.renderers.mermaid import MermaidRenderer
 from specir.visual.renderers.d2 import D2Renderer
 from specir.visual.renderers import JsonRenderer
 from specir.visual.exceptions import RenderError
-from specir.visual.ir import DeploymentArtifact, DeploymentConnection, DeploymentIR, DeploymentNode, SequenceIR, MatrixIR
+from specir.visual.ir import DeploymentConnection, DeploymentIR, DeploymentNode, SequenceIR
 
 CORPUS = Path(__file__).resolve().parent / "fixtures" / "spec2viz"
 FIXTURES = CORPUS / "tests" / "fixtures"
@@ -336,7 +335,7 @@ def test_puml_component_boundary_hyphen_id_and_neutral_kind_styles():
 
 
 def test_plantuml_component_style_kinds_non_dict_plantuml():
-    from specir.visual.ir import ComponentIR, ComponentNode, ComponentEdge
+    from specir.visual.ir import ComponentIR, ComponentNode
     ir = ComponentIR(
         title="Test",
         nodes=[ComponentNode(id="A", label="A", kind="core")],

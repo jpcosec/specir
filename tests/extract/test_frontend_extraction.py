@@ -119,7 +119,7 @@ def test_each_component_with_controls_is_a_screen_and_the_control_belongs_to_exa
     root, _ = project
     found = mine(root)
     screens = {k: d.payload for k, d in found.items() if d.model_name == "InterfaceScreenDoc"}
-    by_route = {p.get("route"): k for k, p in screens.items() if p.get("route")}
+    _ = {p.get("route"): k for k, p in screens.items() if p.get("route")}
     module_screen = next(k for k, p in screens.items() if p.get("component") == "PublishButton")
     assert screens[module_screen]["title"] == "PublishButton"
     assert screens[module_screen].get("route") is None and "route" in screens[module_screen]["desconocidos"]

@@ -8,8 +8,6 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
-import pytest
-
 from specir.install import install, notations_dir
 from specir.visual.notation_style import load_notation
 

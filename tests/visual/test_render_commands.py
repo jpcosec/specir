@@ -12,12 +12,10 @@ Ported from spec2viz (revision 2de1056), over the same fixtures (`fixtures/spec2
 from __future__ import annotations
 
 import json
-import os
 import subprocess
 import sys
 from pathlib import Path
 
-import pytest
 from click.testing import CliRunner
 from sldb.api.notations import load_spec as load
 

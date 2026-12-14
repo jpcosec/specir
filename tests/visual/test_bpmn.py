@@ -7,8 +7,6 @@ file, since the model is sldb's; the CLI cases run specIR's `diagram render`."""
 
 from __future__ import annotations
 
-import json
-import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -576,8 +574,8 @@ def test_el_pool_lleva_el_titulo_y_los_eventos_con_nombre_su_rotulo_debajo():
     shapes = {s.get("bpmnElement"): s for s in plane.findall("bpmndi:BPMNShape", NS)}
     # también dentro de su lane, como la forma
     lane_of = {nid: name for name, nids in _lane_refs(root.find("bpmn:process", NS)).items() for nid in nids}
-    lane_id_of = {l.get("name"): l.get("id")
-                  for l in root.find("bpmn:process", NS).find("bpmn:laneSet", NS).findall("bpmn:lane", NS)}
+    lane_id_of = {lane.get("name"): lane.get("id")
+                  for lane in root.find("bpmn:process", NS).find("bpmn:laneSet", NS).findall("bpmn:lane", NS)}
     for nid in ("StartEvent_a", "EndEvent_c"):
         lx, ly, lw, lh = _assert_label_debajo(plane, nid)
         lx_lane, ly_lane, lw_lane, lh_lane = _bounds(shapes[lane_id_of[lane_of[nid]]])
@@ -770,7 +768,7 @@ def test_las_notas_de_los_pasos_son_textannotation_en_su_lane():
     # cada anotación cuelga sobre su paso (y sobre la etiqueta, en un gateway) dentro de su lane
     refs = _lane_refs(proc)
     lane_of = {nid: name for name, nids in refs.items() for nid in nids}
-    lane_id_of = {l.get("name"): l.get("id") for l in proc.find("bpmn:laneSet", NS).findall("bpmn:lane", NS)}
+    lane_id_of = {lane.get("name"): lane.get("id") for lane in proc.find("bpmn:laneSet", NS).findall("bpmn:lane", NS)}
     for ann_id, node_id in assocs.items():
         ax, ay, aw, ah = _bounds(shapes[ann_id])
         nx, ny, nw, nh = _bounds(shapes[node_id])
@@ -823,7 +821,7 @@ def test_las_notas_tambien_van_dentro_de_los_subprocesos():
             assert f"Association_{ann_id.removeprefix('TextAnnotation_')}_di" in {
                 e.get("id") for e in plane.findall("bpmndi:BPMNEdge", NS)}
         refs = _lane_refs(subs[sub_id])
-        lane_id_of = {l.get("name"): l.get("id") for l in subs[sub_id].find("bpmn:laneSet", NS).findall("bpmn:lane", NS)}
+        lane_id_of = {lane.get("name"): lane.get("id") for lane in subs[sub_id].find("bpmn:laneSet", NS).findall("bpmn:lane", NS)}
         for node_id, lane_name in expects.items():
             ann_id = f"TextAnnotation_{node_id.removeprefix('Task_')}"
             ax, ay, aw, ah = _bounds(shapes[ann_id])

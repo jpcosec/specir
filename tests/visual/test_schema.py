@@ -15,7 +15,6 @@ import json
 import sys
 from pathlib import Path
 
-import pytest
 from click.testing import CliRunner
 
 HERE = Path(__file__).resolve().parent

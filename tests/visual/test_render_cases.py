@@ -15,8 +15,6 @@ The cases that need the real mermaid engine (mmdc) skip when it is not installed
 
 from __future__ import annotations
 
-import html as _html
-import re
 import shutil
 import subprocess
 import sys
@@ -133,12 +131,12 @@ def test_real_mermaid_engine_accepts_members_kinds_and_all_relations():
 
 def test_mermaid_namespaces_by_path_and_colors_classes_by_package_kind():
     out = render_mermaid_class(_valid_ir(PACKAGES))
-    lines = [l.strip() for l in out.splitlines()]
+    lines = [line.strip() for line in out.splitlines()]
     assert "namespace Core.Billing {" in lines and "namespace Core.Identity {" in lines and "namespace Shared {" in lines
     assert "namespace Core {" not in lines  # sin clases propias, el paquete raiz no abre namespace vacio
     assert "classDef pkg0 fill:#fff1c2,stroke:#7a5c00" in lines and 'cssClass "Invoice,Payment" pkg0' in lines
     assert "classDef pkg1 fill:#dbebf4,stroke:#0072b2" in lines and 'cssClass "User" pkg1' in lines
-    assert not any("AuditLog" in l for l in lines if l.startswith("cssClass"))
+    assert not any("AuditLog" in line for line in lines if line.startswith("cssClass"))
 
 
 def test_plantuml_nests_packages_with_their_fill():
@@ -168,7 +166,7 @@ def test_real_mermaid_engine_accepts_the_packages(tmp_path):
 
 def test_mermaid_draws_one_lane_per_partition_merge_as_diamond_and_notes():
     out = MermaidRenderer().render(_valid_ir(LANES))
-    lanes = [l.strip() for l in out.splitlines() if l.strip().startswith("subgraph")]
+    lanes = [line.strip() for line in out.splitlines() if line.strip().startswith("subgraph")]
     assert lanes == ['subgraph __lane0 ["Dev"]', 'subgraph __lane1 ["Approver"]', 'subgraph __lane2 ["Script"]', 'subgraph __lane3 ["AWS"]']
     assert 'joined{" "}' in out and 'review{"Approve?"}' in out
     assert 'review__note["Two approvals for production"]:::note' in out and "review -.- review__note" in out
@@ -209,7 +207,7 @@ def test_d2_lanes_are_containers_and_edges_use_qualified_ids():
 def test_mermaid_nests_subgraphs_and_marks_deploy_and_manifest():
     out = MermaidRenderer().render(_valid_ir(NESTED))
     lines = out.splitlines()
-    order = [l.strip() for l in lines if l.strip().startswith("subgraph")]
+    order = [line.strip() for line in lines if line.strip().startswith("subgraph")]
     assert order == ['subgraph vpc ["VPC"]', 'subgraph subnet ["Private subnet"]', 'subgraph cluster ["ECS cluster"]', 'subgraph db ["Postgres"]', 'subgraph edge ["CDN"]']
     assert '            subgraph cluster ["ECS cluster"]' in lines and '                api_service["api service"]' in lines
     assert '    cluster -->|"queries · :5432"| db' in lines and '    edge -->|"HTTPS"| cluster' in lines
@@ -263,13 +261,13 @@ def _notation(tmp_path: Path) -> Path:
 
 def test_view_to_mermaid_uses_glyph_shape_keyword_style_nesting_and_links(tmp_path):
     out = view_to_mermaid(resolved_view(tmp_path, notation=_notation(tmp_path)), theme="dark")
-    lines = [l.strip() for l in out.splitlines()]
+    lines = [line.strip() for line in out.splitlines()]
     assert out.startswith("---\nconfig:\n  layout: elk\n") and "flowchart LR" in lines
-    assert any(l.startswith("subgraph ") and "«node»<br/>VPC" in l for l in lines)
-    assert any('[("«database»<br/>Postgres")]' in l for l in lines)
-    assert any(l.startswith("style ") and "fill:#3d3200" in l and "color:#e6edf3" in l for l in lines)
-    assert any(l.startswith("linkStyle ") and "stroke:#0072b2" in l for l in lines)
-    assert any("-.->|\"«deploy»\"|" in l for l in lines) and any("---|\"HTTPS\"|" in l for l in lines)
+    assert any(line.startswith("subgraph ") and "«node»<br/>VPC" in line for line in lines)
+    assert any('[("«database»<br/>Postgres")]' in line for line in lines)
+    assert any(line.startswith("style ") and "fill:#3d3200" in line and "color:#e6edf3" in line for line in lines)
+    assert any(line.startswith("linkStyle ") and "stroke:#0072b2" in line for line in lines)
+    assert any("-.->|\"«deploy»\"|" in line for line in lines) and any("---|\"HTTPS\"|" in line for line in lines)
 
 
 def test_view_to_mermaid_compartments_and_pseudonodes(tmp_path):

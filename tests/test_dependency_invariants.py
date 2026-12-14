@@ -17,7 +17,6 @@ from conftest import REPO  # noqa: E402
 from extraction import documents, rules_findings  # noqa: E402
 
 from specir.extract import extract_dependencies  # noqa: E402
-from specir.install import package_pythonpath  # noqa: E402
 
 FIXTURE = REPO / "tests" / "fixtures" / "dep_pieces"
 RULE = "rule-specir-graph-ui-does-not-depend-on-pron"

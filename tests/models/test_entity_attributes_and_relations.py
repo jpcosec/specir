@@ -6,8 +6,6 @@ siendo la vista de SQL (`TableDoc.columns` + `persisted_in`), no el atributo de 
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import yaml
 
 import specir.models as models

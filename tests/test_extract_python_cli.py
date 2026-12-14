@@ -19,7 +19,6 @@ from extraction import documents, rules_findings, triples  # noqa: E402
 from specir.models import domain  # noqa: F401
 from specir.cli import main  # noqa: E402
 from specir.extract import extract_python_cli  # noqa: E402
-from specir.install import package_pythonpath  # noqa: E402
 
 LAYERS = {"InterfaceControlDoc": "interface", "InterfaceActionDoc": "interface", "ApiOperationDoc": "api", "HandlerDoc": "backend", "DomainOperationDoc": "domain", "DomainEntityDoc": "domain"}
 FIXTURE = REPO / "tests" / "fixtures" / "cli_lib"

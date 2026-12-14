@@ -12,7 +12,6 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-import yaml
 from sldb.api import extract_document_payload
 
 from conftest import REPO, WORKSPACE, copy_digest, linked_stores, mount_copy, served, sldb, tree_digest

@@ -5,17 +5,16 @@ specIR implements no undo: the tool, the stack of inverse batches and the guards
 from __future__ import annotations
 
 import hashlib
-import json
 import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any
 
 import pytest
 import yaml
 
-from conftest import REPO, copy_digest, mount_copy, served, tree_digest
+from conftest import REPO, copy_digest, mount_copy, served
 
 ACTOR = "agent:specir-ir04b"
 EDGE = {"origen": "declarado", "verificacion": "sin_verificar"}
@@ -199,7 +198,7 @@ def foreign_edit(root: Path, description: str) -> None:
 
 
 def test_a_stale_batch_is_refused_without_writing_and_undone_once_the_foreign_change_is_reverted(copy_root, digest, content) -> None:
-    before, mds = digest(), content()
+    _, mds = digest(), content()
     with served(copy_root, "--level", "1", "--actor", ACTOR) as session:
         assert propose_apply(session, content_batch("b"))["applied"] is True
         foreign_edit(copy_root, "Edited by someone else.")
@@ -287,7 +286,8 @@ def test_the_store_after_an_undo_passes_the_checks_and_the_registered_domain_val
     context = ServerContext(copy_root / ".sldb", 2, ACTOR)
     extension.register(build_server(copy_root / ".sldb", 2, ACTOR), context)
     assert len(context.batch_validators) == 1
-    stored = lambda name: api.serialize_document(api.runtime_document(copy_root / ".sldb", None, f"DomainOperationDoc/{name}"))["payload"]
+    def stored(name):
+        return api.serialize_document(api.runtime_document(copy_root / ".sldb", None, f"DomainOperationDoc/{name}"))["payload"]
     with served(copy_root, "--level", "2", "--actor", ACTOR) as session:
         assert propose_apply(session, [*content_batch("g"), rule_change("g")])["applied"] is True
         assert session.call("undo_changes", steps=1)["applied"] is True

@@ -11,7 +11,7 @@ from typing import Any
 
 import pytest
 from blog import apply, blog_chain, changes_of
-from conftest import REPO, served, tree_digest
+from conftest import REPO, tree_digest
 
 OWN = "rule-specir-"
 

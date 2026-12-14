@@ -24,7 +24,6 @@ from specir.visual.renderers import render
 from specir.visual.renderers.bpmn import BpmnRenderer
 from specir.visual.renderers.d2 import D2Renderer
 from specir.visual.renderers.mermaid import MermaidRenderer
-from specir.visual.renderers.plantuml import PlantUMLRenderer
 from specir.visual.renderers.vega import VegaRenderer
 from specir.visual.renderers.view_d2 import view_to_d2
 from specir.visual.renderers.view_mermaid import view_to_mermaid_activity, view_to_mermaid_class

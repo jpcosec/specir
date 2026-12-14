@@ -58,11 +58,11 @@ def _any_state_ir(initial: str = "draft") -> StateIR:
 
 def test_mermaid_draws_any_state_as_one_dashed_pseudostate():
     out = render(_any_state_ir(), "mermaid")
-    lines = [l.strip() for l in out.splitlines()]
+    lines = [line.strip() for line in out.splitlines()]
     assert f'state "*" as {ANY_STATE_ID}' in lines and f"class {ANY_STATE_ID} anyState" in lines
-    assert any(l.startswith("classDef anyState") and "stroke-dasharray" in l for l in lines)
+    assert any(line.startswith("classDef anyState") and "stroke-dasharray" in line for line in lines)
     assert f"{ANY_STATE_ID} --> published : PublishPost" in lines and "published --> draft : Unpublish" in lines
-    assert "[*] --> draft" in lines and not any(l.startswith("* ") for l in lines)
+    assert "[*] --> draft" in lines and not any(line.startswith("* ") for line in lines)
     assert lint_mermaid(out) == []
 
 
@@ -82,7 +82,7 @@ def test_mermaid_state_ids_with_a_hyphen_become_ids_the_real_engine_accepts():
         transitions=[Transition(from_=ANY_STATE, to="post-published", event="PublishPost"),
                      Transition(from_="post-published", to="post-draft", event="Unpublish")],
     )
-    lines = [l.strip() for l in render(ir, "mermaid").splitlines()]
+    lines = [line.strip() for line in render(ir, "mermaid").splitlines()]
     assert 'state "Draft" as post_draft' in lines and 'state "Taken" as post_published' in lines
     assert 'state "Published" as post_published_2' in lines  # no collision with an id already safe
     assert "[*] --> post_draft" in lines and f"{ANY_STATE_ID} --> post_published_2 : PublishPost" in lines
