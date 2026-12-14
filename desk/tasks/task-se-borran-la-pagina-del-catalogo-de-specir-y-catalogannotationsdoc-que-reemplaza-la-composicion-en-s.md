@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-14T18:56:56Z'
+  at: '2026-12-14T19:00:35Z'
   authority: generated
   via: save_document_payload
 id: task-se-borran-la-pagina-del-catalogo-de-specir-y-catalogannotationsdoc-que-reemplaza-la-composicion-en-s
@@ -16,8 +16,11 @@ current_node: ritual-execution
 history: []
 references:
 - sldb:451660077 contrato de editores decidido (w6Y:p2 2026-12-14)
-- sldb:0eaf547d1 surface monta la composición (bloqueo, detrás de la CLI por taxonomía)
+- sldb:0eaf547d1 surface monta la composición (bloqueo; t188, sldb 8126f8897, en curso)
 - 05a8de0 specIR siembra la composición del catálogo
+- '2026-12-14: ningún store.yaml local ni de robocop2 (proyectos, SLDB_1, AntonIA,
+  /mnt/ssd/repos) registra CatalogAnnotationsDoc; no hay anotaciones guardadas en
+  stores que migrar, solo las del localStorage de cada navegador'
 depends_on:
 - task-specir-install-siembra-la-composicion-de-la-pantalla-del-catalogo-como-documento-del-store
 pills: []
