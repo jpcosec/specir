@@ -7,3 +7,5 @@ __pycache__/
 # cola del host y logs de los post-hooks de deskops (salida de ejecución, no se versiona)
 runs/queue/
 runs/hooks/
+# Índice derivado de .sldb/store.yaml y los Markdown (sldb 17e729e5c): se reconstruye, no se versiona.
+.sldb/core/
