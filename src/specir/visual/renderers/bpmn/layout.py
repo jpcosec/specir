@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from specir.visual.renderers.bpmn.constants import (
     COL_GAP, DUMMY_GAP, ENTRY_STEP, EVENT, GATEWAY_LABEL_W, LANE_HEADER, LANE_INNER, LANE_PAD, LANE_RIGHT,
-    LANE_STEP, MARGIN, MIN_COL_GAP, NODE_GAP, POOL_HEADER,
+    MARGIN, MIN_COL_GAP, NODE_GAP, POOL_HEADER,
 )
 from specir.visual.renderers.bpmn.model import (
     _Edge, _LaneBandsParams, _LaneGeom, _LanedCentersParams, _LayersParams, _Node, _RouteParams,
