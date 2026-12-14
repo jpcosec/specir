@@ -24,6 +24,7 @@ or `declarado`.
 from __future__ import annotations
 
 import ast
+from dataclasses import dataclass
 
 import json
 import re
@@ -218,30 +219,50 @@ def _field(plan: Plan, facts: Facts, cls: Fact, field: Fact, api: Planned, direc
 
 # -- calls a handler makes -----------------------------------------------------------------------
 
-def _resolve_call(facts: Facts, handler: Fact, call: dict[str, Any]) -> tuple[Fact | None, str | None]:
+Resolved = tuple[Fact | None, str | None]
+
+
+def _resolve_call(facts: Facts, handler: Fact, call: dict[str, Any]) -> Resolved:
     """The function or method a call of `handler` names, from the facts: (target, None) or (None, reason)."""
     name = call.get("name") or ""
     if "." not in name:
-        same = [f for f in facts.of_kind("function") if f["qualified_name"] == name and _module(f) == _module(handler)]
-        if len(same) == 1:
-            return same[0], None
-        candidates = [f for f in facts.of_kind("function") if f["qualified_name"] == name and not _is_test(f["path"])]
-        return (candidates[0], None) if len(candidates) == 1 else (None, f"{name!r} lo definen {len(candidates)} funciones" if candidates else None)
+        return _resolve_function(facts, handler, name)
     owner, _, method = name.rpartition(".")
     owner = owner.split(".")[-1]
     if owner in ("self", "cls"):
         parent = facts.owner(handler)
         target = facts.member(parent, method, "method") if parent else None
         return (target, None) if target is not None else (None, f"el método {name} no está en los facts de la clase")
-    # `servicio.metodo(...)`: the class assigned to the variable in the same module, if the facts show it.
+    resolved = _resolve_assigned(facts, handler, owner, method)
+    return resolved if resolved is not None else _resolve_unique(facts, name, method)
+
+
+def _resolve_function(facts: Facts, handler: Fact, name: str) -> Resolved:
+    """A plain call: the function of the handler's module, else the only non-test function with that name."""
+    same = [f for f in facts.of_kind("function") if f["qualified_name"] == name and _module(f) == _module(handler)]
+    if len(same) == 1:
+        return same[0], None
+    candidates = [f for f in facts.of_kind("function") if f["qualified_name"] == name and not _is_test(f["path"])]
+    if len(candidates) == 1:
+        return candidates[0], None
+    return None, (f"{name!r} lo definen {len(candidates)} funciones" if candidates else None)
+
+
+def _resolve_assigned(facts: Facts, handler: Fact, owner: str, method: str) -> Resolved | None:
+    """`servicio.metodo(...)`: the class assigned to the variable in the same module, if the facts show it."""
     assigned = next((a for a in facts.of_kind("assignment") if a["qualified_name"] == owner and _module(a) == _module(handler)), None)
-    if assigned is not None:
-        cls_name = last(_call_name(assigned))
-        classes = [c for c in facts.of_kind("class") if last(c["qualified_name"]) == cls_name]
-        if len(classes) == 1:
-            target = facts.member(classes[0], method, "method")
-            return (target, None) if target is not None else (None, f"la clase {cls_name} no declara {method} en los facts")
-    # Else a method named `method` that only one class declares, or a top-level function that only one module has.
+    if assigned is None:
+        return None
+    cls_name = last(_call_name(assigned))
+    classes = [c for c in facts.of_kind("class") if last(c["qualified_name"]) == cls_name]
+    if len(classes) != 1:
+        return None
+    target = facts.member(classes[0], method, "method")
+    return (target, None) if target is not None else (None, f"la clase {cls_name} no declara {method} en los facts")
+
+
+def _resolve_unique(facts: Facts, name: str, method: str) -> Resolved:
+    """A method named `method` that only one class declares, or a top-level function that only one module has."""
     methods = [f for f in facts.of_kind("method") if last(f["qualified_name"]) == method and not _is_test(f["path"])]
     if len(methods) == 1:
         return methods[0], None
@@ -267,62 +288,84 @@ def _operation(plan: Plan, facts: Facts, route: str, method: str, facts_used: li
 
 def _static(facts: Facts) -> Plan:
     plan = Plan()
-    routers = _routers(facts)
-    mounts = _include_map(facts, routers)
-    models = _models(facts)
-    seen_handler: dict[str, Planned] = {}
+    ctx = _StaticContext(facts, _routers(facts), {}, _models(facts), {})
+    ctx.mounts.update(_include_map(facts, ctx.routers))
     for function in [*facts.of_kind("function"), *facts.of_kind("method")]:
         if _is_test(function["path"]):
             continue
         for decorator in function["attrs"].get("decorators") or []:
-            route_name = decorator["name"]
-            head = route_name.rsplit(".", 1)[0].split(".")[-1] if "." in route_name else ""
-            verb = route_name.rsplit(".", 1)[-1].lower()
-            if verb not in VERBS and verb != "api_route":
-                continue
-            key = (_module(function), head)
-            if key not in routers:
-                continue
-            args = decorator.get("args") or []
-            raw_path = _arg_value(args[0]) if args else None
-            path = raw_path if isinstance(raw_path, str) else None
-            if path is None:
-                plan.not_derived.append(_unknown(f"{function['id']}: el decorador {route_name} no tiene una ruta de texto literal"))
-                continue
-            prefixes = _prefixes(key, routers, mounts)
-            if not prefixes:
-                plan.not_derived.append(_unknown(f"{function['id']}: el router {head!r} no se monta en ningún include_router de los facts"))
-                continue
-            if verb == "api_route":
-                methods = [m.upper() for m in (_kwarg_value(_call(decorator), "methods") or []) if isinstance(m, str) and m.lower() in VERBS]
-                if not methods:
-                    plan.not_derived.append(_unknown(f"{function['id']}: api_route sin methods de los hechos"))
-                    continue
-            else:
-                methods = [verb.upper()]
-            operation_id = _kwarg_literal(_call(decorator), "operation_id")
-            handler = _handler(plan, seen_handler, function)
-            dependencies = _dependencies(decorator)
-            for prefix, mount_facts in prefixes:
-                route = join_route(prefix, path)
-                for method in methods:
-                    used = [*mount_facts, function, *([] if not operation_id else [function])]
-                    operation = _operation(plan, facts, route, method, used, operation_id)
-                    plan.edge(EdgeParams("handled_by", operation, handler, ROUTE, [function], "La función decorada recibe la operación."))
-                    _response_fields(plan, facts, models, decorator, operation)
-                    _executes(plan, facts, function, handler)
-                    for name in dependencies:
-                        _policy(plan, operation, handler, name, [function])
-                    plan.not_derived.append(_unknown(
-                        f"{operation.export_id}: el cuerpo y los parámetros de {function['id']}; los hechos de sldb no traen la firma "
-                        "de la función (solo sus llamadas y decoradores), así que el modelo de entrada no se ve"))
-    for cls in models:
-        known = _model_fields(facts, cls)
-        if not known:
+            _route(plan, ctx, function, decorator)
+    for cls in ctx.models:
+        if not _model_fields(facts, cls):
             plan.not_derived.append(_unknown(
                 f"{cls['id']}: los campos anotados sin valor de este modelo; los hechos de sldb no traen una anotación sin valor "
                 "(y las que sí tienen valor son las que se extraen)"))
     return plan
+
+
+@dataclass
+class _StaticContext:
+    """What every decorated route of one extraction reads: the facts, routers, mounts, models and handlers seen."""
+
+    facts: Facts
+    routers: dict[tuple[str, str], Fact]
+    mounts: dict[tuple[str, str], list[tuple[tuple[str, str], str, Fact]]]
+    models: list[Fact]
+    seen_handler: dict[str, Planned]
+
+
+def _route_methods(plan: Plan, function: Fact, decorator: dict[str, Any], verb: str) -> list[str]:
+    """The HTTP methods of a route decorator; empty (and recorded as unknown) for an api_route without methods."""
+    if verb != "api_route":
+        return [verb.upper()]
+    methods = [m.upper() for m in (_kwarg_value(_call(decorator), "methods") or []) if isinstance(m, str) and m.lower() in VERBS]
+    if not methods:
+        plan.not_derived.append(_unknown(f"{function['id']}: api_route sin methods de los hechos"))
+    return methods
+
+
+def _route_path(plan: Plan, function: Fact, decorator: dict[str, Any]) -> str | None:
+    """The literal path of a route decorator, else None (recorded as unknown)."""
+    args = decorator.get("args") or []
+    raw_path = _arg_value(args[0]) if args else None
+    if isinstance(raw_path, str):
+        return raw_path
+    plan.not_derived.append(_unknown(f"{function['id']}: el decorador {decorator['name']} no tiene una ruta de texto literal"))
+    return None
+
+
+def _route(plan: Plan, ctx: _StaticContext, function: Fact, decorator: dict[str, Any]) -> None:
+    """Plan the operations one route decorator of `function` declares, under every mount of its router."""
+    route_name = decorator["name"]
+    head = route_name.rsplit(".", 1)[0].split(".")[-1] if "." in route_name else ""
+    verb = route_name.rsplit(".", 1)[-1].lower()
+    key = (_module(function), head)
+    if (verb not in VERBS and verb != "api_route") or key not in ctx.routers:
+        return
+    path = _route_path(plan, function, decorator)
+    if path is None:
+        return
+    prefixes = _prefixes(key, ctx.routers, ctx.mounts)
+    if not prefixes:
+        plan.not_derived.append(_unknown(f"{function['id']}: el router {head!r} no se monta en ningún include_router de los facts"))
+        return
+    methods = _route_methods(plan, function, decorator, verb)
+    operation_id = _kwarg_literal(_call(decorator), "operation_id")
+    handler = _handler(plan, ctx.seen_handler, function)
+    dependencies = _dependencies(decorator)
+    for prefix, mount_facts in prefixes:
+        route = join_route(prefix, path)
+        for method in methods:
+            used = [*mount_facts, function, *([] if not operation_id else [function])]
+            operation = _operation(plan, ctx.facts, route, method, used, operation_id)
+            plan.edge(EdgeParams("handled_by", operation, handler, ROUTE, [function], "La función decorada recibe la operación."))
+            _response_fields(plan, ctx.facts, ctx.models, decorator, operation)
+            _executes(plan, ctx.facts, function, handler)
+            for name in dependencies:
+                _policy(plan, operation, handler, name, [function])
+            plan.not_derived.append(_unknown(
+                f"{operation.export_id}: el cuerpo y los parámetros de {function['id']}; los hechos de sldb no traen la firma "
+                "de la función (solo sus llamadas y decoradores), así que el modelo de entrada no se ve"))
 
 
 def _handler(plan: Plan, seen: dict[str, Planned], function: Fact) -> Planned:
@@ -410,24 +453,31 @@ def read_openapi(path: str | Path) -> list[dict[str, Any]]:
     document = data.get("openapi") if isinstance(data.get("openapi"), dict) else data
     if not isinstance(document, dict) or not isinstance(document.get("paths"), dict):
         raise ValueError(f"{source}: no OpenAPI document (neither raw nor under its 'openapi' key) with 'paths'")
-    components = document.get("components") or {}
-    schemas = components.get("schemas") or {}
+    schemas = (document.get("components") or {}).get("schemas") or {}
     operations: list[dict[str, Any]] = []
     for route, item in sorted((document["paths"] or {}).items()):
-        if not isinstance(item, dict):
+        if isinstance(item, dict):
+            operations.extend(_path_operations(source, document, schemas, route, item))
+    return operations
+
+
+def _path_operations(
+    source: Path, document: dict[str, Any], schemas: dict[str, Any], route: str, item: dict[str, Any]
+) -> list[dict[str, Any]]:
+    """The operations of one OpenAPI path item, one per HTTP verb it declares."""
+    shared = item.get("parameters") or []
+    operations = []
+    for method, spec in item.items():
+        if method.lower() not in VERBS or not isinstance(spec, dict):
             continue
-        shared = item.get("parameters") or []
-        for method, spec in item.items():
-            if method.lower() not in VERBS or not isinstance(spec, dict):
-                continue
-            operations.append({
-                "source": str(source), "method": method.upper(), "route": route,
-                "operation_id": spec.get("operationId"), "summary": spec.get("summary") or spec.get("description") or "",
-                "request": _schema_fields(schemas, _request_schema(spec)),
-                "response": _schema_fields(schemas, _response_schema(spec)),
-                "parameters": _parameter_fields(schemas, [*shared, *(spec.get("parameters") or [])]),
-                "security": [last(s) for s in _security_names(document, spec)],
-            })
+        operations.append({
+            "source": str(source), "method": method.upper(), "route": route,
+            "operation_id": spec.get("operationId"), "summary": spec.get("summary") or spec.get("description") or "",
+            "request": _schema_fields(schemas, _request_schema(spec)),
+            "response": _schema_fields(schemas, _response_schema(spec)),
+            "parameters": _parameter_fields(schemas, [*shared, *(spec.get("parameters") or [])]),
+            "security": [last(s) for s in _security_names(document, spec)],
+        })
     return operations
 
 
@@ -464,21 +514,29 @@ def _response_schema(spec: dict[str, Any]) -> Any:
     return None
 
 
+def _ref_name(ref: Any) -> str:
+    return last(str(ref).rsplit("/", 1)[-1])
+
+
+def _property_type(spec: dict[str, Any]) -> str:
+    """The type a property of an OpenAPI schema names: its `$ref`, its `anyOf` members, or its type/format."""
+    if "$ref" in spec:
+        return _ref_name(spec["$ref"])
+    if spec.get("anyOf"):
+        return " | ".join(str(s.get("type") or _ref_name(s.get("$ref", ""))) for s in spec["anyOf"] if isinstance(s, dict))
+    return spec.get("type") or spec.get("format") or ""
+
+
 def _schema_fields(schemas: dict[str, Any], schema: Any) -> list[dict[str, Any]]:
     name, resolved = _deref(schemas, schema)
     if not isinstance(resolved, dict) or not isinstance(resolved.get("properties"), dict):
         return []
     title = name or resolved.get("title") or "inline"
-    fields = []
-    for field_name, spec in sorted((resolved.get("properties") or {}).items()):
-        spec = spec if isinstance(spec, dict) else {}
-        type_name = spec.get("type") or spec.get("format") or ("$ref" if "$ref" in spec else "")
-        if "$ref" in spec:
-            type_name = last(str(spec["$ref"]).rsplit("/", 1)[-1])
-        elif spec.get("anyOf"):
-            type_name = " | ".join(str(s.get("type") or last(str(s.get("$ref", "")).rsplit("/", 1)[-1])) for s in spec["anyOf"] if isinstance(s, dict))
-        fields.append({"schema": title, "name": field_name, "type": type_name, "required": field_name in (resolved.get("required") or [])})
-    return fields
+    required = resolved.get("required") or []
+    return [
+        {"schema": title, "name": field_name, "type": _property_type(spec if isinstance(spec, dict) else {}), "required": field_name in required}
+        for field_name, spec in sorted(resolved["properties"].items())
+    ]
 
 
 def _parameter_fields(schemas: dict[str, Any], parameters: list[Any]) -> list[dict[str, Any]]:
@@ -513,23 +571,7 @@ def _openapi_field(plan: Plan, operation: Planned, item: dict[str, Any], directi
 
 def _openapi(plan: Plan, operations: list[dict[str, Any]], static: dict[str, Planned], operation_ids: dict[str, Planned]) -> None:
     for item in operations:
-        key = (item["method"], item["route"].rstrip("/") or "/")
-        merge = static.get(key) or (operation_ids.get(item["operation_id"]) if item["operation_id"] else None)
-        if merge is not None and (merge.fields.get("method"), merge.fields.get("route", "").rstrip("/") or "/") != key:
-            plan.not_derived.append(_unknown(
-                f"{merge.export_id}: el OpenAPI de {item['source']} declara {item['method']} {item['route']} con operationId "
-                f"{item['operation_id']!r}, pero el código da {merge.fields.get('method')} {merge.fields.get('route')}"))
-        if merge is not None:
-            operation = merge
-            operation.fields["description"] += f" También observado por la regla {OPENAPI_OP} en {item['source']} (operationId {item['operation_id'] or 'sin operationId'})."
-        else:
-            title = f"{item['method']} {item['route']}"
-            description = f"Observado por la regla {OPENAPI_OP} en {item['source']}: operationId {item['operation_id'] or 'sin operationId'}."
-            if item["summary"]:
-                description += f" {item['summary']}"
-            operation = plan.node(Planned("ApiOperationDoc", node_name("ApiOperationDoc", title), {
-                "title": title, "method": item["method"], "route": item["route"], "description": description}, "observado", OPENAPI_OP, []))
-            static[key] = operation
+        operation = _openapi_operation(plan, item, static, operation_ids)
         if item["operation_id"]:
             operation_ids[item["operation_id"]] = operation
         for field in item["request"]:
@@ -539,14 +581,42 @@ def _openapi(plan: Plan, operations: list[dict[str, Any]], static: dict[str, Pla
         for field in item["parameters"]:
             _openapi_field(plan, operation, field, f"parámetro {field.get('where') or ''}".strip(), item["source"])
         for name in item["security"]:
-            policy = plan.node(Planned("PolicyDoc", node_name("PolicyDoc", name), {
-                "title": name, "statement": f"La operación {operation.fields['title']} exige el esquema de seguridad {name}.",
-                "description": f"Observado por la regla {OPENAPI_OP} en {item['source']}: security {name}."}, "observado", OPENAPI_OP, []))
-            targets = [e for e in plan.edges.values() if e.fields.get("relation_type") == "executes" and e.fields.get("source_id") in _handlers_of(plan, operation)]
-            for edge in targets:
-                target = plan.nodes.get(edge.fields["target_id"])
-                if target is not None:
-                    plan.edge(EdgeParams("governed_by", target, policy, OPENAPI_OP, [], f"El OpenAPI declara {name} para esta operación."))
+            _openapi_security(plan, operation, name, item["source"])
+
+
+def _openapi_operation(plan: Plan, item: dict[str, Any], static: dict[str, Planned], operation_ids: dict[str, Planned]) -> Planned:
+    """The ApiOperationDoc an OpenAPI operation is: the static one it matches by route or operationId, or a new one."""
+    key = (item["method"], item["route"].rstrip("/") or "/")
+    operation_id = item["operation_id"] or "sin operationId"
+    merge = static.get(key) or (operation_ids.get(item["operation_id"]) if item["operation_id"] else None)
+    if merge is None:
+        title = f"{item['method']} {item['route']}"
+        description = f"Observado por la regla {OPENAPI_OP} en {item['source']}: operationId {operation_id}."
+        if item["summary"]:
+            description += f" {item['summary']}"
+        operation = plan.node(Planned("ApiOperationDoc", node_name("ApiOperationDoc", title), {
+            "title": title, "method": item["method"], "route": item["route"], "description": description}, "observado", OPENAPI_OP, []))
+        static[key] = operation
+        return operation
+    if (merge.fields.get("method"), merge.fields.get("route", "").rstrip("/") or "/") != key:
+        plan.not_derived.append(_unknown(
+            f"{merge.export_id}: el OpenAPI de {item['source']} declara {item['method']} {item['route']} con operationId "
+            f"{item['operation_id']!r}, pero el código da {merge.fields.get('method')} {merge.fields.get('route')}"))
+    merge.fields["description"] += f" También observado por la regla {OPENAPI_OP} en {item['source']} (operationId {operation_id})."
+    return merge
+
+
+def _openapi_security(plan: Plan, operation: Planned, name: str, source: str) -> None:
+    """The PolicyDoc of one security scheme of an operation, governing the domain operations its handlers execute."""
+    policy = plan.node(Planned("PolicyDoc", node_name("PolicyDoc", name), {
+        "title": name, "statement": f"La operación {operation.fields['title']} exige el esquema de seguridad {name}.",
+        "description": f"Observado por la regla {OPENAPI_OP} en {source}: security {name}."}, "observado", OPENAPI_OP, []))
+    handlers = _handlers_of(plan, operation)
+    targets = [e for e in plan.edges.values() if e.fields.get("relation_type") == "executes" and e.fields.get("source_id") in handlers]
+    for edge in targets:
+        target = plan.nodes.get(edge.fields["target_id"])
+        if target is not None:
+            plan.edge(EdgeParams("governed_by", target, policy, OPENAPI_OP, [], f"El OpenAPI declara {name} para esta operación."))
 
 
 def _handlers_of(plan: Plan, operation: Planned) -> set[str]:

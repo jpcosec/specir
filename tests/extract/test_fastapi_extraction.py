@@ -11,11 +11,10 @@ from pathlib import Path
 import pytest
 
 from conftest import REPO, sldb, tree_digest
-from extraction import documents, extracted, new_project, triples
+from extraction import extracted, triples
 
 from specir.extract import ExtractionReport, extract_fastapi
 from specir.extract.fastapi import find_openapi, read_openapi
-from specir.install import package_pythonpath
 
 FIXTURE = REPO / "tests" / "fixtures" / "fastapi_app"
 
