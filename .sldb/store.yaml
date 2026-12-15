@@ -833,7 +833,6 @@ include:
   - desk/tasks/task-la-regla-de-invokes-de-specir-acepta-envoltorios-http-configurables-y-lee-el-method-del-segundo-argu.md
   - desk/tasks/task-specir-expone-la-tool-mcp-de-solo-lectura-specir-controls.md
   - desk/tasks/task-se-borra-la-representacion-paralela-de-specir-visual-ir-py-compilers-spec-models-y-los-exportes-leen.md
-  - desk/tasks/task-la-notacion-rings-usa-los-encodings-por-eje-los-sectores-y-el-contorno-de-sldb-y-graph-ui-los-dibuja.md
   - desk/tasks/task-specir-ux-coverage-cruza-el-diccionario-de-controles-con-los-localizadores-de-las-pruebas-e2e.md
 - model: CapabilityDoc
   paths:
