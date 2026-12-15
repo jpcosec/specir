@@ -140,3 +140,4 @@
 {"task_id": "task-specir-ux-coverage-cruza-el-diccionario-de-controles-con-los-localizadores-de-las-pruebas-e2e", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-la-skill-use-specir-documenta-ux-dictionary-ux-coverage-y-la-tool-specir-controls", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-el-renderizador-de-componentes-respeta-style-kinds-font-en-mermaid-y-da-un-puml-que-plantuml-acepta", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-la-prueba-de-lectura-del-mcp-no-depende-de-que-el-desk-de-specir-tenga-tareas-abiertas", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
