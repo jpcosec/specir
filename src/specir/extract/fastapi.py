@@ -23,7 +23,6 @@ or `declarado`.
 
 from __future__ import annotations
 
-import ast
 from dataclasses import dataclass
 
 import json
@@ -34,7 +33,7 @@ from typing import Any
 from sldb.api.code import code_facts
 
 from specir.extract.django_drf import EdgeParams, Plan
-from specir.extract.facts import Fact, Facts, last
+from specir.extract.facts import Fact, Facts, last, literal, literal_list
 from specir.extract.plan import Planned, node_name, sentence
 from specir.extract.python_cli import _is_test
 from specir.extract.write import ExtractionReport, write_plan
@@ -78,15 +77,11 @@ def _arg_text(value: Any) -> str | None:
 
 
 def _arg_value(value: Any) -> Any:
-    """The literal value of a call argument (unquoted string, list...), else None."""
+    """The literal value of a call argument as the facts give it: a quoted string or a list of them, else None."""
     if isinstance(value, dict):
         return value.get("value")
-    if not isinstance(value, str):
-        return None
-    try:
-        return ast.literal_eval(value)
-    except (ValueError, SyntaxError):
-        return None
+    found = literal(value)
+    return found if found is not None else literal_list(value)
 
 
 def _kwarg_text(call: dict[str, Any], name: str) -> str | None:
