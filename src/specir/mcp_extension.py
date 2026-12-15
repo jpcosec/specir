@@ -7,6 +7,11 @@ adds only what is its own, over its domain types (`specir.models.domain`, IR06):
   store registers it and how many documents it tracks.
 - `specir_nodes` (every level, read-only): the specIR nodes of the store with their provenance
   (IR05 D1-B), filtered by type, layer, origen and verificacion, as a page.
+- `specir_controls` (every level, read-only): the interface controls of the store grouped by view
+  (the screen each belongs to), each with its locator, the actions it triggers and the API
+  operations they invoke — the same projection as `specir ux dictionary`
+  (`specir.ux.dictionary.build_dictionary`), flattened to one control per item as a page,
+  optionally filtered to one `view`.
 - `specir_rules` (every level, read-only): the findings of specIR's cross-layer rules (IR10:
   broken chains between interface, API, operation and data), evaluated by sldb's rule engine
   (`sldb.api.rules_check`), each with its severity, the rule that produced it and the document.
@@ -39,6 +44,7 @@ from sldb.api.mcp import READ_ONLY
 
 from specir.impact import affected, export_id, work_documents_for_files
 from specir.models.domain import DOMAIN_MODELS, PROVENANCE_FIELDS, Origen, SpecIRNodeDoc, Verificacion
+from specir.ux.dictionary import build_dictionary
 
 RULE_PREFIX = "rules/rule-specir-"
 KINDS = {model.__name__: model for model in DOMAIN_MODELS}
@@ -154,6 +160,26 @@ class DomainTools:
             explanation = "the store does not register specIR's domain types" if not self._registered() else "no specIR node matches these filters"
         return page(rows, offset, limit, explanation)
 
+    def specir_controls(self, view: str | None = None, offset: int = 0, limit: int = DEFAULT_LIMIT) -> dict[str, Any]:
+        """The interface controls of this store, grouped by view, as a page of one control per item:
+        each carries its `view` (the screen it belongs to: id, title, route, component; a control
+        with no screen goes under a view with `id: None`), its locator (`test_id`,
+        `accessible_name`, `role` and a `description` of how to query it), the actions it triggers
+        and the API operations each action invokes — the projection of `specir ux dictionary`
+        (`specir.ux.dictionary.build_dictionary`). `view` names a screen by export id, bare name,
+        title, route or component; a view that matches no screen answers an empty page that names
+        the available views. Nothing is written."""
+        try:
+            data = build_dictionary(self.store_path, view=view)
+        except ValueError as error:
+            return {**page([], offset, limit), "explanation": str(error), "signal": {"class": "unknown_view", "name": view}}
+        rows = [
+            {**control, "view": {"id": screen["id"], "title": screen["title"], "route": screen["route"], "component": screen["component"]}}
+            for screen in data["views"]
+            for control in screen["controls"]
+        ]
+        return page(rows, offset, limit, None if rows else "no interface control in this store")
+
     def specir_rules(self, severity: Literal["error", "alert"] | None = None, offset: int = 0, limit: int = DEFAULT_LIMIT) -> dict[str, Any]:
         """The findings of specIR's cross-layer rules over this store (a control that triggers no
         action, an action that invokes no operation, an interface field the serializer lacks, an
@@ -229,6 +255,7 @@ def register(server: Any, context: Any) -> None:
     tools = DomainTools(context)
     server.add_tool(tools.specir_types, annotations=READ_ONLY)
     server.add_tool(tools.specir_nodes, annotations=READ_ONLY)
+    server.add_tool(tools.specir_controls, annotations=READ_ONLY)
     server.add_tool(tools.specir_rules, annotations=READ_ONLY)
     server.add_tool(tools.specir_impact, annotations=READ_ONLY)
     if context.level < 1:

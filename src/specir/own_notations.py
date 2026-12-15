@@ -17,7 +17,7 @@ def notations_dir() -> Path:
 
 
 def notation_paths() -> list[Path]:
-    """Every notation specIR owns (the eight UML ones, `specir-layers`, `bpmn`, `ifml` and `orca`), in file order."""
+    """Every notation specIR owns (the eight UML ones, `specir-layers`, `bpmn`, `ifml`, `orca` and `rings`), in file order."""
     return sorted(notations_dir().glob("*.yml"))
 
 
@@ -42,6 +42,7 @@ DEFAULT_NOTATIONS_BY_TYPE: dict[str, str] = {
     "activity": "activity",
     "component_view_matrix": "component-view-matrix",
     "reflection": "reflection",
+    "rings": "rings",
 }
 
 

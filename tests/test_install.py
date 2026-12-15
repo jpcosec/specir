@@ -12,7 +12,7 @@ import pytest
 from specir.install import install, notation_paths, owned_notations
 
 UML_NOTATIONS = ["activity", "component", "component-view-matrix", "deployment", "reflection", "statechart", "uml-class", "uml-sequence"]
-ALL_NOTATIONS = sorted([*UML_NOTATIONS, "specir-layers", "bpmn", "ifml", "orca"])
+ALL_NOTATIONS = sorted([*UML_NOTATIONS, "specir-layers", "bpmn", "ifml", "orca", "rings"])
 
 
 @pytest.fixture(scope="module")
@@ -29,7 +29,7 @@ def cli(root: Path, *args: str) -> subprocess.CompletedProcess:
 
 
 def test_owned_notations_are_the_eight_uml_and_layers() -> None:
-    assert {p.stem for p in notation_paths()} == {*UML_NOTATIONS, "specir-layers", "bpmn", "ifml", "orca"}
+    assert {p.stem for p in notation_paths()} == {*UML_NOTATIONS, "specir-layers", "bpmn", "ifml", "orca", "rings"}
     assert sorted(n.name for n in owned_notations()) == ALL_NOTATIONS
 
 

@@ -56,7 +56,7 @@ def test_an_invalid_entry_is_a_value_error_that_names_it(project: Path, entry: s
     assert operations(project) == {}
 
 
-def test_declared_route_links_the_invoke_of_the_frontend_and_fetch_stays_not_derived(project: Path) -> None:
+def test_declared_route_links_the_invoke_of_the_frontend_and_fetch_reads_its_method(project: Path) -> None:
     extract_routes(table(project, TWO), project / ".sldb")
     src = project / "frontend" / "src"
     src.mkdir(parents=True)
@@ -65,9 +65,10 @@ def test_declared_route_links_the_invoke_of_the_frontend_and_fetch_stays_not_der
     report = extract_frontend(project)
     edges = {(d.payload["relation_type"], d.payload["target_id"]) for d in documents(project).values() if d.model_name == "RelationDoc"}
     assert ("invokes", "ApiOperationDoc:api-guardar-x") in edges
-    assert len([e for e in edges if e[0] == "invokes"]) == 1
-    # fetch gives no method in the facts: the call is reported as not derived, never linked
-    assert any("fetch" in line and "FetchButton" in line for line in report.not_derived)
+    # axios.post por el verbo y fetch por el {method: "POST"} de su segundo argumento: dos invokes (mismo destino), y ninguno queda sin derivar
+    invokes = [d for d in documents(project).values() if d.model_name == "RelationDoc" and d.payload["relation_type"] == "invokes"]
+    assert len(invokes) == 2 and len({d.payload["source_id"] for d in invokes}) == 2
+    assert not any("fetch" in line for line in report.not_derived)
 
 
 def test_a_name_held_by_a_derived_operation_is_refused_without_writing(project: Path) -> None:

@@ -24,7 +24,7 @@ from specir.extract.fastapi import extract_fastapi
 from specir.extract.facts import Facts
 from specir.extract.plan import Planned
 from specir.extract.python_cli import extract_python_cli
-from specir.extract.react_tsx import interpret_frontend
+from specir.extract.react_tsx import HttpWrappers, interpret_frontend
 from specir.extract.routes import extract_routes
 from specir.extract.write import ExtractionReport, WritePlanParams, write_plan
 from specir.install import package_pythonpath
@@ -48,10 +48,13 @@ def extract(root: str | Path, store: str | Path | None = None, paths: list[str] 
     return write_plan(WritePlanParams(store_path, root, package_pythonpath(), nodes, edges, list(dict.fromkeys(plan.not_derived))))
 
 
-def extract_frontend(root: str | Path, store: str | Path | None = None, paths: list[str] | None = None) -> ExtractionReport:
+def extract_frontend(root: str | Path, store: str | Path | None = None, paths: list[str] | None = None,
+                     http_wrappers: HttpWrappers = None) -> ExtractionReport:
     """Extract the interface nodes (InterfaceControlDoc, InterfaceActionDoc) of the TS, TSX, JS and JSX
     code under `root` into `store`, with `triggers` and `invokes` to the ApiOperationDoc already in the
-    store (the backend extraction of `extract`). Idempotent; nothing is written if an anchor does not match.
+    store (the backend extraction of `extract`). `http_wrappers` declara los envoltorios HTTP propios
+    (`{"postJSON": "POST"}`, `{"request": None}` para leer `options.method`); `fetch` siempre lee el
+    `method` de su segundo argumento cuando los facts lo dan. Idempotent; nothing is written if an anchor does not match.
 
     Raises:
         ValueError: A fact's anchor does not match the fact; nothing is written.
@@ -62,7 +65,7 @@ def extract_frontend(root: str | Path, store: str | Path | None = None, paths: l
     facts = result["facts"]
     held = [d for d in api.load_runtime_documents(store_path, package_pythonpath()) if d.model_name == "ApiOperationDoc"]
     operations = [Planned("ApiOperationDoc", d.name, {"title": d.payload["title"], "method": d.payload.get("method"), "route": d.payload.get("route") or ""}, "derivado", "") for d in held if d.payload.get("method")]
-    plan = interpret_frontend(Facts(facts), operations)
+    plan = interpret_frontend(Facts(facts), operations, http_wrappers)
     report = write_plan(WritePlanParams(store_path, root, package_pythonpath(), list(plan.nodes.values()), list(plan.edges.values()), list(dict.fromkeys(plan.not_derived))))
     report.skipped = list(result.get("skipped", []))
     return report

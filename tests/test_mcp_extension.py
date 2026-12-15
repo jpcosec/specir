@@ -24,7 +24,7 @@ SLDB_READ = {
 }
 SLDB_WRITE = {"propose_changes", "apply_changes"}
 #: specIR's own tools (specir.mcp_extension).
-DOMAIN = {"specir_types", "specir_nodes", "specir_rules", "specir_impact"}
+DOMAIN = {"specir_types", "specir_nodes", "specir_controls", "specir_rules", "specir_impact"}
 SPEC_STORE = "spec2viz"
 SPEC = "class.sldb-models"
 
@@ -65,6 +65,63 @@ def test_specir_types_over_a_store_without_them(tmp_path) -> None:
         assert not any(r["registered"] for r in answer["items"]) and "specir.install" in answer["explanation"]
         nodes = session.call("specir_nodes")
         assert nodes["total"] == 0 and nodes["explanation"]
+
+
+def _control_node(model: str, name: str, title: str, **fields: Any) -> dict[str, Any]:
+    return {"action": "create", "model": model, "id": name, "path": f"blog/{name}.md", "payload": {"title": title, "origen": "declarado", "description": name, **fields}}
+
+
+def _control_edge(name: str, source: str, target: str, relation: str) -> dict[str, Any]:
+    return {"action": "create", "model": "RelationDoc", "id": name, "path": f"blog/{name}.md", "payload": {"title": name, "source_id": source, "target_id": target, "relation_type": relation, "attributes": {"origen": "declarado", "verificacion": "sin_verificar"}, "description": name, "notes": ""}}
+
+
+def test_specir_controls_lists_the_controls_of_a_synthetic_store_by_view(tmp_path) -> None:
+    """`specir_controls` is served read-only over a synthetic store: one control per item, each with
+    its view and locator, the `view` filter and the paging of the other tools."""
+    from sldb import api
+
+    root = tmp_path / "proj"
+    root.mkdir()
+    sldb("stores", "init", "--path", str(root), cwd=root)
+    done = subprocess.run([sys.executable, "-m", "specir.install", "--store", str(root / ".sldb")], cwd=root, capture_output=True, text=True)
+    assert done.returncode == 0, done.stdout + done.stderr
+    api.apply_batch(root / ".sldb", [
+        _control_node("InterfaceScreenDoc", "posts-screen", "PostsPage", route="/posts", component="PostsPage"),
+        _control_node("InterfaceControlDoc", "publish-button", "PublishButton button", kind="button", component="PostsPage", test_id="publish-button", accessible_name="Publicar", role="button"),
+        _control_node("InterfaceControlDoc", "search-input", "SearchInput input", kind="input", component="PostsPage", test_id="search-input", accessible_name="Buscar", role="searchbox"),
+        _control_node("InterfaceControlDoc", "loose-button", "LooseButton button", kind="button", role="button"),
+        _control_node("InterfaceActionDoc", "publish-action", "handlePublish", event="click"),
+        _control_node("ApiOperationDoc", "publish-op", "POST /posts/{id}/publish", method="POST", route="/posts/{id}/publish"),
+    ])
+    api.apply_batch(root / ".sldb", [
+        _control_edge("e-publish-belongs", "InterfaceControlDoc:publish-button", "InterfaceScreenDoc:posts-screen", "belongs_to"),
+        _control_edge("e-publish-triggers", "InterfaceControlDoc:publish-button", "InterfaceActionDoc:publish-action", "triggers"),
+        _control_edge("e-publish-invokes", "InterfaceActionDoc:publish-action", "ApiOperationDoc:publish-op", "invokes"),
+        _control_edge("e-search-belongs", "InterfaceControlDoc:search-input", "InterfaceScreenDoc:posts-screen", "belongs_to"),
+    ])
+    with served(root) as session:
+        assert "specir_controls" in {t.name for t in session.list_tools()}
+        controls = every_page(session, "specir_controls")
+        assert [c["id"] for c in controls] == [
+            "InterfaceControlDoc:publish-button",
+            "InterfaceControlDoc:search-input",
+            "InterfaceControlDoc:loose-button",
+        ]
+        publish = controls[0]
+        assert publish["view"] == {"id": "InterfaceScreenDoc:posts-screen", "title": "PostsPage", "route": "/posts", "component": "PostsPage"}
+        assert publish["locator"]["test_id"] == "publish-button"
+        assert publish["actions"][0]["invokes"][0]["id"] == "ApiOperationDoc:publish-op"
+        # the control with no screen is listed, under no view, never dropped
+        assert controls[-1]["view"]["id"] is None
+        # the `view` filter and the paging answer like the other tools
+        posts = session.call("specir_controls", view="/posts")
+        assert posts["total"] == 2 and [c["id"] for c in posts["items"]] == [c["id"] for c in controls[:2]]
+        first_page = session.call("specir_controls", limit=2)
+        assert first_page["total"] == 3 and first_page["truncated"] is True and first_page["next_offset"] == 2
+        assert session.call("specir_controls", offset=2, limit=2)["items"] == controls[2:]
+        unknown = session.call("specir_controls", view="no-such-view")
+        assert unknown["items"] == [] and "posts-screen" in unknown["explanation"]
+        assert unknown["signal"] == "unknown_view"
 
 
 def test_a_spec_of_the_linked_spec2viz_store_is_read_through_the_server(mcp, spec_store: Path) -> None:
@@ -132,6 +189,7 @@ def test_reading_through_every_tool_leaves_every_store_untouched(mcp, store_copy
         ("list_signals", {}),
         ("specir_types", {}),
         ("specir_nodes", {"layer": "api"}),
+        ("specir_controls", {}),
         ("specir_rules", {}),
         ("specir_impact", {"node": "TableDoc:posts"}),
     ]

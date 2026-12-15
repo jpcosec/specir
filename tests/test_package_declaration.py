@@ -75,11 +75,11 @@ def test_the_declaration_is_the_package_as_data(declared: api.PackageDeclaration
     # 16 own relation types + 17 notation relation types (incl. the builtin `contains` and
     # `references` a notation declares); the other builtin ones are sldb's, never seeds here.
     assert by_model == Counter(
-        {"RelationTypeDoc": 33, "RuleDoc": 12, "ViewDoc": 3, "NotationDoc": 12, "GlyphDoc": 62, "LinkDoc": 47, "PaletteDoc": 1, "CatalogCompositionDoc": 1}
+        {"RelationTypeDoc": 33, "RuleDoc": 12, "ViewDoc": 3, "NotationDoc": 13, "GlyphDoc": 63, "LinkDoc": 48, "PaletteDoc": 1, "CatalogCompositionDoc": 1}
     )
-    assert len(declared.seeds) == 171
+    assert len(declared.seeds) == 174
     assert {seed.document["name"] for seed in declared.seeds if seed.document and seed.document["model"] == "NotationDoc"} == {
-        "activity", "bpmn", "component", "component-view-matrix", "deployment", "ifml", "orca",
+        "activity", "bpmn", "component", "component-view-matrix", "deployment", "ifml", "orca", "rings",
         "reflection", "specir-layers", "statechart", "uml-class", "uml-sequence",
     }
     # Where a notation declares a builtin relation (`contains`), the declaration carries only
@@ -107,7 +107,7 @@ def test_the_entry_point_discovers_the_declaration_and_the_extension() -> None:
             tools.append(fn.__name__)
 
     register_mcp(FakeServer(), SimpleNamespace(store_path=Path("."), level=0))
-    assert tools == ["specir_types", "specir_nodes", "specir_rules", "specir_impact"]
+    assert tools == ["specir_types", "specir_nodes", "specir_controls", "specir_rules", "specir_impact"]
 
 
 @pytest.fixture(scope="module")
@@ -131,7 +131,7 @@ def test_install_package_leaves_the_same_store_as_specir_install(
     # `contains` arrived as a generic notation seed and sldb refreshed it to its builtin payload.
     contains = documents["RelationTypeDoc:reltype-contains"]
     assert contains["cardinality"] == "one_to_many" and contains["axis"] == "WHERE"
-    assert sum(name.startswith("NotationDoc:") for name in documents) == 12
+    assert sum(name.startswith("NotationDoc:") for name in documents) == 13
     assert (package_store / "sldb" / "relation_types" / "has_model.md").is_file()
 
 
@@ -141,7 +141,7 @@ def test_a_second_installation_changes_nothing(package_store: Path, specir_store
     assert again.models_added == [] and again.seeds_added == [] and again.seeds_updated == [] and again.seeds_conflicts == []
     report = install(specir_store / ".sldb")
     assert report.registered == [] and report.created == [] and report.conflicts == []
-    assert len(report.present) == 171
+    assert len(report.present) == 174
 
 
 def test_the_cli_installs_the_package_by_its_entry_point_name(tmp_path: Path, package_inventory: dict[str, dict]) -> None:

@@ -1,0 +1,52 @@
+# Spec sintetica de ejemplo para la notacion `rings`: pocas piezas etiquetadas por eje,
+# en la forma del inventario de sldb (`sldb/docs/spec/piezas.md`). Los ejes viven en
+# `extensions` del nodo (anillo, clase, quien, estado). El `type: rings` del spec nombra
+# la notacion por el tipo de diagrama (`diagram_type: rings`), sin declarar nada mas.
+id: piezas.anillos
+title: "Piezas en anillos concéntricos (ejemplo sintético)"
+type: rings
+version: "0.1"
+metadata:
+  description: "Ejemplo sintético mínimo de la notación rings: el anillo es extensions.anillo, la forma extensions.clase y el color extensions.quien."
+data:
+  nodes:
+    arbol:
+      label: Árbol de una fuente
+      extensions: {anillo: "0a", clase: estructura, quien: núcleo, estado: decidido}
+    leer:
+      label: Leer
+      extensions: {anillo: "0a", clase: operación, quien: núcleo, estado: decidido}
+    nodo:
+      label: Nodo
+      extensions: {anillo: "0b", clase: estructura, quien: núcleo, estado: decidido}
+    relacion:
+      label: Relación
+      extensions: {anillo: "0b", clase: estructura, quien: núcleo, estado: decidido}
+    anclaje:
+      label: Anclaje
+      extensions: {anillo: "1", clase: mecanismo, quien: núcleo, estado: decidido}
+    proyeccion:
+      label: Proyección
+      extensions: {anillo: "1", clase: mecanismo, quien: núcleo, estado: decidido}
+    store:
+      label: Store
+      extensions: {anillo: "2", clase: estructura, quien: núcleo, estado: decidido}
+    git:
+      label: git
+      extensions: {anillo: "2", clase: adaptador, quien: puerta, estado: decidido}
+    modelo:
+      label: Modelo
+      extensions: {anillo: "3", clase: estructura, quien: base, estado: abierto}
+    vista:
+      label: Vista
+      extensions: {anillo: "3", clase: estructura, quien: base, estado: lectura}
+  edges:
+    - {from: leer, to: arbol, relation: depends_on}
+    - {from: relacion, to: nodo, relation: depends_on}
+    - {from: anclaje, to: nodo, relation: depends_on}
+    - {from: anclaje, to: leer, relation: depends_on}
+    - {from: proyeccion, to: arbol, relation: depends_on}
+    - {from: git, to: leer, relation: depends_on}
+    - {from: modelo, to: proyeccion, relation: depends_on}
+    - {from: modelo, to: arbol, relation: depends_on}
+    - {from: vista, to: modelo, relation: depends_on}

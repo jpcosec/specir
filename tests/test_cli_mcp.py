@@ -8,11 +8,11 @@ from sldb.mcp.mutability import READ
 
 from specir.cli import main
 
-DOMAIN = {"specir_types", "specir_nodes", "specir_rules", "specir_impact"}
+DOMAIN = {"specir_types", "specir_nodes", "specir_controls", "specir_rules", "specir_impact"}
 EXTENSION = "specir.mcp_extension:register"
 
 
-def test_the_server_with_the_extension_has_the_four_specir_tools(tmp_path) -> None:
+def test_the_server_with_the_extension_has_the_specir_tools(tmp_path) -> None:
     import asyncio
 
     built = server.build_server(tmp_path, extensions=[extension.load_extension(EXTENSION)])

@@ -1,0 +1,28 @@
+# Notacion de anillos concentricos por ejes (specIR): el anillo de un nodo es el valor de su
+# eje `extensions.anillo`, en el orden declarado en `layout.ring_order` (de adentro hacia
+# afuera); una entrada lista de ese orden es un sector de un mismo anillo (el centro partido
+# `0a`/`0b`). Forma, color y contorno salen de los ejes `extensions.clase`,
+# `extensions.quien` y `extensions.estado` por `encodings` (eje -> propiedad) sobre un unico
+# glifo base, sin un glifo por combinacion. Las aristas son las dependencias (`depends_on`)
+# entre piezas. Los ejes viven en `extensions` del nodo del spec (nombres sin guion: la
+# gramatica `where` no alcanza claves `x-*` con guion en una ruta). Un valor de eje fuera de
+# los declarados cae al glifo base (forma `box`, contorno `solid`, color de la paleta).
+name: rings
+title: Anillos concentricos por ejes
+diagram_type: rings
+level: instances
+projection: all
+palette: default
+layout: {kind: graph, style: rings, ring_field: "extensions.anillo", ring_order: [["0a", "0b"], "1", "2", "3"]}
+
+encodings:
+  - {field: "extensions.clase", property: shape, map: {estructura: circle, "operación": box, mecanismo: diamond, adaptador: rounded-box}}
+  - {field: "extensions.quien", property: fill, map: {"núcleo": backend-fill, base: auth-fill, "librería": queue-fill, puerta: storage-fill}}
+  - {field: "extensions.quien", property: stroke, map: {"núcleo": backend-stroke, base: auth-stroke, "librería": queue-stroke, puerta: storage-stroke}}
+  - {field: "extensions.estado", property: stroke_style, map: {decidido: solid, lectura: dashed, abierto: open}}
+
+glyphs:
+  - {id: pieza, title: Pieza, model: SpecNodeDoc, shape: box, label: "{title}", function: pieza}
+
+links:
+  - {id: depends-on, title: Depende de, relation: depends_on, draw: line, line: solid, target_end: open-arrow, label: "depends on"}

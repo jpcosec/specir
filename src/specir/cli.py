@@ -64,7 +64,7 @@ main.add_command(catalog)
 @click.option("--level", default=None, type=int, help="Mutability level (default: read-only).")
 @click.option("--actor", default=None, help="Actor recorded on writes.")
 def mcp(store: Path, level: int | None, actor: str | None):
-    """Serve sldb's MCP server on a store with specIR's tools (specir_types, specir_nodes, specir_rules, specir_impact) already loaded."""
+    """Serve sldb's MCP server on a store with specIR's tools (specir_types, specir_nodes, specir_controls, specir_rules, specir_impact) already loaded."""
     from specir.mcp_extension import serve
 
     serve(store, level=level, actor=actor)
@@ -229,6 +229,31 @@ def ux_extract(root: Path, store: Path | None, paths: tuple[str, ...], strict: b
             click.echo(f"  {item}", err=True)
         if strict:
             sys.exit(1)
+
+
+@ux.command("dictionary", short_help="Project the store's controls by view, with locator, action and invokes, as md or json.")
+@click.option("--store", type=click.Path(path_type=Path), default=None, help="Store path. Default: <.sldb> found from the current directory (via sldb.api.notations.find_store).")
+@click.option("--view", default=None, help="Only this view: a screen's export id, name, title, route or component.")
+@click.option("--format", "fmt", type=click.Choice(["md", "json"]), default="md", show_default=True, help="Output format.")
+def ux_dictionary(store: Path | None, view: str | None, fmt: str):
+    """Print the dictionary of controls of a store, grouped by view (screen): each control with
+    its locator, the action it triggers and the API operations that action invokes. Read-only:
+    nothing is written. The same projection (`specir.ux.dictionary.build_dictionary`) serves the
+    command and a future MCP tool."""
+    from sldb.api.notations import find_store
+
+    from specir.ux.dictionary import build_dictionary, render_dictionary
+
+    store_path = store or find_store(Path.cwd())
+    if not store_path:
+        click.echo("Error: no store found; pass --store.", err=True)
+        sys.exit(1)
+    try:
+        data = build_dictionary(store_path, view=view)
+    except ValueError as exc:
+        click.echo(f"Error: {exc}", err=True)
+        sys.exit(1)
+    click.echo(render_dictionary(data, fmt))
 
 
 @ux.command("check-controls", short_help="Check the controls with a locator against a page with Playwright.")

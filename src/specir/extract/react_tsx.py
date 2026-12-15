@@ -1,6 +1,12 @@
 """The rules of React and of HTTP clients over the generic facts of sldb for TS, TSX, JS and JSX:
 `attrs.handlers` of a component (element, attribute, handler) and `attrs.calls` of a function or
-component (name, first_arg, canonical). One mapping for the four extensions: it reads facts, never code.
+component (name, first_arg, options, canonical). One mapping for the four extensions: it reads facts, never code.
+
+HTTP calls: the method comes from the call name (`axios.get`, `client.POST`), from the `method` of
+`options` (the literal fields of the second argument: `fetch(url, {method: 'POST'})`), or from a
+configured wrapper (`http_wrappers`): a name mapped to a fixed method (`postJSON` -> POST) or to
+None / listed bare to read `options.method` (`request(url, {method: 'POST'})`). A wrapper that is
+not declared in that configuration never resolves to an operation by its `options` alone.
 
 What a rule reads as it stands is `observado` (the control a handler sits on, the action a handler
 is); what it assembles is `derivado` (`triggers` control -> action, `invokes` action -> API operation).
@@ -22,6 +28,7 @@ non-literal `to` is a declared gap."""
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, replace
 
 from specir.extract.control_locator import locator_from_attributes
@@ -32,6 +39,11 @@ from specir.extract.plan import Planned, node_name, sentence
 #: The extensions whose facts this module maps (the same code for every one of them).
 FRONTEND_SUFFIXES = (".ts", ".tsx", ".js", ".jsx")
 HTTP_VERBS = {"get", "post", "put", "patch", "delete"}
+#: Métodos que un literal `method` de `options` (o la configuración de un envoltorio) puede nombrar.
+HTTP_METHODS = {verb.upper() for verb in HTTP_VERBS} | {"HEAD", "OPTIONS"}
+#: La configuración de envoltorios HTTP del extract: nombre -> método fijo, o None para leer
+#: `options.method`; una lista de nombres equivale a None por nombre; un solo nombre, a `[nombre]`.
+HttpWrappers = Mapping[str, str | None] | Iterable[str] | str | None
 CONTROL = "react-jsx-handler-element"
 ACTION = "react-jsx-handler-function"
 TRIGGERS = "react-handler-triggers-action"
@@ -47,12 +59,60 @@ def normalize(route: str) -> tuple[str, ...]:
     return tuple("{}" if s.startswith("{") and s.endswith("}") else s for s in path.strip("/").split("/") if s)
 
 
-def http_method(call: dict) -> str | None:
-    """The method of an HTTP call (rule c): a canonical call whose last name segment is an HTTP verb
-    and whose first argument is a literal route starting with `/`; else None."""
+def normalize_http_wrappers(wrappers: HttpWrappers = None) -> dict[str, str | None]:
+    """`HttpWrappers` como mapa `último segmento del nombre -> método fijo o None` (None = leer
+    `options.method`). Un método fijo inválido o dos declaraciones en conflicto para el mismo
+    nombre son un ValueError que los nombra."""
+    if wrappers is None:
+        return {}
+    if isinstance(wrappers, str):
+        wrappers = [wrappers]
+    items = wrappers.items() if isinstance(wrappers, Mapping) else [(name, None) for name in wrappers]
+    out: dict[str, str | None] = {}
+    for name, method in items:
+        key = last(str(name))
+        if not key:
+            raise ValueError(f"envoltorio HTTP {name!r}: el nombre no tiene último segmento")
+        fixed = None
+        if method is not None:
+            fixed = str(method).strip().upper()
+            if fixed not in HTTP_METHODS:
+                raise ValueError(f"envoltorio HTTP {name!r}: método no válido {method!r} (vale uno de {sorted(HTTP_METHODS)} o None para leer options.method)")
+        if key in out and out[key] != fixed:
+            raise ValueError(f"envoltorio HTTP {name!r}: declaraciones en conflicto para {key!r} ({out[key]!r} y {fixed!r})")
+        out[key] = fixed
+    return out
+
+
+def _options_method(call: dict) -> str | None:
+    """El `method` literal del segundo argumento que sldb entrega en `options`, normalizado, o None
+    si falta, no es un string o no es un método HTTP conocido."""
+    options = call.get("options")
+    if not isinstance(options, Mapping):
+        return None
+    for key, value in options.items():
+        if isinstance(key, str) and key.lower() == "method" and isinstance(value, str):
+            method = value.strip().upper()
+            return method if method in HTTP_METHODS else None
+    return None
+
+
+def http_method(call: dict, wrappers: HttpWrappers = None) -> str | None:
+    """The method of an HTTP call (rule c): a canonical call with a literal route starting with `/`
+    whose last name segment is an HTTP verb; `fetch` (o `window.fetch`) reads `options.method`;
+    a wrapper declared in `wrappers` gives its fixed method, or its `options.method` when declared
+    with None / bare. Anything else (or a missing piece) is None."""
     first = call.get("first_arg")
-    if call.get("canonical") and last(call["name"]).lower() in HTTP_VERBS and isinstance(first, str) and first.startswith("/"):
-        return last(call["name"]).upper()
+    if not (call.get("canonical") and isinstance(first, str) and first.startswith("/")):
+        return None
+    segment = last(call["name"])
+    if segment.lower() in HTTP_VERBS:
+        return segment.upper()
+    configured = normalize_http_wrappers(wrappers)
+    if segment in configured:
+        return configured[segment] or _options_method(call)
+    if segment == "fetch":
+        return _options_method(call)
     return None
 
 
@@ -164,19 +224,25 @@ def _route_screens(plan: Plan, frontend: Facts, components: list[Fact]) -> tuple
     return by_component, by_route
 
 
-def _is_hole(call: dict) -> bool:
-    """A call that looks like an HTTP call by its name but gives no literal route (a template with
-    expressions, a variable, a non canonical callee)."""
+def _is_hole(call: dict, wrappers: HttpWrappers = None) -> bool:
+    """A call that looks like an HTTP call by its name (a verb, `fetch`, or a declared wrapper) but
+    gives no resolvable method and literal route (a template with expressions, a variable, a non
+    canonical callee, or no valid `options.method` for `fetch`/the wrapper)."""
+    if http_method(call, wrappers) is not None:
+        return False
     first = call.get("first_arg")
-    verb = last(call["name"]).lower() in HTTP_VERBS and "." in call["name"]
-    if last(call["name"]) == "fetch":
-        return True  # the method is not in the facts, even when the URL is a literal
+    segment = last(call["name"])
+    if segment == "fetch" or segment in normalize_http_wrappers(wrappers):
+        return True
+    verb = segment.lower() in HTTP_VERBS and "." in call["name"]
     return verb and not (call.get("canonical") and isinstance(first, str) and first.startswith("/"))
 
 
-def interpret_frontend(facts: Facts, operations: list[Planned]) -> Plan:
+def interpret_frontend(facts: Facts, operations: list[Planned], http_wrappers: HttpWrappers = None) -> Plan:
     """Controls, actions, `triggers` and `invokes` of the frontend facts, resolved against `operations`
-    (the ApiOperationDoc of the graph, as Planned without facts)."""
+    (the ApiOperationDoc of the graph, as Planned without facts). `http_wrappers` declara los
+    envoltorios HTTP propios (ver `HttpWrappers`); `fetch` lee siempre `options.method`."""
+    wrappers = normalize_http_wrappers(http_wrappers)
     plan = Plan()
     code = [f for f in facts.all if f["path"].endswith(FRONTEND_SUFFIXES)]
     frontend = Facts(code)
@@ -191,7 +257,7 @@ def interpret_frontend(facts: Facts, operations: list[Planned]) -> Plan:
         for entry in handlers:
             key = f"{entry['element']}.{entry['attribute']}"
             seen[key] = seen.get(key, 0) + 1
-            _handler(_HandlerParams(plan, frontend, functions, operations, component, entry, seen[key], len(handlers), _RoutesParams(routes_by_component, routed_by_route)))
+            _handler(_HandlerParams(plan, frontend, functions, operations, component, entry, seen[key], len(handlers), _RoutesParams(routes_by_component, routed_by_route), wrappers))
         for index, entry in enumerate(component["attrs"].get("links") or [], start=1):
             _link(plan, component, entry, index, _RoutesParams(routes_by_component, routed_by_route))
     return plan
@@ -242,6 +308,7 @@ class _HandlerParams:
     index: int
     total: int
     routes: _RoutesParams
+    http_wrappers: dict[str, str | None]
 
 
 def _handler_calls(params: _HandlerParams, own: list, handler, where: str):
@@ -278,7 +345,7 @@ def _handler(params: _HandlerParams) -> None:
         return
     calls, owner = resolved
     for call in calls:
-        _call(_CallParams(plan, facts, functions, operations, action, component, owner, call, 0, params.routes))
+        _call(_CallParams(plan, facts, functions, operations, action, component, owner, call, 0, params.routes, params.http_wrappers))
 
 
 @dataclass(frozen=True)
@@ -293,6 +360,7 @@ class _CallParams:
     call: dict
     depth: int
     routes: _RoutesParams
+    http_wrappers: dict[str, str | None]
 
 
 def _call(params: _CallParams) -> None:
@@ -310,19 +378,32 @@ def _call(params: _CallParams) -> None:
     if _is_navigation_name(call):
         plan.not_derived.append(f"{here} {call['name']}: la llamada de navegación no da una ruta literal con / inicial (hueco declarado: variable o navegación sin destino); no se sabe la pantalla de destino")
         return
-    method = http_method(call)
+    method = http_method(call, params.http_wrappers)
     if method is not None:
         _resolve(_ResolveParams(plan, operations, action, component, owner, call, method, here))
-    elif _is_hole(call):
-        why = "fetch no da el método en los facts (hueco declarado)" if last(call["name"]) == "fetch" else "la URL no es un literal con / inicial (hueco declarado: template con expresiones, variable o llamada no canónica)"
-        plan.not_derived.append(f"{here} {call['name']}: {why}")
+    elif _is_hole(call, params.http_wrappers):
+        plan.not_derived.append(f"{here} {call['name']}: {_hole_reason(call, params.http_wrappers)}")
     elif depth == 0 and call.get("canonical") and "." not in call["name"]:
-        found = functions.get(call["name"], [])
-        if len(found) != 1:
-            plan.not_derived.append(f"{here} {call['name']}: {'ninguna función' if not found else 'más de una función'} de los facts del frontend con ese nombre; no se sigue la llamada")
-            return
-        for inner in found[0]["attrs"].get("calls") or []:
-            _call(replace(params, owner=found[0], call=inner, depth=1))
+        _follow_local_call(params, functions, here)
+
+
+def _hole_reason(call: dict, http_wrappers) -> str:
+    """Why an HTTP-looking call yields no operation (a declared hole)."""
+    segment = last(call["name"])
+    if segment == "fetch" or segment in http_wrappers:
+        return "la llamada HTTP no da método y ruta resolubles en los facts (hueco declarado: falta un options.method literal válido o la ruta no es un literal con / inicial, o la llamada no es canónica)"
+    return "la URL no es un literal con / inicial (hueco declarado: template con expresiones, variable o llamada no canónica)"
+
+
+def _follow_local_call(params: _CallParams, functions: dict, here: str) -> None:
+    """Follow a call to the one local function of that name, one level deep."""
+    call = params.call
+    found = functions.get(call["name"], [])
+    if len(found) != 1:
+        params.plan.not_derived.append(f"{here} {call['name']}: {'ninguna función' if not found else 'más de una función'} de los facts del frontend con ese nombre; no se sigue la llamada")
+        return
+    for inner in found[0]["attrs"].get("calls") or []:
+        _call(replace(params, owner=found[0], call=inner, depth=1))
 
 
 @dataclass(frozen=True)
