@@ -2,8 +2,10 @@
 SLDB's public CLI, and the real MCP server of sldb (`sldb mcp`) with specIR's extension
 (`specir.mcp_extension:register`) over stdio, driven by the real MCP client.
 
-Nothing is fabricated: the copy holds this repo's `.sldb/`, `sldb/` and `desk/` as they
-are, plus every `runs/subagents/*/run.md` at its own relative path. The store linked as `deskops`
+Nothing is fabricated from the repo's own inputs: the copy holds this repo's `.sldb/`, `sldb/`
+and `desk/` as they are, plus every `runs/subagents/*/run.md` at its own relative path, and the
+one synthetic TaskDoc the `store_copy` fixture seeds so the read test does not depend on the
+real desk having open tasks. The store linked as `deskops`
 is not any real desk's: it is a synthetic store built once per session (`deskops_store`) in a
 temporary directory, with the models of the installed `deskops` package declared in it by
 `sldb.api` and the `board` view seeded from the package's own data, so no test reads a real
@@ -226,10 +228,35 @@ def copy_digest(root: Path, spec_store: Path, federated: dict[str, Path]) -> dic
     return {**tree_digest(*(root / name for name in COPIED)), **federated_digest(federated), **spec_store_digest(spec_store)}
 
 
+#: The synthetic TaskDoc seeded into the `store_copy` copy (see that fixture).
+SYNTHETIC_TASK = "task-mcp-read-synthetic"
+SYNTHETIC_TASK_PAYLOAD = {
+    "title": "Synthetic task for the MCP read test",
+    "id": SYNTHETIC_TASK,
+    "status": "draft",
+    "goal": "Give the read-through-every-tool test a TaskDoc to read, whatever the real desk holds.",
+    "scope": "Only the mounted copy of this repo's store, never the repo's own desk.",
+    "implementation_path": "Seeded by the store_copy fixture with sldb.api.create_document before copy_digest_before is taken.",
+    "done_when": "select_documents(model='TaskDoc') returns this task in the copy.",
+}
+
+
 @pytest.fixture(scope="session")
 def store_copy(tmp_path_factory: pytest.TempPathFactory, original_digest: dict[str, str], spec_store: Path, federated: dict[str, Path]) -> Path:
-    """The copy the read tools are served from; nothing writes to it."""
-    return mount_copy(tmp_path_factory, "specir-store", spec_store, federated)
+    """The copy the read tools are served from; nothing writes to it.
+
+    One synthetic TaskDoc is seeded into the copy (with `sldb.api.create_document`, tracking it
+    as a document of the copy's store, so the copy's index sees it), before `copy_digest_before`
+    is calculated: the read test (`test_reading_through_every_tool_leaves_every_store_untouched`)
+    reads a TaskDoc through every tool and must not depend on the real desk of this repo having
+    open tasks. If the real desk already carries a task at that path, it is left as it is."""
+    root = mount_copy(tmp_path_factory, "specir-store", spec_store, federated)
+    path = root / "desk" / "tasks" / f"{SYNTHETIC_TASK}.md"
+    if not path.exists():
+        from sldb.api import create_document
+
+        create_document(root / ".sldb", "TaskDoc", path, dict(SYNTHETIC_TASK_PAYLOAD), SYNTHETIC_TASK)
+    return root
 
 
 class McpSession:
