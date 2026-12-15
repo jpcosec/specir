@@ -857,9 +857,6 @@ include:
 - model: TaskDoc
   glob: desk/drawer/tasks/task-*.md
   name_prefix: drawer-
-- model: TaskDocsDoc
-  paths:
-  - desk/tasks/task-la-skill-use-specir-documenta-ux-dictionary-ux-coverage-y-la-tool-specir-controls.md
 graph_backend: networkx
 policy: {}
 seeds:

@@ -138,3 +138,4 @@
 {"task_id": "task-specir-expone-la-tool-mcp-de-solo-lectura-specir-controls", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-se-borra-la-representacion-paralela-de-specir-visual-ir-py-compilers-spec-models-y-los-exportes-leen", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-specir-ux-coverage-cruza-el-diccionario-de-controles-con-los-localizadores-de-las-pruebas-e2e", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-la-skill-use-specir-documenta-ux-dictionary-ux-coverage-y-la-tool-specir-controls", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
