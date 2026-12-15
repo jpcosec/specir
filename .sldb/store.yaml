@@ -854,9 +854,6 @@ include:
   - views/drawer.md
   - views/inbox.md
   - views/task.md
-- model: TaskRefactorDoc
-  paths:
-  - desk/tasks/task-se-borran-la-pagina-del-catalogo-de-specir-y-catalogannotationsdoc-que-reemplaza-la-composicion-en-s.md
 - model: TaskDoc
   paths:
   - path: desk/drawer/tasks/task-un-diagrama-de-anillos-concentricos-por-ejes-se-declara-como-notacion-o-vista-y-lo-dibuja-graph-ui.md
