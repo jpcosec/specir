@@ -31,7 +31,7 @@ FILE = "src/models.py"
 NODE = "TableDoc:posts"
 
 WORK_MODELS = '''from pydantic import Field
-from sldb import StructuredNLDoc
+from sldb.api import StructuredNLDoc
 
 
 class _Work(StructuredNLDoc):
