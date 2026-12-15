@@ -6,7 +6,7 @@ It does not draw anything and names no component of its own: the panels are the 
 already has — `diagram` (the graph editor, `Spec2VizInspectorView`) and `source` (the text
 editor) in its workbench router — and the text editor is bound to the selected node, so surface
 opens the document of the node chosen in the graph. The categories are the catalog's own
-grouping (`specir.visual.catalog.sections.by_category` over `CatalogItem`s: category, then its
+grouping (over `CatalogItem`s: category, then its
 diagrams); `categories_from_items` applies that grouping without importing the HTML layer.
 """
 
@@ -142,7 +142,7 @@ def _diagram_of(item: Any) -> CatalogDiagram:
 def categories_from_items(items: Iterable[Any]) -> list[CatalogCategory]:
     """The catalog's categories from its items (`CatalogItem`s, or mappings with the same fields):
     grouped by category in first-seen order, each category with its diagrams — the grouping
-    `specir.visual.catalog.sections.by_category` draws, as composition data."""
+    the retired catalog page drew, as composition data."""
     grouped: dict[str, list[CatalogDiagram]] = {}
     for item in items:
         category = _field(item, "category") or DEFAULT_CATEGORY

@@ -1,8 +1,7 @@
 """specIR's visual layer: the intermediate representation, its compilers and the projections of
 the graph to it (IR11); its renderers, mermaid linter, JSON Schema export, packaged resources and the
 render, lint and schema commands are in `specir.visual.renderers`, `lint_mermaid`, `schema`,
-`templates/`, `render_file` and `commands` (IR12); the HTML catalog of diagrams, its atoms and its
-annotations saved with `sldb serve` are in `specir.visual.catalog` (IR13b). IR13d extends this module
+`templates/`, `render_file` and `commands` (IR12); the catalog as data (its composition in a store and as a static site) is in `specir.catalog`. IR13d extends this module
 with the full public API of the layer.
 
 The spec models of the eight diagram types are sldb's (D3) and are only re-exported here for the
@@ -18,12 +17,10 @@ D1).
 The public API of the layer (IR13d) covers what the `spec2viz` package exported: `compile_ir`,
 `render` (with `RENDERER_MAP`, `EXT_MAP` and `DEFAULT_RENDERER`), `render_to_file` and its provenance
 header (`with_provenance`, `provenance_header`, `provenance_text`), `json_schema` and
-`write_json_schema`, plus the mermaid linter (`lint_mermaid`, `assert_mermaid_ok`) and the catalog page
-(`render_catalog`, `build_catalog`, `AnnotationsTarget`). spec2viz's `load` and `validate` are sldb's
+`write_json_schema`, plus the mermaid linter (`lint_mermaid`, `assert_mermaid_ok`). spec2viz's `load` and `validate` are sldb's
 `load_spec` and `validate_spec` (`sldb.api.notations`), used directly and not re-exported here. The
 `specir` command is `specir.cli`."""
 
-from specir.visual.catalog import AnnotationsTarget, CatalogBuildParams, CatalogParams, build_catalog, render_catalog
 from specir.visual.compilers import compile_ir
 from specir.visual.compilers.activity import ActivityCompiler
 from specir.visual.compilers.class_diagram import ClassCompiler
@@ -67,10 +64,9 @@ __all__ = [
     "SPEC_MODELS", "ActivityDiagram", "BaseDiagram", "ClassDiagram", "ComponentDiagram", "DeploymentDiagram",
     "EnforcementArtifact", "EnforcementFact", "MatrixDiagram", "ReflectionDiagram", "SequenceDiagram",
     "StateDiagram",
-    # IR13d: the rest of what the spec2viz package exported, the linter and the catalog page.
+    # IR13d: the rest of what the spec2viz package exported, and the linter.
     "DEFAULT_RENDERER", "EXT_MAP", "RENDERER_MAP", "render",
     "provenance_header", "provenance_text", "render_to_file", "with_provenance",
     "json_schema", "write_json_schema",
     "MermaidLintError", "assert_mermaid_ok", "lint_mermaid",
-    "AnnotationsTarget", "CatalogBuildParams", "CatalogParams", "build_catalog", "render_catalog",
 ]

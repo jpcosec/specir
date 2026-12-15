@@ -1,14 +1,15 @@
 """The `specir` command: the visual layer's CLI, with the taxonomy of spec2viz's (IR13d).
 
 - `diagram` (render, lint, schema) and `catalog` (schema) are IR12's groups
-  (`specir.visual.commands`); this module mounts them and adds `catalog build` (IR13b's page, with
-  the option to save its annotations through `sldb serve`), the top-level aliases `render`,
-  `lint`, `schema` and `build`, and `about`.
+  (`specir.visual.commands`); this module mounts them and adds `catalog compose` and
+  `catalog export` (the catalog as data: its composition in the store, which surface
+  mounts, and that composition published as a static HTML site), the top-level aliases
+  `render`, `lint` and `schema`, and `about`.
 - What spec2viz's CLI did that is sldb's has no command here, by design (JP: no wrapper over sldb's
   CLI or API): syncing a spec, a notation, a palette or a catalog (`sldb notations sync --spec`,
   `--notation`, `--palette`, `--catalog [--check]`), generating a spec from a graph or from Python
-  (`sldb notations from-graph`), listing notations and palettes (`sldb notations list`), resolving a
-  view (`sldb notations view`) and serving the catalog's annotations (`sldb serve`). The table is
+  (`sldb notations from-graph`), listing notations and palettes (`sldb notations list`) and resolving a
+  view (`sldb notations view`). The table is
   `docs/spec2viz/correspondencia-cli.md`.
 - Validating a spec, a notation or a palette is `sldb notations validate <name|path> [--json]`
   (SV-K16, SV-K21, SV-K26, SV-K29): specIR does not define `diagram validate` or `validate`."""
@@ -16,7 +17,6 @@
 from __future__ import annotations
 
 import sys
-from dataclasses import dataclass
 from pathlib import Path
 
 import click
@@ -31,20 +31,23 @@ from specir.visual.commands import (
 )
 
 #: The top-level aliases, each with the group command it stands for (spec2viz's legacy commands).
-ALIASES = {"render": "diagram render", "lint": "diagram lint", "schema": "diagram schema",
-           "build": "catalog build"}
+#: There is no `build` alias: `catalog build` (the catalog HTML page) was retired; the catalog
+#: is seen in surface (which mounts the composition `catalog compose` writes) and published
+#: as a static site with `catalog export`.
+ALIASES = {"render": "diagram render", "lint": "diagram lint", "schema": "diagram schema"}
 
 
 @click.group(
     help=(
-        "specIR CLI: semantic diagram specs -> diagrams -> catalog HTML.\n\n"
+        "specIR CLI: semantic diagram specs -> diagrams; the catalog is seen in surface.\n\n"
         "\b\nTaxonomy:\n"
         "- diagram: semantic diagram specs (render, lint, schema)\n"
-        "- catalog: HTML bundles and hierarchical diagram stores (build, schema)\n\n"
-        "Top-level aliases (render, lint, schema, build) remain available for compatibility.\n\n"
+        "- catalog: the catalog's composition in a store (compose) and as a static site (export), plus schema\n\n"
+        "Top-level aliases (render, lint, schema) remain available for compatibility. "
+        "The catalog is seen in surface, which mounts the composition `specir catalog compose` writes "
+        "into the store; `specir catalog export` publishes that composition as a static HTML site.\n\n"
         "Syncing specs, notations, palettes and catalogs into a store, generating specs from a graph "
-        "or from Python, resolving views and serving annotations are sldb's: use `sldb notations ...` "
-        "and `sldb serve` directly."
+        "or from Python and resolving views are sldb's: use `sldb notations ...` directly."
     )
 )
 @click.version_option(package_name="specir", prog_name="specir")
@@ -92,7 +95,7 @@ def about():
 
     cwd = Path.cwd()
     store = find_store(cwd)
-    click.echo("specir — semantic specs -> diagrams -> catalog HTML (specIR's visual layer over sldb)\n")
+    click.echo("specir — semantic specs -> diagrams; the catalog is seen in surface (specIR's visual layer over sldb)\n")
 
     click.echo("Where the diagrams live:")
     click.echo("  spec files       : YAML specs (`type:` one of the eight diagram types) next to their vistas.yml")
@@ -104,8 +107,8 @@ def about():
     click.echo("  1. sldb notations validate <spec.yml>")
     click.echo("  2. specir diagram render   <spec.yml> --out <dir>")
     click.echo("  3. specir diagram lint     <rendered.mmd>")
-    click.echo("  4. specir catalog build    --config <vistas.yml> --out <out.html>")
-    click.echo("     (build alias = catalog build; --atoms-dir injects window.ATOMS_DB)\n")
+    click.echo("  4. specir catalog compose  --config <vistas.yml> --store <.sldb>  (the catalog is seen in surface, which mounts this composition)")
+    click.echo("  5. specir catalog export   --config <vistas.yml> --store <.sldb> --out <dir>  (the composition as a static HTML site)\n")
 
     click.echo("Into the store (sldb, used directly):")
     click.echo("  sldb notations sync --spec <spec.yml> --store <.sldb>")
@@ -113,71 +116,12 @@ def about():
     click.echo("  sldb notations from-graph --python <src_dir> | --store <.sldb> | --snapshot <graph.json>")
     click.echo("  sldb notations view <SpecDoc id> --store <.sldb>\n")
 
-    click.echo("Save a built catalog's annotations (replaces spec2viz's `catalog serve`):")
-    click.echo("  sldb models add specir.visual.catalog.annotations:CatalogAnnotationsDoc --store <.sldb>")
-    click.echo("  sldb serve --store <.sldb> --cors --port 8765")
-    click.echo("  specir catalog build --config <vistas.yml> --out <out.html> --sldb-url http://127.0.0.1:8765")
+    click.echo("Where the catalog is seen:")
+    click.echo("  surface mounts the CatalogCompositionDoc that `specir catalog compose` writes into the store;")
+    click.echo("  `specir catalog export` publishes that composition as a static HTML site. There is no catalog page in specIR.")
 
 
-# ── catalog build and its alias ─────────────────────────────────────────────────────────────────
-
-
-@dataclass(frozen=True)
-class _CatalogBuildParams:
-    """Las opciones de `catalog build` (y su alias `build`) que viajan juntas hasta el catálogo."""
-
-    config: Path
-    out: Path
-    base_dir: Path | None
-    atoms_dir: Path | None
-    atoms_tags: tuple[str, ...]
-    strict_atoms: bool
-    annotations: bool
-    sldb_url: str | None
-    annotations_doc: str | None
-
-
-def _build_catalog(params: _CatalogBuildParams):
-    from specir.visual.catalog import (
-        AnnotationsTarget,
-        CatalogBuildParams,
-        CatalogParams,
-        build_catalog,
-    )
-
-    target = AnnotationsTarget(server=params.sldb_url or "", doc=params.annotations_doc or "") if (params.annotations or params.sldb_url or params.annotations_doc) else None
-    catalog = CatalogParams(params.config, params.base_dir, params.atoms_dir, list(params.atoms_tags) or None, params.strict_atoms, target)
-    try:
-        build_catalog(CatalogBuildParams(catalog, params.out))
-        click.echo(f"Rendered catalog -> {params.out}")
-    except Exception as exc:
-        click.echo(f"Error building catalog: {exc}", err=True)
-        sys.exit(1)
-
-
-def _catalog_build_options(function):
-    options = [
-        click.option("--config", required=True, type=click.Path(exists=True, path_type=Path), help="Path to a legacy vistas.yml registry or a hierarchical diagram store config."),
-        click.option("--out", required=True, type=click.Path(path_type=Path), help="HTML file to write."),
-        click.option("--base-dir", type=click.Path(exists=True, path_type=Path), help="Base directory for template and vista source paths. Defaults to the config file directory."),
-        click.option("--atoms-dir", type=click.Path(exists=True, path_type=Path), help="Directory with W5H1 atom markdown files to inject as window.ATOMS_DB."),
-        click.option("--atoms-tag", "atoms_tags", multiple=True, help="Embed only atoms carrying this tag (full `ns:value` or just `value`); repeatable. Default: all atoms."),
-        click.option("--strict-atoms", is_flag=True, help="Fail the build if a spec `atoms:` id does not exist among the loaded atoms (default: warning)."),
-        click.option("--annotations", is_flag=True, help="Save the page's annotations in an sldb store through `sldb serve`; the server and the document can also come from the page URL (`?sldb=<url>&annotations=<id>`)."),
-        click.option("--sldb-url", default=None, help="Base URL of `sldb serve --cors` that keeps the annotations (implies --annotations)."),
-        click.option("--annotations-doc", default=None, help="Id of the CatalogAnnotationsDoc that holds them (implies --annotations). Default: derived from the catalog's name."),
-    ]
-    for option in reversed(options):
-        function = option(function)
-    return function
-
-
-@catalog.command("build", short_help="Build catalog HTML from a vistas registry or diagram store.")
-@_catalog_build_options
-def catalog_build(config: Path, out: Path, base_dir: Path | None, atoms_dir: Path | None, atoms_tags: tuple[str, ...], strict_atoms: bool,  # noqa: PLR0913 - firma pública de click: un parámetro por opción de la CLI
-                  annotations: bool, sldb_url: str | None, annotations_doc: str | None):
-    """Build a diagram catalog HTML bundle from a vistas registry or diagram store."""
-    _build_catalog(_CatalogBuildParams(config, out, base_dir, atoms_dir, atoms_tags, strict_atoms, annotations, sldb_url, annotations_doc))
+# ── catalog compose and export ───────────────────────────────────────────────────────────────
 
 
 @catalog.command("compose", short_help="Write the catalog's composition document into a store.")
@@ -198,12 +142,24 @@ def catalog_compose(config: Path, store: Path):
     click.echo(f"{result.action}: CatalogCompositionDoc/{result.name} ({result.categories} categories, {result.diagrams} diagrams) -> {store}")
 
 
-@main.command("build", short_help="Build catalog HTML from a vistas registry or diagram store.")
-@_catalog_build_options
-def build(config: Path, out: Path, base_dir: Path | None, atoms_dir: Path | None, atoms_tags: tuple[str, ...], strict_atoms: bool,  # noqa: PLR0913 - firma pública de click: un parámetro por opción de la CLI
-          annotations: bool, sldb_url: str | None, annotations_doc: str | None):
-    """Legacy alias for `catalog build`."""
-    _build_catalog(_CatalogBuildParams(config, out, base_dir, atoms_dir, atoms_tags, strict_atoms, annotations, sldb_url, annotations_doc))
+@catalog.command("export", short_help="Publish the catalog's composition as a static HTML site.")
+@click.option("--config", required=True, type=click.Path(exists=True, path_type=Path), help="Path to a legacy vistas.yml registry or a hierarchical diagram store config.")
+@click.option("--store", required=True, type=click.Path(path_type=Path), help="The sldb store (.sldb directory or its project) that keeps the composition.")
+@click.option("--out", required=True, type=click.Path(path_type=Path), help="Directory of the static site to write.")
+def catalog_export(config: Path, store: Path, out: Path):
+    """Compose the catalog into the store and export that composition as a static site.
+
+    Runs `catalog compose`, then `sldb.api.export_static_site` with the composition as
+    cover (one page per SpecDoc, with graph_ui's reader diagram embedded when available).
+    The catalog is seen in surface, which mounts the same composition; this publishes it."""
+    from specir.catalog.static_site import export_catalog
+
+    try:
+        result = export_catalog(config, store, out)
+    except Exception as exc:
+        click.echo(f"Error exporting catalog: {exc}", err=True)
+        sys.exit(1)
+    click.echo(f"Exported catalog -> {out} ({result.pages} pages, cover CatalogCompositionDoc/{result.compose.name})")
 
 
 # ── the other top-level aliases ─────────────────────────────────────────────────────────────────

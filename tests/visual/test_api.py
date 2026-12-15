@@ -242,13 +242,7 @@ def test_every_name_of_the_public_api_resolves():
     assert set(visual.DEFAULT_RENDERER.values()) <= set(visual.RENDERER_MAP)
 
 
-def test_the_api_renders_a_catalog_and_lints_mermaid(tmp_path):
-    (tmp_path / "view.mmd").write_text("graph TD\nA-->B\n", encoding="utf-8")
-    config = tmp_path / "vistas.yml"
-    config.write_text("title: Demo\nvistas:\n  - id: sample\n    title: Sample\n    src: view.mmd\n", encoding="utf-8")
-    out = visual.build_catalog(config, tmp_path / "catalog.html")
-    assert out.read_text(encoding="utf-8") == visual.render_catalog(config)
-    assert "window.SPECIR_ANNOTATIONS" in visual.render_catalog(config, annotations=visual.AnnotationsTarget(server="http://127.0.0.1:1"))
+def test_the_api_lints_mermaid():
     text = visual.render(compile_ir(load(FIXTURES / "state.quotation.yml")), "mermaid")
     assert visual.lint_mermaid(text, check_html=True) == []
     with pytest.raises(visual.MermaidLintError):

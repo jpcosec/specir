@@ -29,8 +29,8 @@ Use this skill when the task touches:
 
 - exporting a diagram spec to a text format (plantuml, mermaid, vega, d2, bpmn, json; HTML only from graph_ui's reader)
 - validating a spec, linting exported mermaid, or exporting the JSON Schema of specs or diagram stores
-- building the legacy catalog HTML from a `vistas.yml` registry (retiring, see below)
-- the Python API `specir.visual` (compile, render, render to file, schema, lint, catalog)
+- publishing the catalog from a `vistas.yml` registry as a static site (`specir catalog export`), or seeing it in surface (which mounts its composition)
+- the Python API `specir.visual` (compile, render, render to file, schema, lint)
 
 ## Fast orientation
 
@@ -52,7 +52,9 @@ specir catalog --help
 |---|---|---|
 | Export (render to a text format), lint, schema of a spec | `specir diagram render`, `specir diagram lint`, `specir diagram schema` | |
 | Validate a spec, a notation or a palette | `sldb notations validate <name\|path> [--json]` (specIR has no validate command) | |
-| Legacy catalog HTML (retiring: decided 2026-11-25, not executed) | `specir catalog build` | |
+| Catalog composition in a store (seen in surface) | `specir catalog compose` | |
+| Catalog as a static HTML site | `specir catalog export` | |
+| Legacy catalog HTML page | — retired (no catalog build command exists) | |
 | Catalog schema | `specir catalog schema` | |
 | Sync a spec into a store | `sldb notations sync --spec` | a specIR command |
 | Sync a notation or a palette | `sldb notations sync --notation`, `sldb notations sync --palette` | a specIR command |
@@ -73,13 +75,13 @@ add it to specIR.
 2. `src/specir/cli.py`: the command, the aliases and `about`.
 3. `src/specir/visual/__init__.py`: the public Python API.
 4. `src/specir/visual/renderers/__init__.py`: `RENDERER_MAP`, `EXT_MAP`, `DEFAULT_RENDERER`.
-5. `src/specir/visual/catalog/build.py` when the task involves the catalog.
+5. `src/specir/catalog/compose.py` and `src/specir/catalog/static_site.py` when the task involves the catalog.
 
 ## CLI taxonomy
 
 - `diagram`: `render`, `lint`, `schema`
-- `catalog`: `build`, `schema`
-- top level: `about`, and the aliases `render`, `lint`, `schema`, `build`
+- `catalog`: `compose`, `export`, `schema`
+- top level: `about`, and the aliases `render`, `lint`, `schema`
 - MCP: `specir mcp --store <project store>` starts sldb's MCP server with specIR's tools loaded (same as `sldb mcp --extension specir.mcp_extension:register`). Mounting specIR's tools on sldb's own server once its API is on fastmcp is decided 2026-11-25, not executed.
 
 Core commands (canonical form):
@@ -91,8 +93,8 @@ specir diagram render <spec.yml> --out <dir> --renderer mermaid
 specir diagram lint <rendered.mmd>
 specir diagram schema --type sequence --out <schema.json>
 specir catalog schema --out <store.schema.json>
-specir catalog build --config <vistas.yml> --out <out.html>
-specir catalog build --config <vistas.yml> --out <out.html> --atoms-dir <atoms> --atoms-tag <tag> --strict-atoms
+specir catalog compose --config <vistas.yml> --store <.sldb>
+specir catalog export --config <vistas.yml> --store <.sldb> --out <site-dir>
 ```
 
 `--backend` is an alias of `--renderer`. A rendered text projection starts with a provenance header
@@ -114,10 +116,10 @@ Do not document a renderer list that disagrees with `RENDERER_MAP`.
 In a `state` spec, quote the transition event key in YAML: `"on": finish`. A bare `on:` is read
 as the YAML 1.1 boolean `true`, and the transition then loses its event (`data.on`).
 
-## Flow to the legacy catalog HTML
+## Flow to the catalog
 
 ```
-sldb notations validate -> specir diagram render -> specir diagram lint -> specir catalog build -> HTML
+sldb notations validate -> specir diagram render -> specir diagram lint -> specir catalog compose (surface mounts the composition) -> specir catalog export (static site)
 ```
 
 ### Real mermaid engine (mmdc)
@@ -148,26 +150,25 @@ sldb notations from-graph --python <src_dir> --output <spec.yml>
 sldb notations view <spec_id> --store <.sldb>
 ```
 
-Legacy `specir catalog build` (and the alias `specir build`):
+`specir catalog export`:
 
-- input: a `vistas.yml` registry or a hierarchical diagram-store config (`project.yml`)
-- output: one self-contained HTML file
-- sources: template and view files resolved against `--base-dir` or the config directory
-- `--atoms-dir`: W5H1 atom markdown files injected as `window.ATOMS_DB`; atoms are matched to diagram
-  elements by sldb (`sldb.api.matching`)
+- input: a `vistas.yml` registry or a hierarchical diagram-store config (`project.yml`), and its store
+- output: a static HTML site in `--out` (the composition as cover: `index.html` by category, one page per `SpecDoc`)
+- it runs `specir catalog compose` first, then `sldb.api.export_static_site`, embedding graph_ui's reader
+  diagram per `SpecDoc` when graph_ui is available
 
-## Catalog page and its annotations (retiring)
+## Catalog page and its annotations (retired)
 
-`specir catalog build` still writes the legacy catalog HTML, and `CatalogAnnotationsDoc` still exists.
-Both are retired once capabilities 1 to 4 and 6 are met (decided 2026-11-25, not executed). Do not build
-new work on them: annotating a diagram or a node belongs to graph_ui and the text editor, and that is
-not built yet (decided 2026-11-25, not executed).
+The legacy catalog HTML page (the `catalog build` command and its `build` alias), the annotations
+document and the former the former catalog page package package are retired: the catalog is seen in surface, which mounts the composition, and
+published by `specir catalog export`. No stored annotations had to be migrated (none were registered in
+any store, checked 2026-12-14). Annotating a diagram or a node belongs to graph_ui and the text editor.
 
 ## Python API
 
 ```python
 from sldb.api.notations import load_spec, validate_spec
-from specir.visual import compile_ir, render, render_to_file, json_schema, lint_mermaid, build_catalog
+from specir.visual import compile_ir, render, render_to_file, json_schema, lint_mermaid
 
 diagram = load_spec("spec.yml")
 validate_spec(diagram)
@@ -177,8 +178,8 @@ path = render_to_file("spec.yml", out="build", renderer="plantuml")
 
 `specir.visual` also exports the IR dataclasses, the compilers, `RENDERER_MAP`, `EXT_MAP`,
 `DEFAULT_RENDERER`, `with_provenance`, `provenance_header`, `provenance_text`, `write_json_schema`,
-`assert_mermaid_ok`, `render_catalog`, `AnnotationsTarget` (tied to the retiring catalog) and the errors `Spec2VizError`,
-`CompileError` and `RenderError`.
+`assert_mermaid_ok` and the errors `Spec2VizError`, `CompileError` and `RenderError`. The catalog as
+static site is `specir.catalog.static_site.export_catalog`, not a `specir.visual` export.
 
 ## Validation
 
@@ -188,7 +189,7 @@ For CLI, help or skill changes, run:
 specir --help
 specir about
 specir diagram render --help
-specir catalog build --help
+specir catalog export --help
 ```
 
 and the tests of the files you touched, one file at a time, for example

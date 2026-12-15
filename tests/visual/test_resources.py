@@ -1,7 +1,8 @@
-"""Resources that specIR's visual layer packages (SV-C10, SV-J05, SV-G08 for the template).
+"""Resources that specIR packages, and spec2viz's packaging examples over its fixtures.
 
-- The catalog template (`templates/default.html`) is package data of specIR: the installed package
-  reads it and a wheel built from the project carries it.
+- specIR's data (`data/*.yaml`, `data/notations/*.yml`) is package data: the installed
+  package reads it and a wheel built from the project carries it. (The visual layer's
+  catalog templates left with the retired catalog page (the former catalog page package).)
 - `test_examples_render_successfully` of spec2viz's `tests/test_packaging.py`, over the same
   examples (`fixtures/spec2viz/examples/`)."""
 
@@ -26,17 +27,15 @@ PROJECT = HERE.parents[1]
 CORPUS = HERE / "fixtures" / "spec2viz"
 FIXTURES = CORPUS / "tests" / "fixtures"
 EXAMPLES = CORPUS / "examples"
-RESOURCES = ("templates/default.html",)
-#: specIR's own resources, which spec2viz did not have: the catalog's annotation saving with sldb serve (IR13b).
-SPECIR_RESOURCES = ("templates/annotations-sldb.js",)
+RESOURCES = ("data/relation_types.yaml", "data/notations/component.yml")
 
 
 def _resource(rel: str):
-    return files("specir.visual").joinpath(*rel.split("/"))
+    return files("specir").joinpath(*rel.split("/"))
 
 
 def test_the_installed_package_reads_its_resources():
-    for rel in (*RESOURCES, *SPECIR_RESOURCES):
+    for rel in RESOURCES:
         assert _resource(rel).is_file(), rel
         assert _resource(rel).read_bytes(), rel
 
@@ -55,8 +54,8 @@ def test_a_wheel_of_the_project_carries_the_resources(tmp_path):
     assert result.returncode == 0, result.stderr[-800:]
     wheel = next((tmp_path / "dist").glob("specir-*.whl"))
     names = set(zipfile.ZipFile(wheel).namelist())
-    for rel in (*RESOURCES, *SPECIR_RESOURCES):
-        assert f"specir/visual/{rel}" in names, rel
+    for rel in RESOURCES:
+        assert f"specir/{rel}" in names, rel
 
 
 # ── tests/test_packaging.py ─────────────────────────────────────────────────────────────────────

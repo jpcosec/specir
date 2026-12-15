@@ -3,8 +3,9 @@ agent skill.
 
 - Ported from spec2viz (revision 2de1056), over the same fixtures (`fixtures/spec2viz/`) and on the same
   top-level aliases spec2viz's tests call: `test_validate_*`, `test_render_*`, `test_schema_*`,
-  `test_help_mentions_taxonomy_groups_and_renderers`, `test_catalog_schema_stdout`,
-  `test_catalog_build_alias_matches_legacy_build` and every `test_build_command*`. The help says
+  `test_help_mentions_taxonomy_groups_and_renderers` and `test_catalog_schema_stdout`.
+  (`catalog build` and its alias are retired: the catalog is seen in surface and published
+  by `specir catalog export`; see `tests/test_catalog_export_cli.py`.) The help says
   "Top-level aliases ... remain available" where spec2viz said "Legacy top-level commands remain
   available". The render cases on `diagram render`, the provenance header and the API ones are IR12's
   (`test_render_commands.py`).
@@ -26,7 +27,6 @@ from click.testing import CliRunner
 
 from specir.cli import ALIASES, main
 from specir.install import notation_paths
-from specir.visual.catalog import AnnotationsTarget, render_catalog
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
@@ -194,7 +194,9 @@ def test_help_mentions_taxonomy_groups_and_renderers():
     assert r.exit_code == 0
     assert "diagram" in r.output
     assert "catalog" in r.output
-    assert "Top-level aliases (render, lint, schema, build) remain available" in r.output
+    assert "Top-level aliases (render, lint, schema) remain available" in r.output
+    flat = " ".join(r.output.split())
+    assert "catalog compose" in flat and "catalog export" in flat  # dónde se ve el catálogo
 
     r = runner.invoke(main, ["render", "--help"])
     assert r.exit_code == 0
@@ -210,7 +212,8 @@ def test_help_mentions_taxonomy_groups_and_renderers():
 
     r = runner.invoke(main, ["catalog", "--help"])
     assert r.exit_code == 0
-    assert "build" in r.output
+    assert "compose" in r.output and "export" in r.output
+    assert "build" not in r.output
     assert "schema" in r.output
 
 
@@ -232,8 +235,8 @@ def test_about_names_the_commands_of_specir_and_sldb(tmp_path, monkeypatch):
         if line.startswith(("specir ", "sldb ")):
             words, options = _command_and_options(line)
             named.setdefault(" ".join(words), set()).update(options)
-    assert {"sldb notations validate", "specir diagram render", "specir diagram lint", "specir catalog build",
-            "sldb notations sync", "sldb notations from-graph", "sldb notations view", "sldb serve", "sldb models add"} <= set(named)
+    assert {"sldb notations validate", "specir diagram render", "specir diagram lint", "specir catalog compose",
+            "specir catalog export", "sldb notations sync", "sldb notations from-graph", "sldb notations view"} <= set(named)
     assert "spec2viz diagram" not in r.output and "spec2viz catalog" not in r.output
     for command, options in named.items():
         _assert_answers_help(command.split(), sorted(options))
@@ -247,272 +250,13 @@ def test_about_shows_the_store_above_the_current_directory(tmp_path, monkeypatch
     assert r.exit_code == 0 and f"store            : {tmp_path / '.sldb'}" in r.output
 
 
-# ── catalog build and its alias ───────────────────────────────────────────────
+# ── catalog build is retired ──────────────────────────────────────────────────
 
-
-def test_catalog_build_alias_matches_legacy_build(tmp_path):
-    (tmp_path / "template.html").write_text("<html><body>{{NAV}}{{FILTERS}}{{SECTIONS}}</body></html>", encoding="utf-8")
-    (tmp_path / "view.mmd").write_text("graph TD\nA-->B\n", encoding="utf-8")
-    config = tmp_path / "vistas.yml"
-    config.write_text("\ntemplate: template.html\nvistas:\n  - id: sample\n    src: view.mmd\n", encoding="utf-8")
-
-    legacy = tmp_path / "legacy.html"
-    grouped = tmp_path / "grouped.html"
-    r1 = runner.invoke(main, ["build", "--config", str(config), "--out", str(legacy)])
-    r2 = runner.invoke(main, ["catalog", "build", "--config", str(config), "--out", str(grouped)])
-    assert r1.exit_code == 0, r1.output
-    assert r2.exit_code == 0, r2.output
-    assert legacy.read_text(encoding="utf-8") == grouped.read_text(encoding="utf-8")
-
-
-def test_build_command(tmp_path):
-    (tmp_path / "template.html").write_text("<html><body>{{NAV}}{{SECTIONS}}</body></html>", encoding="utf-8")
-    (tmp_path / "view.mmd").write_text("graph TD\nA-->B\n", encoding="utf-8")
-    config = tmp_path / "vistas.yml"
-    config.write_text("\ntemplate: template.html\nvistas:\n  - id: sample\n    src: view.mmd\n", encoding="utf-8")
-
-    out = tmp_path / "out.html"
-    r = runner.invoke(main, ["build", "--config", str(config), "--out", str(out)])
-    assert r.exit_code == 0
-    assert out.exists()
-    assert "Rendered catalog" in r.output
-    html = out.read_text(encoding="utf-8")
-    assert "catalog-search" in html
-
-
-def test_build_command_supports_store_of_stores(tmp_path):
-    root = tmp_path
-    child = root / "child"
-    child.mkdir()
-
-    (root / "template.html").write_text(
-        "<html><head><title>{{CATALOG_TITLE}}</title></head><body><aside>{{NAV}}</aside><main>{{FILTERS}}{{SECTIONS}}</main></body></html>",
-        encoding="utf-8",
-    )
-    (child / "view.mmd").write_text("graph TD\nA-->B\n", encoding="utf-8")
-    (child / "spec-component.yml").write_text(
-        "id: spec-component\ntitle: Example\ntype: component\nversion: '1.0'\ndata:\n  nodes: {}\n  edges: []\n", encoding="utf-8"
-    )
-    (child / "vistas.yml").write_text(
-        """
-template: unused.html
-vistas:
-  - id: sample
-    category: Arquitectura
-    title: Sample Diagram
-    nav: Sample
-    desc: Demo child vista
-    src: view.mmd
-    specs:
-      - spec-component
-""",
-        encoding="utf-8",
-    )
-    (root / "catalog.yml").write_text(
-        """
-template: template.html
-title: Repo Catalog
-brand_name: Diagram Catalog
-stores:
-  - path: child/vistas.yml
-    project: demo/project
-    tags:
-      - domain:crm
-""",
-        encoding="utf-8",
-    )
-
-    out = root / "out.html"
-    r = runner.invoke(main, ["build", "--config", str(root / "catalog.yml"), "--out", str(out)])
-    assert r.exit_code == 0, r.output
-    html = out.read_text(encoding="utf-8")
-    assert "Repo Catalog" in html
-    assert "Diagram Catalog" in html
-    assert "catalog-search" in html
-    assert 'data-project="demo/project"' in html
-    assert 'data-type="component"' in html
-    assert "domain:crm" in html
-    assert "Sample Diagram" in html
-
-
-def test_build_command_supports_brand_subtitle_in_builtin_template(tmp_path):
-    root = tmp_path
-    (root / "view.mmd").write_text("graph TD\nA-->B\n", encoding="utf-8")
-    (root / "spec-component.yml").write_text(
-        "id: spec-component\ntitle: Example\ntype: component\nversion: '1.0'\ndata:\n  nodes: {}\n  edges: []\n", encoding="utf-8"
-    )
-    (root / "catalog.yml").write_text(
-        "template: missing-template.html\ntitle: Repo Catalog\nbrand_name: Diagram Catalog\nbrand_subtitle: Repo subtitle from config\nvistas:\n  - id: sample\n    category: Arquitectura\n    title: Sample Diagram\n    src: view.mmd\n    specs:\n      - spec-component.yml\n",
-        encoding="utf-8",
-    )
-
-    out = root / "out.html"
-    r = runner.invoke(main, ["build", "--config", str(root / "catalog.yml"), "--out", str(out)])
-    assert r.exit_code == 0, r.output
-    html = out.read_text(encoding="utf-8")
-    assert "Repo subtitle from config" in html
-    assert "Visor transversal de diagramas de spec2viz" not in html
-
-
-def test_build_command_warns_on_local_template_override(tmp_path):
-    root = tmp_path
-    (root / "template.html").write_text(
-        "<html><head><title>{{CATALOG_TITLE}}</title></head><body><aside>{{NAV}}</aside><main>{{FILTERS}}{{SECTIONS}}</main></body></html>",
-        encoding="utf-8",
-    )
-    (root / "view.mmd").write_text("graph TD\nA-->B\n", encoding="utf-8")
-    (root / "spec-component.yml").write_text(
-        "id: spec-component\ntitle: Example\ntype: component\nversion: '1.0'\ndata:\n  nodes: {}\n  edges: []\n", encoding="utf-8"
-    )
-    (root / "catalog.yml").write_text(
-        "template: template.html\nvistas:\n  - id: sample\n    category: Arquitectura\n    title: Sample Diagram\n    src: view.mmd\n    specs:\n      - spec-component.yml\n",
-        encoding="utf-8",
-    )
-
-    out = root / "out.html"
-    r = runner.invoke(main, ["build", "--config", str(root / "catalog.yml"), "--out", str(out)])
-    assert r.exit_code == 0, r.output
-    assert "using local catalog template override" in r.output
-
-
-def test_build_command_supports_project_yml_envelope(tmp_path):
-    root = tmp_path
-    child = root / "child"
-    child.mkdir()
-
-    (root / "template.html").write_text(
-        "<html><head><title>{{CATALOG_TITLE}}</title></head><body><aside>{{NAV}}</aside><main>{{FILTERS}}{{SECTIONS}}</main></body></html>",
-        encoding="utf-8",
-    )
-    (child / "view.mmd").write_text("graph TD\nA-->B\n", encoding="utf-8")
-    (child / "spec-state.yml").write_text(
-        "id: spec-state\ntitle: Example State\ntype: state\nversion: '1.0'\ndata:\n  entity: X\n  initial: a\n  states:\n    - id: a\n      label: A\n  transitions: []\n",
-        encoding="utf-8",
-    )
-    (child / "vistas.yml").write_text(
-        """
-template: ../template.html
-vistas:
-  - id: sample-state
-    category: Estados
-    title: State Diagram
-    nav: State
-    desc: Demo leaf
-    src: view.mmd
-    specs:
-      - spec-state.yml
-""",
-        encoding="utf-8",
-    )
-    (root / "project.yml").write_text(
-        """
-diagram_store:
-  kind: diagram-store
-  template: template.html
-  title: Project Catalog
-  brand_name: Project Brand
-  project_name: project/demo
-  stores:
-    - path: child/vistas.yml
-      project: project/demo
-      tags:
-        - domain:workflow
-""",
-        encoding="utf-8",
-    )
-
-    out = root / "out.html"
-    r = runner.invoke(main, ["build", "--config", str(root / "project.yml"), "--out", str(out)])
-    assert r.exit_code == 0, r.output
-    html = out.read_text(encoding="utf-8")
-    assert "Project Catalog" in html
-    assert "Project Brand" in html
-    assert "project/demo" in html
-    assert "domain:workflow" in html
-    assert 'data-type="state"' in html
-
-
-def test_build_command_extracts_types_from_specs_dir_and_makes_anchor_ids_unique(tmp_path):
-    root = tmp_path
-    (root / "template.html").write_text("<html><body><aside>{{NAV}}</aside><main>{{FILTERS}}{{SECTIONS}}</main></body></html>", encoding="utf-8")
-
-    for folder in [root / "alpha" / "docs" / "vistas", root / "beta" / "docs" / "vistas"]:
-        folder.mkdir(parents=True)
-        (folder.parent.parent / "project.yaml").write_text("project_name: Demo\nclient: sample\n", encoding="utf-8")
-        (folder.parent.parent / "specs").mkdir(exist_ok=True)
-        (folder.parent.parent / "specs" / "same-view.yml").write_text(
-            "id: same-view\ntitle: Same\ntype: component\nversion: '1.0'\ndata:\n  nodes: {}\n  edges: []\n", encoding="utf-8"
-        )
-        (folder.parent.parent / "rendered").mkdir(exist_ok=True)
-        (folder.parent.parent / "rendered" / "same-view.mmd").write_text("graph TD\nA-->B\n", encoding="utf-8")
-        (folder / "vistas.yml").write_text(
-            "template: template.html\nvistas:\n  - id: vista01\n    title: Demo\n    category: Arquitectura\n    specs:\n      - same-view\n    mmd: ../../rendered/same-view.mmd\n",
-            encoding="utf-8",
-        )
-
-    (root / "catalog.yml").write_text(
-        "template: template.html\nstores:\n  - path: alpha/docs/vistas/vistas.yml\n  - path: beta/docs/vistas/vistas.yml\n", encoding="utf-8"
-    )
-
-    out = root / "out.html"
-    r = runner.invoke(main, ["catalog", "build", "--config", str(root / "catalog.yml"), "--out", str(out)])
-    assert r.exit_code == 0, r.output
-    html = out.read_text(encoding="utf-8")
-    assert html.count('data-type="component"') == 2
-    anchor_ids = set(re.findall(r'id="(sample-demo-vista01-[a-f0-9]{8})"', html))
-    assert len(anchor_ids) == 2
-
-
-def test_build_command_extracts_html_section_fragments(tmp_path):
-    (tmp_path / "template.html").write_text("<html><body>{{NAV}}{{FILTERS}}{{SECTIONS}}</body></html>", encoding="utf-8")
-    (tmp_path / "bundle.html").write_text(
-        '<html><body><section id="d1"><div class="board"><pre class="mermaid">graph TD\\nA-->B</pre></div></section></body></html>',
-        encoding="utf-8",
-    )
-    (tmp_path / "catalog.yml").write_text(
-        "template: template.html\nitems:\n  - id: frag\n    title: Fragment\n    src: bundle.html#d1\n    type: component\n    category: Arquitectura\n",
-        encoding="utf-8",
-    )
-
-    out = tmp_path / "out.html"
-    r = runner.invoke(main, ["catalog", "build", "--config", str(tmp_path / "catalog.yml"), "--out", str(out)])
-    assert r.exit_code == 0, r.output
-    html = out.read_text(encoding="utf-8")
-    assert "bundle.html#d1" not in html
-    assert '<div class="board"><pre class="mermaid">graph TD\\nA-->B</pre></div>' in html
-
-
-def test_build_command_reports_errors(tmp_path):
-    (tmp_path / "template.html").write_text("<html><body>{{NAV}}{{SECTIONS}}</body></html>", encoding="utf-8")
-    config = tmp_path / "vistas.yml"
-    config.write_text("template: template.html\nvistas: [\n  {id: broken, src: missing.mmd}\n]\n", encoding="utf-8")
-
-    out = tmp_path / "out.html"
-    r = runner.invoke(main, ["build", "--config", str(config), "--out", str(out)])
-    assert r.exit_code != 0
-    assert "Error building catalog" in r.output
-
-
-def test_catalog_build_embeds_the_annotations_saver_of_ir13b(tmp_path):
-    """`--sldb-url`/`--annotations-doc` build the page IR13b's `render_catalog` builds with that target
-    (the round trip through a real `sldb serve` is `test_catalog_annotations.py`); without them the page
-    is spec2viz's, and `--annotations` alone leaves the server to the page URL."""
-    (tmp_path / "view.mmd").write_text("graph TD\nA-->B\n", encoding="utf-8")
-    config = tmp_path / "vistas.yml"
-    config.write_text("title: Demo\nvistas:\n  - id: sample\n    title: Sample\n    src: view.mmd\n", encoding="utf-8")
-    cases = {
-        (): None,
-        ("--annotations",): AnnotationsTarget(),
-        ("--sldb-url", "http://127.0.0.1:8765"): AnnotationsTarget(server="http://127.0.0.1:8765"),
-        ("--sldb-url", "http://127.0.0.1:8765", "--annotations-doc", "catalog-annotations-x"): AnnotationsTarget("http://127.0.0.1:8765", "catalog-annotations-x"),
-    }
-    for i, (args, target) in enumerate(cases.items()):
-        out = tmp_path / f"out-{i}.html"
-        r = runner.invoke(main, ["catalog", "build", "--config", str(config), "--out", str(out), *args])
-        assert r.exit_code == 0, r.output
-        page = out.read_text(encoding="utf-8")
-        assert page == render_catalog(config, annotations=target), args
-        assert ("window.SPECIR_ANNOTATIONS" in page) == (target is not None), args
+# `specir catalog build` (and its `build` alias) no longer exist: the catalog is seen in
+# surface, which mounts the composition `specir catalog compose` writes, and published as a
+# static site by `specir catalog export`. Those behaviors are `tests/test_catalog_export_cli.py`
+# and `tests/test_catalog_compose_cli.py`; the help/about tests above pin where the catalog
+# is seen.
 
 
 # ── the correspondence table ──────────────────────────────────────────────────
@@ -625,8 +369,8 @@ def test_the_skill_names_only_commands_that_exist():
         seen.add(key)
         _assert_answers_help(words, options)
     named = {" ".join(words) for words, _ in seen}
-    assert {"specir about", "specir diagram render", "sldb notations validate", "specir diagram lint", "specir catalog build",
-            "specir catalog schema", "sldb notations sync", "sldb notations from-graph", "sldb serve"} <= named
+    assert {"specir about", "specir diagram render", "sldb notations validate", "specir diagram lint", "specir catalog compose",
+            "specir catalog export", "specir catalog schema", "sldb notations sync", "sldb notations from-graph", "sldb serve"} <= named
 
 
 def test_the_skill_names_no_spec2viz_command():

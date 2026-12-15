@@ -81,7 +81,7 @@ def test_the_package_installs_in_a_clean_environment_and_starts_without_spec2viz
     assert no_spec2viz.returncode != 0 and "ModuleNotFoundError" in no_spec2viz.stderr
 
     specir = venv / "bin" / "specir"
-    for args in (["--help"], ["about"], ["diagram", "--help"], ["catalog", "build", "--help"]):
+    for args in (["--help"], ["about"], ["diagram", "--help"], ["catalog", "export", "--help"]):
         result = _run([str(specir), *args], cwd=tmp_path)
         assert result.returncode == 0, (args, result.stderr[-800:])
     assert "Taxonomy:" in _run([str(specir), "--help"], cwd=tmp_path).stdout

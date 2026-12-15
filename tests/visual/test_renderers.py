@@ -576,16 +576,6 @@ def test_mermaid_flowcharts_select_elk_with_orthogonal_curves():
     assert out.startswith("---\nconfig:\n  layout: elk\n  flowchart:\n    curve: linear\n---\nflowchart TD\n")
 
 
-def test_catalog_template_registers_the_elk_layout():
-    from importlib.resources import files
-
-    html = files("specir.visual").joinpath("templates", "default.html").read_text(encoding="utf-8")
-    assert "mermaid.registerLayoutLoaders(elkLayouts)" in html and "layout-elk@0.2.3" in html
-    assert "layout: 'elk'" in html and "curve: 'linear'" in html and "curve: 'basis'" not in html
-    # el inicializador corre en DOMContentLoaded, despues de los modulos que cargan mermaid
-    assert html.index("function initMermaid()") < html.index("initMermaid();\n      await mermaid.run")
-
-
 def test_component_mermaid_click_desde_href(tmp_path):
     spec = tmp_path / "links.yml"
     spec.write_text(

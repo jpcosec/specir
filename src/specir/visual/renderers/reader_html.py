@@ -4,10 +4,11 @@ graph_ui ya exporta ese HTML (1a88667): `GET /api/notation/export?format=html`
 resuelve la vista con ``sldb.api.notations.resolve_view`` sobre el store y corre
 ``notation-export.mjs`` vía node, con el elk vendorizado. Nada de eso necesita el
 servidor: la vista se puede resolver en un store temporal que este módulo crea
-con ``SpecSync`` (el mismo camino que ``catalog.views._scratch_view``) y el
+con ``SpecSync`` y el
 script de node lee la vista por stdin y escribe el HTML por stdout. Este
 renderer hace exactamente eso, sin servir nada: es el reemplazo del visor BPMN
-autocontenido retirado para quien publica ``rendered/*.html``.
+autocontenido retirado para quien publica ``rendered/*.html``; la vista de un
+`SpecDoc` ya sincronizado se dibuja con :func:`render_reader_html_view`.
 
 El script se busca, en orden: en el directorio que se pase (``graph_ui_dir``),
 en ``$SPECIR_GRAPH_UI_DIR``/``$GRAPH_UI_DIR``, en el paquete ``mindmap``
@@ -106,16 +107,15 @@ def _resolved_view(spec_path: Path) -> tuple[dict, str]:
         shutil.rmtree(root, ignore_errors=True)
 
 
-def render_reader_html(spec_path: str | Path, graph_ui_dir: str | Path | None = None, skin: str = "light") -> str:
-    """El HTML autocontenido del modo lector de graph_ui para un spec YAML: un
-    solo archivo, sin red (SVG inline, CSS y zoom inline; el elk va vendorizado
-    en graph_ui y lo carga node en proceso)."""
-    path = Path(spec_path)
+def render_reader_html_view(view: dict, spec_id: str = "", graph_ui_dir: str | Path | None = None, skin: str = "light") -> str:
+    """El HTML autocontenido del modo lector de graph_ui para una vista ya resuelta
+    (`sldb.api.notations.resolve_view`): un solo archivo, sin red (SVG inline, CSS y
+    zoom inline; el elk va vendorizado en graph_ui y lo carga node en proceso)."""
     script = find_export_script(graph_ui_dir)
     node = shutil.which("node")
     if not node:
         raise RenderError("node no está en el PATH: el exportador del modo lector (notation-export.mjs) corre vía node.")
-    view, spec_id = _resolved_view(path)
+    spec_id = spec_id or str(view.get("spec") or "")
     try:
         proc = subprocess.run(
             [node, str(script), "--format", "html", "--skin", skin, "--spec", spec_id],
@@ -131,6 +131,14 @@ def render_reader_html(spec_path: str | Path, graph_ui_dir: str | Path | None = 
     return proc.stdout.decode("utf-8")
 
 
+def render_reader_html(spec_path: str | Path, graph_ui_dir: str | Path | None = None, skin: str = "light") -> str:
+    """El HTML autocontenido del modo lector de graph_ui para un spec YAML: resuelve
+    su vista en un store temporal (`_resolved_view`) y la dibuja con
+    :func:`render_reader_html_view`."""
+    view, spec_id = _resolved_view(Path(spec_path))
+    return render_reader_html_view(view, spec_id, graph_ui_dir, skin)
+
+
 class ReaderHtmlRenderer:
     """Marcador del selector: el lector de graph_ui se dibuja desde la vista
     resuelta del spec en su store, no desde la IR, así que no tiene ``render(ir)``;
@@ -144,4 +152,4 @@ class ReaderHtmlRenderer:
         )
 
 
-__all__ = ["ReaderHtmlRenderer", "find_export_script", "render_reader_html"]
+__all__ = ["ReaderHtmlRenderer", "find_export_script", "render_reader_html", "render_reader_html_view"]

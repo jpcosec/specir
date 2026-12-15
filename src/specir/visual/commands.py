@@ -5,8 +5,8 @@ with its alias `--backend` and its seven values) and output. HTML of a diagram c
 view `specs/notation`); `reader-html` asks that reader for a single offline file. `bpmn` writes
 only the XML (`.bpmn`). Validating a spec is
 `sldb notations validate` (SV-K16), which the provenance header of a projection names.
-The `specir` command is `specir.cli` (IR13d): it mounts these two groups, adds `catalog build`, the
-top-level aliases and `about`. The helpers `_render_paths`, `_lint_paths` and
+The `specir` command is `specir.cli` (IR13d): it mounts these two groups, adds `catalog compose`
+and `catalog export`, the top-level aliases and `about`. The helpers `_render_paths`, `_lint_paths` and
 `_write_schema` are what a group command and its top-level alias share."""
 
 from __future__ import annotations
@@ -84,7 +84,7 @@ def diagram():
     pass
 
 
-@click.group(help="Work with diagram catalogs, vistas registries, and hierarchical stores.")
+@click.group(help="The diagram catalog as data: its composition in a store (compose, in specir.cli), that composition as a static site (export, in specir.cli) and its schema.")
 def catalog():
     pass
 

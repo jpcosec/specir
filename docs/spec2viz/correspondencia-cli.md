@@ -18,11 +18,11 @@ sldb y se usa directamente. specIR no envuelve la CLI ni la API de sldb.
 |---|---|---|---|---|
 | SV-K30 | `spec2viz --help` | migrar tal cual | `specir --help` | test_help_mentions_taxonomy_groups_and_renderers |
 | SV-K01 | `spec2viz about` | migrar tal cual | `specir about` | test_about_names_the_commands_of_specir_and_sldb |
-| SV-K02 | `spec2viz build` | migrar tal cual | `specir build` | test_catalog_build_alias_matches_legacy_build, test_build_command* |
+| SV-K02 | `spec2viz build` | retirar | `specir catalog export --config --store --out` | test_catalog_export_cli (la página del catálogo se retiró: surface monta la composición y export la publica como sitio estático) |
 | SV-K03 | `spec2viz catalog` | migrar tal cual | `specir catalog` | test_help_mentions_taxonomy_groups_and_renderers |
-| SV-K04 | `spec2viz catalog build` | migrar tal cual | `specir catalog build` | test_catalog_build_alias_matches_legacy_build, test_catalog_build_embeds_the_annotations_saver_of_ir13b |
+| SV-K04 | `spec2viz catalog build` | retirar | `specir catalog export --config --store --out` | test_catalog_export_cli |
 | SV-K05 | `spec2viz catalog schema` | migrar tal cual | `specir catalog schema` | test_catalog_schema_stdout |
-| SV-K06 | `spec2viz catalog serve` | reemplazar | `sldb serve --store --cors` | test_every_equivalent_of_the_table_answers_its_help; flujo completo en test_catalog_annotations.py (IR13b) |
+| SV-K06 | `spec2viz catalog serve` | reemplazar | `sldb serve --store --cors` | test_every_equivalent_of_the_table_answers_its_help (las anotaciones de la página se retiraron con ella; no quedaban anotaciones guardadas en ningún store) |
 | SV-K07 | `spec2viz catalog sync` | migrado a sldb | `sldb notations sync --catalog` | test_every_equivalent_of_the_table_answers_its_help; paridad en test_catalog_parity.py (IR13b) |
 | SV-K08 | `spec2viz catalog validate` | migrado a sldb | `sldb notations sync --catalog --check` | test_every_equivalent_of_the_table_answers_its_help; paridad en test_catalog_parity.py (IR13b) |
 | SV-K09 | `spec2viz diagram` | migrar tal cual | `specir diagram` | test_help_mentions_taxonomy_groups_and_renderers |
@@ -47,13 +47,16 @@ sldb y se usa directamente. specIR no envuelve la CLI ni la API de sldb.
 | SV-K28 | `spec2viz schema` | migrar tal cual | `specir schema --type --out` | test_schema_stdout, test_schema_outfile, test_schema_diagram_store_stdout, test_schema_invalid_type_fails |
 | SV-K29 | `spec2viz validate` | usar sldb directamente | `sldb notations validate --json --store` | test_specir_defines_no_validate_command |
 
-## Opciones de `catalog build` que cambian
+## La página del catálogo, retirada (`catalog build`)
 
-- `--config`, `--out`, `--base-dir`, `--atoms-dir`, `--atoms-tag` y `--strict-atoms`: iguales que en spec2viz.
-- Nuevas (IR13b e IR13d): `--annotations`, `--sldb-url <url>` y `--annotations-doc <id>`. La página guarda
-  sus anotaciones en un `CatalogAnnotationsDoc` del store a través de `sldb serve --cors`. El modelo se
-  registra en el store con sldb: `sldb models add specir.visual.catalog.annotations:CatalogAnnotationsDoc`.
-  Esto sustituye a `catalog serve`, que las escribía en un JSON junto al HTML.
+`specir catalog build` (y su alias `specir build`) ya no existen, con sus opciones
+`--base-dir`, `--atoms-dir`, `--atoms-tag`, `--strict-atoms`, `--annotations`, `--sldb-url` y
+`--annotations-doc`, ni `CatalogAnnotationsDoc` ni la página HTML de the former catalog page package.
+El catálogo se ve en surface, que monta la composición que `specir catalog compose` escribe en
+el store, y se publica como sitio HTML estático con `specir catalog export --config <vistas.yml>
+--store <.sldb> --out <dir>` (compone y exporta con `sldb.api.export_static_site`). No había
+anotaciones guardadas en ningún store que migrar (comprobado el 2026-12-14); las del
+`localStorage` de cada navegador quedan en cada navegador.
 
 ## Decisión sobre SV-K16 y SV-K29 (validar un spec por CLI)
 
