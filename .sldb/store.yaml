@@ -829,6 +829,7 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-specir-extract-describe-una-libreria-de-python-con-cli-con-los-tipos-que-ya-tiene-y-sobre-el-repo-de.md
+  - desk/tasks/task-el-renderizador-de-componentes-respeta-style-kinds-font-en-mermaid-y-da-un-puml-que-plantuml-acepta.md
 - model: CapabilityDoc
   paths:
   - specir/capabilities/capacidad-1-ver-los-8-tipos-de-diagrama.md

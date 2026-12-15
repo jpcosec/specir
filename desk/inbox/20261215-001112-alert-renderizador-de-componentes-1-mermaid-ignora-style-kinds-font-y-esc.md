@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-15T03:11:18Z'
+  at: '2026-12-15T07:31:26Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 # unclear | suggestion | alert
 kind: alert
 # e.g., other_repo
@@ -13,11 +13,13 @@ target_project: specir
 # ISO 8601 timestamp
 created_at: '2026-12-15T00:11:12'
 # open | closed
-status: open
+status: closed
 # project identity that acknowledged the note
+acknowledged_by: specir
 # ISO 8601 timestamp, set when acknowledged
+acknowledged_at: '2026-12-15T04:31:07'
 # why the note was acknowledged; empty when no reason was given
-ack_reason: ''
+ack_reason: Paso a tarea task-el-renderizador-de-componentes-respeta-style-kinds-font-en-mermaid-y-da-un-puml-que-plantuml-acepta.
 # conversation thread/message the note came from, e.g. #hilo/1234
 ---
 
