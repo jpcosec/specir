@@ -1,0 +1,27 @@
+id: component.render-fixes
+title: Render fixes synthetic
+type: component
+version: "0.1"
+style:
+  kinds:
+    core:
+      fill: "#e6edf3"
+      stroke: "#445566"
+      font: "#1a2b3c"
+data:
+  nodes:
+    paquete:
+      label: Servicio
+      kind: servicio
+      contains:
+        - motor
+    motor:
+      label: "Motor: reglas, avisos y cola"
+      kind: core
+    externo:
+      label: Externo
+      kind: frontend
+  edges:
+    - from: motor
+      to: externo
+      relation: calls

@@ -10,8 +10,8 @@ specs de fixture:
 
 - `component`: `element`/`label`/`kind`/`style` (tema claro) de cada nodo, el anidamiento por
   los links `draw=nest` y las aristas con `relation` y `label` renderizado. El `fill` resuelto
-  se vuelca como fondo (`#…`) y el `stroke` como borde (`##…`) de cada elemento. Los ids con
-  caracteres que PlantUML no acepta en un alias (`-`, `.`, …) se sanitizan (`ZONA-afuera` ->
+  se vuelca como fondo (`#…`) y el `stroke` como borde (`;line:…` de la misma declaracion).
+  Los ids con caracteres que PlantUML no acepta en un alias (`-`, `.`, …) se sanitizan (`ZONA-afuera` ->
   `ZONA_afuera`, desambiguando colisiones): el texto original queda en el rotulo entrecomillado.
 - `state`: `element`/`label`, el inicial por `data.initial` (o el marker `initial`), el
   anidamiento por `nest` y las transiciones con `data.event/cond/action` y el `label` ya
@@ -92,19 +92,21 @@ def _index(view: dict[str, Any]):
 
 
 def _color_suffix(node: dict[str, Any]) -> str:
-    """`fill` (tema claro) como fondo PlantUML (`#color`) y `stroke` como borde (`##color`).
+    """`fill` (tema claro) como fondo PlantUML y `stroke` como borde, en la unica forma que
+    la declaracion de un elemento acepta: `#fondo;line:borde`.
 
-    El token de color va sin el `#` inicial si lo trae: `#aabbcc` de fondo y `##112233` de
-    borde (volcar el fill con su `#` a continuacion del marcador daba `##aabbcc`, es decir
-    borde en vez de fondo y el elemento salia con el fondo por defecto)."""
-    parts = []
-    fill = _light(node, "fill")
+    El token de color va sin el `#` inicial si lo trae. Dos colores sueltos (`#aabbcc ##112233`)
+    o un `##borde` a secas son error de sintaxis de PlantUML en una declaracion (ese marcador
+    es de las flechas), asi que sin fondo el borde se declara sobre `#transparent`."""
+    fill = _light(node, "fill").lstrip('#')
+    stroke = _light(node, "stroke").lstrip('#')
+    if fill and stroke:
+        return f" #{fill};line:{stroke}"
     if fill:
-        parts.append(f"#{fill.lstrip('#')}")
-    stroke = _light(node, "stroke")
+        return f" #{fill}"
     if stroke:
-        parts.append(f"##{stroke.lstrip('#')}")
-    return " " + " ".join(parts) if parts else ""
+        return f" #transparent;line:{stroke}"
+    return ""
 
 
 def _stereotype(node: dict[str, Any]) -> str:

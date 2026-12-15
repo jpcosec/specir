@@ -44,6 +44,29 @@ def test_mermaid_from_view_component_names_nodes_and_edges(tmp_path):
     assert "#ffeecc" in out  # el fill que la vista ya resolvio para la database
 
 
+def test_mermaid_from_view_component_uses_font_declared_in_style_kinds(tmp_path):
+    # spec sintetico (component.render-fixes): el kind core declara font oscuro sobre relleno
+    # claro; el color de texto del style es ese font, no el ink fijo del tema (que en dark es
+    # #e6edf3, igual al fill: texto blanco sobre fondo claro)
+    view = resolved_view(tmp_path, FIXTURES / "component.render-fixes.yml")
+    out = view_to_mermaid(view)
+    assert "fill:#e6edf3,stroke:#445566,color:#1a2b3c" in out
+    assert "color:#e6edf3" not in out
+    assert "color:#1a2b3c" in view_to_mermaid(view, theme="light")
+
+
+def test_mermaid_from_view_without_font_keeps_theme_ink():
+    # sin font en la vista resuelta, el texto sigue siendo el ink por defecto del tema
+    view = {
+        "diagram_type": "component",
+        "nodes": [{"doc": "SpecNodeDoc:x.solo", "element": "solo", "label": "Solo", "kind": "core",
+                   "style": {"fill": {"light": "#aabbcc", "dark": "#aabbcc"}}}],
+        "links": [],
+    }
+    assert "fill:#aabbcc,color:#e6edf3" in view_to_mermaid(view)  # dark: ink de la paleta default
+    assert "fill:#aabbcc,color:#1f2328" in view_to_mermaid(view, theme="light")
+
+
 def test_mermaid_from_view_deployment_nests_and_names_relations(tmp_path):
     out = view_to_mermaid(resolved_view(tmp_path, FIXTURES / "deployment.nested.yml"))
     assert "flowchart LR" in out

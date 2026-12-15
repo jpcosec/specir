@@ -278,13 +278,23 @@ def _flow_edge_lines(view: dict, ids: dict, theme: str, edge_index: int):
     return lines, link_styles
 
 
+def _font_color(style: dict, theme: str, ink: str) -> str:
+    """El `font` resuelto de la vista (de `style.kinds` del spec o de la paleta) para el tema;
+    si no hay, el `ink` por defecto del tema."""
+    font = style.get("font")
+    if isinstance(font, dict):
+        return str(font.get(theme) or ink)
+    return str(font) if font else ink
+
+
 def _flow_style_lines(nodes: list, ids: dict, theme: str, ink: str) -> list[str]:
     lines = []
     for node in nodes:
         style = node.get("style") or {}
         parts = [f"{prop}:{style[prop][theme]}" for prop in ("fill", "stroke") if prop in style]
-        if parts:
-            lines.append(f"    style {ids[node['doc']]} {','.join(parts)},color:{ink}")
+        if parts or style.get("font"):
+            parts.append(f"color:{_font_color(style, theme, ink)}")
+            lines.append(f"    style {ids[node['doc']]} {','.join(parts)}")
     return lines
 
 
@@ -294,7 +304,8 @@ def view_to_mermaid(view: dict[str, Any], theme: str = "dark", ink: str | None =
     `component`/`deployment` (y el resto de layout `graph`) salen como `flowchart` ELK;
     `state` como `stateDiagram-v2` y `sequence` como `sequenceDiagram` (ver el docstring del
     modulo). `theme` elige el lado de cada color `{light, dark}` del flowchart; `ink` es el
-    color del texto sobre un relleno (por defecto el de la paleta default para ese tema).
+    color del texto sobre un relleno cuando la vista no trae `font` resuelto (el de
+    `style.kinds` del spec tiene precedencia); por defecto, el de la paleta default.
     """
     diagram_type = view.get("diagram_type") or ""
     if diagram_type == "sequence":

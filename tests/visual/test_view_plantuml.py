@@ -87,9 +87,10 @@ def _synthetic_boundary_view() -> dict:
     dentro = node("dentro", "Dentro", "core", "#ddeeff", "#445566")
     otro = node("otro.malo", "Otro", "core", "#ffeecc")
     externo = node("externo", "Externo", "core", "#ddeeff", "#445566")
+    borde = node("borde", "Borde", "core", stroke="#445566")  # solo stroke, sin fill
     return {
         "diagram_type": "component",
-        "nodes": [zona, dentro, otro, externo],
+        "nodes": [zona, dentro, otro, externo, borde],
         "links": [
             {"source": zona["doc"], "target": dentro["doc"], "draw": "nest", "relation": "contains"},
             {"source": zona["doc"], "target": otro["doc"], "draw": "nest", "relation": "contains"},
@@ -108,9 +109,23 @@ def test_plantuml_from_view_boundary_hyphen_ids_and_neutral_colors():
     dentro_line = next(line for line in out.splitlines() if '"Dentro"' in line)
     assert dentro_line.startswith("  ")  # indentado: dentro del package
     assert "externo --> dentro : llama" in out
-    # fill como fondo (#color) y stroke como borde (##color), tema claro
-    assert '#aabbcc' in out and '##112233' in out
-    assert '#ddeeff' in out and '##445566' in out
+    # fill como fondo y stroke como borde en la misma declaracion (`#fondo;line:borde`),
+    # la forma que PlantUML acepta en un elemento; tema claro
+    assert '#aabbcc;line:112233' in out
+    assert '#ddeeff;line:445566' in out
+    assert '##112233' not in out and '##445566' not in out
+    assert '#transparent;line:445566' in out  # solo stroke: fondo transparente, borde declarado
+
+
+def test_plantuml_from_view_component_label_with_colon_and_commas_inside_package(tmp_path):
+    # spec sintetico (component.render-fixes): etiqueta larga con dos puntos y comas dentro
+    # de un package, con fill y stroke de style.kinds; el .puml cita el rotulo entre comillas
+    # y declara fondo y borde en la forma que PlantUML acepta (`#fondo;line:borde`)
+    out = view_to_plantuml(resolved_view(tmp_path, FIXTURES / "component.render-fixes.yml"))
+    assert 'package "Servicio" as paquete <<servicio>> {' in out
+    assert '  component "Motor: reglas, avisos y cola" as motor <<core>> #e6edf3;line:445566' in out
+    assert '##445566' not in out
+    assert "motor --> externo : calls" in out
 
 
 def test_plantuml_from_view_refuses_types_the_view_does_not_cover(tmp_path):
