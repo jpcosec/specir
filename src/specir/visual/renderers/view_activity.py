@@ -3,7 +3,7 @@
 Los exportes de texto de actividad (PlantUML con su paseo `start`/`if-else`/`stop`, el
 flowchart de mermaid con carriles, D2 y BPMN con su layout) comparten un recorrido propio
 sobre pasos, ramas, particiones, notas y grupos: aqui se traduce la vista de
-`resolve_view` a esa estructura (`SimpleNamespace`, sin pasar por `specir.visual.ir`),
+`resolve_view` a esa estructura (`SimpleNamespace`, sin representacion intermedia propia),
 una sola vez, para que los cuatro exportes lean lo mismo.
 
 Lo que trae la vista (sldb 02adbe749): cada paso con su `kind`/`label` y en `data` el

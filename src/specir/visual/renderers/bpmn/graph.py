@@ -1,8 +1,9 @@
 """Grafo de actividad sin agrupar y helpers compartidos de nodos."""
 from __future__ import annotations
 
+from typing import Any
+
 from specir.visual.exceptions import RenderError
-from specir.visual.ir import ActivityIR
 from specir.visual.renderers.bpmn.constants import (
     EVENT, EVENT_DEFINITIONS, EVENT_LABEL_W, GATEWAY, GATEWAY_KINDS, GATEWAY_LABEL_W, LINE_H, SHORT_LABEL, TASK_TAGS,
 )
@@ -82,7 +83,7 @@ def _make_uid(used: set[str]):
     return uid
 
 
-def _graph_nodes(ir: ActivityIR, uid, own_start: bool, own_end: bool):
+def _graph_nodes(ir: Any, uid, own_start: bool, own_end: bool):
     nodes: dict[str, _Node] = {}
     start = None
     if ir.start and not own_start:
@@ -104,7 +105,7 @@ def _graph_nodes(ir: ActivityIR, uid, own_start: bool, own_end: bool):
     return nodes, by_step, start, end, end_id
 
 
-def _graph_pairs(ir: ActivityIR, by_step: dict[str, str], start, end_id) -> list[tuple[str, str, str]]:
+def _graph_pairs(ir: Any, by_step: dict[str, str], start, end_id) -> list[tuple[str, str, str]]:
     def target(ref: str) -> str:
         if ref in by_step:
             return by_step[ref]
@@ -134,7 +135,7 @@ def _step_pairs(step, src: str, target, end_id) -> list[tuple[str, str, str]]:
     return [(src, tgt, label) for label, tgt in outs]
 
 
-def _own_events(ir: ActivityIR, steps_by_id: dict) -> tuple[bool, bool]:
+def _own_events(ir: Any, steps_by_id: dict) -> tuple[bool, bool]:
     # un paso `kind: start`/`kind: end` nombrado por start/end es el propio evento
     # (con su rotulo); si no, se genera el evento inicial/final, como en spec2viz
     own_start = ir.start is not None and steps_by_id.get(ir.start) is not None and steps_by_id[ir.start].kind == "start"
@@ -156,11 +157,11 @@ def _flow_edges(uid, pairs, by_step, start, end) -> list[_Edge]:
     return edges
 
 
-def _lane_names(ir: ActivityIR) -> list[str]:
+def _lane_names(ir: Any) -> list[str]:
     return list(dict.fromkeys(step.partition for step in ir.steps if step.partition))
 
 
-def build_graph(ir: ActivityIR) -> tuple[dict[str, _Node], list[_Edge], list[str]]:
+def build_graph(ir: Any) -> tuple[dict[str, _Node], list[_Edge], list[str]]:
     uid = _make_uid(set())
     steps_by_id = {step.id: step for step in ir.steps}
     own_start, own_end = _own_events(ir, steps_by_id)

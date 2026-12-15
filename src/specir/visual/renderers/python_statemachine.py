@@ -1,5 +1,5 @@
 """python-statemachine 3.x (`statemachine.StateMachine`) desde la vista resuelta de un
-statechart (o desde `StateIR`, como fallback).
+statechart.
 
 La jerarquia se conserva: un compuesto es una clase anidada `State.Compound`, un paralelo
 `State.Parallel` (sus regiones son compuestos anidados) y un `history` un
@@ -24,9 +24,8 @@ from __future__ import annotations
 import keyword
 import re
 
-from specir.visual.ir import ANY_STATE
 from specir.visual.renderers.state_export_model import (
-    ExportTransition, StateExport, py_identifier, to_state_export,
+    ANY_STATE, ExportTransition, StateExport, py_identifier, to_state_export,
 )
 
 _UNSAFE = re.compile(r"[^A-Za-z0-9_]")

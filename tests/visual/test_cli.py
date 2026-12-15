@@ -370,7 +370,8 @@ def test_the_skill_names_only_commands_that_exist():
         _assert_answers_help(words, options)
     named = {" ".join(words) for words, _ in seen}
     assert {"specir about", "specir diagram render", "sldb notations validate", "specir diagram lint", "specir catalog compose",
-            "specir catalog export", "specir catalog schema", "sldb notations sync", "sldb notations from-graph", "sldb serve"} <= named
+            "specir catalog export", "specir catalog schema", "sldb notations sync", "sldb notations from-graph", "sldb serve",
+            "specir ux dictionary", "specir ux coverage", "specir mcp"} <= named
 
 
 def test_the_skill_names_no_spec2viz_command():

@@ -16,7 +16,6 @@ import sys
 from pathlib import Path
 
 import click
-from sldb.api.notations import load_spec
 
 from specir.visual.exceptions import Spec2VizError
 from specir.visual.notation_style import NotationError
@@ -44,8 +43,8 @@ def _render_paths(paths: list[Path], out: Path, renderer: str | None):
 
 def _lint_paths(paths: list[Path]):
     """Lint mermaid text files (.mmd) or render specs to mermaid then lint."""
-    from specir.visual.compilers import compile_ir
     from specir.visual.lint_mermaid import lint_mermaid
+    from specir.visual.render_file import _resolved_view
     from specir.visual.renderers import render
 
     had_issue = False
@@ -54,7 +53,7 @@ def _lint_paths(paths: list[Path]):
             if path.suffix == ".mmd":
                 text = path.read_text(encoding="utf-8")
             else:
-                text = render(compile_ir(load_spec(path)), "mermaid")
+                text = render(_resolved_view(path), "mermaid")
             problems = lint_mermaid(text)
         except ERRORS as exc:
             click.echo(f"{path.name}: ERROR: {exc}", err=True)

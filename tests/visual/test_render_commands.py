@@ -17,11 +17,9 @@ import sys
 from pathlib import Path
 
 from click.testing import CliRunner
-from sldb.api.notations import load_spec as load
 
 from specir.cli import main
-from specir.visual.compilers import compile_ir
-from specir.visual.render_file import provenance_header, render_to_file
+from specir.visual.render_file import _resolved_view, provenance_header, render_to_file
 from specir.visual.renderers import render
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -36,18 +34,18 @@ runner = CliRunner()
 
 
 def test_render_str():
-    ir = compile_ir(load(FIXTURES / "sequence.create-quotation.yml"))
-    assert "@startuml" in render(ir)
+    view = _resolved_view(FIXTURES / "sequence.create-quotation.yml")
+    assert "@startuml" in render(view)
 
 
 def test_render_dict():
-    ir = compile_ir(load(FIXTURES / "matrix.quotation-view.yml"))
-    assert isinstance(render(ir), dict)
+    view = _resolved_view(FIXTURES / "matrix.quotation-view.yml")
+    assert isinstance(render(view), dict)
 
 
 def test_render_mermaid_override():
-    ir = compile_ir(load(FIXTURES / "state.quotation.yml"))
-    assert "stateDiagram-v2" in render(ir, renderer="mermaid")
+    view = _resolved_view(FIXTURES / "state.quotation.yml")
+    assert "stateDiagram-v2" in render(view, renderer="mermaid")
 
 
 def test_render_to_file_puml(tmp_path):

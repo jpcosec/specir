@@ -1,8 +1,13 @@
-"""specIR's visual layer: the intermediate representation, its compilers and the projections of
-the graph to it (IR11); its renderers, mermaid linter, JSON Schema export, packaged resources and the
-render, lint and schema commands are in `specir.visual.renderers`, `lint_mermaid`, `schema`,
-`templates/`, `render_file` and `commands` (IR12); the catalog as data (its composition in a store and as a static site) is in `specir.catalog`. IR13d extends this module
-with the full public API of the layer.
+"""specIR's visual layer: the projections of the graph to a component spec (IR11); its
+renderers, mermaid linter, JSON Schema export, packaged resources and the render, lint and
+schema commands are in `specir.visual.renderers`, `lint_mermaid`, `schema`, `templates/`,
+`render_file` and `commands` (IR12); the catalog as data (its composition in a store and as a
+static site) is in `specir.catalog`. IR13d extends this module with the public API of the layer.
+
+Los exportes leen la vista resuelta de sldb (`sldb.api.notations.resolve_view`); no hay
+representacion intermedia propia ni compiladores: `render_file` resuelve la vista en un store
+temporal y los renderers despachan por `diagram_type` (el `json` sale del spec cargado, porque
+la vista no trae todos sus campos).
 
 The spec models of the eight diagram types are sldb's (D3) and are only re-exported here for the
 visual layer's callers; nothing of them is defined in specIR. `load_spec` and `validate_spec` are
@@ -14,33 +19,14 @@ the matching of atoms with diagram elements and the coverage per view (`sldb.api
 the catalog's path rule, validation and sync (`sldb.api.notations`, `sldb notations sync --catalog`,
 D1).
 
-The public API of the layer (IR13d) covers what the `spec2viz` package exported: `compile_ir`,
-`render` (with `RENDERER_MAP`, `EXT_MAP` and `DEFAULT_RENDERER`), `render_to_file` and its provenance
-header (`with_provenance`, `provenance_header`, `provenance_text`), `json_schema` and
-`write_json_schema`, plus the mermaid linter (`lint_mermaid`, `assert_mermaid_ok`). spec2viz's `load` and `validate` are sldb's
-`load_spec` and `validate_spec` (`sldb.api.notations`), used directly and not re-exported here. The
-`specir` command is `specir.cli`."""
+The public API of the layer (IR13d) covers what the `spec2viz` package exported: `render` (with
+`RENDERER_MAP`, `EXT_MAP` and `DEFAULT_RENDERER`), `render_to_file` and its provenance header
+(`with_provenance`, `provenance_header`, `provenance_text`), `json_schema` and `write_json_schema`,
+plus the mermaid linter (`lint_mermaid`, `assert_mermaid_ok`). spec2viz's `load` and `validate` are
+sldb's `load_spec` and `validate_spec` (`sldb.api.notations`), used directly and not re-exported
+here. The `specir` command is `specir.cli`."""
 
-from specir.visual.compilers import compile_ir
-from specir.visual.compilers.activity import ActivityCompiler
-from specir.visual.compilers.class_diagram import ClassCompiler
-from specir.visual.compilers.component import ComponentCompiler
-from specir.visual.compilers.deployment import DeploymentCompiler
-from specir.visual.compilers.matrix import MatrixCompiler
-from specir.visual.compilers.reflection import ReflectionCompiler
-from specir.visual.compilers.sequence import SequenceCompiler
-from specir.visual.compilers.state import StateCompiler
-from specir.visual.exceptions import CompileError, RenderError, Spec2VizError
-from specir.visual.ir import *  # noqa: F401,F403 (the IR dataclasses, see specir.visual.ir.__all__)
-from specir.visual.ir import __all__ as _IR
-from specir.visual.lint_mermaid import MermaidLintError, assert_mermaid_ok, lint_mermaid
-from specir.visual.normalize import differences, equivalent, normalize
-from specir.visual.projections import component_from_view, from_spec_doc, state_from_view, view_graph
-from specir.visual.render_file import provenance_header, provenance_text, render_to_file, with_provenance
-from specir.visual.renderers import DEFAULT_RENDERER, EXT_MAP, RENDERER_MAP, render
-from specir.visual.schema import json_schema, write_json_schema
-from specir.visual.spec_models import (
-    SPEC_MODELS,
+from sldb.api.notations import (
     ActivityDiagram,
     BaseDiagram,
     ClassDiagram,
@@ -53,14 +39,24 @@ from specir.visual.spec_models import (
     SequenceDiagram,
     StateDiagram,
 )
+from specir.visual.exceptions import CompileError, RenderError, Spec2VizError
+from specir.visual.lint_mermaid import MermaidLintError, assert_mermaid_ok, lint_mermaid
+from specir.visual.normalize import differences, equivalent, normalize
+from specir.visual.projections import component_spec_of, view_graph
+from specir.visual.render_file import provenance_header, provenance_text, render_to_file, with_provenance
+from specir.visual.renderers import DEFAULT_RENDERER, EXT_MAP, RENDERER_MAP, render
+from specir.visual.schema import json_schema, write_json_schema
+
+#: The eight diagram spec models of sldb.
+SPEC_MODELS = (
+    ClassDiagram, SequenceDiagram, StateDiagram, ComponentDiagram,
+    ActivityDiagram, DeploymentDiagram, MatrixDiagram, ReflectionDiagram,
+)
 
 __all__ = [
-    *_IR,
-    "ActivityCompiler", "ClassCompiler", "ComponentCompiler", "DeploymentCompiler", "MatrixCompiler",
-    "ReflectionCompiler", "SequenceCompiler", "StateCompiler", "compile_ir",
     "CompileError", "RenderError", "Spec2VizError",
     "differences", "equivalent", "normalize",
-    "component_from_view", "from_spec_doc", "state_from_view", "view_graph",
+    "component_spec_of", "view_graph",
     "SPEC_MODELS", "ActivityDiagram", "BaseDiagram", "ClassDiagram", "ComponentDiagram", "DeploymentDiagram",
     "EnforcementArtifact", "EnforcementFact", "MatrixDiagram", "ReflectionDiagram", "SequenceDiagram",
     "StateDiagram",

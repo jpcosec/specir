@@ -1,11 +1,75 @@
-"""The normalization that decides structural equivalence (specir.visual.normalize)."""
+"""The normalization that decides structural equivalence (specir.visual.normalize).
+
+`normalize` is generic (dataclasses, pydantic models, dicts); the unordered collections are
+keyed by type name, so these local dataclasses carry the names whose fields carry no order.
+"""
 
 from __future__ import annotations
 
 import copy
+from dataclasses import dataclass, field
 
-from specir.visual.ir import ActivityIR, ActivityStep, ComponentEdge, ComponentIR, ComponentNode, SequenceIR, Participant, Message
 from specir.visual.normalize import differences, equivalent, normalize
+
+
+@dataclass
+class ComponentNode:
+    id: str
+    label: str
+    kind: str
+    contains: list[str] = field(default_factory=list)
+
+
+@dataclass
+class ComponentEdge:
+    from_: str
+    to: str
+    relation: str
+    label: str | None = None
+
+
+@dataclass
+class ComponentIR:
+    title: str
+    nodes: list[ComponentNode]
+    edges: list[ComponentEdge]
+
+
+@dataclass
+class ActivityStep:
+    id: str
+    label: str
+    kind: str = "action"
+    next: str | None = None
+
+
+@dataclass
+class ActivityIR:
+    title: str
+    start: str | None = None
+    steps: list[ActivityStep] = field(default_factory=list)
+    end: str | None = None
+
+
+@dataclass
+class Participant:
+    id: str
+    kind: str = "component"
+
+
+@dataclass
+class Message:
+    index: int = 0
+    from_: str = ""
+    to: str = ""
+    message: str = ""
+
+
+@dataclass
+class SequenceIR:
+    title: str
+    participants: list[Participant]
+    messages: list[Message]
 
 
 def component(nodes=None, edges=None) -> ComponentIR:
@@ -34,15 +98,15 @@ def test_provenance_metadata_does_not_matter() -> None:
 
 def test_a_different_field_node_or_edge_is_not_equivalent() -> None:
     base = component()
-    field = copy.deepcopy(base)
-    field.nodes[1].kind = "core"
+    field_changed = copy.deepcopy(base)
+    field_changed.nodes[1].kind = "core"
     node = copy.deepcopy(base)
     node.nodes.append(ComponentNode("c", "C", "core"))
     edge = copy.deepcopy(base)
     edge.edges[0] = ComponentEdge("a", "b", "writes")
     ends = copy.deepcopy(base)
     ends.edges[0] = ComponentEdge("b", "b", "uses")
-    for changed in (field, node, edge, ends):
+    for changed in (field_changed, node, edge, ends):
         assert not equivalent(base, changed)
         assert differences(base, changed)
 

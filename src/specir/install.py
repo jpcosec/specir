@@ -9,7 +9,7 @@ notation, one glyph per domain type, the eight UML notations it owns, `ifml`, `o
 BPMN notation over activity specs), loaded and validated by SLDB's loader and seeded with the
 payloads SLDB's `sync_notation` writes (`sldb.api.notations`): one `NotationDoc`, its
 `GlyphDoc` and `LinkDoc` documents and the `RelationTypeDoc` of its relations. The diagram
-spec classes stay in SLDB (see `specir.visual.spec_models`): SLDB's own `load_spec`/
+spec classes stay in SLDB (see `sldb.api.notations`): SLDB's own `load_spec`/
 `validate_spec` union is bound to them, so specIR only re-exports them.
 
 SLDB's builtin relation types are sldb's own: `install_package` seeds them itself

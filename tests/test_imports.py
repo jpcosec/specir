@@ -104,6 +104,18 @@ def test_nothing_reaches_the_diagram_spec_models_directly() -> None:
     assert reaching == set(), reaching
 
 
+def test_no_parallel_ir_representation() -> None:
+    # e8-113: no IR, no compilers, no spec_models of our own; the exports read sldb's resolved view.
+    for gone in ("ir.py", "spec_models.py", "compilers"):
+        assert not (PACKAGE / "visual" / gone).exists(), gone
+    reaching = {
+        str(path.relative_to(PACKAGE.parent))
+        for path in sorted(PACKAGE.rglob("*.py"))
+        if any(m == "specir.visual.ir" or m.startswith(("specir.visual.ir.", "specir.visual.compilers", "specir.visual.spec_models")) for m in imported_modules(path))
+    }
+    assert reaching == set(), reaching
+
+
 def test_nothing_reaches_sldb_notations() -> None:
     reaching = {str(path.relative_to(PACKAGE.parent)) for path in sorted(PACKAGE.rglob("*.py")) if any(is_notations(m) for m in imported_modules(path))}
     assert reaching == set(), reaching

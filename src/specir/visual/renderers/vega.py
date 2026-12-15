@@ -1,5 +1,6 @@
+"""Vega de la matriz: solo la vista resuelta de sldb (`resolve_view`, un `dict`, via
+`view_vega`); los marks y señales se comparten con ese exporte."""
 from __future__ import annotations
-from specir.visual.ir import MatrixIR
 from specir.visual.exceptions import RenderError
 
 _KIND_COLORS = {
@@ -22,40 +23,13 @@ def matrix_signals() -> list[dict]:
 
 class VegaRenderer:
     def render(self, ir) -> dict:
-        if isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.notations.resolve_view`)
-            from specir.visual.renderers.view_vega import view_to_vega
+        if not isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.notations.resolve_view`)
+            raise RenderError(f"VegaRenderer expects a resolved view dict, got {type(ir).__name__}")
+        if (ir.get("diagram_type") or "") != "component_view_matrix":
+            raise RenderError(f"VegaRenderer expects a `component_view_matrix` view, got {(ir.get('diagram_type') or '')!r}")
+        from specir.visual.renderers.view_vega import view_to_vega
 
-            return view_to_vega(ir)
-        if not isinstance(ir, MatrixIR):
-            raise RenderError(f"VegaRenderer expects MatrixIR, got {type(ir).__name__}")
-        # orden de primera aparicion: spec2viz iteraba un set, y el orden del dominio cambiaba con
-        # PYTHONHASHSEED de una ejecucion a otra (el color de cada kind es el mismo)
-        kinds = list(dict.fromkeys(s.kind for s in ir.spans))
-        return {
-            "$schema": "https://vega.github.io/schema/vega/v5.json",
-            "description": ir.title,
-            "width": 220 + len(ir.stages) * 140 + 20,
-            "height": max(120, 70 + len(ir.rows) * 34 + 20),
-            "padding": 5,
-            "signals": matrix_signals(),
-            "data": [
-                {"name": "stages",         "values": [{"id": s.id, "index": s.index, "label": s.label, "view": s.view} for s in ir.stages]},
-                {"name": "views", "source": "stages", "transform": [
-                    {"type": "aggregate", "groupby": ["view"], "fields": ["index", "index"], "ops": ["min", "max"], "as": ["minIdx", "maxIdx"]}
-                ]},
-                {"name": "viewBoundaries", "source": "views", "transform": [
-                    {"type": "formula", "expr": "[datum.minIdx, datum.maxIdx + 1]", "as": "indices"},
-                    {"type": "flatten", "fields": ["indices"]},
-                    {"type": "aggregate", "groupby": ["indices"]}
-                ]},
-                {"name": "stageBoundaries","values": [{"index": i} for i in range(len(ir.stages) + 1)]},
-                {"name": "rows",           "values": [{"id": r.id, "label": r.label, "row": r.row, "depth": r.depth} for r in ir.rows]},
-                {"name": "spans",          "values": [{"component": s.component, "row": s.row, "start": s.start, "end": s.end, "kind": s.kind, "depth": ir.rows[s.row].depth} for s in ir.spans]},
-            ],
-            "scales": [{"name": "kindColor", "type": "ordinal", "domain": kinds,
-                        "range": [_KIND_COLORS.get(k, _DEFAULT_COLOR) for k in kinds]}],
-            "marks": _marks(len(ir.rows)),
-        }
+        return view_to_vega(ir)
 
 
 def _marks(n: int) -> list[dict]:

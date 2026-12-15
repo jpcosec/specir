@@ -3,7 +3,7 @@
 - No class of specIR has the name of a visual vocabulary model of SLDB (the notation documents
   `sldb.api` exports and the notation and palette specs of `sldb.notations`).
 - No class of specIR has the name of a diagram spec model: the eight models (and every model they
-  are made of) are sldb's (D3) and `compile_ir` dispatches sldb's classes.
+  are made of) are sldb's (D3).
 - spec2viz is imported by nobody, neither under tests/ nor under src/specir/ (tests/test_imports.py)."""
 
 from __future__ import annotations
@@ -18,8 +18,8 @@ import sldb.notations as notations
 from pydantic import BaseModel
 from sldb.api.notations import load_spec
 
-from specir.visual import compile_ir
-from specir.visual.spec_models import SPEC_MODELS, BaseDiagram, EnforcementArtifact, EnforcementFact
+from specir.visual import SPEC_MODELS, render_to_file
+from sldb.api.notations import BaseDiagram, EnforcementArtifact, EnforcementFact
 
 REPO = Path(__file__).resolve().parents[2]
 PACKAGE = REPO / "src" / "specir"
@@ -80,14 +80,15 @@ def test_no_class_has_the_name_of_a_diagram_spec_model() -> None:
     assert not clashes, clashes
 
 
-def test_the_eight_spec_models_are_sldb_classes_and_compile() -> None:
+def test_the_eight_spec_models_are_sldb_classes_and_render(tmp_path) -> None:
     assert {m.__name__ for m in SPEC_MODELS} == EIGHT
     assert all(m.__module__.startswith("sldb.") for m in (*SPEC_MODELS, BaseDiagram, EnforcementArtifact, EnforcementFact))
     examples = REPO / "tests" / "visual" / "fixtures" / "spec2viz" / "examples"
-    diagrams = [load_spec(path) for path in sorted(examples.rglob("*.yml"))]
+    paths = sorted(examples.rglob("*.yml"))
+    diagrams = [load_spec(path) for path in paths]
     assert {type(d) for d in diagrams} == set(SPEC_MODELS)
-    for diagram in diagrams:
-        assert compile_ir(diagram) is not None, diagram.id
+    for path in paths:
+        assert render_to_file(path, out=tmp_path).stat().st_size > 0, path
 
 
 def test_spec2viz_is_imported_by_nobody() -> None:

@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from specir.visual.exceptions import RenderError
-from specir.visual.ir import ActivityIR, ActivityStep
+from typing import Any
 from specir.visual.renderers.bpmn.constants import EVENT, EVENT_LABEL_W
 from specir.visual.renderers.bpmn.graph import _make_uid, _short, _step_node, assign_lanes
 from specir.visual.renderers.bpmn.model import _Diagram, _Edge, _Node, _Plane
@@ -14,9 +14,9 @@ from specir.visual.renderers.bpmn.text import _label_block, _ncname, _sub_box
 class _GroupedBuilder:
     """Builds a grouped activity (collapsed subProcesses with drill-down planes), phase by phase."""
 
-    ir: ActivityIR
+    ir: Any
     used: set[str] = field(default_factory=set)
-    by_step: dict[str, ActivityStep] = field(default_factory=dict)
+    by_step: dict[str, Any] = field(default_factory=dict)
     step_level: dict[str, str | None] = field(default_factory=dict)
     top_nodes: dict[str, _Node] = field(default_factory=dict)
     level_nodes: dict[str | None, dict[str, _Node]] = field(default_factory=dict)

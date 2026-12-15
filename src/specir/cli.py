@@ -256,6 +256,31 @@ def ux_dictionary(store: Path | None, view: str | None, fmt: str):
     click.echo(render_dictionary(data, fmt))
 
 
+@ux.command("coverage", short_help="Cross the controls dictionary with the locators the e2e tests use, by view, with the covered percentage, as md or json.")
+@click.option("--store", type=click.Path(path_type=Path), default=None, help="Store path. Default: <.sldb> found from the current directory (via sldb.api.notations.find_store).")
+@click.option("--tests", type=click.Path(exists=True, path_type=Path), required=True, help="Directory of the Playwright (Python) e2e tests whose locators count as coverage.")
+@click.option("--format", "fmt", type=click.Choice(["md", "json"]), default="md", show_default=True, help="Output format.")
+def ux_coverage(store: Path | None, tests: Path, fmt: str):
+    """Print, per view, each control of the store with its locator and whether an e2e test under
+    --tests uses it (`get_by_test_id`, `get_by_role` with name, or `data-testid` in a `locator`),
+    plus the covered percentage. The locators come from the facts of `sldb.api.code.code_facts`,
+    never from reading the test code here. Read-only: nothing is written."""
+    from sldb.api.notations import find_store
+
+    from specir.ux.coverage import build_coverage, render_coverage
+
+    store_path = store or find_store(Path.cwd())
+    if not store_path:
+        click.echo("Error: no store found; pass --store.", err=True)
+        sys.exit(1)
+    try:
+        data = build_coverage(store_path, tests)
+    except ValueError as exc:
+        click.echo(f"Error: {exc}", err=True)
+        sys.exit(1)
+    click.echo(render_coverage(data, fmt))
+
+
 @ux.command("check-controls", short_help="Check the controls with a locator against a page with Playwright.")
 @click.argument("url")
 @click.option("--store", type=click.Path(path_type=Path), default=None, help="Store path. Default: <.sldb> found from the current directory (via sldb.api.notations.find_store).")

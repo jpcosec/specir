@@ -1,6 +1,6 @@
 ---
 name: use-specir
-description: Use when declaring and extracting diagram content with specIR (spec classes, notations, specs from code or text), exporting a spec to PlantUML, Mermaid, D2 or BPMN XML, linting or exporting the schema of specs, or choosing an exporter, with specIR's `specir` command and its Python API (`specir.visual`). specIR declares and extracts; it does not draw and has no interface of its own: a diagram is seen and edited in graph_ui's notation view. What is generic (syncing specs, notations, palettes and catalogs into a store, generating specs from a graph or from Python, resolving views, serving) is sldb's and is used with the `sldb` command directly.
+description: Use when declaring and extracting diagram content with specIR (spec classes, notations, specs from code or text), exporting a spec to PlantUML, Mermaid, D2 or BPMN XML, linting or exporting the schema of specs, listing a store's interface controls by view or checking which of them the e2e tests cover, or choosing an exporter, with specIR's `specir` command and its Python API (`specir.visual`). specIR declares and extracts; it does not draw and has no interface of its own: a diagram is seen and edited in graph_ui's notation view. What is generic (syncing specs, notations, palettes and catalogs into a store, generating specs from a graph or from Python, resolving views, serving) is sldb's and is used with the `sldb` command directly.
 ---
 
 # Use specIR (declares and extracts)
@@ -30,6 +30,7 @@ Use this skill when the task touches:
 - exporting a diagram spec to a text format (plantuml, mermaid, vega, d2, bpmn, json; HTML only from graph_ui's reader)
 - validating a spec, linting exported mermaid, or exporting the JSON Schema of specs or diagram stores
 - publishing the catalog from a `vistas.yml` registry as a static site (`specir catalog export`), or seeing it in surface (which mounts its composition)
+- the controls of a store by view — locator, triggered action, invoked API operations (`specir ux dictionary`, MCP `specir_controls`) — or which of them the Playwright e2e tests cover (`specir ux coverage`)
 - the Python API `specir.visual` (compile, render, render to file, schema, lint)
 
 ## Fast orientation
@@ -56,6 +57,8 @@ specir catalog --help
 | Catalog as a static HTML site | `specir catalog export` | |
 | Legacy catalog HTML page | — retired (no catalog build command exists) | |
 | Catalog schema | `specir catalog schema` | |
+| Controls of a store by view (locator, action, invoked operations) | `specir ux dictionary`, or the MCP tool `specir_controls` | |
+| E2e coverage of those controls | `specir ux coverage --tests <e2e-tests-dir>` | |
 | Sync a spec into a store | `sldb notations sync --spec` | a specIR command |
 | Sync a notation or a palette | `sldb notations sync --notation`, `sldb notations sync --palette` | a specIR command |
 | Sync or check a catalog | `sldb notations sync --catalog`, `sldb notations sync --catalog --check` | a specIR command |
@@ -81,6 +84,7 @@ add it to specIR.
 
 - `diagram`: `render`, `lint`, `schema`
 - `catalog`: `compose`, `export`, `schema`
+- `ux`: `dictionary`, `coverage` (plus `extract` and `check-controls`)
 - top level: `about`, and the aliases `render`, `lint`, `schema`
 - MCP: `specir mcp --store <project store>` starts sldb's MCP server with specIR's tools loaded (same as `sldb mcp --extension specir.mcp_extension:register`). Mounting specIR's tools on sldb's own server once its API is on fastmcp is decided 2026-11-25, not executed.
 
@@ -99,6 +103,39 @@ specir catalog export --config <vistas.yml> --store <.sldb> --out <site-dir>
 
 `--backend` is an alias of `--renderer`. A rendered text projection starts with a provenance header
 that names its spec and `sldb notations validate`: never edit it by hand, re-render it.
+
+## Interface controls: dictionary, coverage and `specir_controls`
+
+All three are read-only projections of the same dictionary (`specir.ux.dictionary.build_dictionary`);
+nothing is written. Use the dictionary to inspect what a screen offers and where each control leads,
+coverage to find the controls no e2e test exercises yet, and the MCP tool from an agent session over
+the store (same content, paged).
+
+```bash
+specir ux dictionary --store <.sldb> --view /posts
+specir ux dictionary --store <.sldb> --format json
+specir ux coverage --store <.sldb> --tests <e2e-tests-dir>
+specir mcp --store <.sldb>
+```
+
+- `specir ux dictionary` (md by default, `--format json` for machine reading): one section per view
+  (title and route as heading) listing each control with its locator description
+  (e.g. `data-testid='publish-button', get_by_role('button', name='Publicar')`), the action it
+  triggers and the API operations that action invokes (`—` when there is none). Controls with no
+  screen appear under `## (sin vista)`, never dropped. `--view` filters to one screen by export id,
+  bare name, title, route or component; an unknown view exits 1 naming the available views.
+- `specir ux coverage --tests <dir>` (`--tests`, required: the Playwright Python e2e tests):
+  the same views with `Cobertura total: 3/4 (75.0%)` on top and the percentage per view. A control
+  counts as covered when a test uses its `test_id`, its role with accessible name, or its
+  `data-testid` in a `locator`; the evidence column names the file and line
+  (`test_posts.py:4 get_by_test_id('publish-button')`). A bare role without a name distinguishes no
+  control and covers nothing. The locators come from the facts of `sldb.api.code.code_facts`,
+  never from reading the test code in specIR.
+- `specir_controls` (MCP, every level, read-only; serve with `specir mcp --store <.sldb>`):
+  call it with `view="/posts"` to keep one screen, and page with `offset`/`limit`. Each item is one
+  control — the dictionary fields plus its `view` (`id`, `title`, `route`, `component`) — in a page
+  (`items`, `total`, `next_offset`). An unknown view answers an empty page whose `explanation` and
+  `signal.class: unknown_view` name the available views, instead of failing.
 
 ## Renderer contract
 

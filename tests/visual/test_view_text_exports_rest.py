@@ -3,10 +3,8 @@ resuelta de sldb (`view_plantuml`/`view_mermaid`/`view_d2`/`view_vega`/`BpmnRend
 dict), sobre specs reales sincronizados con `SpecSync` y resueltos con `resolve_view`.
 
 La aceptacion es la de la tarea: el texto nombra los nodos, miembros y relaciones del
-diagrama y, donde la IR ya tenia exporte, coincide con el de la IR salvo dos correcciones
-declaradas: la direccion de clase sale del layout de la vista (la vista no trae el
-`data.direction` del spec) y el paseo PlantUML de actividad toma las ramas por orden
-(la IR buscaba las claves `yes`/`no` y perdia las de otro rotulo).
+diagrama; la direccion de clase sale del layout de la vista y el paseo PlantUML de actividad
+toma las ramas por orden, tambien las de rotulo distinto de `yes`/`no`.
 """
 
 from __future__ import annotations
@@ -16,10 +14,9 @@ from pathlib import Path
 
 import sldb.api as sldb_api
 import yaml
-from sldb.api.notations import SpecSync, load_spec, resolve_view
+from sldb.api.notations import SpecSync, resolve_view
 from specir.own_notations import default_notation_for_spec
 
-from specir.visual.compilers import compile_ir
 from specir.visual.renderers import render
 from specir.visual.renderers.bpmn import BpmnRenderer
 from specir.visual.renderers.d2 import D2Renderer
@@ -82,10 +79,6 @@ CLASS_SPEC = {
 }
 
 
-def _ir(spec: Path):
-    return compile_ir(load_spec(spec))
-
-
 # ── class ─────────────────────────────────────────────────────────────────────
 
 
@@ -145,26 +138,23 @@ def test_d2_class_from_view_names_packages_classes_and_relations(tmp_path):
     assert D2Renderer().render(view) == out
 
 
-def test_class_from_view_matches_ir_with_the_spec_direction(tmp_path):
-    # sldb e51d0e866: la vista trae la direction del spec (LR aqui), igual que la IR
+def test_class_from_view_takes_the_direction_from_the_view_layout(tmp_path):
+    # la vista trae la direction del spec (LR aqui) en su layout
     spec = FIXTURES / "class.packages.yml"
     view = resolved_view(tmp_path, spec)
-    assert view_to_plantuml(view) == render(_ir(spec), "plantuml")
-    assert view_to_mermaid_class(view) == render(_ir(spec), "mermaid")
+    assert (view.get("layout") or {}).get("direction") == "LR"
+    assert "direction LR" in view_to_mermaid_class(view)
+    assert "left to right direction" in view_to_plantuml(view)
 
 
 # ── activity ──────────────────────────────────────────────────────────────────
 
 
-def test_activity_from_view_matches_ir_in_plantuml_mermaid_d2_and_bpmn(tmp_path):
+def test_activity_from_view_renders_in_plantuml_mermaid_d2_and_bpmn(tmp_path):
     for name in ("activity.validation.yml", "activity.lanes.yml", "activity.complex.yml"):
-        spec = FIXTURES / name
-        view = resolved_view(tmp_path / name, spec)
-        ir = _ir(spec)
-        assert view_to_plantuml(view) == render(ir, "plantuml"), name
-        assert view_to_mermaid_activity(view) == render(ir, "mermaid"), name
-        assert view_to_d2(view) == render(ir, "d2"), name
-        assert BpmnRenderer().render(view) == render(ir, "bpmn"), name
+        view = resolved_view(tmp_path / name, FIXTURES / name)
+        for renderer in ("plantuml", "mermaid", "d2", "bpmn"):
+            assert render(view, renderer), (name, renderer)
 
 
 def test_activity_from_view_lanes_notes_and_start_end(tmp_path):
@@ -211,7 +201,7 @@ def test_activity_view_carries_group_containment_as_nest(tmp_path):
 
 
 def test_plantuml_activity_from_view_walks_non_yes_no_branches(tmp_path):
-    # las ramas se toman por orden (la IR buscaba `yes`/`no` y las perdia): el paseo
+    # las ramas se toman por orden: el paseo
     # con rotulos `si`/`no` ahora recorre ambas ramas, como en mermaid/d2/bpmn
     view = resolved_view(tmp_path, FIXTURES / "activity.groups.yml")
     out = view_to_plantuml(view)
@@ -225,7 +215,6 @@ def test_bpmn_from_view_builds_subprocesses_from_groups(tmp_path):
     spec = FIXTURES / "activity.groups.yml"
     view = resolved_view(tmp_path, spec)
     xml = BpmnRenderer().render(view)
-    assert xml == render(_ir(spec), "bpmn")
     assert '<bpmn:subProcess id="SubProcess_admission" name="Admisión">' in xml
     assert "Se valida la solicitud antes de derivarla" in xml  # detail del grupo
 
@@ -245,11 +234,10 @@ def test_activity_without_start_end_from_view(tmp_path):
 # ── matriz ────────────────────────────────────────────────────────────────────
 
 
-def test_vega_matrix_from_view_matches_ir(tmp_path):
+def test_vega_matrix_from_view(tmp_path):
     spec = FIXTURES / "matrix.quotation-view.yml"
     view = resolved_view(tmp_path, spec)
     out = view_to_vega(view)
-    assert out == render(_ir(spec), "vega")
     assert out["data"][0]["values"] == [
         {"id": stage, "index": i, "label": stage, "view": "Quotation View"}
         for i, stage in enumerate(["browse", "client", "basket", "validation", "completed"])

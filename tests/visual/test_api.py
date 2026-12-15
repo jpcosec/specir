@@ -1,12 +1,13 @@
 """The public Python API of specIR's visual layer (IR13d): spec2viz's `tests/test_api.py` ported.
 
-spec2viz's package exported `load`, `validate`, `compile_ir`, `render`, `json_schema`,
+spec2viz's package exported `load`, `validate`, `render`, `json_schema`,
 `write_json_schema`, `render_to_file`, `with_provenance`, `provenance_header`, `provenance_text`,
 `EXT_MAP`, `DEFAULT_RENDERER` and `BaseDiagram`. `load` and `validate` are sldb's (`load_spec` and
 `validate_spec` of `sldb.api.notations`, D3) and are used directly, not re-exported by specIR (SV-J01);
-the rest is `specir.visual` (SV-J02, SV-J03). Every case of spec2viz's file runs here over the same
+the rest is `specir.visual` (SV-J02, SV-J03). spec2viz's `compile_ir` and its IR dataclasses are
+gone: the exports read sldb's resolved view. Every case of spec2viz's file runs here over the same
 fixtures (`fixtures/spec2viz/`), with only the imports changed: `load`/`validate` from sldb, the
-models and the IR from `specir.visual`, `ValidationError` from sldb (D3)."""
+models from `specir.visual`, `ValidationError` from sldb (D3)."""
 
 from __future__ import annotations
 
@@ -22,23 +23,17 @@ from sldb.api.notations import validate_spec as validate
 import specir.visual as visual
 from specir.visual import (
     ActivityDiagram,
-    ActivityIR,
     ComponentDiagram,
-    ComponentIR,
     DeploymentDiagram,
-    DeploymentIR,
     MatrixDiagram,
-    MatrixIR,
     SequenceDiagram,
-    SequenceIR,
     StateDiagram,
-    StateIR,
-    compile_ir,
     json_schema,
     render,
     render_to_file,
     write_json_schema,
 )
+from specir.visual.render_file import _resolved_view
 
 HERE = Path(__file__).resolve().parent
 FIXTURES = HERE / "fixtures" / "spec2viz" / "tests" / "fixtures"
@@ -93,49 +88,31 @@ def test_validate_fails():
         validate(load(FIXTURES / "invalid" / "unknown_node.yml"))
 
 
-# ── compile_ir ────────────────────────────────────────────────────────────────
+# ── resolved view ───────────────────────────────────────────────────────────
 
 
-def test_compile_sequence():
-    assert isinstance(compile_ir(load(FIXTURES / "sequence.create-quotation.yml")), SequenceIR)
-
-
-def test_compile_state():
-    assert isinstance(compile_ir(load(FIXTURES / "state.quotation.yml")), StateIR)
-
-
-def test_compile_component():
-    assert isinstance(compile_ir(load(FIXTURES / "component.quotation.yml")), ComponentIR)
-
-
-def test_compile_activity():
-    assert isinstance(compile_ir(load(FIXTURES / "activity.validation.yml")), ActivityIR)
-
-
-def test_compile_deployment():
-    assert isinstance(compile_ir(load(FIXTURES / "deployment.runtime.yml")), DeploymentIR)
-
-
-def test_compile_matrix():
-    assert isinstance(compile_ir(load(FIXTURES / "matrix.quotation-view.yml")), MatrixIR)
+def test_the_resolved_view_carries_the_diagram_type():
+    view = _resolved_view(FIXTURES / "sequence.create-quotation.yml")
+    assert view["diagram_type"] == "sequence"
+    assert view["title"]
 
 
 # ── render ────────────────────────────────────────────────────────────────────
 
 
 def test_render_str():
-    ir = compile_ir(load(FIXTURES / "sequence.create-quotation.yml"))
-    assert "@startuml" in render(ir)
+    view = _resolved_view(FIXTURES / "sequence.create-quotation.yml")
+    assert "@startuml" in render(view)
 
 
 def test_render_dict():
-    ir = compile_ir(load(FIXTURES / "matrix.quotation-view.yml"))
-    assert isinstance(render(ir), dict)
+    view = _resolved_view(FIXTURES / "matrix.quotation-view.yml")
+    assert isinstance(render(view), dict)
 
 
 def test_render_mermaid_override():
-    ir = compile_ir(load(FIXTURES / "state.quotation.yml"))
-    assert "stateDiagram-v2" in render(ir, renderer="mermaid")
+    view = _resolved_view(FIXTURES / "state.quotation.yml")
+    assert "stateDiagram-v2" in render(view, renderer="mermaid")
 
 
 # ── render_to_file ────────────────────────────────────────────────────────────
@@ -226,8 +203,13 @@ def test_every_public_name_of_spec2viz_has_its_equivalent():
     if not SPEC2VIZ_INIT.is_file():
         pytest.skip(f"spec2viz sources not found at {SPEC2VIZ_INIT}")
     names = spec2viz_public_names()
-    assert {"load", "validate", "compile_ir", "render", "render_to_file", "json_schema", "write_json_schema"} <= names
-    for name in sorted(names):
+    assert {"load", "validate", "render", "render_to_file", "json_schema", "write_json_schema"} <= names
+    # spec2viz's intermediate representation and compilers were dropped (e8-113): the exports
+    # read sldb's resolved view, so those names are gone from the public API on purpose.
+    dropped = {"compile_ir"} | {n for n in names if n.endswith(("IR", "Compiler"))}
+    assert dropped and dropped <= names
+    assert not dropped & set(visual.__all__), dropped & set(visual.__all__)
+    for name in sorted(names - dropped):
         if name in FROM_SLDB:
             assert callable(getattr(sldb_notations, FROM_SLDB[name])), name
             assert name not in visual.__all__ and FROM_SLDB[name] not in visual.__all__, f"specIR re-exports sldb's {name}"
@@ -243,7 +225,7 @@ def test_every_name_of_the_public_api_resolves():
 
 
 def test_the_api_lints_mermaid():
-    text = visual.render(compile_ir(load(FIXTURES / "state.quotation.yml")), "mermaid")
+    text = visual.render(_resolved_view(FIXTURES / "state.quotation.yml"), "mermaid")
     assert visual.lint_mermaid(text, check_html=True) == []
     with pytest.raises(visual.MermaidLintError):
         visual.assert_mermaid_ok("graph TD\nA[<b>x</b>]-->B\n", source="bad.mmd")

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from types import SimpleNamespace as _NS
 
 import pytest
 import yaml
@@ -16,14 +17,54 @@ from click.testing import CliRunner
 from sldb.api.notations import load_spec as load
 
 from specir.cli import main
-from specir.visual.compilers import compile_ir
 from specir.visual.exceptions import RenderError
-from specir.visual.ir import ActivityGroup, ActivityIR, ActivityStep, ComponentIR
-from specir.visual.render_file import render_to_file
+from specir.visual.render_file import _resolved_view, render_to_file
 from specir.visual.renderers import render
 from specir.visual.renderers.bpmn import BpmnRenderer
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "spec2viz" / "tests" / "fixtures"
+
+
+
+def _step(id, label, kind="action", next=None, branches=None, partition=None, notes=None, tone=None, detail=None, group=None):
+    return _NS(id=id, label=label, kind=kind, next=next, branches=branches or {}, partition=partition,
+               notes=notes, tone=tone, detail=detail, group=group)
+
+
+def _group(id, label, tone=None, detail=None):
+    return _NS(id=id, label=label, tone=tone, detail=detail)
+
+
+def _activity_view(title="T", start=None, end=None, steps=(), groups=None):
+    """Una actividad a mano como vista resuelta (el formato que consume `activity_from_view`)."""
+    groups = groups or {}
+    nodes, links = [], []
+    def doc(element):
+        return f"SpecNodeDoc:t.{element}"
+    for gid, group in groups.items():
+        nodes.append({"doc": doc(gid), "element": gid, "label": group.label, "title": group.label,
+                      "collection": "groups", "data": {"tone": group.tone, "detail": group.detail}})
+    for step in steps:
+        data = {k: v for k, v in (("next", step.next), ("partition", step.partition), ("notes", step.notes),
+                                  ("tone", step.tone), ("detail", step.detail), ("group", step.group)) if v is not None}
+        if step.branches:
+            data["branches"] = dict(step.branches)
+        nodes.append({"doc": doc(step.id), "element": step.id, "label": step.label, "title": step.label,
+                      "kind": step.kind, "data": data})
+    ids = {s.id for s in steps}
+    start_step = next((s for s in steps if s.id == start), None)
+    if start is not None and not (start_step is not None and start_step.kind == "start"):
+        nodes.append({"doc": doc("__initial"), "element": "__initial", "label": "", "data": {"initial": True}})
+        links.append({"source": doc("__initial"), "target": doc(start), "relation": "next"})
+    if end is not None:
+        if end in ids:
+            nodes.append({"doc": doc("__final"), "element": "__final", "label": "", "data": {"final": True}})
+            links.append({"source": doc(end), "target": doc("__final"), "relation": "ends"})
+        else:
+            nodes.append({"doc": doc(end), "element": end, "label": "", "data": {"final": True}})
+    return {"diagram_type": "activity", "title": title, "nodes": nodes, "links": links}
+
+
 NS = {
     "bpmn": "http://www.omg.org/spec/BPMN/20100524/MODEL",
     "bpmndi": "http://www.omg.org/spec/BPMN/20100524/DI",
@@ -85,7 +126,7 @@ def _check_structure(root: ET.Element) -> dict[str, int]:
 
 
 def test_small_activity_counts():
-    xml = render(compile_ir(load(FIXTURES / "activity.validation.yml")), "bpmn")
+    xml = render(_resolved_view(FIXTURES / "activity.validation.yml"), "bpmn")
     root = _parse(xml)
     counts = _check_structure(root)
     assert counts == {"startEvent": 1, "endEvent": 1, "task": 4, "exclusiveGateway": 1, "sequenceFlow": 7}
@@ -98,7 +139,7 @@ def test_small_activity_counts():
 
 
 def test_mepu_decision_example_counts():
-    xml = render(compile_ir(load(FIXTURES / "activity.mepu-decision.yml")), "bpmn")
+    xml = render(_resolved_view(FIXTURES / "activity.mepu-decision.yml"), "bpmn")
     root = _parse(xml)
     counts = _check_structure(root)
     assert counts == {"startEvent": 1, "endEvent": 1, "task": 12, "exclusiveGateway": 5, "sequenceFlow": 28}
@@ -117,7 +158,7 @@ def test_mepu_decision_example_counts():
 
 
 def test_layout_is_deterministic_and_left_to_right():
-    ir = compile_ir(load(FIXTURES / "activity.mepu-decision.yml"))
+    ir = _resolved_view(FIXTURES / "activity.mepu-decision.yml")
     a, b = render(ir, "bpmn"), render(ir, "bpmn")
     assert a == b
     root = _parse(a)
@@ -128,15 +169,15 @@ def test_layout_is_deterministic_and_left_to_right():
 
 
 def _ir(steps, start="a", end="end"):
-    return ActivityIR(title="T", start=start, steps=steps, end=end)
+    return _activity_view(title="T", start=start, steps=steps, end=end)
 
 
 def test_cycles_terminal_steps_and_escaping():
     steps = [
-        ActivityStep(id="a", label='Load <data> & "quote"', next="b?"),
-        ActivityStep(id="b?", label="Valid?", kind="decision", branches={"retry <x>": "a", "ok": "done", "drop": "dead"}),
-        ActivityStep(id="done", label="Done", next="end"),
-        ActivityStep(id="dead", label="Dead end, no next"),  # terminal: flows to the end event
+        _step(id="a", label='Load <data> & "quote"', next="b?"),
+        _step(id="b?", label="Valid?", kind="decision", branches={"retry <x>": "a", "ok": "done", "drop": "dead"}),
+        _step(id="done", label="Done", next="end"),
+        _step(id="dead", label="Dead end, no next"),  # terminal: flows to the end event
     ]
     xml = BpmnRenderer().render(_ir(steps))
     root = _parse(xml)
@@ -152,9 +193,9 @@ def test_cycles_terminal_steps_and_escaping():
 
 def test_end_that_is_also_a_step_and_id_collisions():
     steps = [
-        ActivityStep(id="a b", label="A", next="a_b"),
-        ActivityStep(id="a_b", label="A2", next="fin"),
-        ActivityStep(id="fin", label="Finish"),
+        _step(id="a b", label="A", next="a_b"),
+        _step(id="a_b", label="A2", next="fin"),
+        _step(id="fin", label="Finish"),
     ]
     root = _parse(BpmnRenderer().render(_ir(steps, start="a b", end="fin")))
     counts = _check_structure(root)
@@ -165,9 +206,9 @@ def test_start_and_end_kinds_are_only_the_event():
     # un paso `kind: start`/`kind: end` nombrado por start/end es el evento mismo (con su
     # rotulo como name), sin un StartEvent/EndEvent sintetico ademas, como en spec2viz
     steps = [
-        ActivityStep(id="inicio", label="Primera hora del dia", kind="start", next="trabaja"),
-        ActivityStep(id="trabaja", label="Trabaja", next="fin"),
-        ActivityStep(id="fin", label="Fin del dia", kind="end"),
+        _step(id="inicio", label="Primera hora del dia", kind="start", next="trabaja"),
+        _step(id="trabaja", label="Trabaja", next="fin"),
+        _step(id="fin", label="Fin del dia", kind="end"),
     ]
     root = _parse(BpmnRenderer().render(_ir(steps, start="inicio", end="fin")))
     counts = _check_structure(root)
@@ -179,9 +220,9 @@ def test_start_and_end_kinds_are_only_the_event():
     assert flows == {("StartEvent_inicio", "Task_trabaja"), ("Task_trabaja", "EndEvent_fin")}
 
 
-def test_rejects_other_ir():
+def test_rejects_other_diagram_type():
     with pytest.raises(RenderError):
-        BpmnRenderer().render(ComponentIR(title="x", nodes=[], edges=[]))
+        BpmnRenderer().render({"diagram_type": "component", "nodes": [], "links": []})
 
 
 def test_cli_render_writes_only_bpmn(tmp_path):
@@ -223,13 +264,13 @@ def _edges(xml: str) -> dict[str, ET.Element]:
 
 def test_tones_emit_bpmn_in_color_attributes_and_namespace():
     steps = [
-        ActivityStep(id="a", label="Prepare", tone="info", next="ok"),
-        ActivityStep(id="ok", label="Accepted", tone="success", next="gate"),
-        ActivityStep(id="gate", label="Decide", kind="decision", tone="rule2",
+        _step(id="a", label="Prepare", tone="info", next="ok"),
+        _step(id="ok", label="Accepted", tone="success", next="gate"),
+        _step(id="gate", label="Decide", kind="decision", tone="rule2",
                      branches={"yes": "warn", "no": "bad"}),
-        ActivityStep(id="warn", label="Review", tone="warning", next="end"),
-        ActivityStep(id="bad", label="Rejected", tone="danger"),
-        ActivityStep(id="plain", label="Neutral task", tone="neutral", next="end"),
+        _step(id="warn", label="Review", tone="warning", next="end"),
+        _step(id="bad", label="Rejected", tone="danger"),
+        _step(id="plain", label="Neutral task", tone="neutral", next="end"),
     ]
     xml = BpmnRenderer().render(_ir(steps, start="a", end="end"))
     assert f'xmlns:color="{COLOR_NS}"' in xml
@@ -252,8 +293,8 @@ def test_tones_emit_bpmn_in_color_attributes_and_namespace():
 
 def test_events_and_untinted_gateway_get_default_colors():
     xml = BpmnRenderer().render(_ir([
-        ActivityStep(id="a", label="A", next="d"),
-        ActivityStep(id="d", label="Decide", kind="decision", branches={"x": "end"}),
+        _step(id="a", label="A", next="d"),
+        _step(id="d", label="Decide", kind="decision", branches={"x": "end"}),
     ], start="a"))
     shapes = _shapes(xml)
     start = next(v for k, v in shapes.items() if k.startswith("StartEvent_"))
@@ -276,8 +317,8 @@ def test_rule_tones_are_five_distinct_soft_colors():
 def test_tasks_are_wrapped_and_sized_to_their_text():
     long_label = "Una línea de una OC abierta de Laboratorio Chile con un texto bastante largo que debe envolverse"
     xml = BpmnRenderer().render(_ir([
-        ActivityStep(id="short", label="Do it", next="long"),
-        ActivityStep(id="long", label=long_label, next="end"),
+        _step(id="short", label="Do it", next="long"),
+        _step(id="long", label=long_label, next="end"),
     ], start="short"))
     shapes = _shapes(xml)
 
@@ -328,7 +369,7 @@ def test_text_width_is_estimated_per_character_class():
     w2, _h2 = _task_box("Revisar + RESERVA_INSTITUCIONAL · Customer Service")
     assert _wrap("RESERVA_INSTITUCIONAL", w2 - TASK_PAD + 4) == 1
     xml = BpmnRenderer().render(_ir([
-        ActivityStep(id="a", label="Aceptar + PARTIAL_STOCK", next="end"),
+        _step(id="a", label="Aceptar + PARTIAL_STOCK", next="end"),
     ], start="a"))
     bounds = _shapes(xml)["Task_a"].find("dc:Bounds", NS)
     assert int(bounds.get("width")) - TASK_PAD + 4 >= _text_w("PARTIAL_STOCK")
@@ -338,26 +379,26 @@ def test_column_gaps_shrink_without_labels_and_grow_with_the_longest_one():
     from specir.visual.renderers.bpmn import COL_GAP, MIN_COL_GAP, _text_w
 
     # a linear plan with no edge labels only pays the minimum gap at every column
-    steps = [ActivityStep(id=f"s{i}", label=f"Paso {i}", next=f"s{i + 1}") for i in range(5)]
-    steps.append(ActivityStep(id="s5", label="Fin del camino"))
+    steps = [_step(id=f"s{i}", label=f"Paso {i}", next=f"s{i + 1}") for i in range(5)]
+    steps.append(_step(id="s5", label="Fin del camino"))
     linear = _column_gaps(BpmnRenderer().render(_ir(steps, start="s0")))
     assert linear and all(gap == MIN_COL_GAP for gap in linear)
 
     # a labelled flow widens only the gap it crosses, up to the old COL_GAP ceiling
     label = "etiqueta de rama"
     xml = BpmnRenderer().render(_ir([
-        ActivityStep(id="a", label="A", next="d"),
-        ActivityStep(id="d", label="¿Sigue?", kind="decision", branches={label: "b", "no": "end"}),
-        ActivityStep(id="b", label="B", next="end"),
+        _step(id="a", label="A", next="d"),
+        _step(id="d", label="¿Sigue?", kind="decision", branches={label: "b", "no": "end"}),
+        _step(id="b", label="B", next="end"),
     ], start="a"))
     gaps = _column_gaps(xml)
     assert int(min(COL_GAP, max(MIN_COL_GAP, _text_w(label) + 40))) in gaps
     assert MIN_COL_GAP in gaps and max(gaps) < COL_GAP
     long_label = "una etiqueta considerablemente mas larga que el hueco maximo permitido"
     xml = BpmnRenderer().render(_ir([
-        ActivityStep(id="a", label="A", next="d"),
-        ActivityStep(id="d", label="¿Sigue?", kind="decision", branches={long_label: "b", "no": "end"}),
-        ActivityStep(id="b", label="B", next="end"),
+        _step(id="a", label="A", next="d"),
+        _step(id="d", label="¿Sigue?", kind="decision", branches={long_label: "b", "no": "end"}),
+        _step(id="b", label="B", next="end"),
     ], start="a"))
     assert max(_column_gaps(xml)) == COL_GAP
 
@@ -381,21 +422,21 @@ def test_tone_field_is_validated_by_the_model(tmp_path):
         load(_activity_spec(tmp_path, {"start": "a", "end": "end", "steps": steps}))
 
 
-def _group_ir() -> ActivityIR:
-    return ActivityIR(
+def _group_ir() -> dict:
+    return _activity_view(
         title="Grupos", start="a", end="e",
         steps=[
-            ActivityStep(id="a", label="Entrada", group="g1", detail="Texto largo de a.", next="b"),
-            ActivityStep(id="b", label="¿Sigue?", kind="decision", group="g1",
+            _step(id="a", label="Entrada", group="g1", detail="Texto largo de a.", next="b"),
+            _step(id="b", label="¿Sigue?", kind="decision", group="g1",
                          branches={"ok": "c", "no": "x"}),
-            ActivityStep(id="c", label="Cierre interno", group="g1", next="d"),
-            ActivityStep(id="x", label="Afuera", next="d"),
-            ActivityStep(id="d", label="Evaluar", group="g2", next="e"),
-            ActivityStep(id="e", label="Fin del grupo", group="g2"),
+            _step(id="c", label="Cierre interno", group="g1", next="d"),
+            _step(id="x", label="Afuera", next="d"),
+            _step(id="d", label="Evaluar", group="g2", next="e"),
+            _step(id="e", label="Fin del grupo", group="g2"),
         ],
         groups={
-            "g1": ActivityGroup(id="g1", label="Grupo uno", tone="info", detail="Detalle del grupo uno."),
-            "g2": ActivityGroup(id="g2", label="Grupo dos", tone="warning", detail="Detalle del grupo dos."),
+            "g1": _group(id="g1", label="Grupo uno", tone="info", detail="Detalle del grupo uno."),
+            "g2": _group(id="g2", label="Grupo dos", tone="warning", detail="Detalle del grupo dos."),
         },
     )
 
@@ -449,7 +490,7 @@ def test_groups_are_collapsed_subprocesses_with_their_own_planes():
 
 
 def test_spec_without_groups_produces_one_plane_and_no_subprocess():
-    xml = render(compile_ir(load(FIXTURES / "activity.mepu-decision.yml")), "bpmn")
+    xml = render(_resolved_view(FIXTURES / "activity.mepu-decision.yml"), "bpmn")
     root = _parse(xml)
     assert root.findall(".//bpmn:subProcess", NS) == []
     assert len(root.findall("bpmndi:BPMNDiagram", NS)) == 1
@@ -457,7 +498,7 @@ def test_spec_without_groups_produces_one_plane_and_no_subprocess():
 
 
 def test_other_renderers_accept_groups_and_detail():
-    ir = compile_ir(load(FIXTURES / "activity.groups.yml"))
+    ir = _resolved_view(FIXTURES / "activity.groups.yml")
     for name in ("mermaid", "plantuml", "d2"):
         assert render(ir, name)
 
@@ -515,9 +556,9 @@ def _assert_shapes_inside_lanes(root, element, lane_set_parent):
 def test_partition_es_un_pool_con_un_lane_por_partition():
     # reproductor de la nota 20261130-011220 (hbc_latina)
     steps = [
-        ActivityStep(id="a", label="Inicio", kind="start", partition="Cliente", next="b"),
-        ActivityStep(id="b", label="Revisa", kind="user", partition="Operación", next="c"),
-        ActivityStep(id="c", label="Fin", kind="end", partition="Operación"),
+        _step(id="a", label="Inicio", kind="start", partition="Cliente", next="b"),
+        _step(id="b", label="Revisa", kind="user", partition="Operación", next="c"),
+        _step(id="c", label="Fin", kind="end", partition="Operación"),
     ]
     root = _parse(BpmnRenderer().render(_ir(steps, start="a", end="c")))
     _check_structure(root)
@@ -560,12 +601,12 @@ def test_el_pool_lleva_el_titulo_y_los_eventos_con_nombre_su_rotulo_debajo():
     # ftcourier: el participant llevaba el título del diagrama y spec2viz dibujaba el
     # rótulo de los eventos con nombre debajo; sin pool, sin nombre y sin rótulos
     steps = [
-        ActivityStep(id="a", label="Cada 2 horas, de lunes a viernes", kind="start",
+        _step(id="a", label="Cada 2 horas, de lunes a viernes", kind="start",
                      partition="Cliente", next="b"),
-        ActivityStep(id="b", label="Revisa", kind="user", partition="Operación", next="c"),
-        ActivityStep(id="c", label="El cliente recibe el aviso", kind="end", partition="Operación"),
+        _step(id="b", label="Revisa", kind="user", partition="Operación", next="c"),
+        _step(id="c", label="El cliente recibe el aviso", kind="end", partition="Operación"),
     ]
-    ir = ActivityIR(title="Flujo de datos: de Bejerman al aviso", start="a", end="c", steps=steps)
+    ir = _activity_view(title="Flujo de datos: de Bejerman al aviso", start="a", end="c", steps=steps)
     root = _parse(BpmnRenderer().render(ir))
     _check_structure(root)
     collab = root.find("bpmn:collaboration", NS)
@@ -585,12 +626,12 @@ def test_el_pool_lleva_el_titulo_y_los_eventos_con_nombre_su_rotulo_debajo():
 
 def test_los_eventos_con_nombre_tambien_llevan_rotulo_en_el_subproceso():
     steps = [
-        ActivityStep(id="a", label="A", partition="Uno", group="g1", next="t"),
-        ActivityStep(id="t", label="Cada dos horas", kind="timer", partition="Uno", group="g1", next="b"),
-        ActivityStep(id="b", label="B", partition="Dos"),
+        _step(id="a", label="A", partition="Uno", group="g1", next="t"),
+        _step(id="t", label="Cada dos horas", kind="timer", partition="Uno", group="g1", next="b"),
+        _step(id="b", label="B", partition="Dos"),
     ]
-    ir = ActivityIR(title="T", start="a", end="fin", steps=steps, groups={
-        "g1": ActivityGroup(id="g1", label="Modulo uno"),
+    ir = _activity_view(title="T", start="a", end="fin", steps=steps, groups={
+        "g1": _group(id="g1", label="Modulo uno"),
     })
     root = _parse(BpmnRenderer().render(ir))
     _check_structure(root)
@@ -604,8 +645,8 @@ def test_los_eventos_con_nombre_tambien_llevan_rotulo_en_el_subproceso():
 
 def test_los_eventos_sinteticos_sin_nombre_no_llevan_rotulo():
     steps = [
-        ActivityStep(id="a", label="A", next="b"),
-        ActivityStep(id="b", label="B"),
+        _step(id="a", label="A", next="b"),
+        _step(id="b", label="B"),
     ]
     root = _parse(BpmnRenderer().render(_ir(steps, start="a", end="end")))
     _check_structure(root)
@@ -622,8 +663,8 @@ def test_task_and_event_kinds_segun_kind():
     steps = []
     for i, (sid, kind) in enumerate(chain):
         nxt = chain[i + 1][0] if i + 1 < len(chain) else "end"
-        steps.append(ActivityStep(id=sid, label=f"Paso {sid}", kind=kind, next=nxt))
-    steps.append(ActivityStep(id="z", label="Raro", kind="whatever", next="end"))
+        steps.append(_step(id=sid, label=f"Paso {sid}", kind=kind, next=nxt))
+    steps.append(_step(id="z", label="Raro", kind="whatever", next="end"))
     root = _parse(BpmnRenderer().render(_ir(steps, start="a", end="end")))
     _check_structure(root)
     proc = root.find("bpmn:process", NS)
@@ -642,15 +683,15 @@ def test_task_and_event_kinds_segun_kind():
 def test_lanes_tambien_dentro_de_cada_subprocess():
     # nota 20261130-134231 (mepu_ocs_dev): laneSet en el plano de cada subProcess
     steps = [
-        ActivityStep(id="a", label="A", partition="Etapa 1", group="g1", next="b"),
-        ActivityStep(id="b", label="B", kind="user", partition="Orquestación", group="g1", next="c"),
-        ActivityStep(id="c", label="C", kind="service", partition="Etapa 1", group="g1", next="d"),
-        ActivityStep(id="d", label="D", partition="Equipo", group="g2", next="e"),
-        ActivityStep(id="e", label="E", partition="Equipo", group="g2"),
+        _step(id="a", label="A", partition="Etapa 1", group="g1", next="b"),
+        _step(id="b", label="B", kind="user", partition="Orquestación", group="g1", next="c"),
+        _step(id="c", label="C", kind="service", partition="Etapa 1", group="g1", next="d"),
+        _step(id="d", label="D", partition="Equipo", group="g2", next="e"),
+        _step(id="e", label="E", partition="Equipo", group="g2"),
     ]
-    ir = ActivityIR(title="T", start="a", end="fin", steps=steps, groups={
-        "g1": ActivityGroup(id="g1", label="Modulo uno"),
-        "g2": ActivityGroup(id="g2", label="Modulo dos"),
+    ir = _activity_view(title="T", start="a", end="fin", steps=steps, groups={
+        "g1": _group(id="g1", label="Modulo uno"),
+        "g2": _group(id="g2", label="Modulo dos"),
     })
     root = _parse(BpmnRenderer().render(ir))
     _check_structure(root)
@@ -672,12 +713,12 @@ def test_lanes_tambien_dentro_de_cada_subprocess():
 
 def test_grupo_uniforme_queda_en_ese_lane_en_el_plano_principal():
     steps = [
-        ActivityStep(id="a", label="A", partition="Cliente", group="g1", next="c"),
-        ActivityStep(id="c", label="C", partition="Operación", group="g2"),
+        _step(id="a", label="A", partition="Cliente", group="g1", next="c"),
+        _step(id="c", label="C", partition="Operación", group="g2"),
     ]
-    ir = ActivityIR(title="T", start="a", end="fin", steps=steps, groups={
-        "g1": ActivityGroup(id="g1", label="Uno"),
-        "g2": ActivityGroup(id="g2", label="Dos"),
+    ir = _activity_view(title="T", start="a", end="fin", steps=steps, groups={
+        "g1": _group(id="g1", label="Uno"),
+        "g2": _group(id="g2", label="Dos"),
     })
     root = _parse(BpmnRenderer().render(ir))
     _check_structure(root)
@@ -692,11 +733,11 @@ def test_grupo_uniforme_queda_en_ese_lane_en_el_plano_principal():
 
 def test_las_flechas_a_un_mismo_fin_entran_separadas():
     # ftcourier (nota 20261122-215815): varias flechas a un mismo fin no comparten el punto de entrada
-    steps = [ActivityStep(id="s", label="S", next="g"),
-             ActivityStep(id="g", label="G", kind="decision",
+    steps = [_step(id="s", label="S", next="g"),
+             _step(id="g", label="G", kind="decision",
                           branches={f"a{i}": f"t{i}" for i in range(1, 7)})]
-    steps += [ActivityStep(id=f"t{i}", label=f"T{i}", next="fin") for i in range(1, 7)]
-    steps.append(ActivityStep(id="fin", label="Fin", kind="end"))
+    steps += [_step(id=f"t{i}", label=f"T{i}", next="fin") for i in range(1, 7)]
+    steps.append(_step(id="fin", label="Fin", kind="end"))
     xml = BpmnRenderer().render(_ir(steps, start="s", end="fin"))
     root = _parse(xml)
     _check_structure(root)
@@ -739,13 +780,13 @@ def test_las_notas_de_los_pasos_son_textannotation_en_su_lane():
     # ftcourier: spec2viz dibujaba una TextAnnotation por paso con notes; specir no las emitía
     nota_larga = "Una nota bastante larga que no entra en una sola línea y debe envolverse dentro de su caja"
     steps = [
-        ActivityStep(id="a", label="Inicio", kind="start", partition="Cliente",
+        _step(id="a", label="Inicio", kind="start", partition="Cliente",
                      notes="nota de a", next="b"),
-        ActivityStep(id="b", label="Revisa", kind="user", partition="Operación",
+        _step(id="b", label="Revisa", kind="user", partition="Operación",
                      notes=nota_larga, next="d"),
-        ActivityStep(id="d", label="¿Sigue?", kind="decision", partition="Operación",
+        _step(id="d", label="¿Sigue?", kind="decision", partition="Operación",
                      notes="nota del gateway", branches={"ok": "fin"}),
-        ActivityStep(id="fin", label="Fin", kind="end", partition="Operación"),
+        _step(id="fin", label="Fin", kind="end", partition="Operación"),
     ]
     xml = BpmnRenderer().render(_ir(steps, start="a", end="fin"))
     root = _parse(xml)
@@ -789,16 +830,16 @@ def test_las_notas_de_los_pasos_son_textannotation_en_su_lane():
 
 def test_las_notas_tambien_van_dentro_de_los_subprocesos():
     steps = [
-        ActivityStep(id="a", label="A", partition="Etapa 1", group="g1",
+        _step(id="a", label="A", partition="Etapa 1", group="g1",
                      notes="nota interna de a", next="b"),
-        ActivityStep(id="b", label="B", partition="Orquestación", group="g1",
+        _step(id="b", label="B", partition="Orquestación", group="g1",
                      notes="nota interna de b", next="c"),
-        ActivityStep(id="c", label="C", partition="Cliente", notes="nota de c", next="d"),
-        ActivityStep(id="d", label="D", partition="Equipo", group="g2", notes="nota interna de d"),
+        _step(id="c", label="C", partition="Cliente", notes="nota de c", next="d"),
+        _step(id="d", label="D", partition="Equipo", group="g2", notes="nota interna de d"),
     ]
-    ir = ActivityIR(title="T", start="a", end="fin", steps=steps, groups={
-        "g1": ActivityGroup(id="g1", label="Modulo uno"),
-        "g2": ActivityGroup(id="g2", label="Modulo dos"),
+    ir = _activity_view(title="T", start="a", end="fin", steps=steps, groups={
+        "g1": _group(id="g1", label="Modulo uno"),
+        "g2": _group(id="g2", label="Modulo dos"),
     })
     root = _parse(BpmnRenderer().render(ir))
     _check_structure(root)

@@ -3,8 +3,7 @@
 Lo comparten `scxml.py` y `python_statemachine.py`: se construye desde la vista resuelta de
 sldb (`resolve_view`, con los nombres SCXML `event`/`cond`/`type` y los campos del modelo
 `state`: `parallel`, `initial` por compuesto, `final`+`donedata`, `history`,
-`onentry`/`onexit`) o, como fallback, desde la IR (`StateIR`, que solo trae `contains`,
-`initial` booleano y `event`/`cond`/`type`/`action` en las transiciones).
+`onentry`/`onexit`).
 """
 
 from __future__ import annotations
@@ -15,7 +14,10 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from specir.visual.exceptions import RenderError
-from specir.visual.ir import ANY_STATE, StateIR
+
+#: El origen de una transicion cuyo estado no se nombra (proyeccion del grafo); una vista
+#: de SpecDoc nunca lo trae, pero los exportes lo tratan como transicion sin fuente.
+ANY_STATE = "*"
 
 _UNSAFE_SCXML = re.compile(r"[^A-Za-z0-9_.-]")
 _UNSAFE_PY = re.compile(r"[^A-Za-z0-9_]")
@@ -217,43 +219,16 @@ def state_export_from_view(view: dict[str, Any]) -> StateExport:
     return _finish(export)
 
 
-def _link_ir_children(export: StateExport, ir: StateIR) -> None:
-    for s in ir.states:
-        export.nodes[s.id] = ExportNode(id=s.id, label=s.label or s.id, is_initial=bool(s.initial))
-    for s in ir.states:
-        node = export.nodes[s.id]
-        for child_id in s.contains or []:
-            if child_id in export.nodes and child_id not in node.children:
-                node.children.append(child_id)
-                export.nodes[child_id].parent = s.id
-    for node in export.nodes.values():
-        node.initial_child = next((c for c in node.children if export.nodes[c].is_initial), None)
-
-
-def state_export_from_ir(ir: StateIR) -> StateExport:
-    export = StateExport(title=ir.title or ir.entity or "state", initial=ir.initial or None)
-    _link_ir_children(export, ir)
-    export.roots = [n.id for n in export.nodes.values() if n.parent is None]
-    export.transitions = [
-        ExportTransition(source=t.from_, target=t.to, event=t.event, cond=t.cond,
-                         action=t.action, type=t.type or "external")
-        for t in ir.transitions
-    ]
-    return _finish(export)
-
-
 def to_state_export(source: Any, renderer: str) -> StateExport:
-    """La vista resuelta o la IR de un statechart, normalizados; otro tipo es `RenderError`."""
+    """La vista resuelta de un statechart, normalizada; otro tipo es `RenderError`."""
     if isinstance(source, dict):
         if (source.get("diagram_type") or "") != "state":
             raise RenderError(f"{renderer} only renders a `state` view, got {(source.get('diagram_type') or '')!r}")
         return state_export_from_view(source)
-    if isinstance(source, StateIR):
-        return state_export_from_ir(source)
-    raise RenderError(f"{renderer} expects a StateIR or a resolved `state` view, got {type(source).__name__}")
+    raise RenderError(f"{renderer} expects a resolved `state` view, got {type(source).__name__}")
 
 
 __all__ = [
     "ANY_STATE", "ExportNode", "ExportTransition", "StateExport",
-    "py_identifier", "state_export_from_ir", "state_export_from_view", "to_state_export",
+    "py_identifier", "state_export_from_view", "to_state_export",
 ]

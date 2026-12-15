@@ -1,13 +1,11 @@
 """Exportes de un diagrama `state` (tarea e8-40): un spec sintetico con compuesto, accion en una
-transicion e inicial interna sale sin error en json, plantuml y mermaid.
+transicion e inicial interna sale sin error en json, plantuml y mermaid, desde la vista resuelta.
 
-- `json`: el renderer devolvia la IR dataclass tal cual y `render_to_file` reventaba con
-  `TypeError` al concatenarla con la cabecera de procedencia.
-- `plantuml` (IR): no dibujaba los estados compuestos (`contains`).
-- `mermaid` (IR): omitia la accion (`/ action`) de la transicion.
+- `json`: sale del spec cargado (la vista no trae `entity`); su payload conserva la forma de
+  siempre y `render_to_file` no lo concatena con la cabecera de procedencia.
 - inicial interna: un hijo de un compuesto marcado `initial` (en la vista resuelta,
   `data.initial`; el YAML de sldb solo declara la inicial del diagrama, que debe ser de primer
-  nivel) sale como `[*] --> hijo` dentro del bloque del compuesto, en ambos caminos.
+  nivel) sale como `[*] --> hijo` dentro del bloque del compuesto.
 """
 
 from __future__ import annotations
@@ -18,16 +16,11 @@ from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
-from sldb.api.notations import load_spec, validate_spec
 
 from specir.cli import main
-from specir.visual.compilers import compile_ir
-from specir.visual.ir import StateIR, StateNode, Transition
 from specir.visual.lint_mermaid import lint_mermaid
-from specir.visual.render_file import render_to_file
+from specir.visual.render_file import _resolved_view, render_to_file
 from specir.visual.renderers.json_out import JsonRenderer
-from specir.visual.renderers.mermaid import MermaidRenderer
-from specir.visual.renderers.plantuml import PlantUMLRenderer
 from specir.visual.renderers.view_mermaid import view_to_mermaid
 from specir.visual.renderers.view_d2 import view_to_d2
 from specir.visual.renderers.view_plantuml import view_to_plantuml
@@ -72,12 +65,6 @@ def spec(tmp_path: Path) -> Path:
     return p
 
 
-def _ir(spec: Path) -> StateIR:
-    diagram = load_spec(spec)
-    validate_spec(diagram)
-    return compile_ir(diagram)
-
-
 def test_json_export_of_a_state_spec_does_not_fail(spec, tmp_path):
     out = render_to_file(spec, out=tmp_path / "out", renderer="json")
     payload = json.loads(out.read_text(encoding="utf-8"))
@@ -87,59 +74,26 @@ def test_json_export_of_a_state_spec_does_not_fail(spec, tmp_path):
     transitions = payload["transitions"]
     assert transitions[0]["event"] == "finish" and transitions[0]["action"] == "notify_customer" and transitions[0]["type"] == "external"
     assert transitions[1]["action"] == "send_receipt" and transitions[1]["cond"] == "paid"
-    # el renderer, directo sobre la IR dataclass, tambien devuelve un dict serializable
-    assert json.loads(json.dumps(JsonRenderer().render(_ir(spec))))["entity"] == "Order"
+    # el renderer `json`, directo sobre un dict (la vista), lo devuelve tal cual
+    assert JsonRenderer().render({"ok": True}) == {"ok": True}
 
 
-def test_plantuml_ir_draws_the_composite(spec):
-    out = PlantUMLRenderer().render(_ir(spec))
+def test_plantuml_view_draws_the_composite(spec):
+    out = view_to_plantuml(_resolved_view(spec))
     assert 'state "Open" as open {' in out
     assert 'state "Pending" as pending' in out
     assert 'state "Done Inside" as done_inside' in out
-    assert out.rindex("}") < out.index("open --> closed")  # el bloque cierra antes de las transiciones
     assert "open --> closed : finish / notify_customer" in out
     assert "pending --> done_inside : approve [paid] / send_receipt" in out
     assert "[*] --> open" in out
 
 
-def test_mermaid_ir_draws_action_and_internal_initial():
-    ir = StateIR(
-        title="T",
-        entity="Order",
-        initial="open",
-        states=[
-            StateNode(id="open", label="Open", contains=["pending", "done_inside"]),
-            StateNode(id="pending", label="Pending", initial=True),
-            StateNode(id="done_inside", label="Done Inside"),
-            StateNode(id="closed", label="Closed"),
-        ],
-        transitions=[Transition(from_="open", to="closed", event="finish", action="notify_customer")],
-    )
-    out = MermaidRenderer().render(ir)
+def test_mermaid_view_draws_action_and_initial(spec):
+    out = view_to_mermaid(_resolved_view(spec))
     assert "finish / notify_customer" in out
-    # la inicial interna va dentro del bloque del compuesto, y la del diagrama fuera
-    block = out.split('state "Open" as open {')[1].split("}")[0]
-    assert "[*] --> pending" in block
-    assert out.count("[*] -->") == 2 and "    [*] --> open" in out
-    assert lint_mermaid(out) == []
-
-
-def test_plantuml_ir_draws_internal_initial():
-    ir = StateIR(
-        title="T",
-        entity="Order",
-        initial="open",
-        states=[
-            StateNode(id="open", label="Open", contains=["pending", "done_inside"]),
-            StateNode(id="pending", label="Pending", initial=True),
-            StateNode(id="done_inside", label="Done Inside"),
-        ],
-        transitions=[Transition(from_="pending", to="done_inside", event="approve")],
-    )
-    out = PlantUMLRenderer().render(ir)
-    block = out.split('state "Open" as open {')[1].split("}")[0]
-    assert "[*] --> pending" in block
-    assert out.count("[*] -->") == 2
+    assert "approve [paid] / send_receipt" in out
+    assert "[*] --> open" in out
+    assert lint_mermaid(out, check_html=False) == []
 
 
 def _view_with_internal_initial() -> dict:

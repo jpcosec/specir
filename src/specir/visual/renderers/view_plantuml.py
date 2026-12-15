@@ -3,7 +3,7 @@
 Es el primer exporte de texto migrado a la vista resuelta de sldb (el precedente es
 `view_mermaid`): la notacion ya eligio rotulo, keyword, estilo y anidamiento de cada nodo y
 cada link trae su relacion y su rotulo renderizado, asi que aqui solo se traduce a sintaxis
-PlantUML; nada se recalcula y no se usa `specir.visual.ir`.
+PlantUML; nada se recalcula y no se usa representacion intermedia propia.
 
 Cubre los tipos que la vista trae enteros, medido sobre las vistas que sldb resuelve de los
 specs de fixture:

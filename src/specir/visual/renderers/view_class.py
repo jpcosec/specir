@@ -2,7 +2,7 @@
 
 Los exportes PlantUML y Mermaid de clase (y el D2 nuevo) comparten paquetes anidados,
 compartimentos con miembros y relaciones: aqui se traduce la vista de `resolve_view`
-a esa estructura (`SimpleNamespace`, sin pasar por `specir.visual.ir`), una sola vez.
+a esa estructura (`SimpleNamespace`, sin representacion intermedia propia), una sola vez.
 
 Lo que trae la vista (sldb 02adbe749): cada clase con sus compartimentos
 `data.attributes`/`data.methods` ya con los defaults del miembro (`visibility`,

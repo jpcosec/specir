@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 import xml.etree.ElementTree as ET
+from typing import Any
 
-from specir.visual.ir import ActivityIR
 from specir.visual.renderers.bpmn.constants import _q
 from specir.visual.renderers.bpmn.model import _Diagram, _Edge, _LaneGeom, _Node
 
@@ -88,7 +88,7 @@ def emit_element(parent: ET.Element, n: _Node, incoming, outgoing, planes_by_ele
     emit_annotations(el, plane.nodes)
 
 
-def build_definitions(ir: ActivityIR, diagram: _Diagram) -> ET.Element:
+def build_definitions(ir: Any, diagram: _Diagram) -> ET.Element:
     from specir.visual.renderers.bpmn.constants import NAMESPACES
 
     for prefix, uri in NAMESPACES.items():

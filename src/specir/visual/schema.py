@@ -9,7 +9,7 @@ from typing import Type
 
 from pydantic import TypeAdapter
 
-from specir.visual.spec_models import (
+from sldb.api.notations import (
     ActivityDiagram,
     AnyDiagram,
     BaseDiagram,

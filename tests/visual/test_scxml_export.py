@@ -13,7 +13,6 @@ from pathlib import Path
 import pytest
 
 from specir.visual.exceptions import RenderError
-from specir.visual.ir import ComponentIR, StateIR, StateNode, Transition
 from specir.visual.render_file import render_to_file
 from specir.visual.renderers import render
 from specir.visual.renderers.scxml import SCXML_NS
@@ -173,17 +172,24 @@ def test_python_statemachine_conserva_paralelo_historia_y_eventless(spec, tmp_pa
     assert "def paid(self)" in source and "def send_receipt(self)" in source  # stubs de cond/action
 
 
-def test_ambos_renderers_salen_de_la_ir_y_rechazan_otro_tipo():
-    ir = StateIR(
-        title="Order", entity="Order", initial="open",
-        states=[StateNode(id="open", label="Open"), StateNode(id="closed", label="Closed")],
-        transitions=[Transition(from_="open", to="closed", event="finish", type="internal")],
-    )
-    scxml = render(ir, "scxml")
+def test_ambos_renderers_salen_de_la_vista_y_rechazan_otro_tipo():
+    def node(element, data=None):
+        return {"doc": f"SpecNodeDoc:order.{element}", "element": element, "title": element.title(),
+                "label": element.title(), "data": data or {}}
+
+    view = {
+        "diagram_type": "state", "title": "Order",
+        "nodes": [node("open", {"initial": True}), node("closed")],
+        "links": [{
+            "source": "SpecNodeDoc:order.open", "target": "SpecNodeDoc:order.closed",
+            "relation": "transitions_to", "data": {"event": "finish", "type": "internal"},
+        }],
+    }
+    scxml = render(view, "scxml")
     assert 'event="finish" type="internal" target="closed"' in scxml
-    source = render(ir, "python-statemachine")
+    source = render(view, "python-statemachine")
     assert "finish = open.to(closed)" in source
     with pytest.raises(RenderError):
-        render(ComponentIR(title="T", nodes=[], edges=[]), "scxml")
+        render({"diagram_type": "component", "nodes": [], "links": []}, "scxml")
     with pytest.raises(RenderError):
         render({"diagram_type": "component", "nodes": [], "links": []}, "python-statemachine")

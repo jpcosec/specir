@@ -3,7 +3,7 @@
 Segundo exporte de texto migrado a la vista resuelta de sldb (tras `view_plantuml` y el
 `view_mermaid`): la notacion ya eligio rotulo, keyword y anidamiento de cada nodo y cada link
 trae su relacion y su rotulo renderizado, asi que aqui solo se traduce a sintaxis D2; nada se
-recalcula y no se usa `specir.visual.ir`.
+recalcula y no se usa representacion intermedia propia.
 
 Cubre los mismos cuatro tipos que la vista trae enteros:
 

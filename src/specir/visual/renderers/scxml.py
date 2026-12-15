@@ -1,4 +1,4 @@
-"""SCXML 1.0 desde la vista resuelta de un statechart (o desde `StateIR`, como fallback).
+"""SCXML 1.0 desde la vista resuelta de un statechart.
 
 Cada estado es un `<state>`/`<parallel>`/`<history>`/`<final>` del namespace
 `http://www.w3.org/2005/07/scxml#`, con su `initial` si es compuesto, `onentry`/`onexit`
@@ -6,7 +6,7 @@ y `donedata` en los finales. Las transiciones se colocan dentro de su estado de 
 llevan los atributos del estandar (`event`, `cond`, `type` solo si es `internal`,
 `target`); la `action` de la transicion y las de `onentry`/`onexit` (cadenas opacas en el
 spec) salen como `<log expr="..."/>`, el contenido ejecutable que el esquema acepta para
-una accion declarada. Una transicion con origen `*` (ANY_STATE de la proyeccion IR) va
+una accion declarada. Una transicion con origen `*` (ANY_STATE, de la proyeccion del grafo) va
 directa bajo `<scxml>`. Las transiciones cuyo origen es el pseudostado `history` no se
 emiten: en SCXML el unico `<transition>` de un `history` es su transicion por defecto.
 """
@@ -17,8 +17,7 @@ import json
 import xml.etree.ElementTree as ET
 from typing import Any
 
-from specir.visual.ir import ANY_STATE
-from specir.visual.renderers.state_export_model import StateExport, to_state_export
+from specir.visual.renderers.state_export_model import ANY_STATE, StateExport, to_state_export
 
 SCXML_NS = "http://www.w3.org/2005/07/scxml"
 

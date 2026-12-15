@@ -25,18 +25,17 @@ import yaml
 from sldb.api.notations import load_spec as load
 from sldb.api.notations import validate_spec as validate
 
+from sldb.api.notations import ClassDiagram
+
 from specir.own_notations import default_notation_for_spec
-from specir.visual.compilers import compile_ir
 from specir.visual.exceptions import CompileError, RenderError, Spec2VizError
-from specir.visual.ir import ClassIR
 from specir.visual.lint_mermaid import MermaidLintError, lint_mermaid, mmdc_path
+from specir.visual.render_file import _resolved_view
 from specir.visual.renderers import render
-from specir.visual.renderers.class_diagram import render_mermaid_class, render_plantuml_class
 from specir.visual.renderers.d2 import D2Renderer
 from specir.visual.renderers.mermaid import MermaidRenderer
 from specir.visual.renderers.plantuml import PlantUMLRenderer
 from specir.visual.renderers.view_mermaid import view_to_mermaid
-from specir.visual.spec_models import ClassDiagram
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -49,26 +48,36 @@ NESTED = FIXTURES / "deployment.nested.yml"
 requires_mmdc = pytest.mark.skipif(mmdc_path() is None, reason="mmdc (mermaid-cli) not installed")
 
 
-def _valid_ir(path: Path):
+def _valid_view(path: Path):
     diagram = load(path)
     validate(diagram)
-    return compile_ir(diagram)
+    return _resolved_view(path)
+
+
+def _view_of(diagram, tmp_path: Path) -> dict:
+    """La vista resuelta de un diagrama (de sldb) escrito como spec en `tmp_path`."""
+    path = tmp_path / "spec.yml"
+    path.write_text(yaml.safe_dump(diagram.model_dump(mode="json"), allow_unicode=False), encoding="utf-8")
+    loaded = load(path)
+    validate(loaded)
+    return _resolved_view(path)
 
 
 # ── tests/test_class_diagram.py ─────────────────────────────────────────────────────────────────
 
 
-def test_schema_and_compiler_preserve_structured_signatures():
+def test_schema_and_model_preserve_structured_signatures():
     from specir.visual.schema import json_schema
 
-    ir = _valid_ir(EXAMPLE)
-    assert isinstance(ir, ClassIR)
-    method = ir.classes[0].methods[0]
+    diagram = load(EXAMPLE)
+    validate(diagram)
+    assert isinstance(diagram, ClassDiagram)
+    method = diagram.data.classes["ExecutableNode"].methods[0]
     assert method.name == "execute"
     assert [(p.name, p.type) for p in method.parameters] == [("context", "ExecutionContext"), ("input", "PortValues")]
     assert method.returns == "ExecutionResult"
-    assert ir.classes[1].attributes[0].visibility == "private"
-    assert ir.relations[1].to_multiplicity == "1"
+    assert diagram.data.classes["DataNode"].attributes[0].visibility == "private"
+    assert diagram.data.relations[1].to_multiplicity == "1"
     schema = json_schema("class")
     assert schema["properties"]["type"]["const"] == "class"
     assert schema["$defs"]["ClassMethod"]["additionalProperties"] is False
@@ -76,9 +85,9 @@ def test_schema_and_compiler_preserve_structured_signatures():
 
 
 def test_backends_preserve_realization_direction_and_generic_types():
-    ir = compile_ir(load(EXAMPLE))
-    mermaid = render(ir)
-    plantuml = render(ir, "plantuml")
+    view = _valid_view(EXAMPLE)
+    mermaid = render(view)
+    plantuml = render(view, "plantuml")
     assert mermaid.startswith("classDiagram")
     assert "DataNode ..|> ExecutableNode" in mermaid
     assert "DataNode ..|> ExecutableNode" in plantuml
@@ -108,7 +117,7 @@ def test_cli_schema_validate_and_render(tmp_path, monkeypatch):
 
 
 @requires_mmdc
-def test_real_mermaid_engine_accepts_members_kinds_and_all_relations():
+def test_real_mermaid_engine_accepts_members_kinds_and_all_relations(tmp_path):
     data = yaml.safe_load(EXAMPLE.read_text())
     data["data"]["classes"]["DataNode"]["attributes"].append(
         {"name": "instances", "type": "Integer", "static": True, "visibility": "protected"})
@@ -123,14 +132,14 @@ def test_real_mermaid_engine_accepts_members_kinds_and_all_relations():
         data["data"]["relations"].append(edge)
     diagram = ClassDiagram.model_validate(data)
     validate(diagram)
-    assert lint_mermaid(render(compile_ir(diagram))) == []
+    assert lint_mermaid(render(_view_of(diagram, tmp_path))) == []
 
 
 # ── tests/test_class_packages.py ────────────────────────────────────────────────────────────────
 
 
 def test_mermaid_namespaces_by_path_and_colors_classes_by_package_kind():
-    out = render_mermaid_class(_valid_ir(PACKAGES))
+    out = MermaidRenderer().render(_valid_view(PACKAGES))
     lines = [line.strip() for line in out.splitlines()]
     assert "namespace Core.Billing {" in lines and "namespace Core.Identity {" in lines and "namespace Shared {" in lines
     assert "namespace Core {" not in lines  # sin clases propias, el paquete raiz no abre namespace vacio
@@ -140,23 +149,23 @@ def test_mermaid_namespaces_by_path_and_colors_classes_by_package_kind():
 
 
 def test_plantuml_nests_packages_with_their_fill():
-    out = render_plantuml_class(_valid_ir(PACKAGES))
+    out = PlantUMLRenderer().render(_valid_view(PACKAGES))
     assert 'package "Core" as core {\n    package "Billing" as billing #fff1c2 {\n        class "Invoice" as Invoice {' in out
     assert 'package "Shared" as shared {' in out
 
 
-def test_without_packages_the_output_is_unchanged():
+def test_without_packages_the_output_is_unchanged(tmp_path):
     diagram = load(PACKAGES)
     diagram.data.packages = {}
     diagram.style = None
-    out = render_mermaid_class(compile_ir(diagram))
+    out = MermaidRenderer().render(_view_of(diagram, tmp_path))
     assert "namespace" not in out and "classDef" not in out
 
 
 @requires_mmdc
 def test_real_mermaid_engine_accepts_the_packages(tmp_path):
     source = tmp_path / "p.mmd"
-    source.write_text(render_mermaid_class(_valid_ir(PACKAGES)), encoding="utf-8")
+    source.write_text(MermaidRenderer().render(_valid_view(PACKAGES)), encoding="utf-8")
     result = subprocess.run([mmdc_path(), "-i", str(source), "-o", str(tmp_path / "p.svg"), "-q"], capture_output=True, text=True, timeout=120)
     assert result.returncode == 0, result.stderr[-400:]
 
@@ -165,7 +174,7 @@ def test_real_mermaid_engine_accepts_the_packages(tmp_path):
 
 
 def test_mermaid_draws_one_lane_per_partition_merge_as_diamond_and_notes():
-    out = MermaidRenderer().render(_valid_ir(LANES))
+    out = MermaidRenderer().render(_valid_view(LANES))
     lanes = [line.strip() for line in out.splitlines() if line.strip().startswith("subgraph")]
     assert lanes == ['subgraph __lane0 ["Dev"]', 'subgraph __lane1 ["Approver"]', 'subgraph __lane2 ["Script"]', 'subgraph __lane3 ["AWS"]']
     assert 'joined{" "}' in out and 'review{"Approve?"}' in out
@@ -174,28 +183,28 @@ def test_mermaid_draws_one_lane_per_partition_merge_as_diamond_and_notes():
 
 
 def test_mermaid_without_the_new_fields_is_unchanged():
-    out = MermaidRenderer().render(_valid_ir(FIXTURES / "activity.validation.yml"))
+    out = MermaidRenderer().render(_valid_view(FIXTURES / "activity.validation.yml"))
     assert "subgraph" not in out and "note" not in out
     assert out.splitlines()[:8] == ["---", "config:", "  layout: elk", "  flowchart:", "    curve: linear", "---", "flowchart TD", "    __start([Start])"]
 
 
 def test_plantuml_swimlanes_and_note():
-    out = PlantUMLRenderer().render(_valid_ir(LANES))
+    out = PlantUMLRenderer().render(_valid_view(LANES))
     lines = out.splitlines()
     assert lines[:3] == ["@startuml", "|Dev|", "start"]
     assert "|Approver|" in lines and "note right: Two approvals for production" not in lines  # la nota es de una decision
     assert "|Script|" in lines
 
 
-def test_plantuml_note_on_an_action():
+def test_plantuml_note_on_an_action(tmp_path):
     diagram = load(LANES)
     diagram.data.steps["deploy"].notes = "Blue/green"
-    out = PlantUMLRenderer().render(compile_ir(diagram))
+    out = PlantUMLRenderer().render(_view_of(diagram, tmp_path))
     assert ":Deploy;\nnote right: Blue/green" in out
 
 
 def test_d2_lanes_are_containers_and_edges_use_qualified_ids():
-    out = D2Renderer().render(_valid_ir(LANES))
+    out = D2Renderer().render(_valid_view(LANES))
     assert '__lane0: "Dev"' in out and '__lane0.open_pr: "Open pull request"' in out
     assert "__lane2.joined.shape: diamond" in out and "__lane0.open_pr -> __lane1.review" in out
     assert "__lane1.review__note.shape: page" in out
@@ -205,22 +214,26 @@ def test_d2_lanes_are_containers_and_edges_use_qualified_ids():
 
 
 def test_mermaid_nests_subgraphs_and_marks_deploy_and_manifest():
-    out = MermaidRenderer().render(_valid_ir(NESTED))
+    out = MermaidRenderer().render(_valid_view(NESTED))
     lines = out.splitlines()
     order = [line.strip() for line in lines if line.strip().startswith("subgraph")]
-    assert order == ['subgraph vpc ["VPC"]', 'subgraph subnet ["Private subnet"]', 'subgraph cluster ["ECS cluster"]', 'subgraph db ["Postgres"]', 'subgraph edge ["CDN"]']
-    assert '            subgraph cluster ["ECS cluster"]' in lines and '                api_service["api service"]' in lines
-    assert '    cluster -->|"queries · :5432"| db' in lines and '    edge -->|"HTTPS"| cluster' in lines
-    assert '    api_image -.->|"«deploy»"| cluster' in lines and '    api_image -.->|"«manifest»"| api_service' in lines
+    assert order == [
+        'subgraph n0 ["«network»<br/>VPC"]',
+        'subgraph n1 ["«subnet»<br/>Private subnet"]',
+        'subgraph n2 ["«cluster»<br/>ECS cluster"]',
+    ]
+    assert 'n5["«container»<br/>api service"]' in out
+    assert 'n4 ---|"HTTPS"| n2' in out and 'n2 ---|"queries :5432"| n3' in out
+    assert 'n6 -.->|"«deploy»"| n2' in out and 'n6 -.->|"«manifest»"| n5' in out
 
 
 def test_plantuml_and_d2_nest_and_d2_edges_use_container_paths():
-    puml = PlantUMLRenderer().render(_valid_ir(NESTED))
+    puml = PlantUMLRenderer().render(_valid_view(NESTED))
     assert 'node "VPC" as vpc {\n  node "Private subnet" as subnet {\n    node "ECS cluster" as cluster {' in puml
     assert "api_image ..> cluster : «deploy»" in puml
-    d2 = D2Renderer().render(_valid_ir(NESTED))
-    assert 'vpc.subnet.cluster.api_service: "api service"' in d2
-    assert 'edge -> vpc.subnet.cluster: "HTTPS"' in d2 and "api_image -> vpc.subnet.cluster: \"«deploy»\" {style.stroke-dash: 3}" in d2
+    d2 = D2Renderer().render(_valid_view(NESTED))
+    assert 'vpc.subnet.cluster.api_service: "«container» api service"' in d2
+    assert 'edge -> vpc.subnet.cluster: "HTTPS"' in d2 and 'api_image -> vpc.subnet.cluster: "«deploy»" {style.stroke-dash: 3}' in d2
 
 
 # ── tests/test_catalog_resolved_views.py (view_to_mermaid) ──────────────────────────────────────

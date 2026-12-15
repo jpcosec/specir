@@ -1,40 +1,49 @@
-"""Render a spec file to an output file, with its provenance header (migrated from
-`spec2viz.render_to_file` and its helpers).
+"""Render a spec file to an output file, with its provenance header.
 
-The spec is loaded and validated by sldb (`sldb.api.notations.load_spec`/`validate_spec`, D3),
-compiled by specIR's compilers (IR11) and drawn by specIR's renderers. A text output carries a header
-that names its spec and the specIR command that validates it; a BPMN output is written only as
-`<stem>.bpmn` (the XML) — the HTML of a diagram comes from graph_ui's reader mode.
+The spec is loaded and validated by sldb (`sldb.api.notations.load_spec`/`validate_spec`, D3) and
+drawn from sldb's resolved view: the view is resolved in a scratch store (`SpecSync` +
+`resolve_view`, as in `catalog.views._scratch_view`, the repository is not touched) and handed to
+the renderer as a dict. A text output carries a header that names its spec and the specIR command
+that validates it; a BPMN output is written only as `<stem>.bpmn` (the XML) — the HTML of a diagram
+comes from graph_ui's reader mode.
 
-For `component`, `state`, `deployment`, `sequence`, `class` and `activity` with a text renderer
-(`plantuml`, `mermaid`, `d2`), for `component_view_matrix` with `vega`, and for `activity` with
-`bpmn`, the renderer reads sldb's resolved view instead of the IR: the view is resolved in a scratch
-store (`SpecSync` + `resolve_view`, as in `catalog.views._scratch_view`, the repository is not
-touched) and handed to the renderer as a dict. If the scratch view cannot be resolved for a covered
-type, the IR renderer is used as a fallback so a renderable spec never stops rendering."""
+The `json` output is the one exception: it dumps the loaded spec (`_json_payload`), because the
+resolved view does not carry every field of the spec (a state spec's `entity`, a spec's
+`style.kinds`) and its output must not change. A `reflection` spec dumps its `EnforcementArtifact`
+(sldb's), computed from the loaded spec exactly as before."""
 
 from __future__ import annotations
 
+import hashlib
 import json
 import shutil
 import tempfile
 from pathlib import Path
 
 import sldb.api as sldb_api
-from sldb.api.notations import SpecSync, load_spec, resolve_view, validate_spec
+from sldb.api.notations import (
+    ActivityDiagram,
+    ClassDiagram,
+    ComponentDiagram,
+    DeploymentDiagram,
+    EnforcementArtifact,
+    EnforcementFact,
+    MatrixDiagram,
+    ReflectionDiagram,
+    SequenceDiagram,
+    SpecSync,
+    StateDiagram,
+    load_spec,
+    resolve_view,
+    validate_spec,
+)
 from specir.own_notations import default_notation_for_spec
-
-from specir.visual.compilers import compile_ir
-from specir.visual.ir import ActivityIR, ClassIR, ComponentIR, DeploymentIR, MatrixIR, SequenceIR, StateIR
+from specir.visual.exceptions import RenderError
 from specir.visual.renderers import DEFAULT_RENDERER, EXT_MAP, render
 
-#: Diagram types whose resolved view the text renderers read (see the module docstring).
-_VIEW_DIAGRAM_TYPES = {
-    ComponentIR: "component", StateIR: "state", DeploymentIR: "deployment", SequenceIR: "sequence",
-    ClassIR: "class", ActivityIR: "activity", MatrixIR: "component_view_matrix",
-}
-#: renderer -> tipos cuyo exporte sale de la vista (siempre presente en `_VIEW_DIAGRAM_TYPES`).
-_VIEW_RENDERERS_BY_TYPE = {
+#: renderer -> `diagram_type` que dibuja (los que la vista resuelta cubre); `json` y
+#: `reader-html` no van: salen del spec cargado / de su propio camino, para cualquier tipo.
+_SUPPORTED = {
     "plantuml": frozenset(("component", "state", "deployment", "sequence", "class", "activity")),
     "mermaid": frozenset(("component", "state", "deployment", "sequence", "class", "activity")),
     "d2": frozenset(("component", "state", "deployment", "sequence", "class", "activity")),
@@ -44,7 +53,7 @@ _VIEW_RENDERERS_BY_TYPE = {
     "python-statemachine": frozenset(("state",)),
 }
 
-#: The command that names the projections it writes (spec2viz wrote `spec2viz`).
+#: The command that names the projections it writes (spec2viz wrote `specir`).
 COMMAND = "specir"
 
 
@@ -61,19 +70,228 @@ def _resolved_view(spec_path: Path) -> dict:
         shutil.rmtree(root, ignore_errors=True)
 
 
-def _render_text(path: Path, ir, renderer_name: str):
-    """El texto del renderer para `ir`: desde la vista resuelta si el tipo y el renderer estan
-    cubiertos (ver el docstring del modulo), con fallback a la IR si la vista no se resuelve.
-    Devuelve `(texto, from_view)`."""
-    diagram_type = _VIEW_DIAGRAM_TYPES.get(type(ir))
-    if diagram_type in _VIEW_RENDERERS_BY_TYPE.get(renderer_name, frozenset()):
-        try:
-            view = _resolved_view(path)
-            if (view.get("diagram_type") or "") == diagram_type:
-                return render(view, renderer_name), True
-        except Exception:
-            pass  # declarado: sin vista resoluble se dibuja desde la IR, como hasta ahora
-    return render(ir, renderer_name), False
+def _diagram_type(diagram) -> str:
+    return str(getattr(diagram.type, "value", diagram.type))
+
+
+def _style_kinds(diagram) -> dict:
+    return dict(diagram.style.kinds) if diagram.style else {}
+
+
+def _contiguous(indices: list[int]) -> list[tuple[int, int]]:
+    if not indices:
+        return []
+    ordered = sorted(indices)
+    result, start, prev = [], ordered[0], ordered[0]
+    for i in ordered[1:]:
+        if i != prev + 1:
+            result.append((start, prev + 1))
+            start = i
+        prev = i
+    result.append((start, prev + 1))
+    return result
+
+
+def _class_json(diagram) -> dict:
+    return {
+        "title": diagram.title,
+        "direction": diagram.data.direction,
+        "classes": [
+            {
+                "id": ident,
+                "label": definition.label or ident,
+                "kind": definition.kind,
+                "attributes": [
+                    {"name": a.name, "type": a.type, "visibility": a.visibility, "static": a.static}
+                    for a in definition.attributes
+                ],
+                "methods": [
+                    {
+                        "name": m.name,
+                        "parameters": [{"name": p.name, "type": p.type} for p in m.parameters],
+                        "returns": m.returns,
+                        "visibility": m.visibility,
+                        "abstract": m.abstract,
+                        "static": m.static,
+                    }
+                    for m in definition.methods
+                ],
+            }
+            for ident, definition in diagram.data.classes.items()
+        ],
+        "relations": [
+            {
+                "from_": r.from_, "to": r.to, "relation": r.relation, "label": r.label,
+                "from_multiplicity": r.from_multiplicity, "to_multiplicity": r.to_multiplicity,
+            }
+            for r in diagram.data.relations
+        ],
+        "packages": [
+            {"id": pid, "label": p.label or pid, "kind": p.kind, "contains": list(p.contains)}
+            for pid, p in diagram.data.packages.items()
+        ],
+        "style_kinds": _style_kinds(diagram),
+    }
+
+
+def _sequence_json(diagram) -> dict:
+    return {
+        "title": diagram.title,
+        "participants": [{"id": p.id, "kind": p.kind} for p in diagram.data.participants],
+        "messages": [
+            {
+                "index": i, "from_": m.from_, "to": m.to, "message": m.message,
+                "kind": m.kind, "condition": m.condition, "group": m.group,
+            }
+            for i, m in enumerate(diagram.data.messages)
+        ],
+    }
+
+
+def _state_json(diagram) -> dict:
+    return {
+        "title": diagram.title,
+        "entity": diagram.data.entity,
+        "initial": diagram.data.initial,
+        "states": [
+            {"id": s.id, "label": s.label, "contains": s.contains, "initial": s.id == diagram.data.initial}
+            for s in diagram.data.states
+        ],
+        "transitions": [
+            {
+                "from_": t.from_, "to": t.to, "event": t.event, "cond": t.cond,
+                "action": t.action, "type": t.type,
+            }
+            for t in diagram.data.transitions
+        ],
+    }
+
+
+def _component_json(diagram) -> dict:
+    return {
+        "title": diagram.title,
+        "nodes": [
+            {"id": nid, "label": node.label or nid, "kind": node.kind, "contains": list(node.contains), "href": node.href}
+            for nid, node in diagram.data.nodes.items()
+        ],
+        "edges": [
+            {"from_": e.from_, "to": e.to, "relation": e.relation, "label": e.label}
+            for e in diagram.data.edges
+        ],
+        "style_kinds": _style_kinds(diagram),
+    }
+
+
+def _deployment_json(diagram) -> dict:
+    return {
+        "title": diagram.title,
+        "nodes": [
+            {"id": nid, "label": n.label or nid, "kind": n.kind, "contains": list(n.contains)}
+            for nid, n in diagram.data.nodes.items()
+        ],
+        "artifacts": [
+            {"id": aid, "label": a.label or aid, "kind": a.kind}
+            for aid, a in diagram.data.artifacts.items()
+        ],
+        "connections": [
+            {"from_": c.from_, "to": c.to, "protocol": c.protocol, "kind": c.kind, "label": c.label}
+            for c in diagram.data.connections
+        ],
+        "style_kinds": _style_kinds(diagram),
+    }
+
+
+def _activity_json(diagram) -> dict:
+    return {
+        "title": diagram.title,
+        "start": diagram.data.start,
+        "steps": [
+            {
+                "id": sid, "label": s.label, "kind": s.kind, "next": s.next, "branches": dict(s.branches),
+                "partition": s.partition, "notes": s.notes, "tone": s.tone, "detail": s.detail, "group": s.group,
+            }
+            for sid, s in diagram.data.steps.items()
+        ],
+        "end": diagram.data.end,
+        "style_kinds": _style_kinds(diagram),
+        "groups": {
+            gid: {"id": gid, "label": g.label, "tone": g.tone, "detail": g.detail}
+            for gid, g in diagram.data.groups.items()
+        },
+    }
+
+
+def _matrix_rows(diagram, stage_index, rows, spans, components, depth=0) -> None:
+    for component in components:
+        row_index = len(rows)
+        rows.append({"id": component.name, "label": component.label or component.name, "row": row_index, "depth": depth})
+        for view in diagram.data.views:
+            indices = [stage_index[sid] for sid in component.stages.get(view.id, []) if sid in stage_index]
+            for start, end in _contiguous(indices):
+                spans.append(
+                    {"component": component.name, "row": row_index, "start": start, "end": end, "kind": component.kind}
+                )
+        _matrix_rows(diagram, stage_index, rows, spans, component.children, depth + 1)
+
+
+def _matrix_json(diagram) -> dict:
+    stages = []
+    stage_index: dict[str, int] = {}
+    for view in diagram.data.views:
+        for stage in view.stages:
+            stage_index[stage.id] = len(stages)
+            stages.append({"id": stage.id, "index": len(stages), "label": stage.label, "view": view.label})
+    rows: list[dict] = []
+    spans: list[dict] = []
+    _matrix_rows(diagram, stage_index, rows, spans, diagram.data.components)
+    return {"title": diagram.title, "stages": stages, "rows": rows, "spans": spans}
+
+
+def _reflection_json(diagram) -> dict:
+    facts = [
+        EnforcementFact(
+            source=edge.from_, target=edge.to, relation=edge.relation,
+            context=edge.metadata.model_dump() if edge.metadata else {},
+        )
+        for edge in diagram.data.edges
+    ]
+    facts.extend(
+        EnforcementFact(
+            source=node_id, target=node.kind, relation="is_kind",
+            context=node.metadata.model_dump() if node.metadata else {},
+        )
+        for node_id, node in diagram.data.nodes.items()
+    )
+    fingerprint = hashlib.sha256(
+        json.dumps([fact.model_dump() for fact in facts], sort_keys=True).encode("utf-8")
+    ).hexdigest()
+    return EnforcementArtifact(fingerprint=fingerprint, facts=facts).model_dump()
+
+
+#: tipo de diagrama de sldb -> funcion que arma su payload `json` (sin cadena de `isinstance`).
+_JSON_PAYLOAD = {
+    ClassDiagram: _class_json,
+    SequenceDiagram: _sequence_json,
+    StateDiagram: _state_json,
+    ComponentDiagram: _component_json,
+    DeploymentDiagram: _deployment_json,
+    ActivityDiagram: _activity_json,
+    MatrixDiagram: _matrix_json,
+    ReflectionDiagram: _reflection_json,
+}
+
+
+def _json_payload(diagram) -> dict:
+    """El dict del renderer `json` de un spec ya cargado y validado: la forma que el exporte
+    siempre tuvo (los campos de cada diagrama, y para `reflection` el `EnforcementArtifact`
+    de sldb con su fingerprint), construida desde el modelo de sldb sin representación
+    intermedia propia."""
+    # el MRO conserva la semantica `isinstance` de la cadena original ante subclases.
+    for cls in type(diagram).__mro__:
+        builder = _JSON_PAYLOAD.get(cls)
+        if builder is not None:
+            return builder(diagram)
+    raise RenderError(f"No JSON payload for diagram type: {diagram.type}")
 
 
 def render_to_file(
@@ -87,20 +305,36 @@ def render_to_file(
 
     diagram = load_spec(path)
     validate_spec(diagram)
-    ir = compile_ir(diagram)
-    renderer_name = renderer or DEFAULT_RENDERER[type(ir)]
+    diagram_type = _diagram_type(diagram)
+    renderer_name = renderer or DEFAULT_RENDERER.get(diagram_type)
+    if renderer_name is None:
+        raise RenderError(f"No default renderer for diagram type: {diagram_type}")
+    if renderer_name not in EXT_MAP:
+        raise RenderError(f"Unknown renderer: {renderer_name}")
     ext = EXT_MAP[renderer_name]
     output_path = out_dir / (path.stem + ext)
 
     if renderer_name == "reader-html":
         # El modo lector de graph_ui se dibuja desde la vista resuelta del spec en un store
-        # temporal (resolve_view + notation-export.mjs vía node, sin servidor), no desde la IR.
+        # temporal (resolve_view + notation-export.mjs vía node, sin servidor).
         from specir.visual.renderers.reader_html import render_reader_html
 
         output_path.write_text(render_reader_html(path), encoding="utf-8")
         return output_path
 
-    result, from_view = _render_text(path, ir, renderer_name)
+    if renderer_name == "json":
+        output_path.write_text(json.dumps(_json_payload(diagram), indent=2))
+        return output_path
+
+    if diagram_type not in _SUPPORTED.get(renderer_name, frozenset()):
+        raise RenderError(f"{renderer_name} cannot render a {diagram_type!r} diagram")
+
+    view = _resolved_view(path)
+    if (view.get("diagram_type") or "") != diagram_type:
+        raise RenderError(
+            f"resolved view is {(view.get('diagram_type') or '')!r}, expected {diagram_type!r} for {path.name}"
+        )
+    result = render(view, renderer_name)
     if renderer_name == "bpmn":
         return _write_bpmn(path, output_path, result)
     if isinstance(result, dict):
@@ -112,7 +346,7 @@ def render_to_file(
 
             # la vista emite `<br/>` a proposito como separador de rotulos del flowchart
             # (con htmlLabels se dibuja); el catalogo ya la linta con check_html=False.
-            assert_mermaid_ok(result, source=path.name, check_html=not from_view)
+            assert_mermaid_ok(result, source=path.name, check_html=False)
         output_path.write_text(result)
 
     return output_path

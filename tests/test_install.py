@@ -58,7 +58,7 @@ def test_sldb_validates_and_lists_the_seeded_notation(project: Path) -> None:
 
 
 def test_visual_fixtures_validate_against_the_specir_spec_classes() -> None:
-    from specir.visual.spec_models import load_spec, validate_spec
+    from sldb.api.notations import load_spec, validate_spec
 
     root = Path(__file__).resolve().parent / "visual" / "fixtures" / "spec2viz"
     files = [p for base in (root / "tests" / "fixtures", root / "examples") for p in sorted(base.rglob("*.yml")) if "invalid" not in p.parts and "schema" not in str(p)]

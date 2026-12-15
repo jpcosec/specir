@@ -1,6 +1,6 @@
 """Structural normalization of an intermediate representation, to compare two of them.
 
-`normalize(ir)` turns an IR (dataclasses of `specir.visual.ir` or of spec2viz, pydantic models such
+`normalize(value)` turns a value (dataclasses, pydantic models such
 as `EnforcementArtifact`, dicts and lists) into plain data: every object becomes a dict with its
 type name under `"__type__"` and its fields. Collections whose order means nothing (nodes, edges,
 states, transitions, artifacts, connections, packages, relations, spans, `contains`) are sorted
