@@ -131,3 +131,4 @@
 {"task_id": "task-specir-catalog-compose-escribe-en-el-store-del-proyecto-la-composicion-de-su-catalogo", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-los-items-de-la-composicion-del-catalogo-llevan-descripcion-notas-etiquetas-rotulo-y-el-src-de-las-v", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-se-borran-la-pagina-del-catalogo-de-specir-y-catalogannotationsdoc-que-reemplaza-la-composicion-en-s", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-el-diagrama-de-anillos-concentricos-por-ejes-sale-del-store-como-notacion-de-specir-y-lo-dibuja-grap", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}

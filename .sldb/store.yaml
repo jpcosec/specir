@@ -829,7 +829,6 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-specir-extract-describe-una-libreria-de-python-con-cli-con-los-tipos-que-ya-tiene-y-sobre-el-repo-de.md
-  - desk/tasks/task-el-diagrama-de-anillos-concentricos-por-ejes-sale-del-store-como-notacion-de-specir-y-lo-dibuja-grap.md
   - desk/tasks/task-specir-ux-dictionary-proyecta-el-diccionario-de-controles-por-vista-en-md-y-json.md
   - desk/tasks/task-la-regla-de-invokes-de-specir-acepta-envoltorios-http-configurables-y-lee-el-method-del-segundo-argu.md
   - desk/tasks/task-specir-expone-la-tool-mcp-de-solo-lectura-specir-controls.md
