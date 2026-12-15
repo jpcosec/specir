@@ -136,3 +136,4 @@
 {"task_id": "task-specir-ux-dictionary-proyecta-el-diccionario-de-controles-por-vista-en-md-y-json", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-la-regla-de-invokes-de-specir-acepta-envoltorios-http-configurables-y-lee-el-method-del-segundo-argu", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-specir-expone-la-tool-mcp-de-solo-lectura-specir-controls", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-se-borra-la-representacion-paralela-de-specir-visual-ir-py-compilers-spec-models-y-los-exportes-leen", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
