@@ -829,6 +829,7 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-specir-extract-describe-una-libreria-de-python-con-cli-con-los-tipos-que-ya-tiene-y-sobre-el-repo-de.md
+  - desk/tasks/task-el-diagrama-de-anillos-concentricos-por-ejes-sale-del-store-como-notacion-de-specir-y-lo-dibuja-grap.md
 - model: CapabilityDoc
   paths:
   - specir/capabilities/capacidad-1-ver-los-8-tipos-de-diagrama.md
@@ -854,10 +855,6 @@ include:
   - views/drawer.md
   - views/inbox.md
   - views/task.md
-- model: TaskDoc
-  paths:
-  - path: desk/drawer/tasks/task-un-diagrama-de-anillos-concentricos-por-ejes-se-declara-como-notacion-o-vista-y-lo-dibuja-graph-ui.md
-    name: drawer-task-un-diagrama-de-anillos-concentricos-por-ejes-se-declara-como-notacion-o-vista-y-lo-dibuja-graph-ui
 - model: TaskDoc
   glob: desk/drawer/tasks/task-*.md
   name_prefix: drawer-
