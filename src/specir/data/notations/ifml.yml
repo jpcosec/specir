@@ -11,12 +11,22 @@ layout: {kind: graph, direction: TB}
 standard: {name: IFML, version: "1.0"}
 
 glyphs:
+  - {id: nested-view, title: Vista (contenedor anidado), model: InterfaceViewDoc, shape: boundary-box, keyword: "«view container»", label: "{title}", function: nested_view_container}
   - {id: view-container, title: Contenedor de vista (pantalla), model: InterfaceScreenDoc, shape: boundary-box, keyword: "«view container»", label: "{title}", function: view_container}
   - {id: view-component, title: Componente de vista (control), model: InterfaceControlDoc, shape: box, keyword: "«view component»", label: "{title}", function: view_component}
   - {id: view-component-data, title: Componente de vista de datos (campo), model: InterfaceFieldDoc, shape: box, keyword: "«view component»", label: "{title}", function: view_component_data}
   - {id: event, title: Evento (accion de interfaz), model: InterfaceActionDoc, shape: rounded-box, keyword: "«event»", label: "{title}", function: event}
+  - {id: state, title: Estado de una vista, model: InterfaceStateDoc, shape: rounded-box, keyword: "«state»", label: "{title}", function: state}
+  - {id: machine, title: Maquina de estados compartida, model: InterfaceMachineDoc, shape: boundary-box, keyword: "«state machine»", label: "{title}", function: state_machine}
+  - {id: instance, title: Instancia de una pieza, model: InterfaceInstanceDoc, shape: box, keyword: "«view component»", label: "{title}", function: component_instance}
+  - {id: component, title: Pieza de la libreria, model: InterfaceComponentDoc, shape: box, keyword: "«component»", label: "{title}", function: library_component}
+  - {id: operation, title: Operacion del contrato, model: ApiOperationDoc, shape: box, keyword: "«data binding»", label: "{title}", function: data_binding}
 
 links:
   - {id: belongs-to, title: Pertenece a la pantalla, relation: belongs_to, draw: nest, label: "belongs to"}
   - {id: triggers, title: Dispara el evento, relation: triggers, draw: line, line: solid, target_end: open-arrow, label: "triggers"}
   - {id: navigates-to, title: Flujo de navegacion, relation: navigates_to, draw: line, line: solid, target_end: filled-arrow, label: "navigates to"}
+  - {id: invokes, title: Lee o invoca la operacion, relation: invokes, draw: line, line: dashed, target_end: open-arrow, label: "invokes"}
+  - {id: instance-of, title: Es un uso de la pieza, relation: instance_of, draw: line, line: dashed, target_end: open-arrow, label: "instance of"}
+  - {id: appears-in, title: Aparece en el estado, relation: appears_in, draw: line, line: dashed, target_end: open-arrow, label: "appears in"}
+  - {id: uses-machine, title: Usa la maquina, relation: uses_machine, draw: line, line: dashed, target_end: open-arrow, label: "uses"}
