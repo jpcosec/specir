@@ -15,6 +15,7 @@ import pytest
 from sldb.api import extract_document_payload
 
 from conftest import WORKSPACE, copy_digest, linked_stores, mount_copy, served, repo_inputs_digest, sldb
+from sldb.api import doc_node_id
 
 #: sldb's read surface (sldb.mcp.registry.READ_TOOLS) and its signal log.
 SLDB_READ = {
@@ -134,7 +135,7 @@ def test_a_spec_of_the_linked_spec2viz_store_is_read_through_the_server(mcp, spe
     export_id = f"{SPEC_STORE}:SpecDoc:{SPEC}"
     assert export_id in {v["view"] for v in every_page(mcp, "list_views") if v["kind"] == "spec"}
     document = mcp.call("read_document", ref=export_id)
-    assert document["found"] and document["store"] == SPEC_STORE and document["address"] == f"sldb://document/{export_id}"
+    assert document["found"] and document["store"] == SPEC_STORE and document["address"] == doc_node_id(export_id)
     assert document["path"] == tracked[f"SpecDoc/{SPEC}"].path and document["version"] == hashes.content_hash
     assert (store.parent / document["path"]).is_file()
     #: The payload sldb extracts from the temporary store itself (the document's front matter also

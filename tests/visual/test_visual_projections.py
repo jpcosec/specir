@@ -28,6 +28,7 @@ from conftest import sldb, tree_digest  # noqa: E402
 from specir.own_notations import default_notation_for_spec  # noqa: E402
 from specir.visual.projections import component_spec_of, view_graph  # noqa: E402
 from specir.visual.renderers import render  # noqa: E402
+from sldb.api import doc_node_id
 
 HERE = Path(__file__).resolve().parent
 AUTHORED = HERE / "fixtures" / "blog" / "component.publish-components.yml"
@@ -77,7 +78,7 @@ def test_state_projection_graph_shows_post_and_writes_nothing(blog_store: Path, 
     states = {n["name"]: n for n in graph["nodes"].values() if n["model"] == "StateDoc"}
     assert states.keys() == {"post-draft", "post-published"}
     assert ("DomainEntityDoc", "post") in {(n["model"], n["name"]) for n in graph["nodes"].values()}
-    assert ("sldb://document/DomainOperationDoc:publish-post", "sldb://document/StateDoc:post-published", "transitions") in set(graph["edges"])
+    assert (doc_node_id("DomainOperationDoc:publish-post"), doc_node_id("StateDoc:post-published"), "transitions") in set(graph["edges"])
     assert tree_digest(blog_root) == before
     assert documents_named_post(blog_root) == [POST]
 

@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 from blog import apply, blog_chain, changes_of
 from conftest import REPO, tree_digest
+from sldb.api import bare, doc_node_id, kind
 
 OWN = "rule-specir-"
 
@@ -67,7 +68,7 @@ def test_a_seeded_gap_is_reported_with_its_severity_rule_and_document(blog, rule
     try:
         reported = [f for f in every(blog, "specir_rules") if f["rule"] == rule]
         assert [(f["severity"], f["subject"]) for f in reported] == [(severity, subject)], reported
-        assert reported[0]["path"] and reported[0]["what"] and reported[0]["address"] == f"sldb://document/{subject}"
+        assert reported[0]["path"] and reported[0]["what"] and reported[0]["address"] == doc_node_id(subject)
         assert [f["rule"] for f in every(blog, "specir_rules", severity=severity)].count(rule) == 1
     finally:
         assert apply(blog, [change])["applied"] is True
@@ -104,7 +105,7 @@ def test_the_status_column_of_posts_reaches_the_publish_button_with_its_whole_pa
     button = by_id["InterfaceControlDoc:publish-button"]
     assert (button["type"], button["layer"], button["title"]) == ("InterfaceControlDoc", "interface", "PublishButton")
     path = button["path"]
-    assert [n.removeprefix("sldb://document/") for n in path["nodes"]] == CHAIN
+    assert [bare(n) if kind(n) == "document" else n for n in path["nodes"]] == CHAIN
     assert [e["relation"] for s in path["steps"] for e in s["edges"]] == RELATIONS
     # Every layer above the table is reached, and the policy (which the table does not feed) is not.
     assert {r["layer"] for r in answer["items"]} == {"interface", "api", "backend", "domain"}
