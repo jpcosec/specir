@@ -14,7 +14,7 @@ from types import SimpleNamespace as _NS
 import pytest
 import yaml
 from click.testing import CliRunner
-from sldb.api.notations import load_spec as load
+from sldb.api import load_spec as load
 
 from specir.cli import main
 from specir.visual.exceptions import RenderError
@@ -411,7 +411,7 @@ def _activity_spec(tmp_path: Path, data: dict) -> Path:
 
 def test_tone_field_is_validated_by_the_model(tmp_path):
     """The step model is sldb's (D3): a step's `tone` is one of the palette's tones or nothing."""
-    from sldb.api.notations import validate_spec
+    from sldb.api import validate_spec
 
     steps = {"a": {"label": "x", "tone": "rule5", "next": "b"}, "b": {"label": "y", "next": "end"}}
     diagram = load(_activity_spec(tmp_path, {"start": "a", "end": "end", "steps": steps}))
@@ -505,7 +505,7 @@ def test_other_renderers_accept_groups_and_detail():
 
 def test_model_validates_groups_and_detail(tmp_path):
     """The step and group models are sldb's (D3)."""
-    from sldb.api.notations import validate_spec
+    from sldb.api import validate_spec
 
     groups = {"g": {"label": "G", "tone": "info", "detail": "GD"}}
     data = {"start": "a", "end": "end", "steps": {"a": {"label": "A", "detail": "D", "group": "g", "next": "end"}}, "groups": groups}

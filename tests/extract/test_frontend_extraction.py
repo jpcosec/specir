@@ -12,8 +12,8 @@ from pathlib import Path
 
 import pytest
 
-from sldb.api.anchors import check_anchors, check_doc_anchors
-from sldb.api.code import code_facts
+from sldb.api import check_doc_anchors, code_facts
+from sldb.api import check_anchors
 
 from conftest import REPO, tree_digest
 from extraction import documents, new_project, rules_findings

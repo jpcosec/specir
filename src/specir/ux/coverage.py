@@ -4,7 +4,7 @@
 each control with the locators the Playwright (Python) e2e tests under `tests` use:
 `get_by_test_id('x')`, `get_by_role('button', name='y')` and
 `locator('[data-testid=x]')`. Those locators are never read from the test code here: they
-come from the facts of `sldb.api.code.code_facts` (the call arguments of every function
+come from the facts of `sldb.api.code_facts` (the call arguments of every function
 fact), read through `specir.extract.facts` like the rest of the extractor. A control is
 covered when its `test_id` appears as one of the first or third forms, or when its
 `role` + `accessible_name` appear together in the second; a role alone or a non-literal
@@ -19,7 +19,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from sldb.api.code import code_facts
+from sldb.api import code_facts
 
 from specir.extract.facts import Facts, literal
 from specir.ux.dictionary import build_dictionary

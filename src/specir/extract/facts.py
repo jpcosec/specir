@@ -1,4 +1,4 @@
-"""Reading the generic facts of `sldb.api.code.code_facts`: indexes and the small helpers the
+"""Reading the generic facts of `sldb.api.code_facts`: indexes and the small helpers the
 rules share. Nothing here reads code; it reads facts."""
 
 from __future__ import annotations

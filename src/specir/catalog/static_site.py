@@ -20,7 +20,7 @@ from pathlib import Path
 from typing import Any
 
 import sldb.api as api
-from sldb.api.notations import resolve_view
+from sldb.api import resolve_view
 
 from specir.catalog.compose import MODEL_NAME, ComposeResult, compose_catalog, package_pythonpath
 from specir.visual.renderers.reader_html import render_reader_html, render_reader_html_view

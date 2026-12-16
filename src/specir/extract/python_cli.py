@@ -19,7 +19,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from sldb.api.code import code_facts
+from sldb.api import code_facts
 
 from specir.extract.django_drf import EdgeParams, Plan
 from specir.extract.facts import Fact, Facts, last, literal

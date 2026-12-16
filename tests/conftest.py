@@ -144,7 +144,7 @@ def build_spec_store(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """A new sldb store, outside any mounted copy, with the SpecDoc of this repo's spec fixture
     synced by `sldb.api` (as the notation tests of tests/visual do); its `.sldb` path."""
     from sldb.api import init_store
-    from sldb.api.notations import SpecSync
+    from sldb.api import SpecSync
 
     from specir.own_notations import default_notation_for_spec
 

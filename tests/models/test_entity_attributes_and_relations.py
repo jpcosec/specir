@@ -10,7 +10,7 @@ import yaml
 
 import specir.models as models
 from conftest import REPO
-from sldb.api.code import code_facts
+from sldb.api import code_facts
 from specir.extract.django_drf import RELATIONAL, interpret
 from specir.extract.facts import Facts
 

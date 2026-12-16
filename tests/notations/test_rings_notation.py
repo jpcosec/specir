@@ -18,7 +18,8 @@ import pytest
 import yaml
 
 import sldb.api as api
-from sldb.api.notations import SpecSync, resolve_view
+from sldb.api import resolve_view
+from sldb.api import SpecSync
 
 from specir.install import notation_paths
 from specir.own_notations import default_notation_path

@@ -1,6 +1,6 @@
 """Domain impact analysis (IR10): which nodes of the other layers a change to one node reaches, and why.
 
-Nothing here walks the graph: the chains are sldb's explained paths (`sldb.api.graph.graph_path`,
+Nothing here walks the graph: the chains are sldb's explained paths (`sldb.api.graph_path`,
 B3), asked once per candidate node over specIR's relation types. specIR adds only the domain
 mapping: which nodes count as affected (every specIR node that depends on the changed one, or
 that it depends on), what they are called (their type, layer and title), and the provenance of
@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import sldb.api as api
-from sldb.api.graph import graph_path
+from sldb.api import graph_path
 import yaml
 
 from specir.models.domain import DOMAIN_MODELS, PROVENANCE_FIELDS, SpecIRNodeDoc

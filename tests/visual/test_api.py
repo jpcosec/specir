@@ -3,11 +3,11 @@
 spec2viz's package exported `load`, `validate`, `render`, `json_schema`,
 `write_json_schema`, `render_to_file`, `with_provenance`, `provenance_header`, `provenance_text`,
 `EXT_MAP`, `DEFAULT_RENDERER` and `BaseDiagram`. `load` and `validate` are sldb's (`load_spec` and
-`validate_spec` of `sldb.api.notations`, D3) and are used directly, not re-exported by specIR (SV-J01);
+`validate_spec` of `sldb.api`, D3) and are used directly, not re-exported by specIR (SV-J01);
 the rest is `specir.visual` (SV-J02, SV-J03). spec2viz's `compile_ir` and its IR dataclasses are
 gone: the exports read sldb's resolved view. Every case of spec2viz's file runs here over the same
 fixtures (`fixtures/spec2viz/`), with only the imports changed: `load`/`validate` from sldb, the
-models from `specir.visual`, `ValidationError` from sldb (D3)."""
+models from `specir.visual`, `NotationValidationError` from sldb (D3)."""
 
 from __future__ import annotations
 
@@ -16,9 +16,9 @@ import json
 from pathlib import Path
 
 import pytest
-import sldb.api.notations as sldb_notations
-from sldb.api.notations import load_spec as load
-from sldb.api.notations import validate_spec as validate
+import sldb.api as sldb_notations
+from sldb.api import load_spec as load
+from sldb.api import validate_spec as validate
 
 import specir.visual as visual
 from specir.visual import (
@@ -44,9 +44,9 @@ FROM_SLDB = {"load": "load_spec", "validate": "validate_spec"}
 
 
 def _validation_error() -> type[Exception]:
-    from sldb.notations import ValidationError  # the error D3 raises (re-exported by sldb.notations)
+    from sldb.api import NotationValidationError  # the error D3 raises
 
-    return ValidationError
+    return NotationValidationError
 
 
 # ── load ──────────────────────────────────────────────────────────────────────

@@ -1,4 +1,4 @@
-"""PlantUML desde una vista resuelta (`sldb.api.notations.resolve_view` / `resolve_documents`).
+"""PlantUML desde una vista resuelta (`sldb.api.resolve_view` / `resolve_documents`).
 
 Es el primer exporte de texto migrado a la vista resuelta de sldb (el precedente es
 `view_mermaid`): la notacion ya eligio rotulo, keyword, estilo y anidamiento de cada nodo y

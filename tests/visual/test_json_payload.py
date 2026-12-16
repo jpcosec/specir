@@ -6,7 +6,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from sldb.api.notations import (
+from sldb.api import (
     ActivityDiagram,
     ClassDiagram,
     ComponentDiagram,

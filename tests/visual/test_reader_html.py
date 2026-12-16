@@ -1,7 +1,7 @@
 """`--renderer reader-html`: el HTML de un solo archivo del modo lector de graph_ui, sin servidor.
 
 El camino es el de graph_ui sin su HTTP (1a88667): store temporal con el spec,
-vista resuelta con ``sldb.api.notations.resolve_view`` y ``notation-export.mjs``
+vista resuelta con ``sldb.api.resolve_view`` y ``notation-export.mjs``
 vía node (elk vendorizado). La prueba parte de un spec sintético de actividad
 con carriles (`tests/fixtures/reader-html/activity-carriles.yml`) y exige lo que
 la tarea pide: un ``.html`` de un solo archivo que se abre sin red (sin

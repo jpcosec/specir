@@ -4,29 +4,29 @@ schema commands are in `specir.visual.renderers`, `lint_mermaid`, `schema`, `tem
 `render_file` and `commands` (IR12); the catalog as data (its composition in a store and as a
 static site) is in `specir.catalog`. IR13d extends this module with the public API of the layer.
 
-Los exportes leen la vista resuelta de sldb (`sldb.api.notations.resolve_view`); no hay
+Los exportes leen la vista resuelta de sldb (`sldb.api.resolve_view`); no hay
 representacion intermedia propia ni compiladores: `render_file` resuelve la vista en un store
 temporal y los renderers despachan por `diagram_type` (el `json` sale del spec cargado, porque
 la vista no trae todos sus campos).
 
 The spec models of the eight diagram types are sldb's (D3) and are only re-exported here for the
 visual layer's callers; nothing of them is defined in specIR. `load_spec` and `validate_spec` are
-used from `sldb.api.notations` directly, without a wrapper. So are syncing a spec to the store
+used from `sldb.api` directly, without a wrapper. So are syncing a spec to the store
 (`SpecSync`, `sync_spec`; `sldb notations sync --spec`, D1) and generating a component spec from a
 graph, a snapshot or the Python AST (`component_spec_from_graph`, `component_spec_from_python`,
 `write_component_spec`; `sldb notations from-graph`, D2): specIR defines none of them (IR13a). So are
-the matching of atoms with diagram elements and the coverage per view (`sldb.api.matching`, D4) and
-the catalog's path rule, validation and sync (`sldb.api.notations`, `sldb notations sync --catalog`,
+the matching of atoms with diagram elements and the coverage per view (`sldb.api`, D4) and
+the catalog's path rule, validation and sync (`sldb.api`, `sldb notations sync --catalog`,
 D1).
 
 The public API of the layer (IR13d) covers what the `spec2viz` package exported: `render` (with
 `RENDERER_MAP`, `EXT_MAP` and `DEFAULT_RENDERER`), `render_to_file` and its provenance header
 (`with_provenance`, `provenance_header`, `provenance_text`), `json_schema` and `write_json_schema`,
 plus the mermaid linter (`lint_mermaid`, `assert_mermaid_ok`). spec2viz's `load` and `validate` are
-sldb's `load_spec` and `validate_spec` (`sldb.api.notations`), used directly and not re-exported
+sldb's `load_spec` and `validate_spec` (`sldb.api`), used directly and not re-exported
 here. The `specir` command is `specir.cli`."""
 
-from sldb.api.notations import (
+from sldb.api import (
     ActivityDiagram,
     BaseDiagram,
     ClassDiagram,

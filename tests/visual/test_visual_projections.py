@@ -18,7 +18,8 @@ from pathlib import Path
 
 import pytest
 import sldb.api as api
-from sldb.api.notations import ComponentDiagram, load_spec, resolve_view, validate_spec
+from sldb.api import resolve_view
+from sldb.api import ComponentDiagram, load_spec, validate_spec
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "models"))  # blog.py, for conftest's blog fixtures
 

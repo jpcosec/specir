@@ -12,8 +12,7 @@ from pathlib import Path
 from typing import Any
 
 import sldb.api as api
-from sldb.api.code import code_facts
-from sldb.api.anchors import check_anchors, record_anchor
+from sldb.api import check_anchors, code_facts, record_anchor
 
 from specir.extract.plan import ANCHOR_DIR, Planned, anchor_name, anchor_refs, ref_of
 
@@ -91,7 +90,7 @@ class _NewAnchorsParams:
 def _anchor_changes(params: _NewAnchorsParams) -> list[dict[str, Any]]:
     """The `apply_batch` changes that (re)record every anchor that is not already fresh in the store:
     a create at the anchor's path, or an update keeping the held payload's claim and history — the
-    same writes `sldb.api.anchors.write_anchor` made one by one."""
+    same writes `sldb.api.write_anchor` made one by one."""
     changes: list[dict[str, Any]] = []
     for ref, fact in params.facts.items():
         name = anchor_name(ref)

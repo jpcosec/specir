@@ -1,4 +1,4 @@
-"""D2 desde una vista resuelta (`sldb.api.notations.resolve_view` / `resolve_documents`).
+"""D2 desde una vista resuelta (`sldb.api.resolve_view` / `resolve_documents`).
 
 Segundo exporte de texto migrado a la vista resuelta de sldb (tras `view_plantuml` y el
 `view_mermaid`): la notacion ya eligio rotulo, keyword y anidamiento de cada nodo y cada link

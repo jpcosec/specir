@@ -7,9 +7,9 @@ types, rules and views (`specir/data/*.yaml`, `managed` document seeds a store k
 own editable copy) and for its twelve notations (`specir/data/notations/*.yml`: the layers
 notation, one glyph per domain type, the eight UML notations it owns, `ifml`, `orca` and the
 BPMN notation over activity specs), loaded and validated by SLDB's loader and seeded with the
-payloads SLDB's `sync_notation` writes (`sldb.api.notations`): one `NotationDoc`, its
+payloads SLDB's `sync_notation` writes (`sldb.api`): one `NotationDoc`, its
 `GlyphDoc` and `LinkDoc` documents and the `RelationTypeDoc` of its relations. The diagram
-spec classes stay in SLDB (see `sldb.api.notations`): SLDB's own `load_spec`/
+spec classes stay in SLDB (see `sldb.api`): SLDB's own `load_spec`/
 `validate_spec` union is bound to them, so specIR only re-exports them.
 
 SLDB's builtin relation types are sldb's own: `install_package` seeds them itself
@@ -44,11 +44,9 @@ from typing import Any
 import sldb.api as api
 import yaml
 
-from sldb.api.notations.glyph_payload import glyph_payload
-from sldb.api.notations.link_payload import link_payload
-from sldb.api.notations.notation_payloads import notation_payload, palette_payload, relation_type_payload
-from sldb.api.notations.sync_constants import MODEL_REFS, NOTATIONS_DIR, PALETTES_DIR
-from sldb.api.notations.sync_constants import RELATION_TYPES_DIR as NOTATION_RELATION_TYPES_DIR
+from sldb.api import glyph_payload, link_payload, notation_payload, palette_payload, relation_type_payload
+from sldb.api import NOTATION_MODEL_REFS, NOTATIONS_DIR, PALETTES_DIR
+from sldb.api import RELATION_TYPES_DIR as NOTATION_RELATION_TYPES_DIR
 
 from specir.models.catalog_composition import CatalogCompositionDoc, GRAPH_VIEW, SELECTED_NODE, TEXT_VIEW, categories_from_items
 from specir.models.domain import DOMAIN_MODELS
@@ -66,7 +64,7 @@ SLDB_MODELS = {
     "RuleDoc": "sldb.models.rule_doc:RuleDoc",
     "ViewDoc": "sldb.models.notation_models:ViewDoc",
     # The owned notations (`specir-layers`, `ifml`, `orca`, `bpmn` and the eight UML ones) are seeded as NotationDoc/GlyphDoc/LinkDoc documents.
-    **{name: MODEL_REFS[name] for name in ("NotationDoc", "GlyphDoc", "LinkDoc", "PaletteDoc")},
+    **{name: NOTATION_MODEL_REFS[name] for name in ("NotationDoc", "GlyphDoc", "LinkDoc", "PaletteDoc")},
     # The acceptance test of a capability is one of deskops's materializations (`accepted_by`).
     "MaterializationContractDoc": "deskops.models:MaterializationContractDoc",
 }

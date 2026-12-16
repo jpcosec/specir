@@ -4,13 +4,13 @@ A diagram of what already exists in the graph is a projection, not a second copy
 Everything that reads the store is SLDB's public API:
 
 - a projection `ViewDoc` (nodes and relations, no sections) is evaluated by
-  `sldb.api.notations.evaluate_projection_view`;
+  `sldb.api.evaluate_projection_view`;
 - a composed `ViewDoc` (with sections) is run by `sldb.api.run_view`; its section declarations
-  (which relation each row key follows) come from `sldb.api.notations.list_projection_views`.
+  (which relation each row key follows) come from `sldb.api.list_projection_views`.
 
 What specIR adds is only the transformation of those results into a component spec:
 
-- component: the evaluated graph goes through `sldb.api.notations.component_spec_from_graph`
+- component: the evaluated graph goes through `sldb.api.component_spec_from_graph`
   (D2, the same generator as `sldb notations from-graph`). Node ids are D2's safe
   ids (`document_<Model>_<name>`), labels are the documents' titles and kinds their models.
 
@@ -22,14 +22,8 @@ from pathlib import Path
 from typing import Any
 
 import sldb.api as api
-from sldb.api.notations import (
-    GraphFilter,
-    SpecHeader,
-    component_spec_from_graph,
-    evaluate_projection_view,
-    list_projection_views,
-    node_id,
-)
+from sldb.api import evaluate_projection_view, list_projection_views
+from sldb.api import GraphFilter, SpecHeader, component_spec_from_graph, projection_node_id
 
 from specir.visual.exceptions import CompileError
 
@@ -66,7 +60,7 @@ def _composed_graph(store: Path, name: str, sections: list[dict[str, Any]], para
 
 def _section_nodes(rows, nodes) -> None:
     for row in rows:
-        nodes[node_id(row["model"], row["name"])] = {
+        nodes[projection_node_id(row["model"], row["name"])] = {
             "model": row["model"], "name": row["name"], "title": (row.get("fields") or {}).get("title") or row["name"],
         }
 
@@ -75,7 +69,7 @@ def _section_edges(section, rows, edges) -> None:
     for declared in section.get("edges") or []:
         key = declared.get("as") or f"{declared['direction']}:{declared['relation']}"
         for row in rows:
-            here = node_id(row["model"], row["name"])
+            here = projection_node_id(row["model"], row["name"])
             for other in row.get(key) or []:
                 there = other if other.startswith(DOCUMENT) else f"{DOCUMENT}{other}"
                 pair = (here, there) if declared["direction"] == "out" else (there, here)

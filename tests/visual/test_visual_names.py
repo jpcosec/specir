@@ -16,10 +16,10 @@ from pathlib import Path
 import sldb.api as api
 import sldb.notations as notations
 from pydantic import BaseModel
-from sldb.api.notations import load_spec
+from sldb.api import load_spec
 
 from specir.visual import SPEC_MODELS, render_to_file
-from sldb.api.notations import BaseDiagram, EnforcementArtifact, EnforcementFact
+from sldb.api import BaseDiagram, EnforcementArtifact, EnforcementFact
 
 REPO = Path(__file__).resolve().parents[2]
 PACKAGE = REPO / "src" / "specir"

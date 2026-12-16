@@ -29,7 +29,8 @@ EXPECTED_GLYPHS = {
 def _resolved_view(root: Path, notation) -> dict:
     """Sync `activity.lanes.yml` into the store at `root` with `notation` and resolve its view."""
     import sldb.api as api
-    from sldb.api.notations import SpecSync, resolve_view
+    from sldb.api import resolve_view
+    from sldb.api import SpecSync
 
     api.init_store(root)
     (root / "docs").mkdir()
@@ -70,7 +71,8 @@ def test_activity_with_partitions_resolves_with_bpmn_and_no_gaps(tmp_path: Path)
 
     (root / "docs").mkdir()
     copy = Path(shutil.copy(ACTIVITY, root / "docs" / ACTIVITY.name))
-    from sldb.api.notations import SpecSync, resolve_view
+    from sldb.api import resolve_view
+    from sldb.api import SpecSync
 
     synced = SpecSync(root / ".sldb").sync(copy, notation="bpmn")
     view = resolve_view(root / ".sldb", synced.spec_id, strict=True)
@@ -131,7 +133,8 @@ def test_typed_events_and_tasks_each_get_their_glyph_by_kind(tmp_path: Path) -> 
     y cada paso cae en su glifo por su `kind`; el inicio usa el circulo hueco."""
     root = tmp_path / "scratch"
     import sldb.api as api
-    from sldb.api.notations import SpecSync, resolve_view
+    from sldb.api import resolve_view
+    from sldb.api import SpecSync
 
     api.init_store(root)
     report = install(root / ".sldb")

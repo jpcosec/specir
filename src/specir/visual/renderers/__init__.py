@@ -4,7 +4,7 @@ default renderer per diagram type of the resolved view (`diagram_type`). HTML of
 from graph_ui's reader."""
 from __future__ import annotations
 
-from sldb.api.notations import EnforcementArtifact
+from sldb.api import EnforcementArtifact
 
 from specir.visual.exceptions import RenderError
 from specir.visual.renderers.bpmn import BpmnRenderer

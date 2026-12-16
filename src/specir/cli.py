@@ -91,10 +91,10 @@ def impact(files: tuple[str, ...], stores: tuple[Path, ...], other_stores: tuple
 @main.command("about", short_help="Where diagrams live and how the flow reaches HTML.")
 def about():
     """Point to where the diagrams live and the full spec -> HTML flow, with sldb's commands for the store."""
-    from sldb.api.notations import find_store
+    from sldb.api import find_spec_store
 
     cwd = Path.cwd()
-    store = find_store(cwd)
+    store = find_spec_store(cwd)
     click.echo("specir — semantic specs -> diagrams; the catalog is seen in surface (specIR's visual layer over sldb)\n")
 
     click.echo("Where the diagrams live:")
@@ -232,7 +232,7 @@ def ux_extract(root: Path, store: Path | None, paths: tuple[str, ...], strict: b
 
 
 @ux.command("dictionary", short_help="Project the store's controls by view, with locator, action and invokes, as md or json.")
-@click.option("--store", type=click.Path(path_type=Path), default=None, help="Store path. Default: <.sldb> found from the current directory (via sldb.api.notations.find_store).")
+@click.option("--store", type=click.Path(path_type=Path), default=None, help="Store path. Default: <.sldb> found from the current directory (via sldb.api.find_spec_store).")
 @click.option("--view", default=None, help="Only this view: a screen's export id, name, title, route or component.")
 @click.option("--format", "fmt", type=click.Choice(["md", "json"]), default="md", show_default=True, help="Output format.")
 def ux_dictionary(store: Path | None, view: str | None, fmt: str):
@@ -240,11 +240,11 @@ def ux_dictionary(store: Path | None, view: str | None, fmt: str):
     its locator, the action it triggers and the API operations that action invokes. Read-only:
     nothing is written. The same projection (`specir.ux.dictionary.build_dictionary`) serves the
     command and a future MCP tool."""
-    from sldb.api.notations import find_store
+    from sldb.api import find_spec_store
 
     from specir.ux.dictionary import build_dictionary, render_dictionary
 
-    store_path = store or find_store(Path.cwd())
+    store_path = store or find_spec_store(Path.cwd())
     if not store_path:
         click.echo("Error: no store found; pass --store.", err=True)
         sys.exit(1)
@@ -257,19 +257,19 @@ def ux_dictionary(store: Path | None, view: str | None, fmt: str):
 
 
 @ux.command("coverage", short_help="Cross the controls dictionary with the locators the e2e tests use, by view, with the covered percentage, as md or json.")
-@click.option("--store", type=click.Path(path_type=Path), default=None, help="Store path. Default: <.sldb> found from the current directory (via sldb.api.notations.find_store).")
+@click.option("--store", type=click.Path(path_type=Path), default=None, help="Store path. Default: <.sldb> found from the current directory (via sldb.api.find_spec_store).")
 @click.option("--tests", type=click.Path(exists=True, path_type=Path), required=True, help="Directory of the Playwright (Python) e2e tests whose locators count as coverage.")
 @click.option("--format", "fmt", type=click.Choice(["md", "json"]), default="md", show_default=True, help="Output format.")
 def ux_coverage(store: Path | None, tests: Path, fmt: str):
     """Print, per view, each control of the store with its locator and whether an e2e test under
     --tests uses it (`get_by_test_id`, `get_by_role` with name, or `data-testid` in a `locator`),
-    plus the covered percentage. The locators come from the facts of `sldb.api.code.code_facts`,
+    plus the covered percentage. The locators come from the facts of `sldb.api.code_facts`,
     never from reading the test code here. Read-only: nothing is written."""
-    from sldb.api.notations import find_store
+    from sldb.api import find_spec_store
 
     from specir.ux.coverage import build_coverage, render_coverage
 
-    store_path = store or find_store(Path.cwd())
+    store_path = store or find_spec_store(Path.cwd())
     if not store_path:
         click.echo("Error: no store found; pass --store.", err=True)
         sys.exit(1)
@@ -283,16 +283,16 @@ def ux_coverage(store: Path | None, tests: Path, fmt: str):
 
 @ux.command("check-controls", short_help="Check the controls with a locator against a page with Playwright.")
 @click.argument("url")
-@click.option("--store", type=click.Path(path_type=Path), default=None, help="Store path. Default: <.sldb> found from the current directory (via sldb.api.notations.find_store).")
+@click.option("--store", type=click.Path(path_type=Path), default=None, help="Store path. Default: <.sldb> found from the current directory (via sldb.api.find_spec_store).")
 @click.option("--timeout-ms", type=int, default=2000, show_default=True, help="How long to wait for each control to appear.")
 def ux_check_controls(url: str, store: Path | None, timeout_ms: int):
     """Open URL in headless Chromium and mark each control of the store that has a locator as
     verificado or refutado in its verification fields; controls without a locator are reported and untouched."""
-    from sldb.api.notations import find_store
+    from sldb.api import find_spec_store
 
     from specir.extract.control_check import check_controls
 
-    store_path = store or find_store(Path.cwd())
+    store_path = store or find_spec_store(Path.cwd())
     if not store_path:
         click.echo("Error: no store found; pass --store.", err=True)
         sys.exit(1)

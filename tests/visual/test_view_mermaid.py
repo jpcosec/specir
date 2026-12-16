@@ -1,5 +1,5 @@
 """Mermaid desde la vista resuelta de sldb (`view_to_mermaid`), sobre specs reales
-sincronizados con `SpecSync` y resueltos con `sldb.api.notations.resolve_view` — el mismo
+sincronizados con `SpecSync` y resueltos con `sldb.api.resolve_view` — el mismo
 camino que `test_view_plantuml` usa para PlantUML.
 
 A diferencia del primer `view_to_mermaid` (solo flowchart de layout `graph`), la vista cubre
@@ -17,7 +17,8 @@ from pathlib import Path
 
 import pytest
 import sldb.api as sldb_api
-from sldb.api.notations import SpecSync, resolve_view
+from sldb.api import resolve_view
+from sldb.api import SpecSync
 from specir.own_notations import default_notation_for_spec
 
 from specir.visual.lint_mermaid import lint_mermaid

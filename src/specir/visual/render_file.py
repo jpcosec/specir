@@ -1,6 +1,6 @@
 """Render a spec file to an output file, with its provenance header.
 
-The spec is loaded and validated by sldb (`sldb.api.notations.load_spec`/`validate_spec`, D3) and
+The spec is loaded and validated by sldb (`sldb.api.load_spec`/`validate_spec`, D3) and
 drawn from sldb's resolved view: the view is resolved in a scratch store (`SpecSync` +
 `resolve_view`, as in `catalog.views._scratch_view`, the repository is not touched) and handed to
 the renderer as a dict. A text output carries a header that names its spec and the specIR command
@@ -21,7 +21,8 @@ import tempfile
 from pathlib import Path
 
 import sldb.api as sldb_api
-from sldb.api.notations import (
+from sldb.api import resolve_view
+from sldb.api import (
     ActivityDiagram,
     ClassDiagram,
     ComponentDiagram,
@@ -34,7 +35,6 @@ from sldb.api.notations import (
     SpecSync,
     StateDiagram,
     load_spec,
-    resolve_view,
     validate_spec,
 )
 from specir.own_notations import default_notation_for_spec

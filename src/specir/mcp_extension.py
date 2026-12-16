@@ -17,7 +17,7 @@ adds only what is its own, over its domain types (`specir.models.domain`, IR06):
   (`sldb.api.rules_check`), each with its severity, the rule that produced it and the document.
 - `specir_impact` (every level, read-only): the nodes of the other layers a change to one node
   (a field, an endpoint, a rule, a table) affects, each with the explained path sldb gives
-  (`sldb.api.graph.graph_path`) and the provenance of every hop; a path through an `inferido`
+  (`sldb.api.graph_path`) and the provenance of every hop; a path through an `inferido`
   relation says so. With `files` instead of `node` it is the `specir impact <files...>` command:
   the work documents (decisions, pills, tasks) of the other stores that point at a node anchored
   to one of those files (or at its layer), each `{doc, model, via, node}` with `via` `direct` or

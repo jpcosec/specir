@@ -1,6 +1,6 @@
 """`specir ux coverage`: cruza el diccionario de controles de un store sintético con los
 localizadores que usa un archivo e2e sintético (Playwright Python), leídos de los facts de
-`sldb.api.code.code_facts` — nunca leyendo el código de las pruebas en specIR — y marca por
+`sldb.api.code_facts` — nunca leyendo el código de las pruebas en specIR — y marca por
 vista cada control cubierto o no, con el porcentaje, en md y json deterministas."""
 
 from __future__ import annotations
@@ -183,7 +183,7 @@ def test_missing_tests_dir_fails(store: Path, tmp_path: Path):
 
 def test_ux_reads_no_code_itself() -> None:
     """Mismo criterio que `test_the_extractor_reads_no_code_itself`: ux/ lee facts de
-    `sldb.api.code`, nunca el código de las pruebas e2e con ast/re/tree-sitter."""
+    `sldb.api.code_facts`, nunca el código de las pruebas e2e con ast/re/tree-sitter."""
     repo = Path(__file__).resolve().parents[2]
     forbidden = re.compile(r"tree_sitter|import ast|from ast|import re\b|from re\b|sldb\.code\b|import pron|spec2viz")
     for path in sorted((repo / "src" / "specir" / "ux").glob("*.py")):

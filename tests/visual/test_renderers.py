@@ -6,7 +6,7 @@ rendering the resolved view with specIR. The drawing of a transition without a s
 import pytest
 from pathlib import Path
 
-from sldb.api.notations import load_spec as load
+from sldb.api import load_spec as load
 
 from specir.visual.render_file import _resolved_view
 from specir.visual.renderers import render
@@ -27,7 +27,7 @@ def _view(name):
 
 def _view_of(tmp_path, spec: dict):
     import yaml
-    from sldb.api.notations import validate_spec
+    from sldb.api import validate_spec
 
     path = tmp_path / "spec.yml"
     path.write_text(yaml.safe_dump(spec, allow_unicode=True), encoding="utf-8")
@@ -402,7 +402,7 @@ def test_activity_named_start_end_steps_are_the_events_in_all_formats(tmp_path):
 
 
 def test_json_renderer_handles_model_and_plain_dict():
-    from sldb.api.notations import EnforcementArtifact, EnforcementFact
+    from sldb.api import EnforcementArtifact, EnforcementFact
 
     artifact = EnforcementArtifact(
         fingerprint="abc",

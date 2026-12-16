@@ -9,7 +9,7 @@ from typing import Type
 
 from pydantic import TypeAdapter
 
-from sldb.api.notations import (
+from sldb.api import (
     ActivityDiagram,
     AnyDiagram,
     BaseDiagram,

@@ -1,7 +1,7 @@
 """The rules of FastAPI over the generic facts of sldb and, when the project publishes one, over its
 OpenAPI document.
 
-The static path reads the facts `sldb.api.code.code_facts` gives: assignments whose call is
+The static path reads the facts `sldb.api.code_facts` gives: assignments whose call is
 `APIRouter(...)` or `FastAPI(...)` (with `prefix`), the `include_router(...)` calls that mount a
 router under a prefix, the `@router.get(...)`/`@app.post(...)`/`api_route(methods=[...])` decorators
 with their `response_model`, `operation_id` and `dependencies` kwargs, the classes with `bases`
@@ -30,7 +30,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from sldb.api.code import code_facts
+from sldb.api import code_facts
 
 from specir.extract.django_drf import EdgeParams, Plan
 from specir.extract.facts import Fact, Facts, last, literal, literal_list

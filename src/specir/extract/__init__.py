@@ -1,6 +1,6 @@
 """The static extractor of specIR for Django REST Framework apps and their PostgreSQL schema.
 
-`sldb.api.code.code_facts` gives the generic syntax (classes with `bases`, decorators with kwargs,
+`sldb.api.code_facts` gives the generic syntax (classes with `bases`, decorators with kwargs,
 `calls`, assignments, calls of module level, SQL tables, columns and constraints); this package
 interprets Django and DRF over those facts (`django_drf.py`, `sql.py`) and writes the domain types
 of specIR, each with anchors on the facts it stands on (`write.py`). It reads no code itself.
@@ -14,7 +14,7 @@ from pathlib import Path
 
 import sldb.api as api
 
-from sldb.api.code import code_facts
+from sldb.api import code_facts
 
 from specir.extract.control_check import ControlCheckReport, check_controls
 from specir.extract.control_locator import has_locator, locator_from_attributes

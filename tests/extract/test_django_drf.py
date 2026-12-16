@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-from sldb.api.code import code_facts
+from sldb.api import code_facts
 from sldb.code.runtime import available
 
 from specir.extract.django_drf import interpret

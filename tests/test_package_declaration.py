@@ -16,7 +16,7 @@ from types import SimpleNamespace
 import pytest
 import sldb.api as api
 from sldb.api.mcp import discover_extensions
-from sldb.api.packages.discovery import discover_packages, normalize_plugin
+from sldb.api import discover_packages, normalize_plugin
 
 from specir.install import SLDB_MODELS, install, package_declaration
 from specir.models.domain import DOMAIN_MODELS

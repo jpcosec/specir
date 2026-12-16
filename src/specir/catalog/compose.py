@@ -1,7 +1,7 @@
 """Write a catalog's composition into a project store, as a `CatalogCompositionDoc`.
 
 `specir catalog compose --config <vistas.yml|store config> --store <.sldb>` first syncs
-the catalog's specs into the store with `sldb.api.notations.sync_catalog` (one `SpecDoc`
+the catalog's specs into the store with `sldb.api.sync_catalog` (one `SpecDoc`
 per spec, with its catalog category/nav/summary), then loads the catalog with
 `specir.catalog.loader.load_catalog` and creates or updates the store document
 that names those categories and diagrams — the composition surface mounts (sldb's
@@ -25,8 +25,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import sldb.api as api
-from sldb.api.notations import SpecSync, catalog_entries, load_spec, sync_catalog
-from sldb.api.notations.catalog_paths import resolve_catalog_path
+from sldb.api import SpecSync, catalog_entries, load_spec, sync_catalog
+from sldb.api import resolve_catalog_path
 
 from specir.models.catalog_composition import (
     GRAPH_VIEW,

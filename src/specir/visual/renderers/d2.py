@@ -7,7 +7,7 @@ from specir.visual.exceptions import RenderError
 
 class D2Renderer:
     def render(self, ir) -> str:
-        if not isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.notations.resolve_view`)
+        if not isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.resolve_view`)
             raise RenderError(f"D2Renderer cannot render {type(ir).__name__}")
         from specir.visual.renderers.view_d2 import view_to_d2
 

@@ -8,7 +8,7 @@ from specir.visual.exceptions import RenderError
 
 class PlantUMLRenderer:
     def render(self, ir) -> str:
-        if not isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.notations.resolve_view`)
+        if not isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.resolve_view`)
             raise RenderError(f"PlantUMLRenderer cannot render {type(ir).__name__}")
         from specir.visual.renderers.view_plantuml import view_to_plantuml
 

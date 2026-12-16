@@ -19,7 +19,7 @@ ANY_STATE = "*"
 
 class MermaidRenderer:
     def render(self, ir) -> str:
-        if not isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.notations.resolve_view`)
+        if not isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.resolve_view`)
             raise RenderError(f"MermaidRenderer cannot render {type(ir).__name__}")
         from specir.visual.renderers.view_mermaid import (
             view_to_mermaid, view_to_mermaid_activity, view_to_mermaid_class,

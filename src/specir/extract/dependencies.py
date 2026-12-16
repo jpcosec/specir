@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from sldb.api.code import code_facts
+from sldb.api import code_facts
 
 from specir.extract.facts import Fact, Facts
 from specir.extract.plan import Planned, edge_name, node_name, sentence

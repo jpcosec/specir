@@ -1,7 +1,7 @@
 """HTML de un solo archivo del modo lector de graph_ui, sin levantar su servidor.
 
 graph_ui ya exporta ese HTML (1a88667): `GET /api/notation/export?format=html`
-resuelve la vista con ``sldb.api.notations.resolve_view`` sobre el store y corre
+resuelve la vista con ``sldb.api.resolve_view`` sobre el store y corre
 ``notation-export.mjs`` vía node, con el elk vendorizado. Nada de eso necesita el
 servidor: la vista se puede resolver en un store temporal que este módulo crea
 con ``SpecSync`` y el
@@ -94,7 +94,8 @@ def find_export_script(graph_ui_dir: str | Path | None = None) -> Path:
 def _resolved_view(spec_path: Path) -> tuple[dict, str]:
     """La vista resuelta de ``spec_path`` en un store temporal (``resolve_view``)."""
     import sldb.api as api
-    from sldb.api.notations import SpecSync, resolve_view
+    from sldb.api import resolve_view
+    from sldb.api import SpecSync
 
     spec = yaml.safe_load(spec_path.read_text(encoding="utf-8")) or {}
     notation = default_notation_path(str(spec.get("type") or ""))
@@ -109,7 +110,7 @@ def _resolved_view(spec_path: Path) -> tuple[dict, str]:
 
 def render_reader_html_view(view: dict, spec_id: str = "", graph_ui_dir: str | Path | None = None, skin: str = "light") -> str:
     """El HTML autocontenido del modo lector de graph_ui para una vista ya resuelta
-    (`sldb.api.notations.resolve_view`): un solo archivo, sin red (SVG inline, CSS y
+    (`sldb.api.resolve_view`): un solo archivo, sin red (SVG inline, CSS y
     zoom inline; el elk va vendorizado en graph_ui y lo carga node en proceso)."""
     script = find_export_script(graph_ui_dir)
     node = shutil.which("node")

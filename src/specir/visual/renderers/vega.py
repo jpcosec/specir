@@ -23,7 +23,7 @@ def matrix_signals() -> list[dict]:
 
 class VegaRenderer:
     def render(self, ir) -> dict:
-        if not isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.notations.resolve_view`)
+        if not isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.resolve_view`)
             raise RenderError(f"VegaRenderer expects a resolved view dict, got {type(ir).__name__}")
         if (ir.get("diagram_type") or "") != "component_view_matrix":
             raise RenderError(f"VegaRenderer expects a `component_view_matrix` view, got {(ir.get('diagram_type') or '')!r}")

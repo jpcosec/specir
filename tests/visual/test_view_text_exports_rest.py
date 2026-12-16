@@ -14,7 +14,8 @@ from pathlib import Path
 
 import sldb.api as sldb_api
 import yaml
-from sldb.api.notations import SpecSync, resolve_view
+from sldb.api import resolve_view
+from sldb.api import SpecSync
 from specir.own_notations import default_notation_for_spec
 
 from specir.visual.renderers import render

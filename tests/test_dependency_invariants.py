@@ -133,7 +133,7 @@ def test_with_paths_the_imports_between_pieces_leave_depends_on_edges(synthetic_
 
 
 def test_a_failed_extraction_leaves_no_anchor_behind_and_the_retry_works(synthetic_package):
-    from sldb.api.code import code_facts
+    from sldb.api import code_facts
 
     from specir.extract.facts import Facts
     from specir.extract.plan import Planned, node_name

@@ -1,5 +1,5 @@
 """D2 desde la vista resuelta de sldb (`view_to_d2`), sobre specs reales sincronizados con
-`SpecSync` y resueltos con `sldb.api.notations.resolve_view` — el mismo camino que
+`SpecSync` y resueltos con `sldb.api.resolve_view` — el mismo camino que
 `test_view_plantuml`/`test_view_mermaid`.
 
 La aceptacion es la de la tarea: el texto es D2 valido en forma y nombra los nodos y
@@ -13,7 +13,8 @@ from pathlib import Path
 
 import pytest
 import sldb.api as sldb_api
-from sldb.api.notations import SpecSync, resolve_view
+from sldb.api import resolve_view
+from sldb.api import SpecSync
 from specir.own_notations import default_notation_for_spec
 
 from specir.visual.renderers.d2 import D2Renderer

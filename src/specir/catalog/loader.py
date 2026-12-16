@@ -2,7 +2,7 @@
 envelope, loaded into the flat list of views the HTML catalog draws (migrated from spec2viz's
 `orchestrator`: `CatalogItem`, `CatalogConfig`, `CatalogLoader`, `load_catalog`).
 
-Every relative path follows sldb's catalog rule (`sldb.api.notations.catalog_paths`): next to
+Every relative path follows sldb's catalog rule (`sldb.api.resolve_catalog_path`): next to
 the config first, then from the repository root, ambiguous when both exist. A spec id without an
 extension keeps the inherited search (`<id>.yml` or `specs/<id>.yml` in the config's folder or
 its ancestors). The models of the envelope are sldb's (`DiagramStoreEnvelope`, D3)."""
@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
-from sldb.api.notations.catalog_paths import resolve_catalog_path
+from sldb.api import resolve_catalog_path
 
 from specir.visual.notation_style import UnknownReferenceError
 

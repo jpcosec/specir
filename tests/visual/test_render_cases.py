@@ -6,7 +6,7 @@ specIR over the same fixtures (`fixtures/spec2viz/`):
 - `tests/test_activity_lanes.py` and `tests/test_deployment_nested.py`: the cases that render
   (SV-C02 to SV-C04, SV-C11). Their validation and sync cases are sldb's (D3, D1).
 - `tests/test_catalog_resolved_views.py`: the four `view_to_mermaid` cases (SV-C14), over the view
-  that sldb resolves (`sldb.api.notations.resolve_view`) from a spec synced with sldb's `SpecSync`
+  that sldb resolves (`sldb.api.resolve_view`) from a spec synced with sldb's `SpecSync`
   into a fresh store. Its `catalog build` cases are IR13b's.
 - `tests/test_exceptions.py`: the asserts on `Spec2VizError`, `CompileError` and `RenderError`
   (SV-A14). Those on `ParseError` and `ValidationError` are D3's.
@@ -22,10 +22,10 @@ from pathlib import Path
 
 import pytest
 import yaml
-from sldb.api.notations import load_spec as load
-from sldb.api.notations import validate_spec as validate
+from sldb.api import load_spec as load
+from sldb.api import validate_spec as validate
 
-from sldb.api.notations import ClassDiagram
+from sldb.api import ClassDiagram
 
 from specir.own_notations import default_notation_for_spec
 from specir.visual.exceptions import CompileError, RenderError, Spec2VizError
@@ -256,7 +256,8 @@ NOTATION = {
 def resolved_view(tmp_path: Path, spec: Path = NESTED, notation: Path | None = None) -> dict:
     """The view sldb resolves for `spec` once sldb's SpecSync wrote it into a fresh store."""
     import sldb.api as sldb_api
-    from sldb.api.notations import SpecSync, resolve_view
+    from sldb.api import resolve_view
+    from sldb.api import SpecSync
 
     root = tmp_path / "scratch"
     sldb_api.init_store(root)

@@ -29,7 +29,7 @@ class BpmnRenderer:
     _assign_lanes = staticmethod(assign_lanes)
 
     def render(self, ir) -> str:
-        if not isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.notations.resolve_view`)
+        if not isinstance(ir, dict):  # vista resuelta de sldb (`sldb.api.resolve_view`)
             raise RenderError(f"BpmnRenderer cannot render {type(ir).__name__}")
         if (ir.get("diagram_type") or "") != "activity":
             raise RenderError(f"BpmnRenderer cannot render a {(ir.get('diagram_type') or type(ir).__name__)!r} view")

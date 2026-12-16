@@ -11,8 +11,8 @@ import pytest
 import yaml
 
 import sldb.api as api
-from sldb.api.anchors import check_anchors, check_doc_anchors
-from sldb.api.code import code_facts
+from sldb.api import check_doc_anchors, code_facts
+from sldb.api import check_anchors
 
 from conftest import REPO, tree_digest
 from extraction import BACKEND_AND_DATA, documents, extracted, new_project, rules_findings, triples
