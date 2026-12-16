@@ -832,6 +832,7 @@ include:
   - desk/tasks/task-los-imports-de-sldb-pasan-a-la-raiz-de-sldb-api-sin-submodulos.md
   - desk/tasks/task-los-tests-de-specir-dejan-de-importar-internos-de-sldb-fuera-de-sldb-api.md
   - desk/tasks/task-la-prueba-de-lectura-del-mcp-vuelve-a-pasar-leer-por-todas-las-herramientas-no-cambia-ningun-store.md
+  - desk/tasks/task-specir-diagram-render-mermaid-escribe-el-mmd-aunque-falte-chrome-y-no-llama-rechazo-a-un-motor-ausen.md
 - model: CapabilityDoc
   paths:
   - specir/capabilities/capacidad-1-ver-los-8-tipos-de-diagrama.md
