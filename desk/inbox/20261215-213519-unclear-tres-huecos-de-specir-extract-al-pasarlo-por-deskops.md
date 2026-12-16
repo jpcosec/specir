@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-16T00:35:25Z'
+  at: '2026-12-16T01:23:32Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 # unclear | suggestion | alert
 kind: unclear
 # e.g., other_repo
@@ -13,11 +13,13 @@ target_project: specir
 # ISO 8601 timestamp
 created_at: '2026-12-15T21:35:19'
 # open | closed
-status: open
+status: closed
 # project identity that acknowledged the note
+acknowledged_by: specir
 # ISO 8601 timestamp, set when acknowledged
+acknowledged_at: '2026-12-15T22:23:27'
 # why the note was acknowledged; empty when no reason was given
-ack_reason: ''
+ack_reason: pasó a tarea task-specir-extract-dependencies-no-crea-una-pieza-sin-nombre-trae-las-aristas-depends-on-entre-piezas-y
 # conversation thread/message the note came from, e.g. #hilo/1234
 ---
 
