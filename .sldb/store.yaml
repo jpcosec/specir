@@ -829,7 +829,6 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-specir-extract-describe-una-libreria-de-python-con-cli-con-los-tipos-que-ya-tiene-y-sobre-el-repo-de.md
-  - desk/tasks/task-la-prueba-de-lectura-del-mcp-vuelve-a-pasar-leer-por-todas-las-herramientas-no-cambia-ningun-store.md
 - model: CapabilityDoc
   paths:
   - specir/capabilities/capacidad-1-ver-los-8-tipos-de-diagrama.md
