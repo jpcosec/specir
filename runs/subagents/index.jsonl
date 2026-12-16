@@ -143,3 +143,4 @@
 {"task_id": "task-la-prueba-de-lectura-del-mcp-no-depende-de-que-el-desk-de-specir-tenga-tareas-abiertas", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-specir-extract-dependencies-no-crea-una-pieza-sin-nombre-trae-las-aristas-depends-on-entre-piezas-y", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-los-imports-de-sldb-pasan-a-la-raiz-de-sldb-api-sin-submodulos", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-los-tests-de-specir-dejan-de-importar-internos-de-sldb-fuera-de-sldb-api", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
