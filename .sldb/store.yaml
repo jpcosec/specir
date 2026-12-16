@@ -831,6 +831,7 @@ include:
   - desk/tasks/task-specir-extract-describe-una-libreria-de-python-con-cli-con-los-tipos-que-ya-tiene-y-sobre-el-repo-de.md
   - desk/tasks/task-los-imports-de-sldb-pasan-a-la-raiz-de-sldb-api-sin-submodulos.md
   - desk/tasks/task-los-tests-de-specir-dejan-de-importar-internos-de-sldb-fuera-de-sldb-api.md
+  - desk/tasks/task-la-prueba-de-lectura-del-mcp-vuelve-a-pasar-leer-por-todas-las-herramientas-no-cambia-ningun-store.md
 - model: CapabilityDoc
   paths:
   - specir/capabilities/capacidad-1-ver-los-8-tipos-de-diagrama.md
