@@ -6,17 +6,17 @@
 - name: rule-specir-control-belongs-to-a-screen
   title: An interface control belongs to a screen
   subject: model <= InterfaceControlDoc
-  condition: 'any(rel:belongs_to: model <= InterfaceScreenDoc)'
+  condition: 'any(rel:belongs_to: model <= InterfaceScreenDoc or model <= InterfaceInstanceDoc)'
   severity: alert
   moment: on_check
   message: The interface control belongs to no screen.
 - name: rule-specir-action-invokes-an-api-operation
   title: An interface action invokes an operation of the API
   subject: model <= InterfaceActionDoc
-  condition: 'any(rel:invokes: model <= ApiOperationDoc) or any(rel:navigates_to: model <= InterfaceScreenDoc)'
+  condition: 'any(rel:invokes: model <= ApiOperationDoc) or any(rel:navigates_to: model <= InterfaceScreenDoc or model <= InterfaceStateDoc) or any(rel:owned_by: model <= PieceDoc)'
   severity: error
   moment: on_check
-  message: An interface action invokes no existing API operation and navigates to no screen.
+  message: An interface action invokes no API operation, navigates nowhere and names no piece that has to provide it.
 - name: rule-specir-api-operation-is-handled
   title: An API operation has a handler
   subject: model <= ApiOperationDoc
@@ -62,7 +62,7 @@
 - name: rule-specir-policy-reaches-the-interface
   title: A policy is represented in the interface
   subject: model <= PolicyDoc
-  condition: 'any(^rel:governed_by: any(^rel:executes: any(^rel:handled_by: any(^rel:invokes: any(^rel:triggers: model <= InterfaceControlDoc)))))'
+  condition: 'has(order) or any(^rel:governed_by: model <= InterfaceActionDoc or model <= ApiOperationDoc) or any(^rel:governed_by: any(^rel:executes: any(^rel:handled_by: any(^rel:invokes: any(^rel:triggers: model <= InterfaceControlDoc)))))'
   severity: alert
   moment: on_check
   message: No interface control reaches an operation this policy governs.
@@ -89,3 +89,17 @@
   severity: error
   moment: on_check
   message: 'graph_ui depends on pron, which is archived (sldb ADR pron-is-archived). The depends_on edge lists each import in attributes.sitios.'
+- name: rule-specir-instance-is-of-a-component
+  title: An instance is a use of a library piece
+  subject: model <= InterfaceInstanceDoc
+  condition: 'any(rel:instance_of: model <= InterfaceComponentDoc)'
+  severity: error
+  moment: on_check
+  message: The instance is of no library piece.
+- name: rule-specir-view-says-what-it-answers
+  title: A view says what question it answers and its main action
+  subject: model <= InterfaceViewDoc
+  condition: 'has(question) and has(main_action)'
+  severity: alert
+  moment: on_check
+  message: The view declares no question or no main action.

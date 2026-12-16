@@ -22,7 +22,8 @@ import sldb.api as api
 from sldb.api import graph_path
 import yaml
 
-from specir.models.domain import DOMAIN_MODELS, PROVENANCE_FIELDS, SpecIRNodeDoc
+from specir.models import DOMAIN_MODELS
+from specir.models.domain import PROVENANCE_FIELDS, SpecIRNodeDoc
 
 ADDRESS = "sldb://document/"
 Direction = Literal["dependents", "dependencies"]

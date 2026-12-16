@@ -110,19 +110,38 @@ class InterfaceScreenDoc(SpecIRNodeDoc):
     what an action navigates to. `route` is its path when the source declares one."""
 
     __semantics__ = {"type": ["specir", "node", "interface_screen"], "layer": ["interface"]}
-    __template__ = _template([("route", "optrev"), ("component", "optrev")])
+    __template__ = _template([("route", "optrev"), ("component", "optrev"), ("key", "optrev"), ("kind", "optrev"), ("question", "optrev"), ("main_action", "optrev"), ("decides", "optrev"), ("exists_if", "optrev"), ("terms", "optrev,list")])
 
     route: str | None = Field(default=None, description="The route of the screen, e.g. /posts/{id}.")
     component: str | None = Field(default=None, description="The interface component that renders the screen.")
+    key: str | None = Field(default=None, description="Stable id of the screen or view in its product, e.g. shop.orders; the document name when absent.")
+    kind: str | None = Field(default=None, description="screen (default) or shell: the frame every screen shares.")
+    question: str | None = Field(default=None, description="The question the screen or view answers for whoever uses it.")
+    main_action: str | None = Field(default=None, description="Export id of its main InterfaceActionDoc.")
+    decides: str | None = Field(default=None, description="What the person decides here.")
+    exists_if: str | None = Field(default=None, description="The condition under which it exists (e.g. a package is active).")
+    terms: list[str] | None = Field(default=None, description="Glossary pages the screen or view uses, as paths.")
 
 
 class InterfaceActionDoc(SpecIRNodeDoc):
     """What the interface does when a control is used: the action, apart from the control that triggers it."""
 
     __semantics__ = {"type": ["specir", "node", "interface_action"], "layer": ["interface"]}
-    __template__ = _template([("event", "optrev")])
+    __template__ = _template([("event", "optrev"), ("key", "optrev"), ("capability", "optrev"), ("object", "optrev"), ("verb", "optrev"), ("guard", "optrev"), ("access", "optrev"), ("entries", "optrev,list"), ("merged_from", "optrev,list"), ("qa", "optrev,dict"), ("pending_decision", "optrev"), ("proposal", "optrev"), ("status_note", "optrev")])
 
     event: str | None = Field(default=None, description="The interface event the action answers (click, submit).")
+    key: str | None = Field(default=None, description="Stable id of the action in its product, e.g. shop.order.cancel; the document name when absent.")
+    capability: str | None = Field(default=None, description="The product capability the action belongs to.")
+    object: str | None = Field(default=None, description="What the action acts on, e.g. shop.order.")
+    verb: str | None = Field(default=None, description="What it does to the object, e.g. cancel.")
+    guard: str | None = Field(default=None, description="The condition under which the event takes this way out, when the same event has several.")
+    access: str | None = Field(default=None, description="Where it is offered from: panel (default), session or public.")
+    entries: list[str] | None = Field(default=None, description="Other places the action is entered from, besides its owner view.")
+    merged_from: list[str] | None = Field(default=None, description="Keys of the actions this one merged.")
+    qa: dict[str, str] | None = Field(default=None, description="The reference behaviour it must keep: file, line, text, and verified (yes/no).")
+    pending_decision: str | None = Field(default=None, description="The decision still open about this action.")
+    proposal: str | None = Field(default=None, description="What is proposed to create when the destination is missing.")
+    status_note: str | None = Field(default=None, description="A note on the state of the action.")
 
 
 class InterfaceFieldDoc(SpecIRNodeDoc):
@@ -138,10 +157,16 @@ class ApiOperationDoc(SpecIRNodeDoc):
     """An operation the API exposes: an endpoint and its method."""
 
     __semantics__ = {"type": ["specir", "node", "api_operation"], "layer": ["api"]}
-    __template__ = _template([("method", "optrev"), ("route", "optrev")])
+    __template__ = _template([("method", "optrev"), ("route", "optrev"), ("service", "optrev"), ("version", "optrev"), ("operation", "optrev"), ("permission", "optrev"), ("request_schema", "optrev"), ("response_schema", "optrev")])
 
     method: str | None = Field(default=None, description="The HTTP method (GET, POST, ...).")
     route: str | None = Field(default=None, description="The route template, e.g. /posts/{id}/publish.")
+    service: str | None = Field(default=None, description="The service that exposes it.")
+    version: str | None = Field(default=None, description="The contract version, e.g. v1.")
+    operation: str | None = Field(default=None, description="The operation's name in its contract.")
+    permission: str | None = Field(default=None, description="The permission it requires, <area>:<verb>.")
+    request_schema: str | None = Field(default=None, description="Where its input schema is: <file>#<JSON pointer>, relative to the store's project.")
+    response_schema: str | None = Field(default=None, description="Where its output schema is: <file>#<JSON pointer>, relative to the store's project.")
 
 
 class ApiFieldDoc(SpecIRNodeDoc):
@@ -198,9 +223,13 @@ class PolicyDoc(SpecIRNodeDoc):
     """A rule of the domain an operation is governed by: who may do it and when."""
 
     __semantics__ = {"type": ["specir", "node", "policy"], "layer": ["domain"]}
-    __template__ = _template([("statement", "optrev")])
+    __template__ = _template([("statement", "optrev"), ("order", "optrev"), ("scope", "optrev"), ("role", "optrev"), ("default_verbs", "optrev,list")])
 
     statement: str | None = Field(default=None, description="The policy as one sentence.")
+    order: int | None = Field(default=None, description="For an access level: its place in the ladder, higher sees more.")
+    scope: str | None = Field(default=None, description="For an access level: the ambit it holds in, e.g. account or team.")
+    role: str | None = Field(default=None, description="For an access level: the role that has it.")
+    default_verbs: list[str] | None = Field(default=None, description="For an access level: the verbs it allows by default; * for any other.")
 
 
 class StateDoc(SpecIRNodeDoc):
@@ -256,7 +285,10 @@ class PieceDoc(SpecIRNodeDoc):
     relation between pieces."""
 
     __semantics__ = {"type": ["specir", "node", "piece"], "layer": ["system"]}
-    __template__ = _template([])
+    __template__ = _template([("kind", "optrev"), ("ring", "optrev")])
+
+    kind: str | None = Field(default=None, description="service, package, library or app; unset for a code package.")
+    ring: str | None = Field(default=None, description="The architecture ring it belongs to.")
 
 
 #: The domain types, registered in a store by `specir.install`. The base is not.
