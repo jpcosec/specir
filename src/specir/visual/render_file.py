@@ -341,13 +341,18 @@ def render_to_file(
         output_path.write_text(json.dumps(result, indent=2))
     else:
         result = with_provenance(renderer_name, path, result)
+        # El texto se escribe antes de validarlo con el motor real (mmdc): el `.mmd`
+        # queda en disco aunque mmdc no esté o no pueda lanzar el navegador.
+        output_path.write_text(result, encoding="utf-8")
         if renderer_name == "mermaid":
-            from specir.visual.lint_mermaid import assert_mermaid_ok
+            from specir.visual.lint_mermaid import MermaidEngineUnavailable, assert_mermaid_ok
 
             # la vista emite `<br/>` a proposito como separador de rotulos del flowchart
             # (con htmlLabels se dibuja); el catalogo ya la linta con check_html=False.
-            assert_mermaid_ok(result, source=path.name, check_html=False)
-        output_path.write_text(result)
+            try:
+                assert_mermaid_ok(result, source=path.name, check_html=False)
+            except MermaidEngineUnavailable as exc:
+                raise MermaidEngineUnavailable(exc.cause, output_path=output_path) from None
 
     return output_path
 

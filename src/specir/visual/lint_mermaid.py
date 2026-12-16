@@ -27,6 +27,28 @@ class MermaidLintError(RenderError):
     """Rendered mermaid text contains a browser-breaking construct."""
 
 
+class MermaidEngineUnavailable(RenderError):
+    """El motor mermaid (mmdc) no puede correr en este entorno: ausente o sin navegador.
+
+    No es un rechazo del diagrama: el texto mermaid ya se escribió y es válido; sólo se
+    saltó la validación con el motor real. `output_path`, si se conoce, es el `.mmd` escrito.
+    """
+
+    def __init__(self, cause: str, *, output_path: str | Path | None = None):
+        self.cause = cause
+        self.output_path = Path(output_path) if output_path is not None else None
+        super().__init__(self._notice())
+
+    def _notice(self) -> str:
+        notice = f"motor mermaid no disponible: {self.cause}"
+        if self.output_path is not None:
+            notice += f"; se escribió {self.output_path}"
+        return notice
+
+    def __str__(self) -> str:
+        return self._notice()
+
+
 @dataclass(frozen=True)
 class _Rule:
     name: str
@@ -102,17 +124,38 @@ def mmdc_path() -> str | None:
     return shutil.which("mmdc")
 
 
+#: Salida de mmdc que delata un entorno sin navegador, no un diagrama rechazado.
+_MMDC_ENVIRONMENT_ERRORS = ("Could not find Chrome", "Failed to launch the browser")
+
+
+def _mmdc_disabled() -> bool:
+    """El motor se desactivó a propósito (`SPECIR_MMDC=0`/off/false/no): no se avisa nada."""
+    return os.environ.get("SPECIR_MMDC", os.environ.get("SPEC2VIZ_MMDC")) in {"0", "off", "false", "no"}
+
+
+def _mmdc_environment_error(stdout: str, stderr: str) -> str | None:
+    """La causa del entorno si mmdc no pudo lanzar el navegador, o None si rechazó el diagrama."""
+    blob = "\n".join(p for p in (stdout, stderr) if p)
+    for marker in _MMDC_ENVIRONMENT_ERRORS:
+        if marker.lower() in blob.lower():
+            return marker
+    return None
+
+
 def _mmdc_check(text: str) -> list[str]:
     """Parse the mermaid text with the real mermaid-cli engine.
 
-    Returns a list of problems (empty = clean). If mmdc is not installed the
-    check is skipped and returns []. This is the source of truth: it catches
-    browser-breaking syntax the regex heuristics miss (unescaped '()', '{}',
-    nested quotes, HTML entities, etc.).
+    Returns a list of problems (empty = clean). Si mmdc no está instalado o no puede
+    lanzar el navegador se levanta MermaidEngineUnavailable: el motor no está disponible,
+    el diagrama no fue rechazado. Con el motor desactivado a propósito se salta el chequeo
+    y devuelve []. This is the source of truth: it catches browser-breaking syntax the
+    regex heuristics miss (unescaped '()', '{}', nested quotes, HTML entities, etc.).
     """
     binary = mmdc_path()
     if not binary:
-        return []
+        if _mmdc_disabled():
+            return []
+        raise MermaidEngineUnavailable("mmdc no está instalado")
     with tempfile.TemporaryDirectory() as td:
         src = Path(td) / "diagram.mmd"
         out = Path(td) / "diagram.svg"
@@ -136,6 +179,9 @@ def _mmdc_check(text: str) -> list[str]:
             return []
         if proc.returncode == 0 and out.exists():
             return []
+        environment_cause = _mmdc_environment_error(proc.stdout, proc.stderr)
+        if environment_cause is not None:
+            raise MermaidEngineUnavailable(environment_cause)
         detail = _extract_mmdc_error(proc.stdout, proc.stderr)
         return [f"mermaid engine (mmdc) rejected the diagram:\n    {detail}"]
 
@@ -215,4 +261,10 @@ def assert_mermaid_ok(
         )
 
 
-__all__ = ["MermaidLintError", "assert_mermaid_ok", "lint_mermaid", "mmdc_path"]
+__all__ = [
+    "MermaidEngineUnavailable",
+    "MermaidLintError",
+    "assert_mermaid_ok",
+    "lint_mermaid",
+    "mmdc_path",
+]

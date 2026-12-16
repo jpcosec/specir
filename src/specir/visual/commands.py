@@ -30,12 +30,21 @@ assert set(DIAGRAM_RENDERERS) == set(RENDERER_MAP)
 #: What a spec, a render or a lint can fail with: specIR's visual errors and sldb's notation errors.
 ERRORS = (Spec2VizError, NotationError)
 
+#: Código de salida propio del motor mermaid no disponible (mmdc ausente o sin navegador);
+#: distinto del 1 de un diagrama rechazado o de un error del spec.
+ENGINE_UNAVAILABLE_EXIT_CODE = 2
+
 
 def _render_paths(paths: list[Path], out: Path, renderer: str | None):
+    from specir.visual.lint_mermaid import MermaidEngineUnavailable
+
     for path in paths:
         try:
             output = render_to_file(path, out=out, renderer=renderer)
             click.echo(f"Rendered {path.name} -> {output}")
+        except MermaidEngineUnavailable as exc:
+            click.echo(f"Error: {exc}", err=True)
+            sys.exit(ENGINE_UNAVAILABLE_EXIT_CODE)
         except ERRORS as exc:
             click.echo(f"Error: {exc}", err=True)
             sys.exit(1)
@@ -43,7 +52,7 @@ def _render_paths(paths: list[Path], out: Path, renderer: str | None):
 
 def _lint_paths(paths: list[Path]):
     """Lint mermaid text files (.mmd) or render specs to mermaid then lint."""
-    from specir.visual.lint_mermaid import lint_mermaid
+    from specir.visual.lint_mermaid import MermaidEngineUnavailable, lint_mermaid
     from specir.visual.render_file import _resolved_view
     from specir.visual.renderers import render
 
@@ -55,6 +64,9 @@ def _lint_paths(paths: list[Path]):
             else:
                 text = render(_resolved_view(path), "mermaid")
             problems = lint_mermaid(text)
+        except MermaidEngineUnavailable as exc:
+            click.echo(f"{path.name}: ERROR: {exc}", err=True)
+            sys.exit(ENGINE_UNAVAILABLE_EXIT_CODE)
         except ERRORS as exc:
             click.echo(f"{path.name}: ERROR: {exc}", err=True)
             had_issue = True

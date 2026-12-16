@@ -40,7 +40,7 @@ from sldb.api import (
     StateDiagram,
 )
 from specir.visual.exceptions import CompileError, RenderError, Spec2VizError
-from specir.visual.lint_mermaid import MermaidLintError, assert_mermaid_ok, lint_mermaid
+from specir.visual.lint_mermaid import MermaidEngineUnavailable, MermaidLintError, assert_mermaid_ok, lint_mermaid
 from specir.visual.normalize import differences, equivalent, normalize
 from specir.visual.projections import component_spec_of, view_graph
 from specir.visual.render_file import provenance_header, provenance_text, render_to_file, with_provenance
@@ -64,5 +64,5 @@ __all__ = [
     "DEFAULT_RENDERER", "EXT_MAP", "RENDERER_MAP", "render",
     "provenance_header", "provenance_text", "render_to_file", "with_provenance",
     "json_schema", "write_json_schema",
-    "MermaidLintError", "assert_mermaid_ok", "lint_mermaid",
+    "MermaidEngineUnavailable", "MermaidLintError", "assert_mermaid_ok", "lint_mermaid",
 ]
