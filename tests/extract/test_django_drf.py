@@ -11,13 +11,12 @@ from pathlib import Path
 
 import pytest
 
-from sldb.api import code_facts
-from sldb.code.runtime import available
+from sldb.api import code_facts, code_runtime_available
 
 from specir.extract.django_drf import interpret
 from specir.extract.facts import Facts
 
-pytestmark = pytest.mark.skipif(not available(), reason="tree-sitter runtime not installed (extra [code])")
+pytestmark = pytest.mark.skipif(not code_runtime_available(), reason="tree-sitter runtime not installed (extra [code])")
 
 MODELS = '''\
 from django.conf import settings

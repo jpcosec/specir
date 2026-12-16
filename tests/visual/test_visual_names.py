@@ -14,12 +14,10 @@ import typing
 from pathlib import Path
 
 import sldb.api as api
-import sldb.notations as notations
 from pydantic import BaseModel
-from sldb.api import load_spec
+from sldb.api import BaseDiagram, DiagramType, EnforcementArtifact, EnforcementFact, NotationSpec, PaletteSpec, load_spec
 
 from specir.visual import SPEC_MODELS, render_to_file
-from sldb.api import BaseDiagram, EnforcementArtifact, EnforcementFact
 
 REPO = Path(__file__).resolve().parents[2]
 PACKAGE = REPO / "src" / "specir"
@@ -39,7 +37,16 @@ def specir_classes() -> dict[str, str]:
 
 def vocabulary() -> set[str]:
     docs = {n for n in dir(api) if inspect.isclass(getattr(api, n)) and getattr(api, n).__module__.startswith("sldb.models.notation")}
-    specs = {n for n in notations.__all__ if inspect.isclass(getattr(notations, n)) and not issubclass(getattr(notations, n), Exception)}
+    seen: set[type] = set()
+    pending = [NotationSpec, PaletteSpec]
+    while pending:
+        model = pending.pop()
+        if model in seen:
+            continue
+        seen.add(model)
+        for field in model.model_fields.values():
+            pending.extend(part for part in _types(field.annotation) if inspect.isclass(part) and issubclass(part, BaseModel))
+    specs = {model.__name__ for model in seen} | {DiagramType.__name__}
     return docs | specs
 
 

@@ -2,6 +2,8 @@
 
 Ningún nombre se importa desde un submódulo de ``sldb.api`` salvo
 ``sldb.api.mcp``: submódulo público a propósito (import perezoso, extra ``mcp``).
+Tampoco se importa ningún otro módulo de sldb (``sldb.mcp``, ``sldb.models``,
+``sldb.notations``, ``sldb.code``, ...): solo ``sldb.api`` y ``sldb.api.mcp``.
 
 La raíz de sldb (``origin/main``, ``3bad011f5``) exporta todos los nombres que
 specIR usa, con el mismo nombre salvo seis renombrados: ``ValidationError`` ->
@@ -22,14 +24,19 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# ``from sldb.api.<submódulo>[.<módulo>] import`` o ``import sldb.api.<submódulo>``.
-_SUBMODULE_IMPORT = re.compile(
-    r"(?:from\s+sldb\.api\.[a-z_][\w.]*\s+import\b|import\s+sldb\.api\.[a-z_][\w.]*)"
+# Un import de sldb dentro de un string de código.
+_IMPORT_IN_STRING = re.compile(
+    r"(?:from\s+(sldb(?:\.[a-z_][\w.]*)?)\s+import\b|import\s+(sldb(?:\.[a-z_][\w.]*)?)\b)"
 )
 
 
 def _is_mcp(module: str) -> bool:
     return module == "sldb.api.mcp" or module.startswith("sldb.api.mcp.")
+
+
+def _is_public(module: str) -> bool:
+    """``sldb.api`` y su puerta de extensión MCP; ningún otro submódulo de sldb."""
+    return module == "sldb.api" or _is_mcp(module)
 
 
 def test_root_names_are_not_imported_from_sldb_api_submodules():
@@ -43,25 +50,37 @@ def test_root_names_are_not_imported_from_sldb_api_submodules():
                 continue
             for node in ast.walk(ast.parse(py.read_text(encoding="utf-8"))):
                 if isinstance(node, ast.ImportFrom) and node.module:
-                    if node.module.startswith("sldb.api.") and not _is_mcp(node.module):
+                    if node.module == "sldb":
+                        offenders.extend(
+                            f"{py.relative_to(ROOT)}:{node.lineno}: "
+                            f"from sldb import {alias.name} "
+                            f"(debe ser from sldb.api import {alias.name})"
+                            for alias in node.names
+                            if alias.name != "api"
+                        )
+                    elif node.module.startswith("sldb.") and not _is_public(node.module):
                         offenders.extend(
                             f"{py.relative_to(ROOT)}:{node.lineno}: "
                             f"from {node.module} import {alias.name} "
-                            f"(debe ser from sldb.api import {alias.name})"
+                            f"(debe ser from sldb.api import {alias.name}; "
+                            f"sldb.api.mcp es la puerta de la extensión MCP)"
                             for alias in node.names
                         )
                 elif isinstance(node, ast.Import):
                     offenders.extend(
                         f"{py.relative_to(ROOT)}:{node.lineno}: "
-                        f"import {alias.name} (debe ser from sldb.api import ...)"
+                        f"import {alias.name} (debe ser from sldb.api import ...; "
+                        f"sldb.api.mcp es la puerta de la extensión MCP)"
                         for alias in node.names
-                        if alias.name.startswith("sldb.api.") and not _is_mcp(alias.name)
+                        if alias.name.startswith("sldb.") and not _is_public(alias.name)
                     )
                 elif isinstance(node, ast.Constant) and isinstance(node.value, str):
-                    offenders.extend(
-                        f"{py.relative_to(ROOT)}:{node.lineno}: "
-                        f"import desde submódulo en un string: {match.group(0)!r} "
-                        f"(debe ser from sldb.api import ...)"
-                        for match in _SUBMODULE_IMPORT.finditer(node.value)
-                    )
+                    for match in _IMPORT_IN_STRING.finditer(node.value):
+                        module = match.group(1) or match.group(2)
+                        if module.startswith("sldb.") and not _is_public(module):
+                            offenders.append(
+                                f"{py.relative_to(ROOT)}:{node.lineno}: "
+                                f"import de sldb fuera de sldb.api en un string: {match.group(0)!r} "
+                                f"(debe ser from sldb.api import ...; sldb.api.mcp es la puerta de la extensión MCP)"
+                            )
     assert offenders == [], "\n".join(offenders)

@@ -3,8 +3,7 @@
 from __future__ import annotations
 
 from click.testing import CliRunner
-from sldb.mcp import extension, server
-from sldb.mcp.mutability import READ
+from sldb.api.mcp import READ, build_server, load_extension
 
 from specir.cli import main
 
@@ -15,7 +14,7 @@ EXTENSION = "specir.mcp_extension:register"
 def test_the_server_with_the_extension_has_the_specir_tools(tmp_path) -> None:
     import asyncio
 
-    built = server.build_server(tmp_path, extensions=[extension.load_extension(EXTENSION)])
+    built = build_server(tmp_path, extensions=[load_extension(EXTENSION)])
     tools = built.list_tools() if hasattr(built, "list_tools") else built._tool_manager.list_tools()
     if asyncio.iscoroutine(tools):
         tools = asyncio.run(tools)
@@ -29,7 +28,7 @@ def test_help_names_store() -> None:
 
 def test_arguments_reaching_serve(monkeypatch, tmp_path) -> None:
     seen: dict = {}
-    monkeypatch.setattr(server, "serve", lambda store, **kw: seen.update(store=store, **kw))
+    monkeypatch.setattr("sldb.api.mcp.serve", lambda store, **kw: seen.update(store=store, **kw))
     result = CliRunner().invoke(main, ["mcp", "--store", str(tmp_path)])
     assert result.exit_code == 0, result.output
     assert seen["extensions"] == (EXTENSION,) and seen["level"] == READ and seen["actor"] is None

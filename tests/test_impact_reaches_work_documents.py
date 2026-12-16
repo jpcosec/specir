@@ -16,14 +16,13 @@ from types import SimpleNamespace
 import pytest
 import sldb.api as api
 from click.testing import CliRunner
-from sldb.api import record_anchor, write_anchor
-from sldb.code.runtime import available
+from sldb.api import code_runtime_available, record_anchor, write_anchor
 
 from specir.cli import main
 from specir.impact import work_documents_for_files
 from specir.mcp_extension import DomainTools
 
-pytestmark = pytest.mark.skipif(not available(), reason="tree-sitter runtime not installed (extra [code])")
+pytestmark = pytest.mark.skipif(not code_runtime_available(), reason="tree-sitter runtime not installed (extra [code])")
 
 CODE = 'class Post:\n    """A post."""\n\n    title: str\n'
 ANCHOR = "anchor-0123456789abcdef"

@@ -6,17 +6,48 @@ discovery and the import rule in `tests/test_imports.py`."""
 
 from __future__ import annotations
 
+import inspect
 import json
+import typing
 
 import pytest
+import sldb.api as api
+from pydantic import BaseModel
 
-from sldb.models.notation.diagram_specs.activity import StepModel
-from sldb.models.notation.diagram_specs.class_diagram import ClassDefinition
-from sldb.models.notation.diagram_specs.component import NodeModel
-from sldb.models.notation.diagram_specs.deployment import ArtifactModel, DeploymentNodeModel
-from sldb.models.notation.diagram_specs.sequence import ParticipantModel
-from sldb.models.notation.diagram_specs.state import StateData
 from specir.visual import json_schema
+
+
+def _models_under(diagram) -> dict[str, type[BaseModel]]:
+    def _types(annotation):
+        args = typing.get_args(annotation)
+        return [annotation] if not args else [part for arg in args for part in _types(arg)]
+
+    found: dict[str, type[BaseModel]] = {}
+    pending = [diagram]
+    while pending:
+        model = pending.pop()
+        if model.__name__ in found or not issubclass(model, BaseModel):
+            continue
+        found[model.__name__] = model
+        for field in model.model_fields.values():
+            pending.extend(part for part in _types(field.annotation) if inspect.isclass(part) and issubclass(part, BaseModel))
+    return found
+
+
+_MODELS = {}
+for _diagram in (
+    api.ActivityDiagram, api.ClassDiagram, api.ComponentDiagram,
+    api.DeploymentDiagram, api.SequenceDiagram, api.StateDiagram,
+):
+    _MODELS.update(_models_under(_diagram))
+
+StepModel = _MODELS["StepModel"]
+ClassDefinition = _MODELS["ClassDefinition"]
+NodeModel = _MODELS["NodeModel"]
+ArtifactModel = _MODELS["ArtifactModel"]
+DeploymentNodeModel = _MODELS["DeploymentNodeModel"]
+ParticipantModel = _MODELS["ParticipantModel"]
+StateData = _MODELS["StateData"]
 
 
 @pytest.mark.parametrize("model", [NodeModel, DeploymentNodeModel, ArtifactModel, StepModel, ClassDefinition, ParticipantModel])

@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pytest
 
+pytest.skip("kimun está congelado (2026-12-07)", allow_module_level=True)
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SLDB_KIMUN_SRC = REPO_ROOT.parent / "sldb" / "src"
 
@@ -25,7 +27,6 @@ from compile_kimun_packages import (  # noqa: E402
     load_specir_relation_types,
     render_views_manifest,
 )
-from sldb.ports.kimun_resident import KimunResidentClient  # noqa: E402
 
 
 def _kimun_bin() -> str | None:

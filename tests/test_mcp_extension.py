@@ -257,10 +257,7 @@ def test_the_same_rule_refuses_the_batch_changes_apply_receives_and_leaves_what_
     """In `apply_changes` sldb hands the validator the proposal's `BatchChange`s. The seal makes a
     proposal untouchable, so the batch changes are built by sldb from a benign proposal and edited
     here to say verificado: the validator, the one the server registered, must refuse them."""
-    from sldb.mcp.context import ServerContext
-    from sldb.mcp.server import build_server
-    from sldb.mcp.write import WriteTools
-    from sldb.mcp.changes import Proposal
+    from sldb.api.mcp import Proposal, ServerContext, WriteTools, build_server
 
     import specir.mcp_extension as extension
 
@@ -269,7 +266,7 @@ def test_the_same_rule_refuses_the_batch_changes_apply_receives_and_leaves_what_
     extension.register(build_server(store, 1, ACTOR), context)
     assert len(context.batch_validators) == 1
     writes = WriteTools(store, 1, ACTOR, context=context)
-    from sldb.mcp.changes import CreateDocument
+    from sldb.api.mcp import CreateDocument
 
     proposal = writes.propose_changes([CreateDocument(action="create", model="DomainEntityDoc", name="d2e-batch", path="d2e/d2e-batch.md", payload=NODE)])["proposal"]
     benign = Proposal.model_validate(proposal).changes
@@ -291,7 +288,7 @@ def test_the_same_rule_refuses_the_batch_changes_apply_receives_and_leaves_what_
 def test_an_edit_of_a_node_a_human_verified_is_not_a_claim_of_the_agent(writable) -> None:
     """A batch update carries the whole payload: if the stored node is verified already, editing
     another field of it is not a new `verificacion: verificado`."""
-    from sldb.mcp.changes import BatchChange
+    from sldb.api.mcp import BatchChange
 
     import specir.mcp_extension as extension
 

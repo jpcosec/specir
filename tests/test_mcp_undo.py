@@ -276,9 +276,7 @@ def test_the_store_after_an_undo_passes_the_checks_and_the_registered_domain_val
     rules and edges checks, and the registered validators, run over the documents of the batch as
     they are stored, must find no error."""
     from sldb import api
-    from sldb.mcp.changes import BatchChange
-    from sldb.mcp.context import ServerContext
-    from sldb.mcp.server import build_server
+    from sldb.api.mcp import BatchChange, ServerContext, build_server
 
     import specir.mcp_extension as extension
 
