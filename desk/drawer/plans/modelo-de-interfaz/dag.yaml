@@ -1,15 +1,11 @@
-# DAG de la migración (README.md §5). estimate_h: horas de agente.
+# DAG del piloto, parte specIR.
 plan: modelo-de-interfaz
-status: proposed
+status: approved
 nodes:
-  - {id: F0, repo: specir, what: "probar P1-P5 en caso sintético", depends_on: [], estimate_h: 2}
-  - {id: M1, repo: specir, what: "modelos, relaciones, reglas", depends_on: [F0], estimate_h: 3}
-  - {id: M2, repo: specir, what: "ifml.yml y vistas", depends_on: [M1], estimate_h: 1}
-  - {id: M3, repo: specir, what: "lectura JSON", depends_on: [M1], estimate_h: 3}
-  - {id: M4, repo: specir, what: "extractor OpenAPI", depends_on: [M1], estimate_h: 2}
-  - {id: L1, repo: shared_ui-estilos, what: "catálogo de componentes", depends_on: [M1], estimate_h: 2}
-  - {id: A1, repo: antonia-lab, what: "piloto agentes.configuracion", depends_on: [M3, M4, L1], estimate_h: 4}
-  - {id: GATE, repo: null, what: "JP aprueba el piloto", depends_on: [A1]}
-  - {id: A2, repo: antonia-lab, what: "resto de pantallas; borrar YAML", depends_on: [GATE], estimate_h: 6}
-  - {id: A3, repo: antonia-lab, what: "lab, habilitación, demo, pruebas de contrato", depends_on: [GATE], estimate_h: 5}
-  - {id: D1, repo: deskops, what: "tareas de pantalla repetibles (nota)", depends_on: [M3], estimate_h: 2}
+  - {id: T1, what: "modelos, relaciones y reglas", depends_on: []}
+  - {id: T2, what: "notación IFML y vistas", depends_on: [T1]}
+  - {id: T3, what: "matriz por acción, habilitación y ficha del lab", depends_on: [T2]}
+  - {id: T4, what: "tareas de pantalla", depends_on: [T3]}
+  - {id: T5, what: "contrato de datos de demo", depends_on: [T3]}
+  - {id: T6, what: "extractor OpenAPI", depends_on: [T1]}
+  - {id: T7, what: "fase final: suite completa y documentación", depends_on: [T2, T4, T5, T6]}
