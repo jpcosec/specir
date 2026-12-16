@@ -27,8 +27,6 @@ from sldb.api import GraphFilter, SpecHeader, component_spec_from_graph, project
 
 from specir.visual.exceptions import CompileError
 
-DOCUMENT = "sldb://document/"
-
 Graph = dict[str, Any]
 
 
@@ -71,7 +69,7 @@ def _section_edges(section, rows, edges) -> None:
         for row in rows:
             here = projection_node_id(row["model"], row["name"])
             for other in row.get(key) or []:
-                there = other if other.startswith(DOCUMENT) else f"{DOCUMENT}{other}"
+                there = other if api.kind(other) else api.doc_node_id(other)
                 pair = (here, there) if declared["direction"] == "out" else (there, here)
                 edges.add((*pair, declared["relation"]))
 
@@ -85,7 +83,7 @@ def _rows(section: dict[str, Any]) -> list[dict[str, Any]]:
 def view_graph(store: Path | str, ref: str, params: dict[str, str] | None = None) -> Graph:
     """`{title, nodes: {node id: {model, name, title}}, edges: [(source, target, relation)]}` of the
     ViewDoc `ref`, evaluated by SLDB: `run_view` when it has sections, else
-    `evaluate_projection_view`. Node ids are SLDB's `sldb://document/<Model>:<name>`."""
+    `evaluate_projection_view`. Node ids are SLDB's document node ids (`sldb.api.doc_node_id`)."""
     store = _store(store)
     payload = _view_payload(store, ref)
     if payload.get("sections"):

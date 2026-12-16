@@ -154,7 +154,7 @@ class DomainTools:
                 document = api.serialize_document(api.runtime_document(self.store_path, None, f"{row['model']}/{row['name']}"))
                 payload = document["payload"]
                 provenance = {name: payload.get(name) for name in PROVENANCE_FIELDS}
-                rows.append({"export_id": row["export_id"], "address": f"sldb://document/{row['export_id']}", "type": row["model"], "layer": layer_of(model), "title": payload.get("title"), "path": row["path"], **provenance})
+                rows.append({"export_id": row["export_id"], "address": api.doc_node_id(row["export_id"]), "type": row["model"], "layer": layer_of(model), "title": payload.get("title"), "path": row["path"], **provenance})
         explanation = None
         if not rows:
             explanation = "the store does not register specIR's domain types" if not self._registered() else "no specIR node matches these filters"
@@ -192,7 +192,7 @@ class DomainTools:
         for finding in api.rules_check(self.store_path):
             if not finding.code.startswith(RULE_PREFIX) or severity not in (None, finding.level):
                 continue
-            rows.append({"severity": finding.level, "rule": finding.code.removeprefix("rules/"), "subject": finding.subject, "address": f"sldb://document/{finding.subject}", "path": finding.document, "what": finding.what})
+            rows.append({"severity": finding.level, "rule": finding.code.removeprefix("rules/"), "subject": finding.subject, "address": api.doc_node_id(finding.subject), "path": finding.document, "what": finding.what})
         rows.sort(key=lambda r: (r["severity"], r["rule"], r["subject"]))
         return page(rows, offset, limit, None if rows else "no specIR rule reports a finding")
 

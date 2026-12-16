@@ -24,7 +24,6 @@ import yaml
 
 from specir.models.domain import DOMAIN_MODELS, PROVENANCE_FIELDS, SpecIRNodeDoc
 
-ADDRESS = "sldb://document/"
 Direction = Literal["dependents", "dependencies"]
 
 
@@ -39,8 +38,8 @@ def layer_of(model: type[SpecIRNodeDoc]) -> str:
 
 
 def export_id(node: str) -> str:
-    """`Model:name` of a node given as `Model:name` or `sldb://document/Model:name`."""
-    return node.removeprefix(ADDRESS)
+    """`Model:name` of a node given as `Model:name` or as its node id (`sldb.api.bare`)."""
+    return api.bare(node)
 
 
 def _edge(store_path: Any, edge: dict[str, Any]) -> dict[str, Any]:
@@ -70,14 +69,14 @@ def affected(store_path: Any, node: str, direction: Direction = "dependents", ki
 
     `dependents`: nodes with a chain of relations leading to `node` (the interface above a table);
     `dependencies`: nodes `node` leads to. Ordered by layer of the domain types, then export id."""
-    target = f"{ADDRESS}{export_id(node)}"
+    target = api.doc_node_id(export_id(node))
     relations = relation_names()
     rows = []
     for model in DOMAIN_MODELS:
         if kinds is not None and model.__name__ not in kinds or not api.is_model_registered(store_path, model.__name__):
             continue
         for row in api.select_documents(store_path, {"model": model.__name__}):
-            candidate = f"{ADDRESS}{row['export_id']}"
+            candidate = api.doc_node_id(row["export_id"])
             if candidate == target:
                 continue
             source, goal = (candidate, target) if direction == "dependents" else (target, candidate)
