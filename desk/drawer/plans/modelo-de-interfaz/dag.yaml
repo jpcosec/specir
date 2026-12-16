@@ -1,0 +1,15 @@
+# DAG de la migración (README.md §5). estimate_h: horas de agente.
+plan: modelo-de-interfaz
+status: proposed
+nodes:
+  - {id: F0, repo: specir, what: "probar P1-P5 en caso sintético", depends_on: [], estimate_h: 2}
+  - {id: M1, repo: specir, what: "modelos, relaciones, reglas", depends_on: [F0], estimate_h: 3}
+  - {id: M2, repo: specir, what: "ifml.yml y vistas", depends_on: [M1], estimate_h: 1}
+  - {id: M3, repo: specir, what: "lectura JSON", depends_on: [M1], estimate_h: 3}
+  - {id: M4, repo: specir, what: "extractor OpenAPI", depends_on: [M1], estimate_h: 2}
+  - {id: L1, repo: shared_ui-estilos, what: "catálogo de componentes", depends_on: [M1], estimate_h: 2}
+  - {id: A1, repo: antonia-lab, what: "piloto agentes.configuracion", depends_on: [M3, M4, L1], estimate_h: 4}
+  - {id: GATE, repo: null, what: "JP aprueba el piloto", depends_on: [A1]}
+  - {id: A2, repo: antonia-lab, what: "resto de pantallas; borrar YAML", depends_on: [GATE], estimate_h: 6}
+  - {id: A3, repo: antonia-lab, what: "lab, habilitación, demo, pruebas de contrato", depends_on: [GATE], estimate_h: 5}
+  - {id: D1, repo: deskops, what: "tareas de pantalla repetibles (nota)", depends_on: [M3], estimate_h: 2}
