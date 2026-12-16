@@ -1,16 +1,19 @@
-"""Writing a plan to a store: every anchor is checked before anything is written, anchors are
-written with `sldb.api.anchors.write_anchor`, documents and relations by `apply_batch`."""
+"""Writing a plan to a store: every anchor is checked before anything is written, and anchors to
+write travel in the same `apply_batch` as the documents and relations, so a rejected batch (sldb
+prevalidates the whole batch) leaves nothing behind and a retry does not find half of the previous
+attempt already tracked."""
 
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 import sldb.api as api
 from sldb.api.code import code_facts
-from sldb.api.anchors import check_anchors, record_anchor, write_anchor
+from sldb.api.anchors import check_anchors, record_anchor
 
 from specir.extract.plan import ANCHOR_DIR, Planned, anchor_name, anchor_refs, ref_of
 
@@ -85,12 +88,24 @@ class _NewAnchorsParams:
     held: dict[str, Any]
 
 
-def _write_new_anchors(params: _NewAnchorsParams) -> None:
+def _anchor_changes(params: _NewAnchorsParams) -> list[dict[str, Any]]:
+    """The `apply_batch` changes that (re)record every anchor that is not already fresh in the store:
+    a create at the anchor's path, or an update keeping the held payload's claim and history — the
+    same writes `sldb.api.anchors.write_anchor` made one by one."""
+    changes: list[dict[str, Any]] = []
     for ref, fact in params.facts.items():
         name = anchor_name(ref)
         if _anchor_is_fresh(name, ref, fact, params.held, params.states):
             continue
-        write_anchor(params.store, params.pythonpath, params.root / ANCHOR_DIR / f"{name}.md", params.blocks[ref], claim_of(fact), name)
+        claim, block = claim_of(fact), params.blocks[ref]
+        recorded = {"event": "recorded", "at": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")}
+        existing = params.held.get(name)
+        if existing is None:
+            changes.append({"action": "create", "id": name, "model": ANCHOR_MODEL, "path": f"{ANCHOR_DIR}/{name}.md", "payload": {**block, "claim": claim, "history": [recorded]}})
+        else:
+            payload = {**existing.payload, **block, "claim": claim or existing.payload.get("claim", ""), "history": [*existing.payload.get("history", []), recorded]}
+            changes.append({"action": "update", "id": name, "payload": payload})
+    return changes
 
 
 def _anchors_moved(refs: Any, states: dict[str, str]) -> bool:
@@ -202,7 +217,6 @@ def write_plan(params: WritePlanParams | Path, *args: Any, **kwargs: Any) -> Ext
         api.add_model(store, ANCHOR_REF, pythonpath=pythonpath)
     states = {r.ref: r.state.value for r in check_anchors(store, pythonpath)}
     held = {d.name: d for d in api.load_runtime_documents(store, pythonpath) if d.model_name == ANCHOR_MODEL}
-    _write_new_anchors(_NewAnchorsParams(store, pythonpath, root, facts, blocks, states, held))
     current = {(d.model_name, d.name): d for d in api.load_runtime_documents(store, pythonpath) if d.model_name != ANCHOR_MODEL}
     report, changes = ExtractionReport(not_derived=list(params.not_derived)), []
     for planned in (*nodes, *edges):
@@ -210,6 +224,7 @@ def write_plan(params: WritePlanParams | Path, *args: Any, **kwargs: Any) -> Ext
     planned_ids = {p.export_id for p in (*nodes, *edges)}
     anchored = {d.name: d.payload.get("ref") for d in held.values()}
     _scan_current(current, _ScanParams(planned_ids, params.retire, anchored, states, report, changes))
-    if changes:
-        api.apply_batch(store, changes, pythonpath)
+    anchor_changes = _anchor_changes(_NewAnchorsParams(store, pythonpath, root, facts, blocks, states, held))
+    if anchor_changes or changes:
+        api.apply_batch(store, [*anchor_changes, *changes], pythonpath)
     return report
