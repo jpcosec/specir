@@ -146,3 +146,4 @@
 {"task_id": "task-los-tests-de-specir-dejan-de-importar-internos-de-sldb-fuera-de-sldb-api", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-specir-diagram-render-mermaid-escribe-el-mmd-aunque-falte-chrome-y-no-llama-rechazo-a-un-motor-ausen", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-la-prueba-de-lectura-del-mcp-vuelve-a-pasar-leer-por-todas-las-herramientas-no-cambia-ningun-store", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-los-ids-de-nodo-de-sldb-se-arman-y-cortan-con-los-helpers-de-sldb-api", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
