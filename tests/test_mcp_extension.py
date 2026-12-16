@@ -292,9 +292,16 @@ def test_an_edit_of_a_node_a_human_verified_is_not_a_claim_of_the_agent(writable
 
     import specir.mcp_extension as extension
 
+    from sldb.api.mcp import CreateDocument, Proposal, WriteTools
+
+    # Its own seed, written in this process (the one claims_verified reads from), so the test does
+    # not depend on the order of the module's other tests.
+    writes = WriteTools(writable / ".sldb", 1, ACTOR)
+    seed = CreateDocument(**create("d2e-human"))
+    assert writes.apply_changes(Proposal.model_validate(writes.propose_changes([seed])["proposal"]))["applied"] is True
     with served(writable, "--level", "1", "--actor", ACTOR) as session:
-        stored = session.call("read_document", ref="DomainEntityDoc:d2e-seed")["payload"]
+        stored = session.call("read_document", ref="DomainEntityDoc:d2e-human")["payload"]
     assert stored["verificacion"] == "sin_verificar"
-    claim = BatchChange(id="d2e-seed", action="update", model="DomainEntityDoc", payload={**stored, **VERIFIED})
+    claim = BatchChange(id="d2e-human", action="update", model="DomainEntityDoc", payload={**stored, **VERIFIED})
     assert extension.claims_verified(claim, writable / ".sldb") is True
     assert extension.claims_verified(claim.model_copy(update={"payload": stored}), writable / ".sldb") is False
