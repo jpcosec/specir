@@ -1,16 +1,19 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-16T19:12:39Z'
+  at: '2026-12-16T19:47:48Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-ui-t1-modelos-relaciones-y-reglas-de-interfaz
 status: draft
 summary: ''
 tags: []
 current_node: ritual-execution
 history: []
-references: []
+references:
+- 10a9bd4
+- tests/ux/test_interface_models.py
+- rama ui-model (subida, sin integrar a main)
 depends_on: []
 pills: []
 files: []

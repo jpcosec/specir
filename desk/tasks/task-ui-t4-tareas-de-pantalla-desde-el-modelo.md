@@ -1,16 +1,19 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-16T19:13:29Z'
+  at: '2026-12-16T19:48:48Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-ui-t4-tareas-de-pantalla-desde-el-modelo
 status: draft
 summary: ''
 tags: []
 current_node: ritual-execution
 history: []
-references: []
+references:
+- c061876
+- tests/ux/test_interface_tasks.py
+- rama ui-model (subida, sin integrar a main)
 depends_on:
 - task-ui-t3-matriz-por-accion-habilitacion-y-ficha-del-lab
 pills: []

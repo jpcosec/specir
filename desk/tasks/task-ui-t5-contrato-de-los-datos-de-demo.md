@@ -1,16 +1,19 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-16T19:13:43Z'
+  at: '2026-12-16T19:49:05Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-ui-t5-contrato-de-los-datos-de-demo
 status: draft
 summary: ''
 tags: []
 current_node: ritual-execution
 history: []
-references: []
+references:
+- 82fdf41
+- tests/ux/test_interface_contract.py
+- rama ui-model (subida, sin integrar a main)
 depends_on:
 - task-ui-t3-matriz-por-accion-habilitacion-y-ficha-del-lab
 pills: []

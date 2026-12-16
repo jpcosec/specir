@@ -1,16 +1,19 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-16T19:13:58Z'
+  at: '2026-12-16T19:49:20Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-ui-t6-extractor-de-operaciones-desde-openapi
 status: draft
 summary: ''
 tags: []
 current_node: ritual-execution
 history: []
-references: []
+references:
+- f14db2a
+- tests/extract/test_openapi_extraction.py
+- rama ui-model (subida, sin integrar a main)
 depends_on:
 - task-ui-t1-modelos-relaciones-y-reglas-de-interfaz
 pills: []

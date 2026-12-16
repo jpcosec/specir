@@ -1,16 +1,19 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-16T19:13:13Z'
+  at: '2026-12-16T19:48:26Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-ui-t3-matriz-por-accion-habilitacion-y-ficha-del-lab
 status: draft
 summary: ''
 tags: []
 current_node: ritual-execution
 history: []
-references: []
+references:
+- a365898
+- tests/ux/test_interface_matrix.py
+- rama ui-model (subida, sin integrar a main)
 depends_on:
 - task-ui-t2-notacion-ifml-y-vistas-de-interfaz
 pills: []

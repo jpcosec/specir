@@ -1,16 +1,22 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-16T19:14:14Z'
+  at: '2026-12-16T19:49:36Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz
 status: draft
 summary: ''
 tags: []
 current_node: ritual-execution
 history: []
-references: []
+references:
+- rama ui-model (subida, sin integrar a main)
+- 'pendiente: actualizar las aserciones de tests/test_package_declaration.py, tests/test_install.py
+  y tests/models/test_screens_and_navigation.py (tipos, relaciones y glifos nuevos)'
+- 'pendiente: comandos en la CLI para matriz, ficha, tareas, contrato y OpenAPI; docs
+  y skills/use-specir'
+- 'pendiente: suite completa, rebase sobre main, squash y cierre de T1-T7'
 depends_on:
 - task-ui-t2-notacion-ifml-y-vistas-de-interfaz
 - task-ui-t4-tareas-de-pantalla-desde-el-modelo
