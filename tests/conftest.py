@@ -224,8 +224,12 @@ def mount_copy(tmp_path_factory: pytest.TempPathFactory, name: str, spec_store: 
 
 
 def copy_digest(root: Path, spec_store: Path, federated: dict[str, Path]) -> dict[str, str]:
-    """A mounted copy and the linked stores (the `federated` copies and the specs store), file by file."""
-    return {**tree_digest(*(root / name for name in COPIED)), **federated_digest(federated), **spec_store_digest(spec_store)}
+    """A mounted copy and the linked stores (the `federated` copies and the specs store), file by file,
+    without any derived index `.sldb/core/`: it is out of git and rebuilt from `store.yaml` and the
+    Markdown (sldb 17e729e5c), and in a long session sldb may rebuild it on a read without changing
+    any input (seen in the full suite on 2026-12-16: only the three `index.sqlite` moved)."""
+    every = {**tree_digest(*(root / name for name in COPIED)), **federated_digest(federated), **spec_store_digest(spec_store)}
+    return {path: digest for path, digest in every.items() if "/.sldb/core/" not in Path(path).as_posix()}
 
 
 #: The synthetic TaskDoc seeded into the `store_copy` copy (see that fixture).
