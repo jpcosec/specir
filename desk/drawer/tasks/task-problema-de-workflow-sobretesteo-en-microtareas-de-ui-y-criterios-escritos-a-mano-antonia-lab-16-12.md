@@ -1,27 +1,39 @@
 ---
-sldb:
-  by: agent
-  at: '2026-12-16T16:45:14Z'
-  authority: generated
-  via: create_document
-# unclear | suggestion | alert
-kind: alert
-# e.g., other_repo
-sender_project: specir
-# e.g., target_repo
-target_project: specir
-# ISO 8601 timestamp
-created_at: '2026-12-16T13:45:08'
-# open: the note is deleted on ack, never closed
-status: open
-# project identity that acknowledged the note
-# ISO 8601 timestamp, set when acknowledged
-# why the note was acknowledged; empty when no reason was given
-ack_reason: ''
-# conversation thread/message the note came from, e.g. #hilo/1234
+id: task-problema-de-workflow-sobretesteo-en-microtareas-de-ui-y-criterios-escritos-a-mano-antonia-lab-16-12
+status: deferred
+summary: ''
+tags:
+- source:inbox
+current_node: ''
+history: []
+references: []
+depends_on: []
+pills: []
+files: []
+pointers: []
+task_type: ''
+inherits_from: []
+inherit_acceptance_context: false
+atoms: []
 ---
 
 # Problema de workflow: sobretesteo en microtareas de UI y criterios escritos a mano (antonia-lab, 16-12)
+
+## Rationale
+
+_Explain why this task exists or the business driver behind it._
+
+Promoted from the inbox note `desk/inbox/20261216-134508-alert-problema-de-workflow-sobretesteo-en-microtareas-de-ui-y-criterios-escritos-a-mano-antonia-lab-16-12.md`.
+
+## Goal
+
+_Describe the concrete result this task must produce._
+
+Triage and resolve the inbox message promoted from `desk/inbox/20261216-134508-alert-problema-de-workflow-sobretesteo-en-microtareas-de-ui-y-criterios-escritos-a-mano-antonia-lab-16-12.md`.
+
+## Scope
+
+_State what is in scope and what is out of scope._
 
 _Describe the incoming message with enough evidence to triage._
 
@@ -90,3 +102,21 @@ JP decidió (16-12) que la interfaz se modela en specIR, sobre IFML y los Interf
 Desde ese modelo se generan la matriz, el screen lab, las tareas de pantalla, los datos de demo y las pruebas de contrato. Las tareas de pantalla deben salir con la Validation mínima y sin heredar el criterio de la macro; así el sobretesteo no depende de que alguien lo redacte bien. Un agente de specIR (w6V:p75) ya está escribiendo la propuesta de modelo, solo diseño, en ~/AntonIA/presentaciones/modelo-ui-specir/propuesta.md.
 
 Contacto: coordinación de antonia-lab, sesión de la laptop de JP (herdr w6V:p2). Coordinador en robocop2: w14:p1E.
+
+## Implementation Path
+
+_Outline the expected implementation route or affected surface._
+
+To be defined when the task is promoted.
+
+## Validation
+
+_List the checks required before this task can close._
+
+- 
+
+## Done When
+
+_Name the observable condition that makes the task complete._
+
+The message is resolved, answered, or promoted into active work.
