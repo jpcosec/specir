@@ -412,12 +412,8 @@ include:
     name: review-task-mc-m1f-implementado-exige-comprobacion-preflight-1
   - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/preflight-1.md
     name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-preflight-1
-  - path: desk/reviews/task-mc-m0-cerrar-lo-abierto/preflight-1.md
-    name: review-task-mc-m0-cerrar-lo-abierto-preflight-1
   - path: desk/reviews/task-mc-m1-estado-del-spec-y-anclas/preflight-1.md
     name: review-task-mc-m1-estado-del-spec-y-anclas-preflight-1
-  - path: desk/reviews/task-mc-m0-cerrar-lo-abierto/preflight-2.md
-    name: review-task-mc-m0-cerrar-lo-abierto-preflight-2
   - path: desk/reviews/task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea/preflight-2.md
     name: review-task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea-preflight-2
   - path: desk/reviews/task-mc-m1b-como-se-verifica-lo-que-no-se-ancla/preflight-2.md
@@ -440,8 +436,6 @@ include:
     name: review-task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa-preflight-3
   - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/preflight-3.md
     name: review-task-mc-m1f-implementado-exige-comprobacion-preflight-3
-  - path: desk/reviews/task-mc-m0-cerrar-lo-abierto/preflight-3.md
-    name: review-task-mc-m0-cerrar-lo-abierto-preflight-3
   - path: desk/reviews/task-mc-m1c-el-estado-de-un-elemento-del-spec/preflight-3.md
     name: review-task-mc-m1c-el-estado-de-un-elemento-del-spec-preflight-3
   - path: desk/reviews/task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios/preflight-3.md
@@ -484,10 +478,20 @@ include:
     name: review-task-mc-m1f-implementado-exige-comprobacion-preflight-6
   - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/bundle-3.md
     name: review-task-mc-m1f-implementado-exige-comprobacion-bundle-3
-  - path: desk/reviews/task-mc-m0-cerrar-lo-abierto/evidence-commit-1.md
-    name: review-task-mc-m0-cerrar-lo-abierto-evidence-commit-1
-  - path: desk/reviews/task-mc-m0-cerrar-lo-abierto/evidence-commit-2.md
-    name: review-task-mc-m0-cerrar-lo-abierto-evidence-commit-2
+  - path: desk/reviews/task-mc-m1b-como-se-verifica-lo-que-no-se-ancla/owner-1.md
+    name: review-task-mc-m1b-como-se-verifica-lo-que-no-se-ancla-owner-1
+  - path: desk/reviews/task-mc-m1b-como-se-verifica-lo-que-no-se-ancla/evidence-commit-1.md
+    name: review-task-mc-m1b-como-se-verifica-lo-que-no-se-ancla-evidence-commit-1
+  - path: desk/reviews/task-mc-m1b-como-se-verifica-lo-que-no-se-ancla/evidence-document-1.md
+    name: review-task-mc-m1b-como-se-verifica-lo-que-no-se-ancla-evidence-document-1
+  - path: desk/reviews/task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea/evidence-commit-1.md
+    name: review-task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea-evidence-commit-1
+  - path: desk/reviews/task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea/evidence-document-1.md
+    name: review-task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea-evidence-document-1
+  - path: desk/reviews/task-mc-m1b-como-se-verifica-lo-que-no-se-ancla/evidence-commit-2.md
+    name: review-task-mc-m1b-como-se-verifica-lo-que-no-se-ancla-evidence-commit-2
+  - path: desk/reviews/task-mc-m1b-como-se-verifica-lo-que-no-se-ancla/evidence-document-2.md
+    name: review-task-mc-m1b-como-se-verifica-lo-que-no-se-ancla-evidence-document-2
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -972,9 +976,6 @@ include:
 - model: TaskDocsDoc
   paths:
   - desk/tasks/task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea.md
-- model: TaskDecisionDoc
-  paths:
-  - desk/tasks/task-mc-m1b-como-se-verifica-lo-que-no-se-ancla.md
 graph_backend: networkx
 policy: {}
 seeds:
