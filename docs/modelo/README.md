@@ -73,7 +73,7 @@ y el spec no repite.
 | Aspecto | Pregunta | Estándar (subconjunto) | Hoy en specIR | Falta | Se ancla a |
 |---|---|---|---|---|---|
 | Interfaz | ¿Qué puede hacer una persona y dónde? | IFML: view container, view component, event, navigation flow | pantallas, acciones, controles, campos; vistas, estados e instancias (`ui-model`) | — | el componente y su docstring o JSDoc |
-| API | ¿Qué recibe y devuelve el sistema? | propuesto: Hydra para la ontología, con OpenAPI como fuente que se lee | operaciones, campos, handlers | — | el contrato OpenAPI y el handler |
+| API | ¿Qué recibe y devuelve el sistema? | Hydra (borrador de un Community Group del W3C), con OpenAPI como fuente que se lee | operaciones, campos, handlers | — | el contrato OpenAPI y el handler |
 | Dominio y operaciones | ¿Qué cosas existen y qué se puede hacer con ellas? | UML: clase, asociación, operación | entidades, atributos, operaciones, capacidades | herencia y conformidad de metamodelos (Fase 2 del plan) | la clase o función y su docstring |
 | Estados | ¿En qué situación están las cosas y cómo cambian? | UML state machines; SCXML (W3C, compilado en kimun) para ejecutar | estados y la relación `transitions` | máquinas compartidas como tipo del dominio, no solo de la UI | la máquina en el código |
 | Políticas y contexto | ¿Quién puede hacer qué y bajo qué condición? | ODRL (compilado en kimun); OCL para invariantes; SBVR para la regla en lenguaje de negocio | `Policy` (`skos:closeMatch odrl:Policy`) | la regla como restricción chequeable, no solo como frase | el chequeo de permiso en el backend |
@@ -130,8 +130,8 @@ Decidido por JP el 2026-12-17, en `decisiones.md` de ese plan:
 
 - Lo copiado del código se recalcula y no se versiona. Se guarda solo lo esencial; el detalle se lee por el ancla.
 - Se modelan todos los aspectos de §4, no uno elegido.
+- Hydra es el vocabulario para describir APIs en todos nuestros sistemas. Lo compila kimun y los demás lo toman de ahí.
 
 ## 8. Preguntas abiertas
 
-1. ¿Hydra como vocabulario de API? Es RDF y kimun lo compila, pero es un borrador de un Community Group del W3C.
-2. Cómo se verifica cada clase que no se puede anclar (arquitectura, estilo, ADR).
+1. Cómo se verifica cada clase que no se puede anclar (arquitectura, estilo, ADR).

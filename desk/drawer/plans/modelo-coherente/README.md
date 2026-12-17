@@ -39,8 +39,9 @@ Queda para después la síntesis: proponer cambios y pruebas desde el modelo (Fa
 
 ## API: qué usar en vez de solo OpenAPI
 
-Propuesta: **Hydra** para la ontología y **OpenAPI** como fuente que se lee.
+Decidido por JP el 2026-12-17: **Hydra** para la ontología y **OpenAPI** como fuente que se lee.
 - Hydra ya es un vocabulario RDF de APIs (operación, método, qué recibe, qué devuelve), o sea `(R A B)` sin traducir.
-  kimun lo compila a 25 relaciones, aunque reporta 469 hechos perdidos que hay que revisar antes de usarlo.
+  Lo compila kimun. Hoy su compilador pierde las relaciones centrales (`expects`, `returns`, `supportedOperation`)
+  porque Hydra las tipa como `hydra:Link`; está avisado en su inbox, y M4 lo necesita resuelto para el aspecto API.
 - Es un borrador de un Community Group del W3C, no una recomendación.
 - OpenAPI no se reescribe: los frameworks lo generan del código, y specIR se ancla ahí.
