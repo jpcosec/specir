@@ -28,3 +28,49 @@ de los que 101 son de proceso y se quedan allá como pills. Es una propuesta: la
 - **Los 13 de "otro"**: 12 no tienen código en deskops2 porque describen pruebas, limpiezas o un propósito. No son pendientes.
 - **Cuatro átomos que no calzaban con el código** ya los resolvió JP: uno corregido, dos retirados y uno se retira en el corte.
 - **26 dudosos** traen su segundo grupo posible; una persona revisa solo esos.
+
+## Lo que falta decidir
+
+:::question
+¿La tabla de grupos queda así?
+
+Decide a qué clase de kimun va cada tipo de conocimiento estable de deskops. Los 101 de proceso se quedan allá como pills, y el script solo muda lo que esta tabla dice.
+
+- [ ] Sí, tal cual
+- [ ] Sí, con los cambios que anoté en las filas
+
+Recommended: Sí, tal cual
+:::
+
+:::question
+¿Una definición se verifica?
+
+Las 21 definiciones (por ejemplo, qué es un pill) no se implementan en código. Si se verifican con persona, cada una necesita tu aceptación, que vence cuando cambia el texto.
+
+- [ ] Persona — alguien la acepta, y vence si cambia
+- [ ] No se verifican — son vocabulario y no pasan por por-implementar ni implementado
+
+Recommended: No se verifican — son vocabulario y no pasan por por-implementar ni implementado
+:::
+
+:::question
+¿Qué hago con las 27 capacidades que no tienen código, o lo tienen a medias, en deskops2?
+
+Cada una tiene que quedar por implementar o retirada. Hoy no hay forma de saberlo mirando el código.
+
+- [ ] Las decides una por una — te las muestro en una lista con su título y su respuesta
+- [ ] Todas quedan por implementar — después retiras las que sobren
+
+Recommended: Las decides una por una — te las muestro en una lista con su título y su respuesta
+:::
+
+:::question
+¿Las 13 decisiones van todas a una clase Decision?
+
+6 son ADR completos (contexto, decisión y consecuencias); las otras 7 son decisiones sueltas, sin ese formato.
+
+- [ ] Todas a Decision; ADR es una subclase para las 6 completas
+- [ ] Solo las 6 ADR van a kimun; las otras 7 se reescriben como política o definición
+
+Recommended: Todas a Decision; ADR es una subclase para las 6 completas
+:::
