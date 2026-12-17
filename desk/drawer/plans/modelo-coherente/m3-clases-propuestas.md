@@ -20,9 +20,11 @@ de los que 101 son de proceso y se quedan allá como pills. Es una propuesta: la
 - **La clasificación de deskops es un juicio por título y respuesta**, y 26 átomos podrían ir en el grupo vecino. Por
   eso el script toma el grupo de una lista revisada, no lo deduce.
 - **Sin `alternatives` en ningún ADR y con un solo reemplazo parcial:** esos campos existen, pero casi no hay datos que probar.
-- **Capacidades y código** (`deskops:desk/drawer/plans/conocimiento-a-specir/capacidades-y-codigo.md`, `3644887c6`). De los 49
-  de capacidad y otro, contra deskops2: el docstring lo dice en 1, a medias en 18, no lo dice en 1, y 29 no tienen código.
-  Esos 29 son lo que deskops2 todavía debe, así que descartarlos perdería el pendiente: cada uno se declara por
-  implementar o retirado, y eso lo decide una persona.
-- **Cuatro átomos ya no calzan con el código.** Se resuelven antes de mudarlos: o cambia el átomo o cambia el código.
+- **Capacidades y código** (`deskops:desk/drawer/plans/conocimiento-a-specir/capacidades-y-codigo.md`, `4537e4247`, ya con
+  los docstrings de deskops2 completados). De las 36 capacidades, contra deskops2: el docstring la dice en 9, a medias en
+  9, no la dice en 1, y 17 no tienen código. Las 9 primeras se anclan. En las otras 27 falta todo o parte: cada una se
+  declara por implementar o retirada, y eso lo decide una persona. Dos ya están resueltas: la de `sldb_cache` la retiró JP,
+  y `sldb-extraction…` es código de sldb, no de deskops.
+- **Los 13 de "otro"**: 12 no tienen código en deskops2 porque describen pruebas, limpiezas o un propósito. No son pendientes.
+- **Cuatro átomos que no calzaban con el código** ya los resolvió JP: uno corregido, dos retirados y uno se retira en el corte.
 - **26 dudosos** traen su segundo grupo posible; una persona revisa solo esos.
