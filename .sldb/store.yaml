@@ -398,8 +398,6 @@ include:
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-1
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-root/node-2.md
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-2
-  - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/preflight-1.md
-    name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-preflight-1
   - path: desk/reviews/task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea/preflight-1.md
     name: review-task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea-preflight-1
   - path: desk/reviews/task-mc-m1b-como-se-verifica-lo-que-no-se-ancla/preflight-1.md
@@ -420,8 +418,6 @@ include:
     name: review-task-mc-m1-estado-del-spec-y-anclas-preflight-1
   - path: desk/reviews/task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz/preflight-1.md
     name: review-task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz-preflight-1
-  - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/preflight-2.md
-    name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-preflight-2
   - path: desk/reviews/task-mc-m0-cerrar-lo-abierto/preflight-2.md
     name: review-task-mc-m0-cerrar-lo-abierto-preflight-2
   - path: desk/reviews/task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea/preflight-2.md
@@ -450,28 +446,12 @@ include:
     name: review-task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa-preflight-3
   - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/preflight-3.md
     name: review-task-mc-m1f-implementado-exige-comprobacion-preflight-3
-  - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/bundle-1.md
-    name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-bundle-1
-  - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/preflight-3.md
-    name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-preflight-3
   - path: desk/reviews/task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz/preflight-4.md
     name: review-task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz-preflight-4
   - path: desk/reviews/task-mc-m0-cerrar-lo-abierto/preflight-3.md
     name: review-task-mc-m0-cerrar-lo-abierto-preflight-3
-  - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/preflight-4.md
-    name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-preflight-4
-  - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/preflight-5.md
-    name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-preflight-5
   - path: desk/reviews/task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz/preflight-5.md
     name: review-task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz-preflight-5
-  - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/bundle-2.md
-    name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-bundle-2
-  - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/evidence-tests-1.md
-    name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-evidence-tests-1
-  - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/evidence-commit-1.md
-    name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-evidence-commit-1
-  - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/evidence-materialization-1.md
-    name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-evidence-materialization-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -910,7 +890,6 @@ include:
   paths:
   - desk/tasks/task-specir-extract-describe-una-libreria-de-python-con-cli-con-los-tipos-que-ya-tiene-y-sobre-el-repo-de.md
   - desk/tasks/task-los-ids-de-nodo-de-sldb-se-arman-y-cortan-con-los-helpers-de-sldb-api.md
-  - desk/tasks/task-ui-t1-modelos-relaciones-y-reglas-de-interfaz.md
   - desk/tasks/task-ui-t2-notacion-ifml-y-vistas-de-interfaz.md
   - desk/tasks/task-ui-t3-matriz-por-accion-habilitacion-y-ficha-del-lab.md
   - desk/tasks/task-ui-t4-tareas-de-pantalla-desde-el-modelo.md
