@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T14:47:01Z'
+  at: '2026-12-17T19:30:58Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m1f-implementado-exige-comprobacion
@@ -60,7 +60,7 @@ Todo el código va en el repo kimun-plugin-specir (../../kimun-plugins/kimun-plu
 
 _Outline the expected implementation route or affected surface._
 
-Entradas: la tabla clase por clase de docs/modelo/deskops.md (entrega de M1b), las relaciones evidenced-by y Evidence (M1d), implemented-by y verified-at (M1e), y spec-status (M1c). 1. En onto.clj, una relación verified-by-form de cada clase a su forma de verificarse, copiada de la tabla. 2. Una forma SHACL por forma de verificarse, severidad Violation, que aplica solo a elementos con spec-status implementado. Para ancla: al menos un implemented-by, un verified-at y un evidenced-by. 3. Un elemento implementado de una clase sin verified-by-form también viola; una clase sin elementos implementados no. Si algo de la tabla no se puede expresar en SHACL, anotarlo con deskops edit task en el campo summary y parar.
+Entradas: la tabla clase por clase de docs/modelo/deskops.md (entrega de M1b), las relaciones evidenced-by y Evidence (M1d), implemented-by y verified-at (M1e), y spec-status (M1c). Decidido por JP el 2026-12-17 (decisiones.md, M1b): la comprobación la hace el motor SHACL/OWL de kimun, no código nuestro; toda política se verifica con ancla; la aceptación de una persona vence cuando el elemento cambia; y tiene que ser extensible: una clase nueva, o una forma de verificarse nueva, se agrega declarando hechos y una forma SHACL, sin editar las que ya existen. 1. En onto.clj, una relación verified-by-form de cada clase a su forma de verificarse, copiada de la tabla. 2. Una forma SHACL por forma de verificarse, severidad Violation, que aplica solo a elementos con spec-status implementado. Para ancla: al menos un implemented-by, un verified-at y un evidenced-by. Para persona: quién y cuándo aceptó, más el ancla al texto aceptado; si kimun declare anchors da mutated, la aceptación venció. 3. Un elemento implementado de una clase sin verified-by-form también viola; una clase sin elementos implementados no. Si algo de la tabla no se puede expresar en SHACL, anotarlo con deskops edit task en el campo summary y parar.
 
 ## Validation
 
@@ -74,4 +74,4 @@ _List the checks required before this task can close._
 
 _Name the observable condition that makes the task complete._
 
-En un test, para cada forma de verificarse hay un elemento implementado que cumple y otro que viola. Al cerrar: commit en el plugin citado como kimun-plugin-specir:<sha>, tests/test_kimun_plugin_suite.py como evidencia de tests y una materialización hacia el archivo de test del plugin.
+En un test, para cada forma de verificarse hay un elemento implementado que cumple y otro que viola; y una clase inventada en el proyecto de prueba, que solo declara su verified-by-form, queda cubierta sin tocar el paquete. Al cerrar: commit en el plugin citado como repo-kimun-plugin-specir:<sha>, tests/test_kimun_plugin_suite.py como evidencia de tests y una materialización hacia el archivo de test del plugin.

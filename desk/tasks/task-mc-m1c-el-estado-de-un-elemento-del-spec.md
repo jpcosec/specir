@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T18:27:35Z'
+  at: '2026-12-17T19:29:52Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m1c-el-estado-de-un-elemento-del-spec
@@ -71,4 +71,4 @@ _List the checks required before this task can close._
 
 _Name the observable condition that makes the task complete._
 
-En un test, kimun next sobre un elemento por implementar ofrece implement, --advance lo deja implementado, un estado fuera del esquema es violación y un declarado sin estado es advertencia. Evidencia de cierre: (a) tests, tests/test_kimun_plugin_suite.py de specIR, que corre la suite del plugin; (b) commit, citado en references como kimun-plugin-specir:<sha>; (c) un MaterializationContractDoc (deskops add materialization) con target_identity kimun-plugin-specir:tests/test_plugin.py.
+En un test, kimun next sobre un elemento por implementar ofrece implement, --advance lo deja implementado, un estado fuera del esquema es violación y un declarado sin estado es advertencia. Evidencia de cierre: (a) tests, tests/test_kimun_plugin_suite.py de specIR, que corre la suite del plugin; (b) commit, citado en references como repo-kimun-plugin-specir:<sha> (el id del registro del desk; sin repo- el cierre no lo encuentra); (c) un MaterializationContractDoc (deskops add materialization) con target_identity kimun-plugin-specir:tests/test_plugin.py.
