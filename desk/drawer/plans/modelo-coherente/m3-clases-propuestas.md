@@ -1,6 +1,6 @@
 # A qué clase va cada tipo de conocimiento (borrador para M3, 2026-12-17)
 
-Sale del inventario de deskops (`deskops:desk/drawer/plans/conocimiento-a-specir/inventario.md`, `b33c3c801`): 261 átomos,
+Sale del inventario de deskops (`deskops:desk/drawer/plans/conocimiento-a-specir/inventario.md`, `b33c3c801`): 261 átomos (259 desde las 17 h, JP retiró dos),
 de los que 101 son de proceso y se quedan allá como pills. Es una propuesta: la tabla la acepta JP al redactar las micro de M3.
 
 | Grupo | Cuántos | Propuesta | Cómo se verifica |
