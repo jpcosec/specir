@@ -398,28 +398,12 @@ include:
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-1
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-root/node-2.md
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-2
-  - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/preflight-1.md
-    name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-preflight-1
   - path: desk/reviews/task-mc-m1-estado-del-spec-y-anclas/preflight-1.md
     name: review-task-mc-m1-estado-del-spec-y-anclas-preflight-1
   - path: desk/reviews/task-mc-m1-estado-del-spec-y-anclas/preflight-2.md
     name: review-task-mc-m1-estado-del-spec-y-anclas-preflight-2
-  - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/preflight-2.md
-    name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-preflight-2
-  - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/preflight-3.md
-    name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-preflight-3
-  - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/preflight-4.md
-    name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-preflight-4
-  - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/preflight-5.md
-    name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-preflight-5
-  - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/bundle-1.md
-    name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-bundle-1
-  - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/evidence-tests-1.md
-    name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-evidence-tests-1
-  - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/evidence-commit-1.md
-    name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-evidence-commit-1
-  - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/evidence-materialization-1.md
-    name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-evidence-materialization-1
+  - path: desk/reviews/task-mc-m1-estado-del-spec-y-anclas/evidence-commit-1.md
+    name: review-task-mc-m1-estado-del-spec-y-anclas-evidence-commit-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -889,7 +873,6 @@ include:
   name_prefix: drawer-
 - model: TaskAggregateDoc
   paths:
-  - desk/tasks/task-mc-m1-estado-del-spec-y-anclas.md
   - desk/tasks/task-mc-m2-extraccion-liviana.md
   - desk/tasks/task-mc-m3-conocimiento-como-nodos-con-su-migracion.md
   - desk/tasks/task-mc-m4-todos-los-aspectos.md
