@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T22:40:39Z'
+  at: '2026-12-17T22:42:45Z'
   authority: generated
   via: save_document_payload
 id: task-specir-usa-la-direccion-canonica-de-sldb
@@ -17,6 +17,8 @@ references:
   select, MCP, /document, store_changes, views run); AD08 sldb edges canonicalize
   [--apply] reescribe source_id/target_id. AD09 retira export_id cuando specIR y deskops
   migren.'
+- 'deskops be37e55ca: task-deskops2-lee-y-escribe-direcciones-canonicas-de-sldb-ad08-para-que-sldb-pueda-integrar-ad09;
+  cierran juntas y deskops avisa a sldb'
 depends_on: []
 pills:
 - pill-guardrail-primero-el-estandar-y-lo-que-ya-existe
