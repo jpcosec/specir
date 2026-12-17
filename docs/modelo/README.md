@@ -12,7 +12,8 @@ la interfaz, como pidió JP el 2026-12-17: arquitectura, testeo, linting, ETL y 
 | specIR es la representación intermedia semántica del software: un grafo tipado y operable del sistema completo, y los diagramas son proyecciones de ese grafo. | Fundamentos §2, §10 |
 | OMG es la referencia conceptual de los metamodelos, no una dependencia: se toma un subconjunto por necesidad verificada. | Fundamentos §5; `Plan_IR.md` §4 |
 | Ontología primero, documento como proyección, con estándares W3C: clases en RDFS/OWL, conformidad en SHACL, jerarquías en SKOS, procedencia en PROV-O, anclas en Web Annotation. No se inventa vocabulario donde W3C ya lo tiene. | sldb `docs/architecture/semantic-model-design.md` (JP, 2026-12-14) |
-| El conocimiento de proceso son pills, de deskops. Un átomo es conocimiento estable, de specIR. specIR declara si el sistema cumple su spec, no cómo trabajar. | JP, 2026-12-17 |
+| El conocimiento de proceso son pills, de deskops. Lo que en deskops era un átomo es en specIR un nodo del grafo con su clase propia (decisión, política, restricción…). specIR declara si el sistema cumple su spec, no cómo trabajar. | JP, 2026-12-17 ([deskops.md](deskops.md)) |
+| Un elemento se declara "por implementar" y pasa a "implementado" cuando deskops avisa que cerró la tarea y specIR comprueba documentos y pruebas, y lo ancla. | JP, 2026-12-17 ([deskops.md](deskops.md)) |
 | **El spec no repite el código.** El código se autodocumenta (docstrings, tipos, tests); el spec declara lo que está más arriba y se ancla a los docstrings que lo implementan. | JP, 2026-12-17 |
 | De las herramientas externas se roba lo bueno (contratos y formatos); no se depende de ellas ni se las imita. Todo termina en kimun. | JP, 2026-12-17 |
 | **La ontología vive en kimun y las instancias en sldb.** kimun es dueño de qué clases hay, cómo se relacionan, las correspondencias entre estándares y el veredicto de cumplimiento; sldb sigue siendo dueño de los documentos (stores, átomos, deskops) hasta la migración. No hay traductor de la ontología a modelos de sldb: kimun lee los documentos de sldb tal cual. | JP, 2026-12-17 (§2) |
@@ -72,7 +73,7 @@ y el spec no repite.
 | Aspecto | Pregunta | Estándar (subconjunto) | Hoy en specIR | Falta | Se ancla a |
 |---|---|---|---|---|---|
 | Interfaz | ¿Qué puede hacer una persona y dónde? | IFML: view container, view component, event, navigation flow | pantallas, acciones, controles, campos; vistas, estados e instancias (`ui-model`) | — | el componente y su docstring o JSDoc |
-| API | ¿Qué recibe y devuelve el sistema? | OpenAPI (no es OMG) | operaciones, campos, handlers | — | el contrato OpenAPI y el handler |
+| API | ¿Qué recibe y devuelve el sistema? | propuesto: Hydra para la ontología, con OpenAPI como fuente que se lee | operaciones, campos, handlers | — | el contrato OpenAPI y el handler |
 | Dominio y operaciones | ¿Qué cosas existen y qué se puede hacer con ellas? | UML: clase, asociación, operación | entidades, atributos, operaciones, capacidades | herencia y conformidad de metamodelos (Fase 2 del plan) | la clase o función y su docstring |
 | Estados | ¿En qué situación están las cosas y cómo cambian? | UML state machines; SCXML (W3C, compilado en kimun) para ejecutar | estados y la relación `transitions` | máquinas compartidas como tipo del dominio, no solo de la UI | la máquina en el código |
 | Políticas y contexto | ¿Quién puede hacer qué y bajo qué condición? | ODRL (compilado en kimun); OCL para invariantes; SBVR para la regla en lenguaje de negocio | `Policy` (`skos:closeMatch odrl:Policy`) | la regla como restricción chequeable, no solo como frase | el chequeo de permiso en el backend |
@@ -82,7 +83,7 @@ y el spec no repite.
 | Arquitectura | ¿En qué piezas se parte y qué puede depender de qué? | UML de componentes y despliegue | `Piece`, `depends-on`, `deploys` | invariantes de arquitectura como formas | los paquetes y sus imports |
 | Testeo | ¿Qué prueba que el sistema cumple? | UTP: contexto de prueba, caso, veredicto | `accepted-by` hacia un contrato de aceptación | el caso de prueba como clase que verifica una forma | la función de test y su docstring |
 | Linting y reglas de código | ¿Qué forma tiene que respetar el código? | sin estándar OMG; la regla es una restricción como en OCL | nada | la regla y el lint que la hace cumplir, como materialización | la configuración del linter |
-| Conocimiento estable | ¿Por qué es así, y qué no hay que hacer? | átomo 5W1H y ADR (de deskops) | se usan los modelos de deskops | traer los modelos; colgar cada átomo de los elementos de los que habla | — (el átomo está más arriba) |
+| Conocimiento estable | ¿Por qué es así, y qué no hay que hacer? | ADR; cada hecho con la clase que le toca, no un "átomo" genérico | se usan los modelos de deskops | las clases y la migración de los átomos existentes | no siempre se ancla: cada clase declara cómo se verifica |
 
 ## 5. Las relaciones que unen los aspectos
 
@@ -94,7 +95,7 @@ La cadena del blog (control → acción → operación de API → handler → op
 - Datos: un job ETL `lee` y `escribe` tablas; una columna `deriva_de` otra (linaje, CWM; `prov:wasDerivedFrom`).
 - Arquitectura: una pieza `implementa` operaciones y entidades; una forma de arquitectura restringe sus dependencias.
 - Cumplimiento: un caso de prueba o un lint `verifica` una forma; una forma exige algo de un elemento.
-- Conocimiento: un átomo `explica` o `restringe` un elemento (los roles con nombre que pide deskops).
+- Conocimiento: una decisión o una restricción `explica` o `restringe` un elemento (los roles con nombre que pide deskops).
 
 ## 6. Qué es spec y qué es derivado
 
@@ -121,19 +122,16 @@ cumpliéndose.
 
 ## 7. Orden
 
-1. ~~Decidir dónde vive la ontología.~~ En kimun, con las instancias en sldb (§1, §2).
-2. ~~Escribir a mano la ontología de software y llevar las reglas a SHACL.~~ `specir/onto` 0.2.0.
-3. ~~Sellar la autoridad de lo extraído por su origen.~~ (§6)
-4. El núcleo de §3 en `specir/onto`: evidencia y desconocidos como `prov:Entity`, anclas al docstring como
-   `oa:Annotation`.
-5. Herencia y conformidad de los metamodelos: la Fase 2 del plan. Es también la especialización que pide deskops.
-6. Un aspecto nuevo a la vez, empezando por el que tenga un caso real cerca. Candidatos: testeo, porque ya hay
-   contratos de aceptación, o datos y ETL.
-7. Probar REA sobre el blog o shop_ui para ver qué evidencia y qué desconocidos entrega, antes de fijar el núcleo.
+Las macrotareas, sus dependencias y cuándo termina cada una están en
+[`desk/drawer/plans/modelo-coherente`](../../desk/drawer/plans/modelo-coherente/README.md). Se construye en
+`kimun-plugin-specir`; los stores de sldb se leen con sus lectores.
+
+Decidido por JP el 2026-12-17, en `decisiones.md` de ese plan:
+
+- Lo copiado del código se recalcula y no se versiona. Se guarda solo lo esencial; el detalle se lee por el ancla.
+- Se modelan todos los aspectos de §4, no uno elegido.
 
 ## 8. Preguntas abiertas
 
-1. Lo que specIR guarda copiado del código (columnas, rutas, símbolos) ya queda marcado como `theorem` o
-   `generated`. ¿Se queda así, o se borra del spec y se lee del código cada vez?
-2. ¿Qué aspecto tiene primero un caso real?
-3. API no tiene estándar OMG y queda en OpenAPI. ¿Vale la regla "estándar de la industria si OMG no tiene uno"?
+1. ¿Hydra como vocabulario de API? Es RDF y kimun lo compila, pero es un borrador de un Community Group del W3C.
+2. Cómo se verifica cada clase que no se puede anclar (arquitectura, estilo, ADR).
