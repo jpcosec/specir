@@ -1,0 +1,37 @@
+suite completa en robocop2, 2026-12-17, main d2e9bf5b, 49 min
+FAILED tests/visual/test_cli.py::test_render_each_type[component.quotation.yml-component.quotation.mmd]
+FAILED tests/visual/test_cli.py::test_render_override - assert 2 == 0
+FAILED tests/visual/test_cli.py::test_render_backend_alias - assert 2 == 0
+FAILED tests/visual/test_cli.py::test_the_render_alias_writes_what_diagram_render_writes
+FAILED tests/visual/test_cli.py::test_lint_alias_matches_diagram_lint - Asser...
+FAILED tests/visual/test_cli.py::test_about_names_the_commands_of_specir_and_sldb
+FAILED tests/visual/test_no_parallel_ir.py::test_a_text_export_reads_the_resolved_view
+FAILED tests/visual/test_render_commands.py::test_render_to_file_component - ...
+FAILED tests/visual/test_render_commands.py::test_render_to_file_override - s...
+FAILED tests/visual/test_render_commands.py::test_render_component - assert 2...
+FAILED tests/visual/test_render_commands.py::test_render_override - assert 2 ...
+FAILED tests/visual/test_render_commands.py::test_render_backend_alias - asse...
+FAILED tests/visual/test_render_commands.py::test_rendered_text_projections_carry_a_provenance_header
+FAILED tests/visual/test_render_commands.py::test_direct_render_to_file - spe...
+FAILED tests/visual/test_render_from_view.py::test_render_to_file_component_mermaid_comes_from_the_view
+FAILED tests/visual/test_render_from_view.py::test_render_to_file_sequence_mermaid_comes_from_the_view
+FAILED tests/visual/test_render_from_view.py::test_render_to_file_default_renderer_also_uses_the_view
+FAILED tests/visual/test_render_from_view.py::test_render_to_file_class_comes_from_the_view
+FAILED tests/visual/test_render_projections.py::test_a_resolved_state_view_draws_no_any_state_pseudostate
+FAILED tests/visual/test_api.py::test_render_to_file_component - specir.visua...
+FAILED tests/visual/test_api.py::test_render_to_file_override - specir.visual...
+FAILED tests/visual/test_api.py::test_the_api_lints_mermaid - specir.visual.l...
+FAILED tests/visual/test_renderers.py::test_mermaid_return_arrow_is_valid_and_lints_clean
+FAILED tests/visual/test_renderers.py::test_linter_flags_invalid_return_arrow
+FAILED tests/visual/test_renderers.py::test_linter_flags_raw_angle_brackets
+FAILED tests/visual/test_renderers.py::test_render_to_file_sanitizes_mermaid_messages
+FAILED tests/visual/test_state_exports.py::test_mermaid_view_draws_action_and_initial
+FAILED tests/visual/test_state_exports.py::test_view_plantuml_and_mermaid_draw_the_internal_initial
+FAILED tests/visual/test_resources.py::test_examples_render_successfully - sp...
+FAILED tests/visual/test_view_mermaid.py::test_mermaid_from_view_state_is_a_state_diagram_with_initial
+FAILED tests/visual/test_view_mermaid.py::test_mermaid_from_view_sequence_names_participants_and_messages
+FAILED tests/visual/test_visual_names.py::test_the_eight_spec_models_are_sldb_classes_and_render
+32 failed, 533 passed, 21 skipped, 1 xfailed in 2962.91s (0:49:22)
+SALIDA=1
+     14 E                   specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: mmdc no está instalado; se escribió /tmp/pytes
+      9 E           specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: mmdc no está instalado

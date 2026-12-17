@@ -1,49 +1,49 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T20:12:42Z'
+  at: '2026-12-17T20:12:09Z'
   authority: generated
   via: save_document_payload
 # review-<task>-<kind>-<n>
-id: review-task-el-test-de-about-no-supone-un-tmp-vacio-preflight-1
+id: review-task-la-suite-de-robocop2-encuentra-mmdc-bundle-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
-kind: preflight
+kind: bundle
 # kind evidence only: tests | commit | atom | materialization | document | external
 fact: ''
 # kind evidence only: what the producer verified, one item per line
 value: ''
 # doc:<Model>:<id> or empty for reviews of plan nodes
-subject: doc:TaskDebugDoc:task-el-test-de-about-no-supone-un-tmp-vacio@sha256:76126df302e367452d7a7e48fdd3cd26463ff436209ee289b6ca7a0f2b33460c
+subject: doc:TaskDebugDoc:task-la-suite-de-robocop2-encuentra-mmdc@sha256:bed2c2b86d8e3ed913509f5cdb4fde7e271ea2a03f36d97de8bdd966b575480a
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
 engine: runtime-claude-haiku-revisor
 actor: specir
 # Run evidence directory under runs/, relative to the project root
-run_dir: runs/subagents/20261217-200901/context-review/task-el-test-de-about-no-supone-un-tmp-vacio/preflight/85855e5f62e64366e2e0b9808c13d31711d69fd74eedd10d9ab7f8f984e72d34/attempt-1
-input_sha256: 85855e5f62e64366e2e0b9808c13d31711d69fd74eedd10d9ab7f8f984e72d34
+run_dir: runs/subagents/20261217-201041/context-review/task-la-suite-de-robocop2-encuentra-mmdc/bundle/1a5f24da030f3b058b3d59f61585291e3114ffcd3de4f703ffeeaad87ca5baa2/attempt-1
+input_sha256: 1a5f24da030f3b058b3d59f61585291e3114ffcd3de4f703ffeeaad87ca5baa2
 # preflight/bundle: SHA-256 of the input with the TaskDoc replaced by its __contract__ digest
-contract_sha256: 9fa22ad766f9f32b753974cbfb81d00b6579d74559edaba1db49b4cd25090367
-output_sha256: ebd43c5e0386749596940491cd04806fbe8bd52e96faccc32d626afd9474f582
+contract_sha256: 77bdfb1a8ba5fa0b9af30aea93a41e9af199ba6c88b0f0da5b408d58b77740c0
+output_sha256: 4bbd563177b72f50368bc759f21f47a2cacebcf966471a200e5ce7ff0965fe84
 # pending | accepted | rejected | incomplete
 verdict: accepted
 reason: encargo entendido; lo que pregunta está en los archivos que la tarea cita
 # ISO 8601 timestamp
-created_at: '2026-12-17T20:09:15Z'
+created_at: '2026-12-17T20:11:03Z'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-17T20:12:35Z'
+disposed_at: '2026-12-17T20:12:03Z'
 disposed_by: specir
 # e.g. system:deskops
 tags: []
 ---
 
-# Preflight review of task-el-test-de-about-no-supone-un-tmp-vacio
+# Bundle review of task-la-suite-de-robocop2-encuentra-mmdc
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-preflight review; engine runtime-claude-haiku-revisor; evidence under runs/subagents/20261217-200901/context-review/task-el-test-de-about-no-supone-un-tmp-vacio/preflight/85855e5f62e64366e2e0b9808c13d31711d69fd74eedd10d9ab7f8f984e72d34/attempt-1.
+bundle review; engine runtime-claude-haiku-revisor; evidence under runs/subagents/20261217-201041/context-review/task-la-suite-de-robocop2-encuentra-mmdc/bundle/1a5f24da030f3b058b3d59f61585291e3114ffcd3de4f703ffeeaad87ca5baa2/attempt-1.
 
 ## Disposition
 
