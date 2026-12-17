@@ -398,8 +398,6 @@ include:
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-1
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-root/node-2.md
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-2
-  - path: desk/reviews/task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo/preflight-1.md
-    name: review-task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo-preflight-1
   - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/preflight-1.md
     name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-preflight-1
   - path: desk/reviews/task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea/preflight-1.md
@@ -422,8 +420,6 @@ include:
     name: review-task-mc-m1-estado-del-spec-y-anclas-preflight-1
   - path: desk/reviews/task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz/preflight-1.md
     name: review-task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz-preflight-1
-  - path: desk/reviews/task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo/preflight-2.md
-    name: review-task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo-preflight-2
   - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/preflight-2.md
     name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-preflight-2
   - path: desk/reviews/task-mc-m0-cerrar-lo-abierto/preflight-2.md
@@ -456,34 +452,20 @@ include:
     name: review-task-mc-m1f-implementado-exige-comprobacion-preflight-3
   - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/bundle-1.md
     name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-bundle-1
-  - path: desk/reviews/task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo/preflight-3.md
-    name: review-task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo-preflight-3
   - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/preflight-3.md
     name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-preflight-3
   - path: desk/reviews/task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz/preflight-4.md
     name: review-task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz-preflight-4
   - path: desk/reviews/task-mc-m0-cerrar-lo-abierto/preflight-3.md
     name: review-task-mc-m0-cerrar-lo-abierto-preflight-3
-  - path: desk/reviews/task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo/preflight-4.md
-    name: review-task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo-preflight-4
   - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/preflight-4.md
     name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-preflight-4
-  - path: desk/reviews/task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo/preflight-5.md
-    name: review-task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo-preflight-5
   - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/preflight-5.md
     name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-preflight-5
   - path: desk/reviews/task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz/preflight-5.md
     name: review-task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz-preflight-5
   - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/bundle-2.md
     name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-bundle-2
-  - path: desk/reviews/task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo/reproduction-1.md
-    name: review-task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo-reproduction-1
-  - path: desk/reviews/task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo/evidence-tests-1.md
-    name: review-task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo-evidence-tests-1
-  - path: desk/reviews/task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo/evidence-commit-1.md
-    name: review-task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo-evidence-commit-1
-  - path: desk/reviews/task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo/evidence-materialization-1.md
-    name: review-task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo-evidence-materialization-1
   - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/evidence-tests-1.md
     name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-evidence-tests-1
   - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/evidence-commit-1.md
@@ -935,7 +917,6 @@ include:
   - desk/tasks/task-ui-t5-contrato-de-los-datos-de-demo.md
   - desk/tasks/task-ui-t6-extractor-de-operaciones-desde-openapi.md
   - desk/tasks/task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz.md
-  - desk/tasks/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia.md
   - desk/tasks/task-mc-m1c-el-estado-de-un-elemento-del-spec.md
   - desk/tasks/task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios.md
   - desk/tasks/task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa.md
