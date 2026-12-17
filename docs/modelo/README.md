@@ -43,7 +43,7 @@ Lo que falta de kimun y de sldb para cerrar el circuito está pedido en sus inbo
   - `sh:or` sobre formas anónimas;
   - retirar o actualizar `stores ingest --from-v1`, que lee shards que sldb ya no escribe;
   - el paquete `2.0.0-alpha.1` no encuentra su adaptador SHACL.
-- **A sldb:** `KimunWorkspaceBridge` devuelve el código de salida pero pierde el contenido de la respuesta.
+- **A sldb:** resuelto en su `main` (`5847eb8c7`): `KimunWorkspaceBridge` ya entrega el veredicto completo.
 
 ## 3. Cómo encajan las ontologías
 
@@ -113,8 +113,8 @@ Lo observado y lo derivado se recalculan y nunca se editan. Hasta el 2026-12-17 
 autoridad del modelo: los nodos como `authored`, como si los hubiera escrito una persona, y las relaciones
 derivadas como `generated`. Ahora `write_plan` sella una autoridad de máquina, nunca `authored`
 (`tests/extract/test_authority_by_origin.py`). sldb sella una sola por transacción y deshacer es suyo, no de specIR,
-así que un lote que mezcla observado y derivado queda `generated` entero; la autoridad exacta por cambio está pedida
-en el inbox de sldb.
+así que un lote que mezcla observado y derivado queda `generated` entero; sldb confirmó el 2026-12-17 que el lote
+lleva una sola. No se pide más: la autoridad por hecho se resuelve en kimun, donde va a vivir specIR.
 
 Un elemento declarado se ancla al docstring del código que lo implementa. Cuando el docstring cambia, el código
 cambió lo que dice de sí mismo, y el hecho vuelve a "sin verificar" hasta que alguien confirme que sigue
