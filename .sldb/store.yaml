@@ -398,8 +398,6 @@ include:
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-1
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-root/node-2.md
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-2
-  - path: desk/reviews/task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea/preflight-1.md
-    name: review-task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea-preflight-1
   - path: desk/reviews/task-mc-m1c-el-estado-de-un-elemento-del-spec/preflight-1.md
     name: review-task-mc-m1c-el-estado-de-un-elemento-del-spec-preflight-1
   - path: desk/reviews/task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios/preflight-1.md
@@ -412,8 +410,6 @@ include:
     name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-preflight-1
   - path: desk/reviews/task-mc-m1-estado-del-spec-y-anclas/preflight-1.md
     name: review-task-mc-m1-estado-del-spec-y-anclas-preflight-1
-  - path: desk/reviews/task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea/preflight-2.md
-    name: review-task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea-preflight-2
   - path: desk/reviews/task-mc-m1c-el-estado-de-un-elemento-del-spec/preflight-2.md
     name: review-task-mc-m1c-el-estado-de-un-elemento-del-spec-preflight-2
   - path: desk/reviews/task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios/preflight-2.md
@@ -426,8 +422,6 @@ include:
     name: review-task-mc-m1f-implementado-exige-comprobacion-preflight-2
   - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/preflight-2.md
     name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-preflight-2
-  - path: desk/reviews/task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea/preflight-3.md
-    name: review-task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea-preflight-3
   - path: desk/reviews/task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa/preflight-3.md
     name: review-task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa-preflight-3
   - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/preflight-3.md
@@ -448,8 +442,6 @@ include:
     name: review-task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa-preflight-5
   - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/preflight-4.md
     name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-preflight-4
-  - path: desk/reviews/task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea/preflight-4.md
-    name: review-task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea-preflight-4
   - path: desk/reviews/task-mc-m1c-el-estado-de-un-elemento-del-spec/bundle-1.md
     name: review-task-mc-m1c-el-estado-de-un-elemento-del-spec-bundle-1
   - path: desk/reviews/task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios/bundle-1.md
@@ -472,14 +464,18 @@ include:
     name: review-task-mc-m1f-implementado-exige-comprobacion-preflight-6
   - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/bundle-3.md
     name: review-task-mc-m1f-implementado-exige-comprobacion-bundle-3
-  - path: desk/reviews/task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea/evidence-commit-1.md
-    name: review-task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea-evidence-commit-1
-  - path: desk/reviews/task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea/evidence-document-1.md
-    name: review-task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea-evidence-document-1
-  - path: desk/reviews/task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea/evidence-commit-2.md
-    name: review-task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea-evidence-commit-2
-  - path: desk/reviews/task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea/evidence-document-2.md
-    name: review-task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea-evidence-document-2
+  - path: desk/reviews/task-mc-m1c-el-estado-de-un-elemento-del-spec/evidence-tests-1.md
+    name: review-task-mc-m1c-el-estado-de-un-elemento-del-spec-evidence-tests-1
+  - path: desk/reviews/task-mc-m1c-el-estado-de-un-elemento-del-spec/evidence-commit-1.md
+    name: review-task-mc-m1c-el-estado-de-un-elemento-del-spec-evidence-commit-1
+  - path: desk/reviews/task-mc-m1c-el-estado-de-un-elemento-del-spec/evidence-atom-1.md
+    name: review-task-mc-m1c-el-estado-de-un-elemento-del-spec-evidence-atom-1
+  - path: desk/reviews/task-mc-m1c-el-estado-de-un-elemento-del-spec/evidence-tests-2.md
+    name: review-task-mc-m1c-el-estado-de-un-elemento-del-spec-evidence-tests-2
+  - path: desk/reviews/task-mc-m1c-el-estado-de-un-elemento-del-spec/evidence-commit-2.md
+    name: review-task-mc-m1c-el-estado-de-un-elemento-del-spec-evidence-commit-2
+  - path: desk/reviews/task-mc-m1c-el-estado-de-un-elemento-del-spec/evidence-materialization-1.md
+    name: review-task-mc-m1c-el-estado-de-un-elemento-del-spec-evidence-materialization-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -918,7 +914,6 @@ include:
   paths:
   - desk/tasks/task-specir-extract-describe-una-libreria-de-python-con-cli-con-los-tipos-que-ya-tiene-y-sobre-el-repo-de.md
   - desk/tasks/task-los-ids-de-nodo-de-sldb-se-arman-y-cortan-con-los-helpers-de-sldb-api.md
-  - desk/tasks/task-mc-m1c-el-estado-de-un-elemento-del-spec.md
   - desk/tasks/task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios.md
   - desk/tasks/task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa.md
   - desk/tasks/task-mc-m1f-implementado-exige-comprobacion.md

@@ -165,3 +165,4 @@
 {"task_id": "task-mc-m0-cerrar-lo-abierto", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "manual", "commit": null}
 {"task_id": "task-mc-m1b-como-se-verifica-lo-que-no-se-ancla", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "manual", "commit": null}
 {"task_id": "task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "manual", "commit": null}
+{"task_id": "task-mc-m1c-el-estado-de-un-elemento-del-spec", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "manual", "commit": null}

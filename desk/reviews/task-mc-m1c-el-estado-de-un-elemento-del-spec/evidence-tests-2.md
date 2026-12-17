@@ -1,19 +1,19 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T23:22:57Z'
+  at: '2026-12-17T23:30:23Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea-evidence-document-2
+id: review-task-mc-m1c-el-estado-de-un-elemento-del-spec-evidence-tests-2
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
-fact: document
+fact: tests
 # kind evidence only: what the producer verified, one item per line
-value: docs/modelo/rea.md
+value: tests/test_kimun_plugin_suite.py
 # doc:<Model>:<id> or empty for reviews of plan nodes
-subject: doc:TaskDocsDoc:task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea@sha256:4c01e4acaf24972952ae536018991c7bdb39221eb524c9c89b1ba9a7d76dd801
+subject: doc:TaskCodeDoc:task-mc-m1c-el-estado-de-un-elemento-del-spec@sha256:5d4f610a53b234bc06fc08f3af5bb72de934ddae99d2a05eacb4d06044360475
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -21,32 +21,32 @@ engine: deskops-closeout
 actor: specir
 # Run evidence directory under runs/, relative to the project root
 run_dir: ''
-input_sha256: 5468280ce06e3130e433aeba49382486eeece9838c6fff45507f9fad49814b39
+input_sha256: a53cb6cc57a45d1e13f7b77d035fd72c25baabb6dd01b10ffd31664e1db370d9
 # preflight/bundle: SHA-256 of the input with the TaskDoc replaced by its __contract__ digest
 contract_sha256: ''
 output_sha256: ''
 # pending | accepted | rejected | incomplete
 verdict: accepted
-reason: 'verified: document docs/modelo/rea.md'
+reason: 'verified: tests tests/test_kimun_plugin_suite.py'
 # ISO 8601 timestamp
-created_at: '2026-12-17T23:22:55.624824+00:00'
+created_at: '2026-12-17T23:30:22.365234+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-17T23:22:55.624824+00:00'
+disposed_at: '2026-12-17T23:30:22.365234+00:00'
 disposed_by: specir
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence document of task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea
+# Closeout evidence tests of task-mc-m1c-el-estado-de-un-elemento-del-spec
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked document: docs/modelo/rea.md
+closeout verify checked tests: tests/test_kimun_plugin_suite.py
 
 ## Disposition
 
 _Record the verdict rationale and who disposed of the review._
 
-Verdict accepted: verified: document docs/modelo/rea.md
+Verdict accepted: verified: tests tests/test_kimun_plugin_suite.py
