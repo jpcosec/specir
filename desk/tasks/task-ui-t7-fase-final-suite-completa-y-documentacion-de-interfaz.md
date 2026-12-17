@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T18:21:09Z'
+  at: '2026-12-17T20:11:20Z'
   authority: generated
   via: save_document_payload
 id: task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz
@@ -18,6 +18,8 @@ references:
 - docs/modelo/README.md
 depends_on:
 - task-mc-m0c-los-tests-se-juntan-en-el-mismo-orden-en-cada-proceso
+- task-la-suite-de-robocop2-encuentra-mmdc
+- task-el-test-de-about-no-supone-un-tmp-vacio
 pills: []
 files: []
 pointers: []
