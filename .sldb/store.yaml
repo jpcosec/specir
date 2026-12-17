@@ -500,6 +500,18 @@ include:
     name: review-task-un-control-que-no-se-alcanzo-a-mirar-no-queda-refutado-evidence-materialization-1
   - path: desk/reviews/task-un-control-que-no-se-alcanzo-a-mirar-no-queda-refutado/evidence-materialization-2.md
     name: review-task-un-control-que-no-se-alcanzo-a-mirar-no-queda-refutado-evidence-materialization-2
+  - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/preflight-4.md
+    name: review-task-mc-m1f-implementado-exige-comprobacion-preflight-4
+  - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/bundle-1.md
+    name: review-task-mc-m1f-implementado-exige-comprobacion-bundle-1
+  - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/preflight-5.md
+    name: review-task-mc-m1f-implementado-exige-comprobacion-preflight-5
+  - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/bundle-2.md
+    name: review-task-mc-m1f-implementado-exige-comprobacion-bundle-2
+  - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/preflight-6.md
+    name: review-task-mc-m1f-implementado-exige-comprobacion-preflight-6
+  - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/bundle-3.md
+    name: review-task-mc-m1f-implementado-exige-comprobacion-bundle-3
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
