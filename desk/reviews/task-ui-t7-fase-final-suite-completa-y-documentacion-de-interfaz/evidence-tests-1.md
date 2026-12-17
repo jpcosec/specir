@@ -1,19 +1,19 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T21:21:13Z'
+  at: '2026-12-17T23:19:53Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-un-control-que-no-se-alcanzo-a-mirar-no-queda-refutado-evidence-tests-1
+id: review-task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz-evidence-tests-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
 fact: tests
 # kind evidence only: what the producer verified, one item per line
-value: tests/extract/test_control_check_playwright.py
+value: ''
 # doc:<Model>:<id> or empty for reviews of plan nodes
-subject: doc:TaskDebugDoc:task-un-control-que-no-se-alcanzo-a-mirar-no-queda-refutado@sha256:9e28439761f0949abbb384f1a350f32b7b0f16cd9d1e241609155e712847aa57
+subject: doc:TaskCodeDoc:task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz@sha256:14fdf8ac1084b4cd76da91cf92381dcf7db453b5df380f098b3c38203fe8dec0
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -21,32 +21,32 @@ engine: deskops-closeout
 actor: specir
 # Run evidence directory under runs/, relative to the project root
 run_dir: ''
-input_sha256: 7ca7935f1019c77d4b40ef88abfab901332106871f89a32e89329c99dbb3cb5b
+input_sha256: a431a6a23f2dbfc97851779877f912c9aec0fe7c3c98e1127fc5216b53c518d1
 # preflight/bundle: SHA-256 of the input with the TaskDoc replaced by its __contract__ digest
 contract_sha256: ''
 output_sha256: ''
 # pending | accepted | rejected | incomplete
-verdict: accepted
-reason: 'verified: tests tests/extract/test_control_check_playwright.py'
+verdict: rejected
+reason: No resolvable test evidence reference found.
 # ISO 8601 timestamp
-created_at: '2026-12-17T21:21:12.639995+00:00'
+created_at: '2026-12-17T23:19:53.468116+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-17T21:21:12.639995+00:00'
+disposed_at: '2026-12-17T23:19:53.468116+00:00'
 disposed_by: specir
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence tests of task-un-control-que-no-se-alcanzo-a-mirar-no-queda-refutado
+# Closeout evidence tests of task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked tests: tests/extract/test_control_check_playwright.py
+closeout verify checked tests: (nothing found)
 
 ## Disposition
 
 _Record the verdict rationale and who disposed of the review._
 
-Verdict accepted: verified: tests tests/extract/test_control_check_playwright.py
+Verdict rejected: No resolvable test evidence reference found.
