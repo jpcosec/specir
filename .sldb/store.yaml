@@ -494,6 +494,8 @@ include:
     name: review-task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios-bundle-1
   - path: desk/reviews/task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa/bundle-1.md
     name: review-task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa-bundle-1
+  - path: desk/reviews/task-mc-m1b-como-se-verifica-lo-que-no-se-ancla/preflight-3.md
+    name: review-task-mc-m1b-como-se-verifica-lo-que-no-se-ancla-preflight-3
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
