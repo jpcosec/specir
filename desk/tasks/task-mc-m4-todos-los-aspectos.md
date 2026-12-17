@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T18:13:33Z'
+  at: '2026-12-17T19:01:32Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m4-todos-los-aspectos
@@ -13,7 +13,9 @@ history: []
 references:
 - docs/modelo/README.md
 - desk/drawer/plans/modelo-coherente/README.md
+- desk/drawer/plans/modelo-coherente/primer-uso-real.md
 - deskops:b58330195
+- deskops:0f6deb0f0
 depends_on:
 - task-mc-m1-estado-del-spec-y-anclas
 - task-mc-m2-extraccion-liviana
