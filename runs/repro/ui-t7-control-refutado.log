@@ -1,0 +1,6 @@
+robocop2, main 05ba3c2f, 2026-12-17. Suite completa: 1 failed, 574 passed (runs con carga 20+); el test solo, 6 de 6 pasa.
+FAILED tests/extract/test_control_check_playwright.py::test_found_controls_are_verified_and_the_missing_one_refuted: 'refutado' == 'verificado'
+_found de src/specir/extract/control_check.py, sobre una página que sí tiene el botón:
+limite 0.01 ms -> [False, False, False, False, False]
+limite 300 ms -> True
+pagina cerrada -> False

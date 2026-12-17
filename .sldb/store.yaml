@@ -470,22 +470,8 @@ include:
     name: review-task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios-preflight-4
   - path: desk/reviews/task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa/preflight-5.md
     name: review-task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa-preflight-5
-  - path: desk/reviews/task-la-suite-de-robocop2-encuentra-mmdc/reproduction-1.md
-    name: review-task-la-suite-de-robocop2-encuentra-mmdc-reproduction-1
-  - path: desk/reviews/task-la-suite-de-robocop2-encuentra-mmdc/preflight-1.md
-    name: review-task-la-suite-de-robocop2-encuentra-mmdc-preflight-1
-  - path: desk/reviews/task-la-suite-de-robocop2-encuentra-mmdc/bundle-1.md
-    name: review-task-la-suite-de-robocop2-encuentra-mmdc-bundle-1
   - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/preflight-4.md
     name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-preflight-4
-  - path: desk/reviews/task-la-suite-de-robocop2-encuentra-mmdc/evidence-tests-1.md
-    name: review-task-la-suite-de-robocop2-encuentra-mmdc-evidence-tests-1
-  - path: desk/reviews/task-la-suite-de-robocop2-encuentra-mmdc/evidence-commit-1.md
-    name: review-task-la-suite-de-robocop2-encuentra-mmdc-evidence-commit-1
-  - path: desk/reviews/task-la-suite-de-robocop2-encuentra-mmdc/evidence-atom-1.md
-    name: review-task-la-suite-de-robocop2-encuentra-mmdc-evidence-atom-1
-  - path: desk/reviews/task-la-suite-de-robocop2-encuentra-mmdc/evidence-materialization-1.md
-    name: review-task-la-suite-de-robocop2-encuentra-mmdc-evidence-materialization-1
   - path: desk/reviews/task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea/preflight-4.md
     name: review-task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea-preflight-4
   - path: desk/reviews/task-mc-m1c-el-estado-de-un-elemento-del-spec/bundle-1.md
@@ -500,6 +486,20 @@ include:
     name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-preflight-5
   - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/bundle-1.md
     name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-bundle-1
+  - path: desk/reviews/task-un-control-que-no-se-alcanzo-a-mirar-no-queda-refutado/reproduction-1.md
+    name: review-task-un-control-que-no-se-alcanzo-a-mirar-no-queda-refutado-reproduction-1
+  - path: desk/reviews/task-un-control-que-no-se-alcanzo-a-mirar-no-queda-refutado/preflight-1.md
+    name: review-task-un-control-que-no-se-alcanzo-a-mirar-no-queda-refutado-preflight-1
+  - path: desk/reviews/task-un-control-que-no-se-alcanzo-a-mirar-no-queda-refutado/bundle-1.md
+    name: review-task-un-control-que-no-se-alcanzo-a-mirar-no-queda-refutado-bundle-1
+  - path: desk/reviews/task-un-control-que-no-se-alcanzo-a-mirar-no-queda-refutado/evidence-tests-1.md
+    name: review-task-un-control-que-no-se-alcanzo-a-mirar-no-queda-refutado-evidence-tests-1
+  - path: desk/reviews/task-un-control-que-no-se-alcanzo-a-mirar-no-queda-refutado/evidence-commit-1.md
+    name: review-task-un-control-que-no-se-alcanzo-a-mirar-no-queda-refutado-evidence-commit-1
+  - path: desk/reviews/task-un-control-que-no-se-alcanzo-a-mirar-no-queda-refutado/evidence-materialization-1.md
+    name: review-task-un-control-que-no-se-alcanzo-a-mirar-no-queda-refutado-evidence-materialization-1
+  - path: desk/reviews/task-un-control-que-no-se-alcanzo-a-mirar-no-queda-refutado/evidence-materialization-2.md
+    name: review-task-un-control-que-no-se-alcanzo-a-mirar-no-queda-refutado-evidence-materialization-2
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
