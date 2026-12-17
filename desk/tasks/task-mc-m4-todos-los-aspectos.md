@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T14:29:45Z'
+  at: '2026-12-17T18:13:33Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m4-todos-los-aspectos
@@ -10,7 +10,10 @@ summary: ''
 tags: []
 current_node: ritual-execution
 history: []
-references: []
+references:
+- docs/modelo/README.md
+- desk/drawer/plans/modelo-coherente/README.md
+- deskops:b58330195
 depends_on:
 - task-mc-m1-estado-del-spec-y-anclas
 - task-mc-m2-extraccion-liviana
@@ -42,7 +45,7 @@ Todos los aspectos del software están en un modelo coherente
 
 _State what is in scope and what is out of scope._
 
-onto de kimun-plugin-specir, una microtarea por aspecto y en serie: API, dominio y herencia, testeo, arquitectura, datos y ETL, políticas y negocio, procesos (con el BPMN que pidió deskops), estilo y componentes, linting
+onto de kimun-plugin-specir, una microtarea por aspecto y en serie: API, dominio y herencia, testeo, arquitectura, datos y ETL, políticas y negocio, procesos (con el BPMN que pidió deskops), estilo y componentes, linting. El aspecto API usa Hydra como vocabulario en lo que Hydra cubre (HTTP); CLI, MCP y eventos no los cubre y necesitan otro término (nota de JP del 2026-12-17, en docs/modelo/README.md). El aspecto procesos incluye los tres pedidos de deskops del 2026-12-16: (1) generar un spec activity desde el grafo del store, dado un modelo de nodo y un tipo de relación, con una rama por arista, la etiqueta "relation_type [condición]" y las aristas terminales como pasos finales; (2) que render_to_file o la API acepten el spec como dict, sin YAML temporal; (3) un id de elemento BPMN estable y documentado por paso. Hoy deskops hace (1) a mano en deskops2/operations/flujo.py y lo borra cuando exista
 
 ## Implementation Path
 

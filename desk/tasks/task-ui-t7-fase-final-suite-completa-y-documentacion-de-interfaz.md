@@ -1,17 +1,18 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T18:00:12Z'
+  at: '2026-12-17T18:17:07Z'
   authority: generated
   via: save_document_payload
 id: task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz
-status: draft
+status: active
 summary: ''
 tags:
 - host:robocop2
 - system:specir
-current_node: ritual-execution
-history: []
+current_node: ritual-testing
+history:
+- task_hands_to_testing
 references:
 - skills/use-specir/SKILL.md
 - docs/modelo/README.md
@@ -54,7 +55,7 @@ skills/use-specir/SKILL.md y la corrida de la suite. Fuera: cambiar src/ dentro 
 
 _Outline the expected implementation route or affected surface._
 
-1. En skills/use-specir/SKILL.md, una sección de modelo de interfaz que explique cinco usos desde otro repo (matriz con habilitación, ficha, tareas de pantalla, contrato y extracción OpenAPI), con lo que existe hoy: no hay comando de CLI para los cuatro primeros, son funciones de Python. build_matrix y build_enablement (src/specir/ux/matrix.py), build_lab (lab.py), build_screen_tasks (screen_tasks.py), check_contract (contract.py), y la extracción desde OpenAPI en src/specir/extract. De cada uno: qué recibe, qué entrega y un ejemplo con los datos de tests/ux/shop.py. 2. En robocop2, con main integrado, correr la suite con el comando integrate.suite de desk/config.json. 3. Por cada test que falle, una tarea nueva con su salida; tests que fallan por la misma excepción van en una. Esa tarea nueva arregla la causa, aunque esté en src/, y se agrega a depends_on de esta: mientras haya una abierta, esta no se cierra. Cuando cierran todas, se corre la suite de nuevo. No se saltan tests.
+1. En skills/use-specir/SKILL.md, una sección "Modelo de interfaz" que explique cinco usos desde otro repo. No hay comando de CLI para ellos: son funciones de Python. Los cinco: (a) matriz y habilitación, build_matrix y build_enablement de specir.ux.matrix; (b) ficha, build_lab de specir.ux.lab; (c) tareas de pantalla, build_screen_tasks de specir.ux.screen_tasks; (d) contrato de datos de demo, check_contract de specir.ux.contract; (e) operaciones desde OpenAPI, extract_openapi de specir.extract.openapi. De cada uno: qué recibe, qué entrega y una llamada de ejemplo, tomada de su test en tests/ux o de tests/extract/test_openapi_extraction.py. Cada ejemplo se corre antes de escribirlo. 2. En el checkout de specIR de robocop2 (/mnt/ssd/proyectos/SLDB_1/specir), con git pull de main, correr el comando que está en la clave integrate.suite de desk/config.json. 3. Por cada excepción distinta (tipo y mensaje), una tarea nueva con su salida. Esa tarea nueva arregla la causa, aunque esté en src/, y se agrega a depends_on de esta: mientras haya una abierta, esta no se cierra. Cuando cierran todas se repite el paso 2, hasta que pase. No se saltan tests.
 
 ## Validation
 
