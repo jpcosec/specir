@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T14:40:15Z'
+  at: '2026-12-17T18:29:20Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m1g-versiones-y-migraciones-de-un-elemento
@@ -52,13 +52,13 @@ El spec dice qué versión está vigente, cuál viene y qué reemplaza a qué.
 
 _State what is in scope and what is out of scope._
 
-Todo el código va en el repo kimun-plugin-specir (../../kimun-plugins/kimun-plugin-specir desde la raíz de specIR), que es de specIR y se edita directo. Se tocan packages/specir/onto, packages/specir/views y tests/test_plugin.py. Fuera: hacer la migración del código.
+Todo el código va en el repo kimun-plugin-specir (../../kimun-plugins/kimun-plugin-specir desde la raíz de specIR), que es de specIR y se edita directo. Se tocan packages/specir/onto, packages/specir/cli y tests/test_plugin.py. Fuera: hacer la migración del código.
 
 ## Implementation Path
 
 _Outline the expected implementation route or affected surface._
 
-1. Usar términos que ya están en kimun resources/kimun/vocab: prov/wasRevisionOf entre dos versiones del mismo elemento, y dcterms/isReplacedBy del que se va al que lo sustituye. 2. Una migración abierta son dos elementos: el vigente, implementado, con isReplacedBy hacia uno por implementar. 3. En onto.clj, la propiedad retirement-reason (texto) y dos formas de severidad Violation: un elemento retirado tiene isReplacedBy o retirement-reason; y si tiene isReplacedBy, el reemplazo está implementado. 4. En views.clj, la vista open-migrations, con el mismo tipo de declaración que piece-deps.
+Probado en un proyecto temporal el 2026-12-17: compila y da lo que dice Done When. 1. En onto.clj, agregar [vocab.dcterms :as dcterms] al :require, y vocab/dcterms "1.0.0" al :requires de packages/specir/onto/pkg.edn. 2. No se declaran relaciones para versiones: se usan prov/wasRevisionOf (la nueva a la vieja) y dcterms/isReplacedBy (la que se va a la que la sustituye), que ya existen. 3. Una migración abierta es un elemento con isReplacedBy hacia uno que está por-implementar. 4. Relación nueva retirement-reason {:kind :property}. 5. Formas con nombre, sin targetClass: IsNotRetired (spec-status con sh/in [por-implementar implementado]), HasAReplacement (dcterms/isReplacedBy con sh/minCount 1), HasARetirementReason (retirement-reason con sh/minCount 1), IsImplemented (spec-status con sh/minCount 1 y sh/in [implementado]) y ReplacementsAreImplemented (dcterms/isReplacedBy con sh/node specir.onto/IsImplemented). 6. Dos formas sobre SpecElement, Violation: RetiredElementSaysWhy con sh/or [IsNotRetired HasAReplacement HasARetirementReason], y ReplacementIsImplemented con sh/or [IsNotRetired ReplacementsAreImplemented]. Todos los nombres van con el prefijo specir.onto/. 7. En cli.clj, un comando (def-command specir migrations ...) copiado de capabilities: una consulta d-q que junta "vocab.dcterms/isReplacedBy" con spec-status igual a "specir.onto/por-implementar" en el reemplazo, y responde {:count n :migrations [{:from viejo :to nuevo}]}. No es una vista: kimun no tiene un comando para correr una vista. Al final, python3 scripts/refresh_manifests.py. El test nuevo usa _declared_workspace, _ok y _shape_findings, que ya existen en tests/test_plugin.py.
 
 ## Validation
 
@@ -72,4 +72,4 @@ _List the checks required before this task can close._
 
 _Name the observable condition that makes the task complete._
 
-En un test, dos versiones de una InterfaceScreen conviven, open-migrations las muestra, y retirar la vieja con la nueva por implementar sale como shapes/Violation en kimun doctor. Evidencia de cierre: (a) tests, tests/test_kimun_plugin_suite.py de specIR, que corre la suite del plugin; (b) commit, citado en references como kimun-plugin-specir:<sha>; (c) un MaterializationContractDoc (deskops add materialization) con target_identity kimun-plugin-specir:tests/test_plugin.py.
+En un test, dos versiones de una InterfaceScreen conviven, kimun specir migrations las muestra, y retirar la vieja con la nueva por implementar sale como shapes/Violation en kimun doctor. Evidencia de cierre: (a) tests, tests/test_kimun_plugin_suite.py de specIR, que corre la suite del plugin; (b) commit, citado en references como kimun-plugin-specir:<sha>; (c) un MaterializationContractDoc (deskops add materialization) con target_identity kimun-plugin-specir:tests/test_plugin.py.

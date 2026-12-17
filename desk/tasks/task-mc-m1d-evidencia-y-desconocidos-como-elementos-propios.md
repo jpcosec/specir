@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T14:38:46Z'
+  at: '2026-12-17T18:28:06Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios
@@ -51,13 +51,13 @@ La evidencia y lo que no se sabe son elementos del grafo, con identidad.
 
 _State what is in scope and what is out of scope._
 
-Todo el código va en el repo kimun-plugin-specir (../../kimun-plugins/kimun-plugin-specir desde la raíz de specIR), que es de specIR y se edita directo. Se tocan packages/specir/onto, packages/specir/views y tests/test_plugin.py. Fuera: depender de REA y migrar los campos de texto evidencia y desconocidos que ya existen.
+Todo el código va en el repo kimun-plugin-specir (../../kimun-plugins/kimun-plugin-specir desde la raíz de specIR), que es de specIR y se edita directo. Se tocan packages/specir/onto, packages/specir/cli y tests/test_plugin.py. Fuera: depender de REA y migrar los campos de texto evidencia y desconocidos que ya existen.
 
 ## Implementation Path
 
 _Outline the expected implementation route or affected surface._
 
-1. Los campos salen de la tabla de docs/modelo/rea.md (la entrega M1a). 2. En onto.clj: clases Evidence y Unknown, subclases de prov/Entity; evidenced-by, de un elemento a una o más Evidence; prov/wasDerivedFrom entre evidencias; unknown-about, de un Unknown al elemento; unknown-status, con los conceptos SKOS abierto y resuelto; resolved-by, de un Unknown a la Evidence que lo cierra. 3. Formas SHACL de severidad Violation: un Unknown tiene exactamente un unknown-about y un unknown-status; uno resuelto tiene un resolved-by. 4. En views.clj, la vista open-unknowns, con el mismo tipo de declaración que piece-deps.
+Probado en un proyecto temporal el 2026-12-17: compila y da lo que dice Done When. Los campos propios de Evidence salen de la tabla de docs/modelo/rea.md (la entrega M1a); lo de abajo no depende de ella. 1. En onto.clj, agregar [vocab.prov :as prov] al :require, y vocab/prov "1.0.0" al :requires de packages/specir/onto/pkg.edn. 2. Clases specir.onto/Evidence y specir.onto/Unknown, las dos con rdfs/subClassOf prov/Entity. 3. Relaciones {:kind :object}: evidenced-by (elemento a Evidence), unknown-about (Unknown a elemento), unknown-status (Unknown a concepto) y resolved-by (Unknown a Evidence). De una evidencia a otra se usa prov/wasDerivedFrom, que ya existe. 4. Esquema SKOS specir.onto/UnknownStatus con los conceptos specir.onto/abierto y specir.onto/resuelto, igual que SpecStatus de M1c. 5. Forma UnknownIsComplete sobre Unknown: unknown-about con sh/minCount 1 y sh/maxCount 1; unknown-status con lo mismo y sh/in [specir.onto/abierto specir.onto/resuelto]. 6. Forma ResolvedUnknownHasEvidence sobre Unknown: sh/or [specir.onto/UnknownIsOpen specir.onto/UnknownHasAnAnswer]. Las dos alternativas son formas con nombre, sin targetClass: unknown-status con sh/in [specir.onto/abierto], y resolved-by con sh/minCount 1. 7. En packages/specir/cli/src/specir/cli.clj, un comando (def-command specir unknowns ...) copiado de capabilities: una consulta d-q que junta unknown-status igual a "specir.onto/abierto" con unknown-about, y responde {:count n :unknowns [{:id u :about e}]}. No es una vista: kimun no tiene un comando para correr una vista. Al final, python3 scripts/refresh_manifests.py. El test nuevo usa _declared_workspace, _ok y _shape_findings, que ya existen en tests/test_plugin.py.
 
 ## Validation
 
@@ -71,4 +71,4 @@ _List the checks required before this task can close._
 
 _Name the observable condition that makes the task complete._
 
-En un test, open-unknowns muestra un desconocido abierto y deja de mostrarlo al resolverlo con evidencia; y resolverlo sin evidencia sale como shapes/Violation en kimun doctor. Evidencia de cierre: (a) tests, tests/test_kimun_plugin_suite.py de specIR, que corre la suite del plugin; (b) commit, citado en references como kimun-plugin-specir:<sha>; (c) un MaterializationContractDoc (deskops add materialization) con target_identity kimun-plugin-specir:tests/test_plugin.py.
+En un test, kimun specir unknowns muestra un desconocido abierto y no muestra uno resuelto; uno resuelto sin resolved-by sale como shapes/Violation en kimun doctor. Evidencia de cierre: (a) tests, tests/test_kimun_plugin_suite.py de specIR, que corre la suite del plugin; (b) commit, citado en references como kimun-plugin-specir:<sha>; (c) un MaterializationContractDoc (deskops add materialization) con target_identity kimun-plugin-specir:tests/test_plugin.py.

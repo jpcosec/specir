@@ -1,0 +1,169 @@
+diff --git a/packages/specir/cli/pkg.edn b/packages/specir/cli/pkg.edn
+index fd86480..ff17fdb 100644
+--- a/packages/specir/cli/pkg.edn
++++ b/packages/specir/cli/pkg.edn
+@@ -1 +1 @@
+-{:id specir/cli, :ring 4, :version "0.2.0", :requires {specir/onto "0.2.0", specir/views "0.2.0"}, :provides {:faces [specir/cli], :commands [specir/capabilities specir/trace specir/impact specir/add specir/link]}, :governance {:lint {:rings? true :docstrings? true}}, :entry "src/specir/cli.clj", :sha256 "072fa89d8e247353a05550654443767bebf88fa7e319cf07e5e83e683d441468"}
++{:id specir/cli, :ring 4, :version "0.2.0", :requires {specir/onto "0.2.0", specir/views "0.2.0"}, :provides {:faces [specir/cli], :commands [specir/capabilities specir/trace specir/impact specir/add specir/link]}, :governance {:lint {:rings? true :docstrings? true}}, :entry "src/specir/cli.clj", :sha256 "456fd41ec09270a0247afb18dda3a7ac50a943ca75d915ca3d1edde071083c0d"}
+diff --git a/packages/specir/cli/src/specir/cli.clj b/packages/specir/cli/src/specir/cli.clj
+index 9fb22a6..959371e 100644
+--- a/packages/specir/cli/src/specir/cli.clj
++++ b/packages/specir/cli/src/specir/cli.clj
+@@ -174,3 +174,33 @@
+                 form-str (str "(" rel-qual " " from-id " " to-id ")")
+                 res (declare-add! to-file form-str {:require-context "specir.onto"})]
+             (assoc res :relation rel-qual :from (str from-id) :target (str to-id))))))))
++
++(def-command specir unknowns
++  {:doc "List the open unknowns and the element each one is about."
++   :read-only true
++   :mcp {:properties {} :required []}}
++  (fn [_args _opts _ctx]
++    (let [rows (d-q [:find ?u ?e
++                     :where [?p :prop/r "specir.onto/unknown-status"]
++                            [?p :prop/a ?x] [?x :entity/label ?u]
++                            [?p :prop/b ?s] [?s :entity/label "specir.onto/abierto"]
++                            [?q :prop/r "specir.onto/unknown-about"]
++                            [?q :prop/a ?x]
++                            [?q :prop/b ?y] [?y :entity/label ?e]])]
++      {:count (count rows)
++       :unknowns (mapv (fn [[u e]] {:id u :about e}) (sort rows))})))
++
++(def-command specir migrations
++  {:doc "List the open migrations: an element whose replacement is not implemented yet."
++   :read-only true
++   :mcp {:properties {} :required []}}
++  (fn [_args _opts _ctx]
++    (let [rows (d-q [:find ?old ?new
++                     :where [?p :prop/r "vocab.dcterms/isReplacedBy"]
++                            [?p :prop/a ?o] [?o :entity/label ?old]
++                            [?p :prop/b ?n] [?n :entity/label ?new]
++                            [?q :prop/r "specir.onto/spec-status"]
++                            [?q :prop/a ?n]
++                            [?q :prop/b ?s] [?s :entity/label "specir.onto/por-implementar"]])]
++      {:count (count rows)
++       :migrations (mapv (fn [[o n]] {:from o :to n}) (sort rows))})))
+diff --git a/packages/specir/onto/pkg.edn b/packages/specir/onto/pkg.edn
+index c8871c5..9479743 100644
+--- a/packages/specir/onto/pkg.edn
++++ b/packages/specir/onto/pkg.edn
+@@ -1 +1 @@
+-{:id specir/onto, :ring 1, :version "0.2.0", :iri "urn:kimun:pkg:specir:onto:", :entry "src/specir/onto.clj", :default-prefix "specir", :governance {:lint {:rings? true :docstrings? true}, :lean {:required? true, :project "formal/lean", :modules ["Specir/Trace.lean"]}}, :requires #:vocab{rdf "1.0.0", rdfs "1.0.0", sh "1.0.0", skos "1.0.0", schema "1.0.0", odrl "1.0.0"}, :provides {:ontologies [specir.onto], :shapes [specir.onto/ControlBelongsToAScreen specir.onto/ControlTriggersAnAction specir.onto/ActionHasAnEffect specir.onto/ApiOperationIsHandled specir.onto/HandlerExecutesAnOperation specir.onto/InterfaceFieldIsServed specir.onto/EntityIsPersisted specir.onto/EntityHasAttributes specir.onto/PolicyReachesTheInterface specir.onto/PolicyHasAnOrder specir.onto/PolicyGovernsSomething specir.onto/CapabilityHasAnAcceptanceTest specir.onto/InstanceIsOfAComponent specir.onto/ViewSaysWhatItAnswers specir.onto/LinkCarriesItsProvenance]}, :sha256 "62e76b136c6d18347f57753715a0d6dc1f2b86919e3c15f6680518ad86d00c81"}
++{:id specir/onto, :ring 1, :version "0.2.0", :iri "urn:kimun:pkg:specir:onto:", :entry "src/specir/onto.clj", :default-prefix "specir", :governance {:lint {:rings? true :docstrings? true}, :lean {:required? true, :project "formal/lean", :modules ["Specir/Trace.lean"]}}, :requires #:vocab{rdf "1.0.0", rdfs "1.0.0", sh "1.0.0", skos "1.0.0", schema "1.0.0", odrl "1.0.0", prov "1.0.0", dcterms "1.0.0", scxml "1.0.0"}, :provides {:ontologies [specir.onto], :shapes [specir.onto/ControlBelongsToAScreen specir.onto/ControlTriggersAnAction specir.onto/ActionHasAnEffect specir.onto/ApiOperationIsHandled specir.onto/HandlerExecutesAnOperation specir.onto/InterfaceFieldIsServed specir.onto/EntityIsPersisted specir.onto/EntityHasAttributes specir.onto/PolicyReachesTheInterface specir.onto/PolicyHasAnOrder specir.onto/PolicyGovernsSomething specir.onto/CapabilityHasAnAcceptanceTest specir.onto/InstanceIsOfAComponent specir.onto/ViewSaysWhatItAnswers specir.onto/LinkCarriesItsProvenance]}, :sha256 "dfa53ca77d55829c9d15cab99c522489817959c72dad26a1ea66d1740ec2460d"}
+diff --git a/packages/specir/onto/src/specir/onto.clj b/packages/specir/onto/src/specir/onto.clj
+index cee402e..368d772 100644
+--- a/packages/specir/onto/src/specir/onto.clj
++++ b/packages/specir/onto/src/specir/onto.clj
+@@ -14,7 +14,10 @@
+             [vocab.sh :as sh]
+             [vocab.skos :as skos]
+             [vocab.schema :as schema]
+-            [vocab.odrl :as odrl]))
++            [vocab.odrl :as odrl]
++            [vocab.scxml :as scxml]
++            [vocab.prov :as prov]
++            [vocab.dcterms :as dcterms]))
+ 
+ ;; ---------------------------------------------------------------------------
+ ;; Classes: one per kind of thing in a system, grouped by layer
+@@ -227,3 +230,100 @@
+                  sh/in ["observado" "derivado" "inferido" "declarado"]}
+                 {sh/path specir.onto/verificacion sh/minCount 1 sh/maxCount 1
+                  sh/in ["sin_verificar" "verificado" "refutado"]}]})
++
++(relation spec-status "Where the element is in its life." {:kind :object})
++(rdf/type specir.onto/SpecStatus skos/ConceptScheme)
++(rdf/type specir.onto/por-implementar skos/Concept)
++(skos/inScheme specir.onto/por-implementar specir.onto/SpecStatus)
++(rdf/type specir.onto/implementado skos/Concept)
++(skos/inScheme specir.onto/implementado specir.onto/SpecStatus)
++(rdf/type specir.onto/retirado skos/Concept)
++(skos/inScheme specir.onto/retirado specir.onto/SpecStatus)
++(rdf/type specir.onto/SpecLifecycle scxml/scxml)
++(sh/targetClass specir.onto/SpecLifecycle specir.onto/SpecElement)
++(sh/path specir.onto/SpecLifecycle specir.onto/spec-status)
++(scxml/datamodel specir.onto/SpecLifecycle "datalog")
++(scxml/initial specir.onto/SpecLifecycle specir.onto/por-implementar)
++(scxml/state specir.onto/SpecLifecycle specir.onto/por-implementar)
++(scxml/state specir.onto/SpecLifecycle specir.onto/implementado)
++(scxml/final specir.onto/SpecLifecycle specir.onto/retirado)
++(scxml/transition specir.onto/por-implementar specir.onto/t-implement)
++(scxml/event specir.onto/t-implement "implement")
++(scxml/target specir.onto/t-implement specir.onto/implementado)
++(scxml/transition specir.onto/implementado specir.onto/t-reopen)
++(scxml/event specir.onto/t-reopen "reopen")
++(scxml/target specir.onto/t-reopen specir.onto/por-implementar)
++(scxml/transition specir.onto/por-implementar specir.onto/t-retire-pending)
++(scxml/event specir.onto/t-retire-pending "retire")
++(scxml/target specir.onto/t-retire-pending specir.onto/retirado)
++(scxml/transition specir.onto/implementado specir.onto/t-retire-implemented)
++(scxml/event specir.onto/t-retire-implemented "retire")
++(scxml/target specir.onto/t-retire-implemented specir.onto/retirado)
++(sh/NodeShape specir.onto/SpecStatusIsKnown
++  {sh/targetClass specir.onto/SpecElement
++   sh/message "One status of SpecStatus."
++   sh/property [{sh/path specir.onto/spec-status sh/maxCount 1 sh/in [specir.onto/por-implementar specir.onto/implementado specir.onto/retirado]}]})
++(sh/NodeShape specir.onto/DeclaredElementHasAStatus
++  {sh/targetClass specir.onto/SpecElement
++   sh/severity sh/Warning
++   sh/message "A declared element says whether it is implemented."
++   sh/or [specir.onto/IsNotDeclared specir.onto/HasAStatus]})
++(sh/NodeShape specir.onto/IsNotDeclared {sh/message "x" sh/property [{sh/path specir.onto/origen sh/in ["observado" "derivado" "inferido"]}]})
++(sh/NodeShape specir.onto/HasAStatus {sh/message "y" sh/property [{sh/path specir.onto/spec-status sh/minCount 1}]})
++
++;; M1d
++(rdf/type specir.onto/Evidence rdfs/Class)
++(rdfs/subClassOf specir.onto/Evidence prov/Entity)
++(rdfs/comment specir.onto/Evidence "Something observed that supports a claim of the spec.")
++(rdf/type specir.onto/Unknown rdfs/Class)
++(rdfs/subClassOf specir.onto/Unknown prov/Entity)
++(rdfs/comment specir.onto/Unknown "A question about an element that nobody has answered yet.")
++(relation evidenced-by "The element is supported by the evidence." {:kind :object})
++(relation unknown-about "The element the question is about." {:kind :object})
++(relation unknown-status "Whether the question is still open." {:kind :object})
++(relation resolved-by "The evidence that answers the question." {:kind :object})
++(rdf/type specir.onto/UnknownStatus skos/ConceptScheme)
++(rdf/type specir.onto/abierto skos/Concept)
++(skos/inScheme specir.onto/abierto specir.onto/UnknownStatus)
++(rdf/type specir.onto/resuelto skos/Concept)
++(skos/inScheme specir.onto/resuelto specir.onto/UnknownStatus)
++(sh/NodeShape specir.onto/UnknownIsComplete
++  {sh/targetClass specir.onto/Unknown
++   sh/message "An unknown is about one element and is open or resolved."
++   sh/property [{sh/path specir.onto/unknown-about sh/minCount 1 sh/maxCount 1}
++                {sh/path specir.onto/unknown-status sh/minCount 1 sh/maxCount 1 sh/in [specir.onto/abierto specir.onto/resuelto]}]})
++(sh/NodeShape specir.onto/ResolvedUnknownHasEvidence
++  {sh/targetClass specir.onto/Unknown
++   sh/message "A resolved unknown names the evidence that answers it."
++   sh/or [specir.onto/UnknownIsOpen specir.onto/UnknownHasAnAnswer]})
++(sh/NodeShape specir.onto/UnknownIsOpen
++  {sh/message "The unknown is open."
++   sh/property [{sh/path specir.onto/unknown-status sh/in [specir.onto/abierto]}]})
++(sh/NodeShape specir.onto/UnknownHasAnAnswer
++  {sh/message "The unknown has an answer."
++   sh/property [{sh/path specir.onto/resolved-by sh/minCount 1}]})
++
++;; M1e
++(relation implemented-by "The code whose docstring implements the element." {:kind :object})
++(relation verified-at "The commit at which the element was checked." {:kind :property})
++
++;; M1g
++(relation retirement-reason "Why the element was retired without a replacement." {:kind :property})
++(sh/NodeShape specir.onto/RetiredElementSaysWhy
++  {sh/targetClass specir.onto/SpecElement
++   sh/message "A retired element has a replacement or a reason."
++   sh/or [specir.onto/IsNotRetired specir.onto/HasAReplacement specir.onto/HasARetirementReason]})
++(sh/NodeShape specir.onto/IsNotRetired
++  {sh/message "Not retired." sh/property [{sh/path specir.onto/spec-status sh/in [specir.onto/por-implementar specir.onto/implementado]}]})
++(sh/NodeShape specir.onto/HasAReplacement
++  {sh/message "Has a replacement." sh/property [{sh/path dcterms/isReplacedBy sh/minCount 1}]})
++(sh/NodeShape specir.onto/HasARetirementReason
++  {sh/message "Has a reason." sh/property [{sh/path specir.onto/retirement-reason sh/minCount 1}]})
++(sh/NodeShape specir.onto/ReplacementIsImplemented
++  {sh/targetClass specir.onto/SpecElement
++   sh/message "The replacement of a retired element is implemented."
++   sh/or [specir.onto/IsNotRetired specir.onto/ReplacementsAreImplemented]})
++(sh/NodeShape specir.onto/ReplacementsAreImplemented
++  {sh/message "Replacements are implemented." sh/property [{sh/path dcterms/isReplacedBy sh/node specir.onto/IsImplemented}]})
++(sh/NodeShape specir.onto/IsImplemented
++  {sh/message "Is implemented." sh/property [{sh/path specir.onto/spec-status sh/minCount 1 sh/in [specir.onto/implementado]}]})
