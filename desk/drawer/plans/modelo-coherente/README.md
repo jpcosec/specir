@@ -3,8 +3,9 @@
 Parte de [docs/modelo](../../../../docs/modelo/README.md) y de [la frontera con deskops](../../../../docs/modelo/deskops.md).
 Las respuestas de JP están en [decisiones.md](decisiones.md). El DAG está en [dag.yaml](dag.yaml).
 
-**Dónde se construye: en kimun.** Las clases, estados, anclas y formas van en `kimun-plugin-specir`. Los stores de
-sldb se siguen leyendo con sus lectores. En el specIR de Python no se agregan modelos nuevos.
+**Dónde vive: todo en kimun** (JP, 2026-12-17). Las clases, reglas, anclas, estados y documentos nuevos del spec van en
+kimun, con `kimun-plugin-specir`. Los stores de sldb son solo el origen de la mudanza: se leen mientras existan, no se
+les agrega nada y el lector se borra al final. En el specIR de Python no se agregan modelos nuevos.
 
 Pruebas por nivel: una microtarea valida solo con el test que toca; la suite completa corre una vez, al cerrar la macro.
 
@@ -13,15 +14,16 @@ Pruebas por nivel: una microtarea valida solo con el test que toca; la suite com
 | M0 | Cerrar lo abierto | T1 a T7 de interfaz cerradas e inbox triado | — |
 | M1 | Estado del spec y anclas | un elemento pasa de "por implementar" a "implementado" solo si sus pruebas corren, y cambiar su docstring le quita el "verificado" | M0 |
 | M2 | Extracción liviana | lo extraído guarda identidad y ancla, el detalle se lee del código, nada de eso se versiona, e impacto da lo mismo que antes | M1 |
-| M3 | Conocimiento como nodos, con su migración | `migrate.sh` convierte una copia de los átomos de specIR y `migrate.md` resuelve lo que quedó pendiente, sin perder ninguno en silencio | M1 |
+| M3 | Conocimiento como nodos, con su migración | `migrate.sh` muda a kimun una copia de los átomos de specIR y del spec de deskops, y `migrate.md` resuelve lo que quedó pendiente, sin perder nada en silencio y con el mismo veredicto | M1 |
 | M4 | Todos los aspectos | cada aspecto tiene clases, relaciones, una forma y un caso del blog que cumple y otro que viola | M1, M2, M3 |
 | M5 | Documentos por composición | el spec de una pantalla compone API, estilo y componentes declarados una sola vez, y cambiar uno se ve en todos | M4 |
 | M6 | Aviso de deskops a specIR | cerrar una tarea dispara la comprobación y el cambio de estado, o un motivo de por qué no | M1 |
+| M7 | specIR deja de usar sldb | specIR pasa su suite sin sldb instalado, y cada capacidad quedó portada con su test o retirada con su motivo | M3, M5 |
 
 ## Microtareas
 
 Las de M0 y M1 están redactadas en el desk (fases `mc-f0` a `mc-f5` del Board), con sus pills y su revisión en frío. Las
-de abajo, para M2 a M6, son el desglose previsto: se redactan al cerrar la fase de la que dependen.
+de abajo, para M2 a M7, son el desglose previsto: se redactan al cerrar la fase de la que dependen.
 
 - **M0.** Arreglar el import de `test_interface_models.py`: solo carga si otro test corrió antes, así que la validación
   de T1 falla sola. Cerrar T1 a T6, que ya están en `main`. T7. Triar el inbox.
@@ -33,10 +35,12 @@ de abajo, para M2 a M6, son el desglose previsto: se redactan al cerrar la fase 
   datos y ETL, políticas y negocio, procesos (con el BPMN que pidió deskops), estilo y componentes, linting.
 - **M5.** Relación de composición. Vista que arma el documento. La pantalla del blog como caso.
 - **M6.** Acordar con deskops el aviso. Comprobación y cambio de estado. Prueba de punta a punta.
+- **M7.** Tabla de cada módulo de `src/specir`: qué hace, quién lo usa y si kimun ya lo cubre. Portar o retirar cada uno.
+  Borrar el lector de stores de sldb.
 
 ## Orden
 
-M0, M1 (`mc-f1` en paralelo, `mc-f2` a `mc-f5` en serie) y después M2, M3 y M6. M4 cuando cierren M2 y M3, y al final M5. M1, M3 y M4 editan la ontología, así que van en serie.
+M0, M1 (`mc-f1` en paralelo, `mc-f2` a `mc-f5` en serie) y después M2, M3 y M6. M4 cuando cierren M2 y M3, luego M5, y al final M7. M1, M3 y M4 editan la ontología, así que van en serie.
 
 Queda para después la síntesis: proponer cambios y pruebas desde el modelo (Fases 3 y 6 del plan original).
 

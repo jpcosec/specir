@@ -191,3 +191,11 @@ Respuestas de JP a la propuesta de M1b, tal como llegaron. Las líneas 5, 26 y 4
 > Decidamos si todo esto va a vivir en SLDB o en KIMUN, creo que estar mezclando tanta wea es detrimental a la calidad final del producto.
 >
 > ---
+
+## sldb o kimun (2026-12-17)
+
+Pregunta: ¿dejamos todo specIR en kimun, con sldb solo como origen de la mudanza? JP: "dale, me parece bien".
+
+- En kimun: clases, reglas, anclas, estados y los documentos nuevos del spec.
+- En sldb: lo que ya existe, sin agregarle nada. El lector lo trae a kimun y se borra al terminar la mudanza.
+- El desk de specIR sigue en deskops, que por ahora usa sldb. deskops y graph_ui tampoco se mueven con esto.

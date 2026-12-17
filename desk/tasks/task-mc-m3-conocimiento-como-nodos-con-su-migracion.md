@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T14:29:34Z'
+  at: '2026-12-17T19:35:53Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m3-conocimiento-como-nodos-con-su-migracion
@@ -28,19 +28,19 @@ atoms: []
 
 _Explain why this task exists or the business driver behind it._
 
-JP, 2026-12-17: lo que en deskops eran átomos acá son nodos del grafo; specIR declara un migrate.sh y un migrate.md
+JP, 2026-12-17: lo que en deskops eran átomos acá son nodos del grafo; specIR declara un migrate.sh y un migrate.md. El mismo día decidió que todo specIR vive en kimun y que sldb queda solo como origen de la mudanza, así que se muda también el spec ya escrito.
 
 ## Goal
 
 _Describe the concrete result this task must produce._
 
-Cada tipo de conocimiento estable tiene su clase en la ontología y los átomos existentes se pueden migrar
+Cada tipo de conocimiento estable tiene su clase en la ontología, y los átomos y los specs que hoy están en stores de sldb se pueden mudar a kimun.
 
 ## Scope
 
 _State what is in scope and what is out of scope._
 
-onto de kimun-plugin-specir; migrate.sh (determinista) y migrate.md (guía para un agente que corrige lo que el script deja pendiente). Fuera: migrar los cinco repos; se ensaya sobre una copia
+onto de kimun-plugin-specir; migrate.sh (determinista) y migrate.md (guía para un agente que corrige lo que el script deja pendiente), para átomos, nodos del spec y sus relaciones. Fuera: mudar los repos de verdad; se ensaya sobre copias de los stores de specIR y de deskops.
 
 ## Implementation Path
 
@@ -52,11 +52,11 @@ Sus micro se redactan al cerrar mc-f5: a qué clase va cada átomo depende de la
 
 _List the checks required before this task can close._
 
-- migrate.sh sobre una copia del desk de specIR
-- kimun doctor sobre el resultado
+- migrate.sh sobre una copia del desk de specIR y otra del spec de deskops (desk/spec)
+- kimun doctor sobre cada resultado
 
 ## Done When
 
 _Name the observable condition that makes the task complete._
 
-Sobre una copia del desk de specIR todo átomo queda convertido o listado como pendiente, ninguno se pierde en silencio
+Sobre esas copias, todo átomo, nodo y relación queda convertido o listado como pendiente, ninguno se pierde en silencio, y kimun da sobre lo mudado el mismo veredicto que daba leyendo el store de sldb.

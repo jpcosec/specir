@@ -51,6 +51,6 @@ contar como verificado. Eso se calcula, no se escribe.
 
 ## Tipos y composición
 
-El modelo de un documento se declara en sldb o en kimun. Lo que importa es componer: la API, el estilo y los
+El modelo de un documento de specIR se declara en kimun. Lo que importa es componer: la API, el estilo y los
 componentes se declaran una sola vez cada uno, y el documento que cubre una pantalla los compone. Vale para documentos
 estables (spec, ADR), no para tareas: cómo una tarea extiende a otra es de deskops.

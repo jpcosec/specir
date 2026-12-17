@@ -16,7 +16,7 @@ la interfaz, como pidió JP el 2026-12-17: arquitectura, testeo, linting, ETL y 
 | Un elemento se declara "por implementar" y pasa a "implementado" cuando deskops avisa que cerró la tarea y specIR comprueba documentos y pruebas, y lo ancla. | JP, 2026-12-17 ([deskops.md](deskops.md)) |
 | **El spec no repite el código.** El código se autodocumenta (docstrings, tipos, tests); el spec declara lo que está más arriba y se ancla a los docstrings que lo implementan. | JP, 2026-12-17 |
 | De las herramientas externas se roba lo bueno (contratos y formatos); no se depende de ellas ni se las imita. Todo termina en kimun. | JP, 2026-12-17 |
-| **La ontología vive en kimun y las instancias en sldb.** kimun es dueño de qué clases hay, cómo se relacionan, las correspondencias entre estándares y el veredicto de cumplimiento; sldb sigue siendo dueño de los documentos (stores, átomos, deskops) hasta la migración. No hay traductor de la ontología a modelos de sldb: kimun lee los documentos de sldb tal cual. | JP, 2026-12-17 (§2) |
+| **Todo specIR vive en kimun.** Ahí están las clases, las reglas, las anclas, los estados y los documentos nuevos del spec. Los stores de sldb son solo el origen de la mudanza: kimun los lee tal cual mientras existan, no se les agrega nada, y ese lector se borra al terminar (M3 y M7). Reemplaza la decisión del mismo día de dejar las instancias en sldb. | JP, 2026-12-17 ([decisiones](../../desk/drawer/plans/modelo-coherente/decisiones.md)) |
 
 ## 2. Dónde vive y cómo se verifica (construido el 2026-12-17)
 

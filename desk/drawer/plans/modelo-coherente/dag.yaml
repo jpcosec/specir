@@ -9,3 +9,4 @@ nodes:
   - {id: M4, what: "todos los aspectos", depends_on: [M1, M2, M3]}
   - {id: M5, what: "documentos por composición", depends_on: [M4]}
   - {id: M6, what: "aviso de deskops a specIR", depends_on: [M1]}
+  - {id: M7, what: "specIR deja de usar sldb", depends_on: [M3, M5]}

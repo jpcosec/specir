@@ -961,6 +961,7 @@ include:
   - desk/tasks/task-mc-m4-todos-los-aspectos.md
   - desk/tasks/task-mc-m5-documentos-por-composicion.md
   - desk/tasks/task-mc-m6-aviso-de-deskops-a-specir.md
+  - desk/tasks/task-mc-m7-specir-deja-de-usar-sldb.md
 - model: TaskDocsDoc
   paths:
   - desk/tasks/task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea.md
