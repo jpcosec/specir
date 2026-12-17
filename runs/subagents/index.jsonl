@@ -156,3 +156,4 @@
 {"task_id": "task-ui-t5-contrato-de-los-datos-de-demo", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-ui-t6-extractor-de-operaciones-desde-openapi", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-mc-m0c-los-tests-se-juntan-en-el-mismo-orden-en-cada-proceso", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "manual", "commit": null}
+{"task_id": "task-mc-m0d-specir-install-respeta-la-ruta-del-modelo-de-deskops-que-el-store-ya-declara", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "manual", "commit": null}
