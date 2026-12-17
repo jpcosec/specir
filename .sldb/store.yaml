@@ -466,6 +466,10 @@ include:
     name: review-task-mc-m0c-los-tests-se-juntan-en-el-mismo-orden-en-cada-proceso-evidence-commit-1
   - path: desk/reviews/task-mc-m0c-los-tests-se-juntan-en-el-mismo-orden-en-cada-proceso/evidence-materialization-1.md
     name: review-task-mc-m0c-los-tests-se-juntan-en-el-mismo-orden-en-cada-proceso-evidence-materialization-1
+  - path: desk/reviews/task-mc-m0d-specir-install-respeta-la-ruta-del-modelo-de-deskops-que-el-store-ya-declara/preflight-1.md
+    name: review-task-mc-m0d-specir-install-respeta-la-ruta-del-modelo-de-deskops-que-el-store-ya-declara-preflight-1
+  - path: desk/reviews/task-mc-m0d-specir-install-respeta-la-ruta-del-modelo-de-deskops-que-el-store-ya-declara/reproduction-1.md
+    name: review-task-mc-m0d-specir-install-respeta-la-ruta-del-modelo-de-deskops-que-el-store-ya-declara-reproduction-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -953,6 +957,9 @@ include:
 - model: TaskDecisionDoc
   paths:
   - desk/tasks/task-mc-m1b-como-se-verifica-lo-que-no-se-ancla.md
+- model: TaskDebugDoc
+  paths:
+  - desk/tasks/task-mc-m0d-specir-install-respeta-la-ruta-del-modelo-de-deskops-que-el-store-ya-declara.md
 graph_backend: networkx
 policy: {}
 seeds:

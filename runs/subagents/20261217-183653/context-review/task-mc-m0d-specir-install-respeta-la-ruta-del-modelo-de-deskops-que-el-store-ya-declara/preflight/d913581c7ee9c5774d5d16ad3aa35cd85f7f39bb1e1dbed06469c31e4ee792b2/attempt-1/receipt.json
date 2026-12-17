@@ -1,0 +1,9 @@
+{
+  "key": "task-mc-m0d-specir-install-respeta-la-ruta-del-modelo-de-deskops-que-el-store-ya-declara/preflight",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "d913581c7ee9c5774d5d16ad3aa35cd85f7f39bb1e1dbed06469c31e4ee792b2",
+  "output_sha256": "b75e22bdf81c48de4f40fe887ec76ef36d9ee224443b145ce83146ff0fe23d88",
+  "start": "2026-12-17T18:36:53Z",
+  "end": "2026-12-17T18:36:59Z"
+}

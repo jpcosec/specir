@@ -1,0 +1,4 @@
+    raise ValueError(
+    ...<2 lines>...
+    )
+ValueError: package 'specir': model 'MaterializationContractDoc' is already declared with model_ref 'deskops.core.models:MaterializationContractDoc', not 'deskops.models:MaterializationContractDoc'; remove it first (`sldb models remove MaterializationContractDoc`)
