@@ -213,6 +213,10 @@ include:
   - desk/contexts/pill-guardrail-los-cambios-en-otros-repos-se-piden-por-su-desk.md
   - desk/contexts/pill-guardrail-sin-mocks-ni-datos-fabricados-detenerse-ante-un-bloqueo.md
   - desk/contexts/pill-guardrail-specir-solo-usa-la-api-pública-de-sldb.md
+  - desk/contexts/pill-guardrail-el-spec-no-repite-el-codigo.md
+  - desk/contexts/pill-pattern-trabajar-en-kimun-plugin-specir.md
+  - desk/contexts/pill-guardrail-primero-el-estandar-y-lo-que-ya-existe.md
+  - desk/contexts/pill-guardrail-pruebas-por-nivel.md
 - model: RelationDoc
   paths:
   - desk/lifecycle/closeout-task_completes.md
@@ -394,6 +398,64 @@ include:
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-1
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-root/node-2.md
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-2
+  - path: desk/reviews/task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo/preflight-1.md
+    name: review-task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo-preflight-1
+  - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/preflight-1.md
+    name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-preflight-1
+  - path: desk/reviews/task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea/preflight-1.md
+    name: review-task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea-preflight-1
+  - path: desk/reviews/task-mc-m1b-como-se-verifica-lo-que-no-se-ancla/preflight-1.md
+    name: review-task-mc-m1b-como-se-verifica-lo-que-no-se-ancla-preflight-1
+  - path: desk/reviews/task-mc-m1c-el-estado-de-un-elemento-del-spec/preflight-1.md
+    name: review-task-mc-m1c-el-estado-de-un-elemento-del-spec-preflight-1
+  - path: desk/reviews/task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios/preflight-1.md
+    name: review-task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios-preflight-1
+  - path: desk/reviews/task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa/preflight-1.md
+    name: review-task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa-preflight-1
+  - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/preflight-1.md
+    name: review-task-mc-m1f-implementado-exige-comprobacion-preflight-1
+  - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/preflight-1.md
+    name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-preflight-1
+  - path: desk/reviews/task-mc-m0-cerrar-lo-abierto/preflight-1.md
+    name: review-task-mc-m0-cerrar-lo-abierto-preflight-1
+  - path: desk/reviews/task-mc-m1-estado-del-spec-y-anclas/preflight-1.md
+    name: review-task-mc-m1-estado-del-spec-y-anclas-preflight-1
+  - path: desk/reviews/task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz/preflight-1.md
+    name: review-task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz-preflight-1
+  - path: desk/reviews/task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo/preflight-2.md
+    name: review-task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo-preflight-2
+  - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/preflight-2.md
+    name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-preflight-2
+  - path: desk/reviews/task-mc-m0-cerrar-lo-abierto/preflight-2.md
+    name: review-task-mc-m0-cerrar-lo-abierto-preflight-2
+  - path: desk/reviews/task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea/preflight-2.md
+    name: review-task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea-preflight-2
+  - path: desk/reviews/task-mc-m1b-como-se-verifica-lo-que-no-se-ancla/preflight-2.md
+    name: review-task-mc-m1b-como-se-verifica-lo-que-no-se-ancla-preflight-2
+  - path: desk/reviews/task-mc-m1c-el-estado-de-un-elemento-del-spec/preflight-2.md
+    name: review-task-mc-m1c-el-estado-de-un-elemento-del-spec-preflight-2
+  - path: desk/reviews/task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios/preflight-2.md
+    name: review-task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios-preflight-2
+  - path: desk/reviews/task-mc-m1-estado-del-spec-y-anclas/preflight-2.md
+    name: review-task-mc-m1-estado-del-spec-y-anclas-preflight-2
+  - path: desk/reviews/task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa/preflight-2.md
+    name: review-task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa-preflight-2
+  - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/preflight-2.md
+    name: review-task-mc-m1f-implementado-exige-comprobacion-preflight-2
+  - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/preflight-2.md
+    name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-preflight-2
+  - path: desk/reviews/task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz/preflight-2.md
+    name: review-task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz-preflight-2
+  - path: desk/reviews/task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz/preflight-3.md
+    name: review-task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz-preflight-3
+  - path: desk/reviews/task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea/preflight-3.md
+    name: review-task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea-preflight-3
+  - path: desk/reviews/task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa/preflight-3.md
+    name: review-task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa-preflight-3
+  - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/preflight-3.md
+    name: review-task-mc-m1f-implementado-exige-comprobacion-preflight-3
+  - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/bundle-1.md
+    name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-bundle-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -826,6 +888,7 @@ include:
 - model: RuntimeProfileDoc
   paths:
   - desk/runtimes/runtime-claude-en-scion.md
+  - desk/runtimes/runtime-claude-haiku-revisor.md
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-specir-extract-describe-una-libreria-de-python-con-cli-con-los-tipos-que-ya-tiene-y-sobre-el-repo-de.md
@@ -837,6 +900,12 @@ include:
   - desk/tasks/task-ui-t5-contrato-de-los-datos-de-demo.md
   - desk/tasks/task-ui-t6-extractor-de-operaciones-desde-openapi.md
   - desk/tasks/task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz.md
+  - desk/tasks/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia.md
+  - desk/tasks/task-mc-m1c-el-estado-de-un-elemento-del-spec.md
+  - desk/tasks/task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios.md
+  - desk/tasks/task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa.md
+  - desk/tasks/task-mc-m1f-implementado-exige-comprobacion.md
+  - desk/tasks/task-mc-m1g-versiones-y-migraciones-de-un-elemento.md
 - model: CapabilityDoc
   paths:
   - specir/capabilities/capacidad-1-ver-los-8-tipos-de-diagrama.md
@@ -874,6 +943,15 @@ include:
   - desk/tasks/task-mc-m4-todos-los-aspectos.md
   - desk/tasks/task-mc-m5-documentos-por-composicion.md
   - desk/tasks/task-mc-m6-aviso-de-deskops-a-specir.md
+- model: TaskDebugDoc
+  paths:
+  - desk/tasks/task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo.md
+- model: TaskDocsDoc
+  paths:
+  - desk/tasks/task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea.md
+- model: TaskDecisionDoc
+  paths:
+  - desk/tasks/task-mc-m1b-como-se-verifica-lo-que-no-se-ancla.md
 graph_backend: networkx
 policy: {}
 seeds:

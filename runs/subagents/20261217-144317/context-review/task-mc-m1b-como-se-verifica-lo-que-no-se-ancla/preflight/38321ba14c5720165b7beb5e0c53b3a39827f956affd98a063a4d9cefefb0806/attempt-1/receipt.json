@@ -1,0 +1,9 @@
+{
+  "key": "task-mc-m1b-como-se-verifica-lo-que-no-se-ancla/preflight",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "38321ba14c5720165b7beb5e0c53b3a39827f956affd98a063a4d9cefefb0806",
+  "output_sha256": "805e391cc0eebcabbf1d4da5c1eaba9e7d0c3e26a60af8890e30077b12cf47af",
+  "start": "2026-12-17T14:43:17Z",
+  "end": "2026-12-17T14:43:33Z"
+}

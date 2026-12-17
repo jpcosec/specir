@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T13:58:06Z'
+  at: '2026-12-17T14:29:34Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-mc-m3-conocimiento-como-nodos-con-su-migracion
 status: draft
 summary: ''
@@ -46,7 +46,7 @@ onto de kimun-plugin-specir; migrate.sh (determinista) y migrate.md (guía para 
 
 _Outline the expected implementation route or affected surface._
 
-Microtareas y orden en desk/drawer/plans/modelo-coherente/README.md, sección M3. Cada micro valida solo con el test que toca.
+Sus micro se redactan al cerrar mc-f5: a qué clase va cada átomo depende de la tabla de M1b. El desglose previsto está en desk/drawer/plans/modelo-coherente/README.md, en la sección Microtareas. No se activa sin sus micro redactadas, con sus pills y revisadas con deskops review.
 
 ## Validation
 

@@ -1,0 +1,9 @@
+{
+  "key": "task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios/preflight",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "943d237059023f8dd57a84fe0336c1e25a450451aad45526ab6efa55b50a5dff",
+  "output_sha256": "cfcba40bccd2a12b593976be027b789c7a568d2c7cf242baca60a27449f19e71",
+  "start": "2026-12-17T14:32:18Z",
+  "end": "2026-12-17T14:32:25Z"
+}

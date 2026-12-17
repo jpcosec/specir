@@ -1,0 +1,9 @@
+{
+  "key": "task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz/preflight",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "5ad59d0b7713d2b6c9ca3057853d950fbbdb9af4c5f1f3d93e00ce3abb23177f",
+  "output_sha256": "16414e3d6cfa22a2e35e44eeee1ff2a003002f31838b62919584a508c6632c4e",
+  "start": "2026-12-17T14:47:25Z",
+  "end": "2026-12-17T14:47:37Z"
+}

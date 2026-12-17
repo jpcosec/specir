@@ -1,0 +1,9 @@
+{
+  "key": "task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea/preflight",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "ce6cb71f0b8e1789ff8c511f9ae0f745f5041612f800f26d251e7ea8b27224c8",
+  "output_sha256": "bc127015ac6e967e545a03459e9632d9cccf991ce2249106d7b43557c055e26e",
+  "start": "2026-12-17T14:47:47Z",
+  "end": "2026-12-17T14:47:53Z"
+}

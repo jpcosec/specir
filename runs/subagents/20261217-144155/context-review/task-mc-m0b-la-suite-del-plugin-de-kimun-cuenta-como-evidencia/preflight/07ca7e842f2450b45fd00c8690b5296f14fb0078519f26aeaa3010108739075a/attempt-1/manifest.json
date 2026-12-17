@@ -1,0 +1,47 @@
+{
+  "key": "task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/preflight",
+  "input_sha256": "07ca7e842f2450b45fd00c8690b5296f14fb0078519f26aeaa3010108739075a",
+  "argv": [
+    "claude",
+    "-p",
+    "--model",
+    "haiku",
+    "--system-prompt",
+    "Revisor barato aislado de un encargo de planificación. Trabajas solo con el input explícito: sin herramientas, historial ni otras fuentes. No ejecutas nada. Responde en español con estas secciones exactas: REFORMULACION (propósito, resultado, repo, límites), AMBIGUEDADES (numeradas, cada una con cita textual del input y qué obligaría a inventar; escribe \"ninguna\" si no hay), DRY-RUN (lecturas, cambios previstos, dependencias y validaciones futuras, sin ejecutar), FUTURO (lo que produce otro nodo o decide un humano, no ambigüedad). REFORMULACION describe el encargo del nodo, no esta revisión. DRY-RUN describe cómo lo ejecutaría un ejecutor futuro, hipotéticamente y sin ejecutar nada. Si el nodo es un agregado o paquete no ejecutable, dilo y además recorre cómo lo cumplen sus hijos, qué transfiere cada uno al siguiente y cómo se valida el resultado conjunto. Máximo 350 palabras.",
+    "--tools",
+    "",
+    "--no-session-persistence",
+    "--strict-mcp-config",
+    "--disable-slash-commands",
+    "--setting-sources",
+    "",
+    "--settings",
+    "{\"autoMemoryEnabled\":false}"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [
+    "--tools",
+    "",
+    "--no-session-persistence",
+    "--strict-mcp-config",
+    "--disable-slash-commands",
+    "--setting-sources",
+    "",
+    "--settings",
+    "{\"autoMemoryEnabled\":false}"
+  ],
+  "profile": "runtime-claude-haiku-revisor",
+  "selection_reason": "claude: perfil RuntimeProfileDoc de claude para cuando pi no está disponible",
+  "sources": [
+    {
+      "path": "desk/tasks/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia.md",
+      "sha256": "f2daf1c64e4099623c1197fc0ea86199ccb8166f04efcf8a5f10a3bf8d4be31e",
+      "projection": "whole_file"
+    }
+  ],
+  "omitted_sources": [],
+  "started": "2026-12-17T14:41:55Z",
+  "finished": "2026-12-17T14:42:14Z"
+}

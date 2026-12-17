@@ -1,0 +1,9 @@
+{
+  "key": "task-mc-m1f-implementado-exige-comprobacion/preflight",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "5c6670bfa1541ce3df1d9c06c2ee255075576405989cf02751882ed07d07d91c",
+  "output_sha256": "544aa7c02b0aa3cf0a6260f881270f447b8c8ce7cd0649a1c44690b383578531",
+  "start": "2026-12-17T14:48:25Z",
+  "end": "2026-12-17T14:48:38Z"
+}

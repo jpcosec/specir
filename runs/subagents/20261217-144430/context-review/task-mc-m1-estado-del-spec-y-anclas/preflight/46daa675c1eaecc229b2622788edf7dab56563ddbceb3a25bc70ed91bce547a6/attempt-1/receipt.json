@@ -1,0 +1,9 @@
+{
+  "key": "task-mc-m1-estado-del-spec-y-anclas/preflight",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "46daa675c1eaecc229b2622788edf7dab56563ddbceb3a25bc70ed91bce547a6",
+  "output_sha256": "cd82a36418beb1f93ce44ab0a945dfe76a031646344c5a2f42462b632cd62435",
+  "start": "2026-12-17T14:44:30Z",
+  "end": "2026-12-17T14:44:36Z"
+}

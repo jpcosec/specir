@@ -20,6 +20,9 @@ Pruebas por nivel: una microtarea valida solo con el test que toca; la suite com
 
 ## Microtareas
 
+Las de M0 y M1 están redactadas en el desk (fases `mc-f0` a `mc-f5` del Board), con sus pills y su revisión en frío. Las
+de abajo, para M2 a M6, son el desglose previsto: se redactan al cerrar la fase de la que dependen.
+
 - **M0.** Arreglar el import de `test_interface_models.py`: solo carga si otro test corrió antes, así que la validación
   de T1 falla sola. Cerrar T1 a T6, que ya están en `main`. T7. Triar el inbox.
 - **M1.** Máquina de estados en SCXML. Ancla al docstring. Cómo se verifica cada clase que no se ancla. Versiones y
@@ -33,7 +36,7 @@ Pruebas por nivel: una microtarea valida solo con el test que toca; la suite com
 
 ## Orden
 
-M0, M1, y después M2, M3 y M6. M4 cuando cierren M2 y M3, y al final M5. M1, M3 y M4 editan la ontología, así que van en serie.
+M0, M1 (`mc-f1` en paralelo, `mc-f2` a `mc-f5` en serie) y después M2, M3 y M6. M4 cuando cierren M2 y M3, y al final M5. M1, M3 y M4 editan la ontología, así que van en serie.
 
 Queda para después la síntesis: proponer cambios y pruebas desde el modelo (Fases 3 y 6 del plan original).
 

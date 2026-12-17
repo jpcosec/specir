@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T13:57:56Z'
+  at: '2026-12-17T14:29:24Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-mc-m2-extraccion-liviana
 status: draft
 summary: ''
@@ -46,7 +46,7 @@ src/specir/extract y readers de kimun-plugin-specir. Definir lo esencial por cla
 
 _Outline the expected implementation route or affected surface._
 
-Microtareas y orden en desk/drawer/plans/modelo-coherente/README.md, sección M2. Cada micro valida solo con el test que toca.
+Sus micro se redactan al cerrar mc-f5: qué es lo esencial de cada clase depende del ancla de M1e. El desglose previsto está en desk/drawer/plans/modelo-coherente/README.md, en la sección Microtareas. No se activa sin sus micro redactadas, con sus pills y revisadas con deskops review.
 
 ## Validation
 

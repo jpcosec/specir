@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T13:58:28Z'
+  at: '2026-12-17T14:29:55Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-mc-m5-documentos-por-composicion
 status: draft
 summary: ''
@@ -46,7 +46,7 @@ kimun-plugin-specir: relación de composición y vista que arma el documento, co
 
 _Outline the expected implementation route or affected surface._
 
-Microtareas y orden en desk/drawer/plans/modelo-coherente/README.md, sección M5. Cada micro valida solo con el test que toca.
+Sus micro se redactan al cerrar M4: compone elementos que M4 declara. El desglose previsto está en desk/drawer/plans/modelo-coherente/README.md, en la sección Microtareas. No se activa sin sus micro redactadas, con sus pills y revisadas con deskops review.
 
 ## Validation
 

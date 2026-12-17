@@ -1,0 +1,9 @@
+{
+  "key": "task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa/preflight",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "b6da23f6195c1c2358fdab6e0e005a2d1f5f2553500778b52aa0d5756c77f7fd",
+  "output_sha256": "0d5db66257946211aca638a316381c0aa652224b1b3a3e3a527b58e0ec30c628",
+  "start": "2026-12-17T14:32:38Z",
+  "end": "2026-12-17T14:32:45Z"
+}

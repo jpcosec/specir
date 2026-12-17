@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T13:58:38Z'
+  at: '2026-12-17T14:30:06Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-mc-m6-aviso-de-deskops-a-specir
 status: draft
 summary: ''
@@ -46,7 +46,7 @@ El contrato del aviso, acordado con deskops por su inbox, y del lado de specIR l
 
 _Outline the expected implementation route or affected surface._
 
-Microtareas y orden en desk/drawer/plans/modelo-coherente/README.md, sección M6. Cada micro valida solo con el test que toca.
+Sus micro se redactan al cerrar mc-f5: el aviso dispara la puerta que define M1f. El desglose previsto está en desk/drawer/plans/modelo-coherente/README.md, en la sección Microtareas. No se activa sin sus micro redactadas, con sus pills y revisadas con deskops review.
 
 ## Validation
 

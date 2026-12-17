@@ -1,0 +1,9 @@
+{
+  "key": "task-mc-m0-cerrar-lo-abierto/preflight",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "f630eb88861913ddde1ab7ce90d1d4847d0cddf71896feb046fb94702ef760c8",
+  "output_sha256": "78629c3edb4bf421ad00881c57a9f7c932a2c11e047f44d5c13981ac60bb3f17",
+  "start": "2026-12-17T14:42:24Z",
+  "end": "2026-12-17T14:42:43Z"
+}

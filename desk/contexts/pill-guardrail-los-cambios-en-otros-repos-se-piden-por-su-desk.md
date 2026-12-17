@@ -1,17 +1,17 @@
 ---
 sldb:
   by: agent
-  at: '2026-11-12T01:22:50Z'
+  at: '2026-12-17T14:22:27Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 # pill-xxx
 id: pill-guardrail-los-cambios-en-otros-repos-se-piden-por-su-desk
 status: active
 summary: Frontera de edición de las tareas de specIR.
 # e.g., language:python, library:pydantic
 tags:
-- workspace:desk
 - system:specir
+pointers: []
 ---
 
 # Guardrail: los cambios en otros repos se piden por su desk
@@ -20,7 +20,7 @@ tags:
 
 _Define the context or guardrail this pill carries._
 
-Una tarea de specIR solo crea o modifica archivos dentro del repo de specIR. Lo que deba cambiar en SLDB, graph_ui, deskops, spec2viz u otro repo se pide con un mensaje a su desk y se registra como evidencia.
+Una tarea de specIR solo crea o modifica archivos dentro de los dos repos de specIR: este y kimun-plugin-specir. Lo que deba cambiar en SLDB, kimun, graph_ui, deskops u otro repo se pide con un mensaje a su desk y se registra como evidencia.
 
 ## Why
 
@@ -32,13 +32,13 @@ Cada desk es dueño de sus tareas; editar otro repo desde aquí salta sus gates 
 
 _Describe when an agent should apply this pill._
 
-Cuando una tarea detecta una carencia en SLDB o necesita que un consumidor de spec2viz migre.
+Cuando una tarea detecta una carencia en SLDB o en kimun, o necesita que otro repo cambie.
 
 ## Where
 
 _Name the files, surfaces, or scope this pill applies to._
 
-Fuera de specIR: sldb/, UIs/graph_ui/, deskops/, spec2viz/ y los stores de otros repos.
+Fuera de specIR: sldb/, kimun/, UIs/graph_ui/, deskops/ y los stores de otros repos.
 
 ## How
 

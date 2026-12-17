@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T13:58:16Z'
+  at: '2026-12-17T14:29:45Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-mc-m4-todos-los-aspectos
 status: draft
 summary: ''
@@ -48,7 +48,7 @@ onto de kimun-plugin-specir, una microtarea por aspecto y en serie: API, dominio
 
 _Outline the expected implementation route or affected surface._
 
-Microtareas y orden en desk/drawer/plans/modelo-coherente/README.md, sección M4. Cada micro valida solo con el test que toca.
+Sus micro se redactan al cerrar M2 y M3: cada aspecto usa el estado, las anclas y las clases que salgan de M1 a M3. El desglose previsto está en desk/drawer/plans/modelo-coherente/README.md, en la sección Microtareas. No se activa sin sus micro redactadas, con sus pills y revisadas con deskops review.
 
 ## Validation
 
