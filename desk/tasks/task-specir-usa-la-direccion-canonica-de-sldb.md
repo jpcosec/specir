@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T20:23:00Z'
+  at: '2026-12-17T22:40:39Z'
   authority: generated
   via: save_document_payload
 id: task-specir-usa-la-direccion-canonica-de-sldb
@@ -13,6 +13,10 @@ current_node: ritual-execution
 history: []
 references:
 - desk/drawer/plans/modelo-coherente/decisiones.md
+- 'sldb main 94ac26165: AD07 trae address en toda salida JSON con export_id (docs
+  select, MCP, /document, store_changes, views run); AD08 sldb edges canonicalize
+  [--apply] reescribe source_id/target_id. AD09 retira export_id cuando specIR y deskops
+  migren.'
 depends_on: []
 pills:
 - pill-guardrail-primero-el-estandar-y-lo-que-ya-existe
