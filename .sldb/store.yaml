@@ -398,20 +398,14 @@ include:
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-1
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-root/node-2.md
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-2
-  - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/preflight-1.md
-    name: review-task-mc-m1f-implementado-exige-comprobacion-preflight-1
   - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/preflight-1.md
     name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-preflight-1
   - path: desk/reviews/task-mc-m1-estado-del-spec-y-anclas/preflight-1.md
     name: review-task-mc-m1-estado-del-spec-y-anclas-preflight-1
   - path: desk/reviews/task-mc-m1-estado-del-spec-y-anclas/preflight-2.md
     name: review-task-mc-m1-estado-del-spec-y-anclas-preflight-2
-  - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/preflight-2.md
-    name: review-task-mc-m1f-implementado-exige-comprobacion-preflight-2
   - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/preflight-2.md
     name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-preflight-2
-  - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/preflight-3.md
-    name: review-task-mc-m1f-implementado-exige-comprobacion-preflight-3
   - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/preflight-3.md
     name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-preflight-3
   - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/preflight-4.md
@@ -420,24 +414,12 @@ include:
     name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-preflight-5
   - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/bundle-1.md
     name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-bundle-1
-  - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/preflight-4.md
-    name: review-task-mc-m1f-implementado-exige-comprobacion-preflight-4
-  - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/bundle-1.md
-    name: review-task-mc-m1f-implementado-exige-comprobacion-bundle-1
-  - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/preflight-5.md
-    name: review-task-mc-m1f-implementado-exige-comprobacion-preflight-5
-  - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/bundle-2.md
-    name: review-task-mc-m1f-implementado-exige-comprobacion-bundle-2
-  - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/preflight-6.md
-    name: review-task-mc-m1f-implementado-exige-comprobacion-preflight-6
-  - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/bundle-3.md
-    name: review-task-mc-m1f-implementado-exige-comprobacion-bundle-3
-  - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/evidence-tests-1.md
-    name: review-task-mc-m1f-implementado-exige-comprobacion-evidence-tests-1
-  - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/evidence-commit-1.md
-    name: review-task-mc-m1f-implementado-exige-comprobacion-evidence-commit-1
-  - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/evidence-materialization-1.md
-    name: review-task-mc-m1f-implementado-exige-comprobacion-evidence-materialization-1
+  - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/evidence-tests-1.md
+    name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-evidence-tests-1
+  - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/evidence-commit-1.md
+    name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-evidence-commit-1
+  - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/evidence-materialization-1.md
+    name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-evidence-materialization-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -876,7 +858,6 @@ include:
   paths:
   - desk/tasks/task-specir-extract-describe-una-libreria-de-python-con-cli-con-los-tipos-que-ya-tiene-y-sobre-el-repo-de.md
   - desk/tasks/task-los-ids-de-nodo-de-sldb-se-arman-y-cortan-con-los-helpers-de-sldb-api.md
-  - desk/tasks/task-mc-m1g-versiones-y-migraciones-de-un-elemento.md
   - desk/tasks/task-specir-usa-la-direccion-canonica-de-sldb.md
 - model: CapabilityDoc
   paths:

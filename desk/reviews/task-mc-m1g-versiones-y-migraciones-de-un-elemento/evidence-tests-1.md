@@ -1,19 +1,19 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T23:34:01Z'
+  at: '2026-12-17T23:41:46Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-mc-m1f-implementado-exige-comprobacion-evidence-commit-1
+id: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-evidence-tests-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
-fact: commit
+fact: tests
 # kind evidence only: what the producer verified, one item per line
-value: repo-kimun-plugin-specir:1526a62e7b6a0b56bfac81307af2190569ec5c68
+value: tests/test_kimun_plugin_suite.py
 # doc:<Model>:<id> or empty for reviews of plan nodes
-subject: doc:TaskCodeDoc:task-mc-m1f-implementado-exige-comprobacion@sha256:9411dd939311c47e67342b1e8a8c34cabd5fe5edab44c59e7e2bd4f0457d637a
+subject: doc:TaskCodeDoc:task-mc-m1g-versiones-y-migraciones-de-un-elemento@sha256:59665ae7820d5b251aea99915377f0d0581839a35dca8ae0e7b0725b8fa2e049
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -21,32 +21,32 @@ engine: deskops-closeout
 actor: specir
 # Run evidence directory under runs/, relative to the project root
 run_dir: ''
-input_sha256: ad9d305eb6fb3d732e116d7ab2aa20e74b4a3e24137f1dfb3573e6a5704caf48
+input_sha256: a53cb6cc57a45d1e13f7b77d035fd72c25baabb6dd01b10ffd31664e1db370d9
 # preflight/bundle: SHA-256 of the input with the TaskDoc replaced by its __contract__ digest
 contract_sha256: ''
 output_sha256: ''
 # pending | accepted | rejected | incomplete
 verdict: accepted
-reason: 'verified: commit repo-kimun-plugin-specir:1526a62e7b6a0b56bfac81307af2190569ec5c68'
+reason: 'verified: tests tests/test_kimun_plugin_suite.py'
 # ISO 8601 timestamp
-created_at: '2026-12-17T23:33:59.868151+00:00'
+created_at: '2026-12-17T23:41:46.201377+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-17T23:33:59.868151+00:00'
+disposed_at: '2026-12-17T23:41:46.201377+00:00'
 disposed_by: specir
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence commit of task-mc-m1f-implementado-exige-comprobacion
+# Closeout evidence tests of task-mc-m1g-versiones-y-migraciones-de-un-elemento
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked commit: repo-kimun-plugin-specir:1526a62e7b6a0b56bfac81307af2190569ec5c68
+closeout verify checked tests: tests/test_kimun_plugin_suite.py
 
 ## Disposition
 
 _Record the verdict rationale and who disposed of the review._
 
-Verdict accepted: verified: commit repo-kimun-plugin-specir:1526a62e7b6a0b56bfac81307af2190569ec5c68
+Verdict accepted: verified: tests tests/test_kimun_plugin_suite.py
