@@ -1,52 +1,52 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T18:46:19Z'
+  at: '2026-12-17T19:26:52Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 # review-<task>-<kind>-<n>
-id: review-task-mc-m0d-specir-install-respeta-la-ruta-del-modelo-de-deskops-que-el-store-ya-declara-evidence-tests-1
+id: review-task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo-reproduction-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
-kind: evidence
+kind: reproduction
 # kind evidence only: tests | commit | atom | materialization | document | external
-fact: tests
+fact: ''
 # kind evidence only: what the producer verified, one item per line
-value: tests/test_install.py
+value: ''
 # doc:<Model>:<id> or empty for reviews of plan nodes
-subject: doc:TaskDebugDoc:task-mc-m0d-specir-install-respeta-la-ruta-del-modelo-de-deskops-que-el-store-ya-declara@sha256:e1c253e20de4f3d8d39e59693e6cb6f1355d3a9802e0f2967c4e108299cd4480
+subject: doc:TaskDebugDoc:task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo@sha256:dff65ed93bab7b79ae9041102f23552d221b4430e41d5ad63db5a30b0cc33174
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
-engine: deskops-closeout
+engine: human
 actor: specir
 # Run evidence directory under runs/, relative to the project root
 run_dir: ''
-input_sha256: 378c1775497effc9a4ff83cc41754bad7b607d696738f7fdff8abe88de7a9f2f
+input_sha256: 6dc647e3d1b18d7876a3de9fb3726432437ccb46b934eee8f014ac53c6d8b1e7
 # preflight/bundle: SHA-256 of the input with the TaskDoc replaced by its __contract__ digest
 contract_sha256: ''
 output_sha256: ''
 # pending | accepted | rejected | incomplete
 verdict: accepted
-reason: 'verified: tests tests/test_install.py'
+reason: el log muestra los tres fallos sobre una copia del spec de deskops
 # ISO 8601 timestamp
-created_at: '2026-12-17T18:46:13.718365+00:00'
+created_at: '2026-12-17T19:21:18Z'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-17T18:46:13.718365+00:00'
+disposed_at: '2026-12-17T19:26:45Z'
 disposed_by: specir
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence tests of task-mc-m0d-specir-install-respeta-la-ruta-del-modelo-de-deskops-que-el-store-ya-declara
+# Reproduction review of task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked tests: tests/test_install.py
+reproduction receipt recorded by specir; evidence: runs/repro/mc-m0e.log
 
 ## Disposition
 
 _Record the verdict rationale and who disposed of the review._
 
-Verdict accepted: verified: tests tests/test_install.py
+Verdict accepted: el log muestra los tres fallos sobre una copia del spec de deskops

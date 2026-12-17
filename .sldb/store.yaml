@@ -456,16 +456,28 @@ include:
     name: review-task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz-preflight-6
   - path: desk/reviews/task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz/bundle-1.md
     name: review-task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz-bundle-1
-  - path: desk/reviews/task-mc-m0d-specir-install-respeta-la-ruta-del-modelo-de-deskops-que-el-store-ya-declara/preflight-1.md
-    name: review-task-mc-m0d-specir-install-respeta-la-ruta-del-modelo-de-deskops-que-el-store-ya-declara-preflight-1
-  - path: desk/reviews/task-mc-m0d-specir-install-respeta-la-ruta-del-modelo-de-deskops-que-el-store-ya-declara/reproduction-1.md
-    name: review-task-mc-m0d-specir-install-respeta-la-ruta-del-modelo-de-deskops-que-el-store-ya-declara-reproduction-1
-  - path: desk/reviews/task-mc-m0d-specir-install-respeta-la-ruta-del-modelo-de-deskops-que-el-store-ya-declara/evidence-tests-1.md
-    name: review-task-mc-m0d-specir-install-respeta-la-ruta-del-modelo-de-deskops-que-el-store-ya-declara-evidence-tests-1
-  - path: desk/reviews/task-mc-m0d-specir-install-respeta-la-ruta-del-modelo-de-deskops-que-el-store-ya-declara/evidence-commit-1.md
-    name: review-task-mc-m0d-specir-install-respeta-la-ruta-del-modelo-de-deskops-que-el-store-ya-declara-evidence-commit-1
-  - path: desk/reviews/task-mc-m0d-specir-install-respeta-la-ruta-del-modelo-de-deskops-que-el-store-ya-declara/evidence-materialization-1.md
-    name: review-task-mc-m0d-specir-install-respeta-la-ruta-del-modelo-de-deskops-que-el-store-ya-declara-evidence-materialization-1
+  - path: desk/reviews/task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo/preflight-1.md
+    name: review-task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo-preflight-1
+  - path: desk/reviews/task-mc-m1c-el-estado-de-un-elemento-del-spec/preflight-3.md
+    name: review-task-mc-m1c-el-estado-de-un-elemento-del-spec-preflight-3
+  - path: desk/reviews/task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios/preflight-3.md
+    name: review-task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios-preflight-3
+  - path: desk/reviews/task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo/reproduction-1.md
+    name: review-task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo-reproduction-1
+  - path: desk/reviews/task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo/preflight-2.md
+    name: review-task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo-preflight-2
+  - path: desk/reviews/task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo/bundle-1.md
+    name: review-task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo-bundle-1
+  - path: desk/reviews/task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa/preflight-4.md
+    name: review-task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa-preflight-4
+  - path: desk/reviews/task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo/evidence-tests-1.md
+    name: review-task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo-evidence-tests-1
+  - path: desk/reviews/task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo/evidence-commit-1.md
+    name: review-task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo-evidence-commit-1
+  - path: desk/reviews/task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo/evidence-materialization-1.md
+    name: review-task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo-evidence-materialization-1
+  - path: desk/reviews/task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo/evidence-commit-2.md
+    name: review-task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo-evidence-commit-2
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md

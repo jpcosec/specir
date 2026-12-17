@@ -155,3 +155,39 @@ I've reviewed this file and have 1 piece of feedback:
 
 
 ---
+
+## Cómo se verifica cada clase (M1b, Plannotator, 2026-12-17)
+
+Respuestas de JP a la propuesta de M1b, tal como llegaron. Las líneas 5, 26 y 42 son los títulos "Las cuatro formas",
+"API y backend" y "Arquitectura y lo que no tiene código propio".
+
+> # File Feedback
+>
+> ## Answers to your questions
+>
+> 3 of 3 questions answered.
+>
+> ### Q1. ¿La tabla queda así? (line 56)
+> Answer: Sí, tal cual (your recommendation)
+>
+> ### Q2. ¿Cómo se verifica una política que no está en el código? (line 67)
+> Answer: Todas con ancla
+>
+> ### Q3. ¿Qué pasa con la aceptación de una persona cuando el elemento cambia? (line 79)
+> Answer: Vence (your recommendation)
+>
+> I've reviewed this file and have 3 pieces of feedback:
+>
+> ## 1. (line 5) Feedback on: "or"
+> > lo que te falta en la formula es el motor shacl/owl de kimun.
+>
+> ## 2. (line 26) Feedback on: "API"
+> > Aprovecha de ver como adecuar esto al estandar de hydra, creo que puede ayudar a ordenar caleta la wea
+>
+>
+> ## 3. (line 42) Feedback on: "Arquitectura"
+> > Preocupate que esto sea extensible.
+>
+> Decidamos si todo esto va a vivir en SLDB o en KIMUN, creo que estar mezclando tanta wea es detrimental a la calidad final del producto.
+>
+> ---

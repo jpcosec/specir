@@ -1,0 +1,4 @@
+lectura de una copia del spec de deskops (0f6deb0f0) con kimun-plugin-specir 01947dd
+hechos por relacion: {'vocab.rdf/type': 422}
+hechos de state-closed: [('vocab.rdf/type', {'term': 'specir.onto/State'})]
+AcceptanceContract: 398

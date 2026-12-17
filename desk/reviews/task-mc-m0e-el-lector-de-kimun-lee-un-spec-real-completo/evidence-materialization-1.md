@@ -1,52 +1,52 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T18:45:20Z'
+  at: '2026-12-17T19:28:04Z'
   authority: generated
-  via: save_document_payload
+  via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-mc-m0d-specir-install-respeta-la-ruta-del-modelo-de-deskops-que-el-store-ya-declara-reproduction-1
+id: review-task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo-evidence-materialization-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
-kind: reproduction
+kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
-fact: ''
+fact: materialization
 # kind evidence only: what the producer verified, one item per line
-value: ''
+value: materialization-mc-m0b-suite-del-plugin-de-kimun
 # doc:<Model>:<id> or empty for reviews of plan nodes
-subject: doc:TaskDebugDoc:task-mc-m0d-specir-install-respeta-la-ruta-del-modelo-de-deskops-que-el-store-ya-declara@sha256:e1c253e20de4f3d8d39e59693e6cb6f1355d3a9802e0f2967c4e108299cd4480
+subject: doc:TaskDebugDoc:task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo@sha256:dff65ed93bab7b79ae9041102f23552d221b4430e41d5ad63db5a30b0cc33174
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
-engine: human
+engine: deskops-closeout
 actor: specir
 # Run evidence directory under runs/, relative to the project root
 run_dir: ''
-input_sha256: 01f64149f384390b6d1e2b112094da34f2682dd6809c98f4a4b5730598a06364
+input_sha256: d1fae491c8f9844d69522bc28665f6a9814630ce07125f03f22d5b6dcd388fc2
 # preflight/bundle: SHA-256 of the input with the TaskDoc replaced by its __contract__ digest
 contract_sha256: ''
 output_sha256: ''
 # pending | accepted | rejected | incomplete
 verdict: accepted
-reason: Es el error que describe la tarea.
+reason: 'verified: materialization materialization-mc-m0b-suite-del-plugin-de-kimun'
 # ISO 8601 timestamp
-created_at: '2026-12-17T18:45:03Z'
+created_at: '2026-12-17T19:27:56.317091+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-17T18:45:13Z'
+disposed_at: '2026-12-17T19:27:56.317091+00:00'
 disposed_by: specir
 # e.g. system:deskops
 tags: []
 ---
 
-# Reproduction review of task-mc-m0d-specir-install-respeta-la-ruta-del-modelo-de-deskops-que-el-store-ya-declara
+# Closeout evidence materialization of task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-reproduction receipt recorded by specir; evidence: runs/repro/instalar-ruta-vieja.log
+closeout verify checked materialization: materialization-mc-m0b-suite-del-plugin-de-kimun
 
 ## Disposition
 
 _Record the verdict rationale and who disposed of the review._
 
-Verdict accepted: Es el error que describe la tarea.
+Verdict accepted: verified: materialization materialization-mc-m0b-suite-del-plugin-de-kimun
