@@ -20,6 +20,10 @@ ANCHOR_MODEL = "CodeAnchorDoc"
 ANCHOR_REF = "sldb.models.code_anchor_doc:CodeAnchorDoc"
 #: What a verifier changed by hand and a re-extraction therefore never writes over (IR05 D4-C).
 UNVERIFIED = "sin_verificar"
+# SLDB authority of what an extractor writes, by its origin (IR05 D1-B, docs/decisiones/
+# procedencia-y-divergencia.md): a derived claim is a theorem over the code, an observed one is
+# generated; `declarado` (extract_routes) keeps the model's own authority, `authored`.
+ORIGIN_AUTHORITY = {"derivado": "theorem", "observado": "generated"}
 ANCHOR_NAME = re.compile(r"\[(anchor-[0-9a-f]{16})\]")
 
 
@@ -203,6 +207,32 @@ def _write_plan_params(params: WritePlanParams | Path, args: tuple[Any, ...], kw
     return WritePlanParams(params, **values)
 
 
+def _authority_of(change: dict[str, Any]) -> str | None:
+    """The SLDB authority `change` is written with: by the origin of its node or relation; None
+    (the model's own) for a declared one, an anchor or a removal."""
+    payload = change.get("payload") or {}
+    origen = payload.get("origen") or (payload.get("attributes") or {}).get("origen")
+    return ORIGIN_AUTHORITY.get(origen)
+
+
+def _apply_by_authority(store: Path, anchor_changes: list[dict[str, Any]], changes: list[dict[str, Any]], pythonpath: str | None) -> None:
+    """Apply the anchors and the changes in one transaction, so a failed extraction leaves nothing
+    behind. SLDB stamps one authority per transaction: the one every node and relation asks for by
+    its origin when they agree (`theorem` for a derived extraction); `generated` when observed and
+    derived are mixed (machine-made either way, never `authored`); the model's own when something
+    is declared. The exact authority per change waits on SLDB (asked in its inbox, 2026-12-17)."""
+    if not (anchor_changes or changes):
+        return
+    asked = {_authority_of(c) for c in changes if c.get("payload")}
+    if None in asked:
+        authority = None
+    elif len(asked) == 1:
+        authority = next(iter(asked))
+    else:
+        authority = "generated" if asked else None
+    api.apply_batch(store, [*anchor_changes, *changes], pythonpath, authority=authority)
+
+
 def write_plan(params: WritePlanParams | Path, *args: Any, **kwargs: Any) -> ExtractionReport:
     """Write the plan. `retire` names a relation type whose observed, unverified edges are removed when
     the plan no longer produces them (the fact they stood on is gone); anything else is never deleted.
@@ -224,6 +254,5 @@ def write_plan(params: WritePlanParams | Path, *args: Any, **kwargs: Any) -> Ext
     anchored = {d.name: d.payload.get("ref") for d in held.values()}
     _scan_current(current, _ScanParams(planned_ids, params.retire, anchored, states, report, changes))
     anchor_changes = _anchor_changes(_NewAnchorsParams(store, pythonpath, root, facts, blocks, states, held))
-    if anchor_changes or changes:
-        api.apply_batch(store, [*anchor_changes, *changes], pythonpath)
+    _apply_by_authority(store, anchor_changes, changes, pythonpath)
     return report
