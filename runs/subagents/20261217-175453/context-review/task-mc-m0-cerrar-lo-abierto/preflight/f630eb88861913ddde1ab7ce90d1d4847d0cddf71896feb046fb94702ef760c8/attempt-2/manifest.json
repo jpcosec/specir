@@ -1,0 +1,45 @@
+{
+  "key": "task-mc-m0-cerrar-lo-abierto/preflight",
+  "input_sha256": "f630eb88861913ddde1ab7ce90d1d4847d0cddf71896feb046fb94702ef760c8",
+  "argv": [
+    "pi",
+    "--provider",
+    "local",
+    "--model",
+    "qwen36",
+    "--offline",
+    "--no-session",
+    "--no-context-files",
+    "--no-skills",
+    "--no-extensions",
+    "--no-prompt-templates",
+    "--no-tools",
+    "--print",
+    "@/home/jp/proyectos/SLDB_1/specir/runs/subagents/20261217-175453/context-review/task-mc-m0-cerrar-lo-abierto/preflight/f630eb88861913ddde1ab7ce90d1d4847d0cddf71896feb046fb94702ef760c8/attempt-2/input.md"
+  ],
+  "binary": "pi",
+  "model": "deepseek/deepseek-flash",
+  "input_delivery": "file",
+  "isolation_flags": [
+    "--offline",
+    "--no-session",
+    "--no-context-files",
+    "--no-skills",
+    "--no-extensions",
+    "--no-prompt-templates",
+    "--no-tools"
+  ],
+  "profile": "runtime-pi-qwen36-local",
+  "selection_reason": "deepseek-flash: perfil barato verificado en esta máquina por ritual-context-review (D4)",
+  "sources": [
+    {
+      "path": "desk/tasks/task-mc-m0-cerrar-lo-abierto.md",
+      "sha256": "32bc145b28a1801a2f410c5eaa4cf3f5a96add61fdf723f60537ee802acdea08",
+      "projection": "whole_file"
+    }
+  ],
+  "omitted_sources": [],
+  "started": "2026-12-17T17:54:53Z",
+  "finished": "2026-12-17T17:55:08Z",
+  "retry_reason": "JP: el preflight debe correr con el modelo barato que ejecutaría la tarea (Qwen3.6 local)"
+}

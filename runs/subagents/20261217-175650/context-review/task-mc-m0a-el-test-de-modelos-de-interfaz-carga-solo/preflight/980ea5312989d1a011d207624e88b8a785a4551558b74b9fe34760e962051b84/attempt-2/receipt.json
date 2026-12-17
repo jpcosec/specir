@@ -1,0 +1,9 @@
+{
+  "key": "task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo/preflight",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "980ea5312989d1a011d207624e88b8a785a4551558b74b9fe34760e962051b84",
+  "output_sha256": "bd210278f76425bba6e05b5898956d35e4b810023ed138d4f81882fb48e14b15",
+  "start": "2026-12-17T17:56:50Z",
+  "end": "2026-12-17T17:56:56Z"
+}

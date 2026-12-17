@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T14:47:21Z'
+  at: '2026-12-17T17:26:31Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa
@@ -57,7 +57,7 @@ Todo el código va en el repo kimun-plugin-specir (../../kimun-plugins/kimun-plu
 
 _Outline the expected implementation route or affected surface._
 
-1. En onto.clj: implemented-by, de un elemento a (at "ruta.py" {:docstring "Clase.metodo"}), y verified-at, de un elemento al sha del commit en que se comprobó. 2. La comparación no se programa: es kimun declare anchors --since <verified-at>. Regla: el elemento está verificado si todas sus anclas dan anchored; mutated (cambió el docstring) y missing (ya no está) lo dejan sin verificar, igual que no tener ninguna ancla. El resultado no se guarda: se calcula cada vez. 3. Agregar a blog-store un blog/views.py con PostViewSet.publish y su docstring. 4. Documentar en el README ese comando y cómo leerlo. Un comando propio que lo junte todo no es parte de esta tarea: si hace falta, se pide por el inbox de kimun.
+1. En onto.clj: implemented-by, de un elemento a (at "ruta.py" {:docstring "Clase.metodo"}), y verified-at, de un elemento al sha del commit en que se comprobó; en esta tarea se declara a mano, y quien lo escribirá solo es la comprobación de M6. 2. La comparación no se programa: es kimun declare anchors --since <verified-at>. Regla: el elemento está verificado si todas sus anclas dan anchored; mutated (cambió el docstring) y missing (ya no está) lo dejan sin verificar, igual que no tener ninguna ancla. El resultado no se guarda: se calcula cada vez. 3. Agregar a blog-store un blog/views.py con PostViewSet.publish y su docstring. 4. Documentar en el README ese comando y cómo leerlo. Un comando propio que lo junte todo no es parte de esta tarea: si hace falta, se pide por el inbox de kimun.
 
 ## Validation
 

@@ -1,0 +1,45 @@
+{
+  "key": "task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo/preflight",
+  "input_sha256": "cc6b968429a50315309af965574ae69d1265759f89349e5d7e2e70b96059ef64",
+  "argv": [
+    "pi",
+    "--provider",
+    "local",
+    "--model",
+    "qwen36",
+    "--offline",
+    "--no-session",
+    "--no-context-files",
+    "--no-skills",
+    "--no-extensions",
+    "--no-prompt-templates",
+    "--no-tools",
+    "--print",
+    "@/home/jp/proyectos/SLDB_1/specir/runs/subagents/20261217-172656/context-review/task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo/preflight/cc6b968429a50315309af965574ae69d1265759f89349e5d7e2e70b96059ef64/attempt-2/input.md"
+  ],
+  "binary": "pi",
+  "model": "deepseek/deepseek-flash",
+  "input_delivery": "file",
+  "isolation_flags": [
+    "--offline",
+    "--no-session",
+    "--no-context-files",
+    "--no-skills",
+    "--no-extensions",
+    "--no-prompt-templates",
+    "--no-tools"
+  ],
+  "profile": "runtime-pi-qwen36-local",
+  "selection_reason": "deepseek-flash: perfil barato verificado en esta máquina por ritual-context-review (D4)",
+  "sources": [
+    {
+      "path": "desk/tasks/task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo.md",
+      "sha256": "faee2d7f3e9177abda6399f90e82a5840753280d02bb047a960a1e5423dc86b1",
+      "projection": "whole_file"
+    }
+  ],
+  "omitted_sources": [],
+  "started": "2026-12-17T17:26:56Z",
+  "finished": "2026-12-17T17:31:17Z",
+  "retry_reason": "JP: el preflight debe correr con el modelo barato que ejecutaría la tarea (Qwen3.6 local)"
+}

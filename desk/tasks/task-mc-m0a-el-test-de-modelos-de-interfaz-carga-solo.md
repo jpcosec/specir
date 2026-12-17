@@ -1,17 +1,18 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T14:36:00Z'
+  at: '2026-12-17T17:59:48Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo
-status: draft
+status: active
 summary: ''
 tags:
 - system:specir
 - topic:modelo-coherente
-current_node: ritual-execution
-history: []
+current_node: ritual-testing
+history:
+- task_hands_to_testing
 references:
 - desk/drawer/plans/modelo-coherente/README.md
 - tests/notations/test_ifml_notation.py
@@ -53,7 +54,7 @@ Solo tests/ux/test_interface_models.py. Fuera: src/, los demás tests y cualquie
 
 _Outline the expected implementation route or affected surface._
 
-Después de los imports de pytest y sldb, agregar sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "extract")) antes de from extraction import rules_findings; extraction es el archivo tests/extract/extraction.py. Es el mismo patrón de tests/notations/test_ifml_notation.py:17. Antes del cambio, correr el comando de Validation y guardar su salida en runs/repro/mc-m0a.log: es la evidencia de deskops review record --kind reproduction.
+Causa, ya comprobada: el archivo hace from extraction import rules_findings, y extraction es un módulo de ayuda de los tests (tests/extract/extraction.py). Corrido solo, la carpeta tests/extract no está en sys.path y sale ModuleNotFoundError: No module named 'extraction'. En la suite completa funciona porque otro test la agrega antes. Solo falta la ruta: no faltan datos ni hay que simular nada. Pasos: 1. Antes de editar, correr el comando de Validation y guardar su salida completa en runs/repro/mc-m0a.log; se espera ese ModuleNotFoundError. 2. En tests/ux/test_interface_models.py importar sys y Path, y poner sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "extract")) en la línea anterior a from extraction import rules_findings. Otros tests ya lo hacen así, por ejemplo tests/notations/test_ifml_notation.py. 3. Correr de nuevo el comando de Validation; se espera que pasen todos.
 
 ## Validation
 

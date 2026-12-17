@@ -1,0 +1,9 @@
+{
+  "key": "task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/preflight",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "86da3b780c7cfead13049fd3e5d4e89808863183ea39b212ac6dd6839dff3cec",
+  "output_sha256": "fbd47e2da793c88021b5c9c6911bfa990bde0fb0bd3ad50f65740bf77a8d42b0",
+  "start": "2026-12-17T17:57:06Z",
+  "end": "2026-12-17T17:57:13Z"
+}

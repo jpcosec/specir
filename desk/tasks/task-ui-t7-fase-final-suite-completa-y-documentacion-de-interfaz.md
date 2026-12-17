@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T14:46:51Z'
+  at: '2026-12-17T18:00:12Z'
   authority: generated
   via: save_document_payload
 id: task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz
@@ -48,13 +48,13 @@ La suite completa pasa y el uso desde otro repo queda documentado
 
 _State what is in scope and what is out of scope._
 
-skills/use-specir/SKILL.md y la corrida de la suite. Fuera: cambiar src/.
+skills/use-specir/SKILL.md y la corrida de la suite. Fuera: cambiar src/ dentro de esta tarea; si la suite falla por src/, lo arregla otra tarea (paso 3).
 
 ## Implementation Path
 
 _Outline the expected implementation route or affected surface._
 
-1. En skills/use-specir/SKILL.md, una sección de modelo de interfaz que explique cinco usos desde otro repo, con lo que existe hoy: no hay comando de CLI para los cuatro primeros, son funciones de Python. build_matrix y build_enablement (src/specir/ux/matrix.py), build_lab (lab.py), build_screen_tasks (screen_tasks.py), check_contract (contract.py), y la extracción desde OpenAPI en src/specir/extract. De cada uno: qué recibe, qué entrega y un ejemplo. 2. En robocop2, con main integrado, correr la suite con el comando integrate.suite de desk/config.json. 3. Por cada test que falle, una tarea nueva con su salida; tests que fallan por la misma excepción van en una. No se saltan tests.
+1. En skills/use-specir/SKILL.md, una sección de modelo de interfaz que explique cinco usos desde otro repo (matriz con habilitación, ficha, tareas de pantalla, contrato y extracción OpenAPI), con lo que existe hoy: no hay comando de CLI para los cuatro primeros, son funciones de Python. build_matrix y build_enablement (src/specir/ux/matrix.py), build_lab (lab.py), build_screen_tasks (screen_tasks.py), check_contract (contract.py), y la extracción desde OpenAPI en src/specir/extract. De cada uno: qué recibe, qué entrega y un ejemplo con los datos de tests/ux/shop.py. 2. En robocop2, con main integrado, correr la suite con el comando integrate.suite de desk/config.json. 3. Por cada test que falle, una tarea nueva con su salida; tests que fallan por la misma excepción van en una. Esa tarea nueva arregla la causa, aunque esté en src/, y se agrega a depends_on de esta: mientras haya una abierta, esta no se cierra. Cuando cierran todas, se corre la suite de nuevo. No se saltan tests.
 
 ## Validation
 

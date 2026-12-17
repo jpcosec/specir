@@ -456,6 +456,28 @@ include:
     name: review-task-mc-m1f-implementado-exige-comprobacion-preflight-3
   - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/bundle-1.md
     name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-bundle-1
+  - path: desk/reviews/task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo/preflight-3.md
+    name: review-task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo-preflight-3
+  - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/preflight-3.md
+    name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-preflight-3
+  - path: desk/reviews/task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz/preflight-4.md
+    name: review-task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz-preflight-4
+  - path: desk/reviews/task-mc-m0-cerrar-lo-abierto/preflight-3.md
+    name: review-task-mc-m0-cerrar-lo-abierto-preflight-3
+  - path: desk/reviews/task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo/preflight-4.md
+    name: review-task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo-preflight-4
+  - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/preflight-4.md
+    name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-preflight-4
+  - path: desk/reviews/task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo/preflight-5.md
+    name: review-task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo-preflight-5
+  - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/preflight-5.md
+    name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-preflight-5
+  - path: desk/reviews/task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz/preflight-5.md
+    name: review-task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz-preflight-5
+  - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/bundle-2.md
+    name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-bundle-2
+  - path: desk/reviews/task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo/reproduction-1.md
+    name: review-task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo-reproduction-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -889,6 +911,7 @@ include:
   paths:
   - desk/runtimes/runtime-claude-en-scion.md
   - desk/runtimes/runtime-claude-haiku-revisor.md
+  - desk/runtimes/runtime-pi-qwen36-local.md
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-specir-extract-describe-una-libreria-de-python-con-cli-con-los-tipos-que-ya-tiene-y-sobre-el-repo-de.md

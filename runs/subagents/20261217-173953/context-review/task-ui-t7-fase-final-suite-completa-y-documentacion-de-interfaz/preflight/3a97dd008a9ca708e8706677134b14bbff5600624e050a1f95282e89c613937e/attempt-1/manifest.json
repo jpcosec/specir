@@ -1,0 +1,45 @@
+{
+  "key": "task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz/preflight",
+  "input_sha256": "3a97dd008a9ca708e8706677134b14bbff5600624e050a1f95282e89c613937e",
+  "argv": [
+    "pi",
+    "--provider",
+    "local",
+    "--model",
+    "qwen36",
+    "--offline",
+    "--no-session",
+    "--no-context-files",
+    "--no-skills",
+    "--no-extensions",
+    "--no-prompt-templates",
+    "--no-tools",
+    "--print",
+    "@/home/jp/proyectos/SLDB_1/specir/runs/subagents/20261217-173953/context-review/task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz/preflight/3a97dd008a9ca708e8706677134b14bbff5600624e050a1f95282e89c613937e/attempt-1/input.md"
+  ],
+  "binary": "pi",
+  "model": "deepseek/deepseek-flash",
+  "input_delivery": "file",
+  "isolation_flags": [
+    "--offline",
+    "--no-session",
+    "--no-context-files",
+    "--no-skills",
+    "--no-extensions",
+    "--no-prompt-templates",
+    "--no-tools"
+  ],
+  "profile": "runtime-pi-qwen36-local",
+  "selection_reason": "deepseek-flash: perfil barato verificado en esta máquina por ritual-context-review (D4)",
+  "sources": [
+    {
+      "path": "desk/tasks/task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz.md",
+      "sha256": "f4aac62c7ce655ecc3e36e3e1aa34f2994c6bc4a0f0d80a2dfb7b53fbe2d1ee3",
+      "projection": "whole_file"
+    }
+  ],
+  "omitted_sources": [],
+  "started": "2026-12-17T17:39:53Z",
+  "finished": "2026-12-17T17:54:43Z",
+  "retry_reason": "JP: el preflight debe correr con el modelo barato que ejecutaría la tarea (Qwen3.6 local)"
+}

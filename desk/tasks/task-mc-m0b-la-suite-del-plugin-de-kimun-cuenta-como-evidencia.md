@@ -1,17 +1,18 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T14:36:23Z'
+  at: '2026-12-17T18:00:01Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia
-status: draft
+status: active
 summary: ''
 tags:
 - system:specir
 - topic:modelo-coherente
-current_node: ritual-execution
-history: []
+current_node: ritual-testing
+history:
+- task_hands_to_testing
 references:
 - desk/drawer/plans/modelo-coherente/README.md
 - tests/test_imports.py
@@ -55,7 +56,7 @@ Un archivo nuevo, tests/test_kimun_plugin_suite.py. Fuera: cambiar la suite del 
 
 _Outline the expected implementation route or affected surface._
 
-Correr desde tests/test_kimun_plugin_suite.py el comando python -m pytest -q tests/test_plugin.py con cwd en ../../kimun-plugins/kimun-plugin-specir, resuelto desde la raíz de specIR, con deskops.testing.foreign_suites.run_foreign_suite(command, cwd=..., env=...). env es os.environ más KIMUN_BIN: el del ambiente o, si no está, ../../kimun/bin/kimun desde la raíz. Si no existe la carpeta del plugin o el archivo de KIMUN_BIN, pytest.skip con la ruta que falta, porque la CI de specIR no tiene ninguno de los dos. Un kimun que existe pero falla hace fallar el test. tests/test_imports.py solo revisa src/specir, así que importar deskops en un test está permitido.
+Pasos: 1. Crear tests/test_kimun_plugin_suite.py con un solo test. Las rutas salen del archivo, no de la carpeta actual: PROJECTS = Path(__file__).resolve().parents[3] (la carpeta que contiene SLDB_1, kimun y kimun-plugins) y PLUGIN = PROJECTS / "kimun-plugins" / "kimun-plugin-specir". 2. kimun es Path(os.environ.get("KIMUN_BIN") or PROJECTS / "kimun" / "bin" / "kimun"). 3. Si PLUGIN o kimun no existe, pytest.skip con la ruta que falta, porque la CI de specIR no tiene ninguno de los dos. deskops se trae con pytest.importorskip("deskops.testing.foreign_suites") dentro del test, por lo mismo. 4. Llamar run_foreign_suite([sys.executable, "-m", "pytest", "-q", "tests/test_plugin.py"], cwd=PLUGIN, env={**os.environ, "KIMUN_BIN": str(kimun)}). El comando es una lista, no un texto. La función no devuelve nada: ella misma hace fallar el test si el comando no termina en 0, así que no se revisa su salida. 5. Quien ejecuta la tarea comprueba los dos casos malos y guarda ambas salidas en runs/repro/mc-m0b.log: agrega un test con assert False a tests/test_plugin.py del plugin, corre el test nuevo (debe fallar) y revierte ese archivo con git checkout; después lo corre con KIMUN_BIN=/no/existe (debe saltarse).
 
 ## Validation
 
@@ -68,4 +69,4 @@ _List the checks required before this task can close._
 
 _Name the observable condition that makes the task complete._
 
-El test pasa con la suite del plugin sana; falla si se rompe un test del plugin (comprobado a mano, revertido, y la salida guardada en runs/repro/mc-m0b.log); y se salta nombrando la ruta si el plugin no está. Evidencia de cierre: el test, el commit y un MaterializationContractDoc hacia tests/test_kimun_plugin_suite.py.
+El test pasa con la suite del plugin sana; runs/repro/mc-m0b.log muestra que falla con un test del plugin roto y que se salta nombrando la ruta si falta kimun; y el plugin queda sin cambios (git status limpio). Evidencia de cierre: el test, el commit y un MaterializationContractDoc hacia tests/test_kimun_plugin_suite.py, creado con deskops add materialization.
