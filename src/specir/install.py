@@ -66,8 +66,11 @@ SLDB_MODELS = {
     # The owned notations (`specir-layers`, `ifml`, `orca`, `bpmn` and the eight UML ones) are seeded as NotationDoc/GlyphDoc/LinkDoc documents.
     **{name: NOTATION_MODEL_REFS[name] for name in ("NotationDoc", "GlyphDoc", "LinkDoc", "PaletteDoc")},
     # The acceptance test of a capability is one of deskops's materializations (`accepted_by`).
-    "MaterializationContractDoc": "deskops.models:MaterializationContractDoc",
+    "MaterializationContractDoc": "deskops.core.models:MaterializationContractDoc",
 }
+
+#: The old path of that same class: stores declared before deskops moved its models still name it.
+OLD_MATERIALIZATION_REF = "deskops.models:MaterializationContractDoc"
 
 
 def package_pythonpath() -> str:
@@ -202,6 +205,20 @@ def package_declaration() -> api.PackageDeclaration:
     )
 
 
+def _declaration_for(store_path: Path) -> api.PackageDeclaration:
+    """`package_declaration()`, with the old deskops path where the store already declares it: SLDB
+    takes one model under two paths as a conflict. Any other path stays a conflict."""
+    declaration = package_declaration()
+    if not api.store_exists(store_path):
+        return declaration
+    declared = {model.get("name"): model.get("model_ref") for model in api.load_store_declaration(store_path).models}
+    if declared.get("MaterializationContractDoc") == OLD_MATERIALIZATION_REF:
+        for model in declaration.models:
+            if model.ref == SLDB_MODELS["MaterializationContractDoc"]:
+                model.ref = OLD_MATERIALIZATION_REF
+    return declaration
+
+
 @dataclass
 class InstallReport:
     store: str
@@ -224,7 +241,7 @@ def install(store: str | Path) -> InstallReport:
     `references`) are ordinary seeds here, counted as they always were."""
     given = Path(store).resolve()
     store_path = given if given.name == ".sldb" else given / ".sldb"
-    result = api.install_package(store_path.parent, package_declaration(), apply=True)
+    result = api.install_package(store_path.parent, _declaration_for(store_path), apply=True)
     scaffold = result.build.get("scaffold") or {}
     return InstallReport(
         store=str(store_path),

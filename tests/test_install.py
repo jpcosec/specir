@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import sldb.api as api
 
 from specir.install import install, notation_paths, owned_notations
 
@@ -74,3 +75,15 @@ def test_install_twice_changes_nothing(project: Path) -> None:
     assert again.registered == [] and not again.created and not again.conflicts
     assert again.notations == ALL_NOTATIONS
     assert {str(p): p.read_bytes() for p in (project / "sldb").rglob("*.md")} == before
+
+
+@pytest.mark.parametrize("ref", ["deskops.core.models:MaterializationContractDoc", "deskops.models:MaterializationContractDoc"])
+def test_install_keeps_the_path_a_store_already_declares(tmp_path: Path, ref: str) -> None:
+    store = tmp_path / ".sldb"
+    api.init_store(tmp_path)
+    declaration = api.load_store_declaration(store)
+    declaration.models.append({"name": "MaterializationContractDoc", "model_ref": ref})
+    api.save_store_declaration(store, declaration)
+    assert install(store).conflicts == []
+    models = api.load_store_declaration(store).models
+    assert [m["model_ref"] for m in models if m["name"] == "MaterializationContractDoc"] == [ref]
