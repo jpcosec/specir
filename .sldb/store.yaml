@@ -398,8 +398,6 @@ include:
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-1
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-root/node-2.md
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-2
-  - path: desk/reviews/task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios/preflight-1.md
-    name: review-task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios-preflight-1
   - path: desk/reviews/task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa/preflight-1.md
     name: review-task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa-preflight-1
   - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/preflight-1.md
@@ -408,8 +406,6 @@ include:
     name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-preflight-1
   - path: desk/reviews/task-mc-m1-estado-del-spec-y-anclas/preflight-1.md
     name: review-task-mc-m1-estado-del-spec-y-anclas-preflight-1
-  - path: desk/reviews/task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios/preflight-2.md
-    name: review-task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios-preflight-2
   - path: desk/reviews/task-mc-m1-estado-del-spec-y-anclas/preflight-2.md
     name: review-task-mc-m1-estado-del-spec-y-anclas-preflight-2
   - path: desk/reviews/task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa/preflight-2.md
@@ -422,20 +418,14 @@ include:
     name: review-task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa-preflight-3
   - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/preflight-3.md
     name: review-task-mc-m1f-implementado-exige-comprobacion-preflight-3
-  - path: desk/reviews/task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios/preflight-3.md
-    name: review-task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios-preflight-3
   - path: desk/reviews/task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa/preflight-4.md
     name: review-task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa-preflight-4
   - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/preflight-3.md
     name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-preflight-3
-  - path: desk/reviews/task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios/preflight-4.md
-    name: review-task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios-preflight-4
   - path: desk/reviews/task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa/preflight-5.md
     name: review-task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa-preflight-5
   - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/preflight-4.md
     name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-preflight-4
-  - path: desk/reviews/task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios/bundle-1.md
-    name: review-task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios-bundle-1
   - path: desk/reviews/task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa/bundle-1.md
     name: review-task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa-bundle-1
   - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/preflight-5.md
@@ -454,16 +444,12 @@ include:
     name: review-task-mc-m1f-implementado-exige-comprobacion-preflight-6
   - path: desk/reviews/task-mc-m1f-implementado-exige-comprobacion/bundle-3.md
     name: review-task-mc-m1f-implementado-exige-comprobacion-bundle-3
-  - path: desk/reviews/task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios/evidence-tests-1.md
-    name: review-task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios-evidence-tests-1
-  - path: desk/reviews/task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios/evidence-commit-1.md
-    name: review-task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios-evidence-commit-1
-  - path: desk/reviews/task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios/evidence-materialization-1.md
-    name: review-task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios-evidence-materialization-1
-  - path: desk/reviews/task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios/preflight-5.md
-    name: review-task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios-preflight-5
-  - path: desk/reviews/task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios/bundle-2.md
-    name: review-task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios-bundle-2
+  - path: desk/reviews/task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa/evidence-tests-1.md
+    name: review-task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa-evidence-tests-1
+  - path: desk/reviews/task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa/evidence-commit-1.md
+    name: review-task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa-evidence-commit-1
+  - path: desk/reviews/task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa/evidence-materialization-1.md
+    name: review-task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa-evidence-materialization-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -902,7 +888,6 @@ include:
   paths:
   - desk/tasks/task-specir-extract-describe-una-libreria-de-python-con-cli-con-los-tipos-que-ya-tiene-y-sobre-el-repo-de.md
   - desk/tasks/task-los-ids-de-nodo-de-sldb-se-arman-y-cortan-con-los-helpers-de-sldb-api.md
-  - desk/tasks/task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa.md
   - desk/tasks/task-mc-m1f-implementado-exige-comprobacion.md
   - desk/tasks/task-mc-m1g-versiones-y-migraciones-de-un-elemento.md
   - desk/tasks/task-specir-usa-la-direccion-canonica-de-sldb.md
