@@ -18,6 +18,7 @@ import yaml
 from conftest import REPO, sldb
 from pydantic import ValidationError
 from specir.models import CapabilityDoc, DomainOperationDoc
+from sldb.api import bare, kind
 
 RULE = "rule-specir-capability-has-an-acceptance-test"
 DECISION = REPO / "docs" / "decisiones" / "paridad-por-capacidades.md"
@@ -94,7 +95,7 @@ def test_the_rule_reports_the_six_capabilities_without_a_test_and_not_the_two_wi
 def test_a_met_capability_links_its_test_by_a_materialization(mcp, number: int) -> None:
     capability = capabilities(mcp)[number]["export_id"]
     neighbours = mcp.call("neighbors", node=capability, relation="accepted_by", direction="outgoing")
-    targets = [e["target"].removeprefix("sldb://document/") if "target" in e else e["target_id"] for e in _items(neighbours)]
+    targets = [(bare(e["target"]) if kind(e["target"]) == "document" else e["target"]) if "target" in e else e["target_id"] for e in _items(neighbours)]
     assert len(targets) == 1 and targets[0].startswith("MaterializationContractDoc:"), neighbours
     contract = mcp.call("read_document", ref=targets[0])
     assert _field(contract, "target_kind") == "test"

@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any
 
 import sldb.api as api
+from sldb.api import bare, kind
 
 from specir.extract.control_locator import describe_locator
 from specir.install import package_pythonpath
@@ -29,7 +30,6 @@ from specir.install import package_pythonpath
 #: The document models the projection reads, besides the relations between them.
 _MODELS = ("InterfaceControlDoc", "InterfaceScreenDoc", "InterfaceActionDoc", "ApiOperationDoc")
 _SCREEN = "InterfaceScreenDoc"
-_ADDRESS = "sldb://document/"
 
 
 def _export_id(document: Any) -> str:
@@ -108,7 +108,8 @@ def _select_views(screens: dict[str, dict[str, Any]], viewless: dict[str, Any], 
     if view is None:
         views = [s for s in screens.values() if s["controls"]]
         return views + [viewless] if viewless["controls"] else views
-    wanted = view.strip().removeprefix(_ADDRESS)
+    wanted = view.strip()
+    wanted = bare(wanted) if kind(wanted) == "document" else wanted
     matched = [s for s in screens.values() if _screen_matches(s, wanted)]
     if not matched:
         available = ", ".join(sorted(screens)) or "(none)"
