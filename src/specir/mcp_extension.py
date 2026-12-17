@@ -44,7 +44,8 @@ from sldb.api.mcp import DEFAULT_LIMIT, page
 from sldb.api.mcp import READ_ONLY
 
 from specir.impact import affected, export_id, work_documents_for_files
-from specir.models.domain import DOMAIN_MODELS, PROVENANCE_FIELDS, Origen, SpecIRNodeDoc, Verificacion
+from specir.models import DOMAIN_MODELS
+from specir.models.domain import PROVENANCE_FIELDS, Origen, SpecIRNodeDoc, Verificacion
 from specir.ux.dictionary import build_dictionary
 
 RULE_PREFIX = "rules/rule-specir-"

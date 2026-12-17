@@ -18,12 +18,16 @@ sys.path.insert(0, str(REPO / "tests" / "extract"))
 from extraction import new_project  # noqa: E402
 
 from specir.extract import extract, extract_frontend  # noqa: E402
+from shop import shop  # noqa: E402, F401  (a fixture)
 from specir.install import notation_paths, package_pythonpath  # noqa: E402
 from specir.visual.notation_style import load_notation  # noqa: E402
 
 FRONTEND = REPO / "tests" / "fixtures" / "blog_frontend"
-GLYPH_MODELS = ["InterfaceScreenDoc", "InterfaceControlDoc", "InterfaceFieldDoc", "InterfaceActionDoc"]
-LINK_RELATIONS = ["belongs_to", "triggers", "navigates_to"]
+GLYPH_MODELS = ["InterfaceViewDoc", "InterfaceScreenDoc", "InterfaceControlDoc", "InterfaceFieldDoc", "InterfaceActionDoc",
+                "InterfaceStateDoc", "InterfaceMachineDoc", "InterfaceInstanceDoc", "InterfaceComponentDoc", "ApiOperationDoc"]
+#: The glyphs the extracted frontend produces documents for.
+EXTRACTED = ("InterfaceScreenDoc", "InterfaceControlDoc", "InterfaceFieldDoc", "InterfaceActionDoc")
+LINK_RELATIONS = ["belongs_to", "triggers", "navigates_to", "invokes", "instance_of", "appears_in", "uses_machine"]
 
 
 @pytest.fixture(scope="module")
@@ -53,7 +57,7 @@ def test_the_ifml_view_resolves_without_documents_without_a_glyph(project, ifml)
         "id": "blog-ifml",
         "name": "blog-ifml",
         "title": "Blog, pantallas y navegacion",
-        "nodes": [{"model": model} for model in GLYPH_MODELS],
+        "nodes": [{"model": model} for model in EXTRACTED],
         "relations": LINK_RELATIONS,
         "notation": "NotationDoc:ifml",
         "direction": "both",
@@ -73,3 +77,15 @@ def test_the_ifml_view_resolves_without_documents_without_a_glyph(project, ifml)
     legend = result["notation"]["legend"]
     assert {entry["glyph"] for entry in legend["glyphs"]} == {f"GlyphDoc:ifml.{glyph.id}" for glyph in ifml.glyphs}
     assert {entry["relation"] for entry in legend["links"]} == set(LINK_RELATIONS)
+
+
+def test_the_interface_views_of_the_shop_resolve_with_every_node_and_edge_drawn(shop) -> None:
+    for name in ("view-specir-screens", "view-specir-view-states", "view-specir-bindings"):
+        result = api.evaluate_projection_view(shop / ".sldb", f"ViewDoc:{name}", pythonpath=package_pythonpath())
+        assert result["gaps"] == [], (name, result["gaps"])
+        looks = result["notation"]["nodes"]
+        assert result["nodes"] and all(looks[node["id"]]["glyph"] for node in result["nodes"]), name
+        assert all(look and look["link"] for look in result["notation"]["edges"]), name
+    states = api.evaluate_projection_view(shop / ".sldb", "ViewDoc:view-specir-view-states", pythonpath=package_pythonpath())
+    views = [n["id"] for n in states["nodes"] if "view-list" in n["id"] and "Edge" not in n["id"]]
+    assert views and states["notation"]["nodes"][views[0]]["glyph"].endswith("nested-view")

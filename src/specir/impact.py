@@ -22,7 +22,8 @@ import sldb.api as api
 from sldb.api import bare, doc_node_id, graph_path, kind
 import yaml
 
-from specir.models.domain import DOMAIN_MODELS, PROVENANCE_FIELDS, SpecIRNodeDoc
+from specir.models import DOMAIN_MODELS
+from specir.models.domain import PROVENANCE_FIELDS, SpecIRNodeDoc
 
 Direction = Literal["dependents", "dependencies"]
 

@@ -8,30 +8,30 @@
   title: Belongs to
   axis: WHERE
   cardinality: many_to_one
-  source_types: [InterfaceControlDoc]
-  target_types: [InterfaceScreenDoc]
-  description: The interface control is shown on the interface screen (an IFML view container). A control belongs to exactly one screen.
+  source_types: [InterfaceControlDoc, InterfaceActionDoc, InterfaceViewDoc, InterfaceStateDoc, InterfaceInstanceDoc]
+  target_types: [InterfaceScreenDoc, InterfaceInstanceDoc, InterfaceMachineDoc]
+  description: Containment in the interface (IFML view containers). A control, an action, a view, a state or an instance has exactly one owner; the owner of an action is its view, whether or not a control exists yet.
 - name: navigates_to
   title: Navigates to
   axis: WHEN
   cardinality: many_to_many
   source_types: [InterfaceActionDoc]
-  target_types: [InterfaceScreenDoc]
-  description: The interface action changes the route to the target screen (an IFML navigation flow). An action that navigates to no screen stays on its screen.
+  target_types: [InterfaceScreenDoc, InterfaceStateDoc]
+  description: The interface action leads to the target screen, view or state (an IFML navigation flow). An action that navigates nowhere stays where it was.
 - name: triggers
   title: Triggers
   axis: HOW
   cardinality: many_to_many
-  source_types: [InterfaceControlDoc]
+  source_types: [InterfaceControlDoc, InterfaceStateDoc]
   target_types: [InterfaceActionDoc]
-  description: Using the interface control starts the interface action. The control is where the user acts; the action is what the interface does, which other controls may start too.
+  description: Using the control, or an event of the state, starts the interface action.
 - name: invokes
   title: Invokes
   axis: HOW
   cardinality: many_to_many
-  source_types: [InterfaceActionDoc]
+  source_types: [InterfaceActionDoc, InterfaceScreenDoc, InterfaceInstanceDoc]
   target_types: [ApiOperationDoc]
-  description: The interface action calls the API operation. An action that invokes no operation of the API does nothing the backend knows of.
+  description: The action calls the API operation, or the view or instance reads it (IFML data binding).
 - name: handled_by
   title: Handled by
   axis: HOW
@@ -50,9 +50,9 @@
   title: Governed by
   axis: WHY
   cardinality: many_to_many
-  source_types: [DomainOperationDoc]
+  source_types: [DomainOperationDoc, ApiOperationDoc, InterfaceActionDoc]
   target_types: [PolicyDoc]
-  description: The domain operation may run only as the policy allows.
+  description: The operation or action may run only as the policy allows; an access level is such a policy.
 - name: transitions
   title: Transitions
   axis: WHEN
@@ -116,3 +116,59 @@
   source_types: [PieceDoc]
   target_types: [PieceDoc]
   description: The piece imports code of the target piece (an absolute import of its top-level package; a relative import stays inside the piece, a conditional or nested one counts). It is the fact an architecture invariant forbids or requires, such as "graph_ui does not depend on pron". The edge lists where each import is in `attributes.sitios`.
+- name: instance_of
+  title: Instance of
+  axis: WHAT
+  cardinality: many_to_one
+  source_types: [InterfaceInstanceDoc]
+  target_types: [InterfaceComponentDoc]
+  description: The instance is a use of the library piece; counting these edges counts its reuse.
+- name: appears_in
+  title: Appears in
+  axis: WHEN
+  cardinality: many_to_many
+  source_types: [InterfaceInstanceDoc]
+  target_types: [InterfaceStateDoc]
+  description: The instance is shown in the state.
+- name: uses_machine
+  title: Uses machine
+  axis: HOW
+  cardinality: many_to_many
+  source_types: [InterfaceScreenDoc]
+  target_types: [InterfaceMachineDoc]
+  description: The view takes the states and transitions of the shared machine.
+- name: owned_by
+  title: Owned by
+  axis: WHERE
+  cardinality: many_to_one
+  source_types: [InterfaceActionDoc, ApiOperationDoc]
+  target_types: [PieceDoc]
+  description: The service or package that provides, or has to provide, what the action or operation needs.
+- name: covers
+  title: Covers
+  axis: WHY
+  cardinality: many_to_many
+  source_types: [InterfaceActionDoc]
+  target_types: [CapabilityDoc]
+  description: The action covers the capability.
+- name: concerns
+  title: Concerns
+  axis: WHAT
+  cardinality: many_to_many
+  source_types: [InterfaceScreenDoc]
+  target_types: [DomainEntityDoc]
+  description: The screen or view is about the domain entity.
+- name: deploys
+  title: Deploys
+  axis: WHERE
+  cardinality: many_to_many
+  source_types: [EnvironmentDoc]
+  target_types: [PieceDoc]
+  description: The environment runs the piece.
+- name: activates
+  title: Activates
+  axis: WHEN
+  cardinality: many_to_many
+  source_types: [EnvironmentDoc]
+  target_types: [PieceDoc]
+  description: The environment's account has the package active.

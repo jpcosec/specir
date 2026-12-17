@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Action matrix of a product's interface (specir ux matrix)",
+  "type": "object",
+  "required": ["_generado_por", "resumen", "filas"],
+  "properties": {
+    "_generado_por": {"type": "string"},
+    "resumen": {"type": "object", "required": ["acciones"], "additionalProperties": {"type": "integer"}},
+    "filas": {"type": "array", "items": {"$ref": "#/$defs/row"}}
+  },
+  "$defs": {
+    "text": {"type": ["string", "null"]},
+    "row": {
+      "type": "object",
+      "required": ["hoja", "capacidad", "objeto", "accion", "celda", "destino", "justificacion", "acceso", "nivel_minimo", "nivel", "de", "clics", "camino", "entrada_directa", "ruta_entrada", "estado_destino", "propuesta", "operacion", "handler", "prueba", "persistencia", "tablas", "nivel_provisorio", "permiso_propuesto", "qa"],
+      "properties": {
+        "hoja": {"type": "string", "description": "Stable key of the action; the identity two matrices are compared by."},
+        "celda": {"$ref": "#/$defs/text", "description": "<screen key>/<view key>/... of the view that owns it."},
+        "destino": {"type": ["object", "null"], "required": ["tipo", "nombre", "anillo", "modulo"]},
+        "acceso": {"type": "string"},
+        "nivel_minimo": {"type": "object", "required": ["nivel", "provisorio", "permiso", "procedencia"]},
+        "nivel": {"$ref": "#/$defs/text"},
+        "de": {"type": "array", "items": {"type": "object", "required": ["feature", "funcion", "nombre"]}},
+        "clics": {"type": ["integer", "null"]},
+        "camino": {"type": "array", "items": {"type": "string"}},
+        "entrada_directa": {"type": "boolean"},
+        "estado_destino": {"enum": ["existe", "falta_operacion", "falta_servicio", "falta_paquete", "decision_pendiente"]},
+        "propuesta": {"type": "string"},
+        "tablas": {"type": "array"},
+        "qa": {"type": "object", "required": ["declarada", "verificada", "motivo"]}
+      }
+    }
+  }
+}

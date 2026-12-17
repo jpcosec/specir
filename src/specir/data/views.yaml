@@ -32,9 +32,33 @@
   title: Pantallas y navegacion IFML de la interfaz
   nodes:
     - {model: InterfaceScreenDoc}
+    - {model: InterfaceViewDoc}
     - {model: InterfaceControlDoc}
     - {model: InterfaceFieldDoc}
     - {model: InterfaceActionDoc}
   relations: [belongs_to, triggers, navigates_to]
+  notation: 'NotationDoc:ifml'
+  direction: both
+- name: view-specir-view-states
+  id: view-specir-view-states
+  title: Estados, eventos y piezas de las vistas
+  nodes:
+    - {model: InterfaceViewDoc}
+    - {model: InterfaceMachineDoc}
+    - {model: InterfaceStateDoc}
+    - {model: InterfaceActionDoc}
+    - {model: InterfaceInstanceDoc}
+    - {model: InterfaceComponentDoc}
+  relations: [belongs_to, uses_machine, triggers, navigates_to, appears_in, instance_of]
+  notation: 'NotationDoc:ifml'
+  direction: both
+- name: view-specir-bindings
+  id: view-specir-bindings
+  title: Acciones y operaciones que atan las vistas
+  nodes:
+    - {model: InterfaceViewDoc}
+    - {model: InterfaceActionDoc}
+    - {model: ApiOperationDoc}
+  relations: [belongs_to, invokes, navigates_to]
   notation: 'NotationDoc:ifml'
   direction: both

@@ -1,0 +1,21 @@
+{
+  "openapi": {
+    "openapi": "3.1.0",
+    "info": {"title": "orders", "version": "1"},
+    "paths": {
+      "/orders/v1/list": {"post": {"operationId": "orders_list", "x-permission": "orders:view",
+        "requestBody": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/ListInput"}}}},
+        "responses": {"200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/OrderPage"}}}}}}},
+      "/orders/v1/cancel": {"post": {"operationId": "orders_cancel", "x-permission": "orders:cancel",
+        "requestBody": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/CancelInput"}}}},
+        "responses": {"200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/Ok"}}}}}}}
+    },
+    "components": {"schemas": {
+      "ListInput": {"type": "object", "properties": {"limit": {"type": "integer"}}},
+      "CancelInput": {"type": "object", "properties": {"order_id": {"type": "string"}}, "required": ["order_id"]},
+      "Ok": {"type": "object", "properties": {"ok": {"type": "boolean"}}},
+      "Order": {"type": "object", "properties": {"order_id": {"type": "string"}, "customer": {"type": "string"}, "note": {"anyOf": [{"type": "string"}, {"type": "null"}]}}, "required": ["order_id", "customer"]},
+      "OrderPage": {"type": "object", "properties": {"items": {"type": "array", "items": {"$ref": "#/components/schemas/Order"}}}, "required": ["items"]}
+    }}
+  }
+}

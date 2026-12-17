@@ -49,7 +49,7 @@ from sldb.api import NOTATION_MODEL_REFS, NOTATIONS_DIR, PALETTES_DIR
 from sldb.api import RELATION_TYPES_DIR as NOTATION_RELATION_TYPES_DIR
 
 from specir.models.catalog_composition import CatalogCompositionDoc, GRAPH_VIEW, SELECTED_NODE, TEXT_VIEW, categories_from_items
-from specir.models.domain import DOMAIN_MODELS
+from specir.models import DOMAIN_MODELS
 from specir.own_notations import notations_dir, notation_paths
 from specir.visual.notation_style import load_notation, notation_palette
 
