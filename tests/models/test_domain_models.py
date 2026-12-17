@@ -19,13 +19,15 @@ from specir.models import DOMAIN_MODELS, SpecIRNodeDoc
 #: The visual vocabulary of SLDB (sldb.models.notation_models), served by sldb.api.
 SLDB_VISUAL = (api.SpecDoc, api.SpecNodeDoc, api.NotationDoc, api.GlyphDoc, api.LinkDoc, api.PaletteDoc, api.ViewDoc)
 DATA = REPO / "src" / "specir" / "data"
-KINDS = {"InterfaceScreenDoc", "InterfaceControlDoc", "InterfaceActionDoc", "InterfaceFieldDoc", "ApiOperationDoc", "ApiFieldDoc", "HandlerDoc", "DomainOperationDoc", "CapabilityDoc", "PolicyDoc", "StateDoc", "DomainEntityDoc", "EntityAttributeDoc", "TableDoc", "PieceDoc"}
+INTERFACE_KINDS = {"InterfaceViewDoc", "InterfaceStateDoc", "InterfaceMachineDoc", "InterfaceComponentDoc", "InterfaceInstanceDoc", "EnvironmentDoc", "InterfaceExampleDoc"}
+KINDS = INTERFACE_KINDS | {"InterfaceScreenDoc", "InterfaceControlDoc", "InterfaceActionDoc", "InterfaceFieldDoc", "ApiOperationDoc", "ApiFieldDoc", "HandlerDoc", "DomainOperationDoc", "CapabilityDoc", "PolicyDoc", "StateDoc", "DomainEntityDoc", "EntityAttributeDoc", "TableDoc", "PieceDoc"}
 
 
 def test_the_model_classes_live_in_the_specir_package() -> None:
     assert {m.__name__ for m in DOMAIN_MODELS} == KINDS
     for model in DOMAIN_MODELS:
-        assert model.__module__ == "specir.models.domain", model
+        module = "specir.models.interface" if model.__name__ in INTERFACE_KINDS else "specir.models.domain"
+        assert model.__module__ == module, model
         assert issubclass(model, api.StructuredNLDoc) and issubclass(model, SpecIRNodeDoc), model
         assert Path(models.__file__).parent == REPO / "src" / "specir" / "models"
 
@@ -41,12 +43,14 @@ def test_no_visual_model_of_sldb_is_redefined() -> None:
 def test_install_registers_the_models_by_sldbs_registry_and_seeds_the_data(blog_root: Path, blog) -> None:
     by_name = {m["name"]: m for m in blog.call("list_models", limit=200)["items"]}
     for kind in KINDS:
-        assert by_name[kind]["model_ref"] == f"specir.models.domain:{kind}", by_name[kind]
+        module = "specir.models.interface" if kind in INTERFACE_KINDS else "specir.models.domain"
+        assert by_name[kind]["model_ref"] == f"{module}:{kind}", by_name[kind]
     # SLDB's own models are registered as SLDB's, not as copies.
     for name in ("RuleDoc", "ViewDoc", "RelationDoc", "RelationTypeDoc"):
         assert by_name[name]["model_ref"].startswith("sldb."), by_name[name]
     types = {d["name"] for d in yaml.safe_load((DATA / "relation_types.yaml").read_text(encoding="utf-8"))}
-    assert types == {"belongs_to", "navigates_to", "has_attribute", "relates_to", "triggers", "invokes", "handled_by", "executes", "governed_by", "transitions", "writes", "persisted_in", "bound_to", "field_of", "accepted_by", "depends_on"}
+    assert types == {"belongs_to", "navigates_to", "has_attribute", "relates_to", "triggers", "invokes", "handled_by", "executes", "governed_by", "transitions", "writes", "persisted_in", "bound_to", "field_of", "accepted_by", "depends_on",
+                     "instance_of", "appears_in", "uses_machine", "owned_by", "covers", "concerns", "deploys", "activates"}
     declared = {t["name"] for t in blog.call("list_relation_types", limit=200)["items"]}
     assert types <= declared, types - declared
     rules = {d["name"] for d in yaml.safe_load((DATA / "rules.yaml").read_text(encoding="utf-8"))}
@@ -59,8 +63,9 @@ def test_install_is_idempotent(blog_root: Path, blog) -> None:
     assert again["registered"] == [] and again["created"] == [] and again["rewritten"] == [] and again["conflicts"] == [], again
     # 32 of relation types, rules and views, plus the 141 documents of the thirteen owned notations
     # (eight UML, `specir-layers`, `bpmn`, `ifml`, `orca` and `rings`: NotationDoc/GlyphDoc/LinkDoc and their relation types),
-    # plus the catalog screen composition document.
-    assert len(again["present"]) == 174
+    # plus the catalog screen composition document, plus what the interface model adds (8 relation
+    # types, 2 rules, 2 views and the IFML glyphs and links).
+    assert len(again["present"]) == 196
 
 
 def node(**fields) -> dict:

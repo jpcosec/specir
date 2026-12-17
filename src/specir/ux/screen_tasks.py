@@ -80,10 +80,13 @@ def build_screen_tasks(store: str | Path, validation: list[str], final_validatio
     return tasks
 
 
+_SLUG_CHARS = frozenset("abcdefghijklmnopqrstuvwxyz0123456789")
+
+
 def task_id(title: str) -> str:
     """The id deskops gives a task of this title."""
-    from re import sub
     from unicodedata import combining, normalize
 
-    folded = "".join(c for c in normalize("NFKD", title) if not combining(c))
-    return "task-" + sub(r"[^a-z0-9]+", "-", folded.lower()).strip("-")
+    folded = "".join(c for c in normalize("NFKD", title) if not combining(c)).lower()
+    kept = "".join(c if c in _SLUG_CHARS else " " for c in folded)
+    return "task-" + "-".join(kept.split())

@@ -15,6 +15,7 @@ import sldb.api as api
 from conftest import REPO
 
 sys.path.insert(0, str(REPO / "tests" / "extract"))
+sys.path.insert(0, str(REPO / "tests" / "ux"))
 from extraction import new_project  # noqa: E402
 
 from specir.extract import extract, extract_frontend  # noqa: E402

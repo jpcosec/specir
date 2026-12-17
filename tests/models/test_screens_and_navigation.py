@@ -26,10 +26,10 @@ def test_the_screen_is_an_interface_domain_type_with_provenance() -> None:
 
 def test_belongs_to_and_navigates_to_are_declared_with_their_types() -> None:
     declared = {d["name"]: d for d in yaml.safe_load((DATA / "relation_types.yaml").read_text(encoding="utf-8"))}
-    assert declared["belongs_to"]["source_types"] == ["InterfaceControlDoc"]
-    assert declared["belongs_to"]["target_types"] == ["InterfaceScreenDoc"]
+    assert declared["belongs_to"]["source_types"] == ["InterfaceControlDoc", "InterfaceActionDoc", "InterfaceViewDoc", "InterfaceStateDoc", "InterfaceInstanceDoc"]
+    assert declared["belongs_to"]["target_types"] == ["InterfaceScreenDoc", "InterfaceInstanceDoc", "InterfaceMachineDoc"]
     assert declared["navigates_to"]["source_types"] == ["InterfaceActionDoc"]
-    assert declared["navigates_to"]["target_types"] == ["InterfaceScreenDoc"]
+    assert declared["navigates_to"]["target_types"] == ["InterfaceScreenDoc", "InterfaceStateDoc"]
 
 
 def test_a_control_without_a_screen_is_reported_by_the_rule() -> None:

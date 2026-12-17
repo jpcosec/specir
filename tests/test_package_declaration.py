@@ -19,7 +19,7 @@ from sldb.api.mcp import discover_extensions
 from sldb.api import discover_packages, normalize_plugin
 
 from specir.install import SLDB_MODELS, install, package_declaration
-from specir.models.domain import DOMAIN_MODELS
+from specir.models import DOMAIN_MODELS
 from specir.plugin import PLUGIN, register_mcp
 
 MODELS_WITH_DOCUMENTS = ("RelationTypeDoc", "RuleDoc", "ViewDoc", "NotationDoc", "GlyphDoc", "LinkDoc", "PaletteDoc")
@@ -63,7 +63,7 @@ def specir_store(tmp_path_factory: pytest.TempPathFactory) -> Path:
 def test_the_declaration_is_the_package_as_data(declared: api.PackageDeclaration) -> None:
     assert declared.name == "specir"
     assert [model.ref for model in declared.models] == [
-        *[f"specir.models.domain:{model.__name__}" for model in DOMAIN_MODELS],
+        *[f"{model.__module__}:{model.__name__}" for model in DOMAIN_MODELS],
         "sldb.models.relation_doc:RelationDoc",
         "sldb.models.relation_type_doc:RelationTypeDoc",
         *SLDB_MODELS.values(),
@@ -72,12 +72,12 @@ def test_the_declaration_is_the_package_as_data(declared: api.PackageDeclaration
     # No builtin predicates: sldb seeds its builtin relation types itself on install.
     assert declared.predicates == {}
     by_model = Counter(seed.document["model"] for seed in declared.seeds if seed.document)
-    # 16 own relation types + 17 notation relation types (incl. the builtin `contains` and
+    # 24 own relation types + 17 notation relation types (incl. the builtin `contains` and
     # `references` a notation declares); the other builtin ones are sldb's, never seeds here.
     assert by_model == Counter(
-        {"RelationTypeDoc": 33, "RuleDoc": 12, "ViewDoc": 3, "NotationDoc": 13, "GlyphDoc": 63, "LinkDoc": 48, "PaletteDoc": 1, "CatalogCompositionDoc": 1}
+        {"RelationTypeDoc": 41, "RuleDoc": 14, "ViewDoc": 5, "NotationDoc": 13, "GlyphDoc": 69, "LinkDoc": 52, "PaletteDoc": 1, "CatalogCompositionDoc": 1}
     )
-    assert len(declared.seeds) == 174
+    assert len(declared.seeds) == 196
     assert {seed.document["name"] for seed in declared.seeds if seed.document and seed.document["model"] == "NotationDoc"} == {
         "activity", "bpmn", "component", "component-view-matrix", "deployment", "ifml", "orca", "rings",
         "reflection", "specir-layers", "statechart", "uml-class", "uml-sequence",
@@ -126,8 +126,8 @@ def test_install_package_leaves_the_same_store_as_specir_install(
     assert markdown_files(package_store) == markdown_files(specir_store)
     assert package_inventory == specir_inventory
     documents = package_inventory
-    # 33 declared here + the builtin-only ones sldb seeded itself on install.
-    assert sum(name.startswith("RelationTypeDoc:") for name in documents) == 46
+    # 41 declared here + the builtin-only ones sldb seeded itself on install.
+    assert sum(name.startswith("RelationTypeDoc:") for name in documents) == 54
     # `contains` arrived as a generic notation seed and sldb refreshed it to its builtin payload.
     contains = documents["RelationTypeDoc:reltype-contains"]
     assert contains["cardinality"] == "one_to_many" and contains["axis"] == "WHERE"
@@ -141,7 +141,7 @@ def test_a_second_installation_changes_nothing(package_store: Path, specir_store
     assert again.models_added == [] and again.seeds_added == [] and again.seeds_updated == [] and again.seeds_conflicts == []
     report = install(specir_store / ".sldb")
     assert report.registered == [] and report.created == [] and report.conflicts == []
-    assert len(report.present) == 174
+    assert len(report.present) == 196
 
 
 def test_the_cli_installs_the_package_by_its_entry_point_name(tmp_path: Path, package_inventory: dict[str, dict]) -> None:
