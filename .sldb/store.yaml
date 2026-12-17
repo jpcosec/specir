@@ -865,6 +865,15 @@ include:
 - model: TaskDoc
   glob: desk/drawer/tasks/task-*.md
   name_prefix: drawer-
+- model: TaskAggregateDoc
+  paths:
+  - desk/tasks/task-mc-m0-cerrar-lo-abierto.md
+  - desk/tasks/task-mc-m1-estado-del-spec-y-anclas.md
+  - desk/tasks/task-mc-m2-extraccion-liviana.md
+  - desk/tasks/task-mc-m3-conocimiento-como-nodos-con-su-migracion.md
+  - desk/tasks/task-mc-m4-todos-los-aspectos.md
+  - desk/tasks/task-mc-m5-documentos-por-composicion.md
+  - desk/tasks/task-mc-m6-aviso-de-deskops-a-specir.md
 graph_backend: networkx
 policy: {}
 seeds:

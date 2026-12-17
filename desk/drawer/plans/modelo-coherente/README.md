@@ -1,0 +1,46 @@
+# El modelo coherente de specIR: macrotareas (2026-12-17)
+
+Parte de [docs/modelo](../../../../docs/modelo/README.md) y de [la frontera con deskops](../../../../docs/modelo/deskops.md).
+Las respuestas de JP están en [decisiones.md](decisiones.md). El DAG está en [dag.yaml](dag.yaml).
+
+**Dónde se construye: en kimun.** Las clases, estados, anclas y formas van en `kimun-plugin-specir`. Los stores de
+sldb se siguen leyendo con sus lectores. En el specIR de Python no se agregan modelos nuevos.
+
+Pruebas por nivel: una microtarea valida solo con el test que toca; la suite completa corre una vez, al cerrar la macro.
+
+| Id | Macrotarea | Termina cuando | Depende de |
+|---|---|---|---|
+| M0 | Cerrar lo abierto | T1 a T7 de interfaz cerradas e inbox triado | — |
+| M1 | Estado del spec y anclas | un elemento pasa de "por implementar" a "implementado" solo si sus pruebas corren, y cambiar su docstring le quita el "verificado" | M0 |
+| M2 | Extracción liviana | lo extraído guarda identidad y ancla, el detalle se lee del código, nada de eso se versiona, e impacto da lo mismo que antes | M1 |
+| M3 | Conocimiento como nodos, con su migración | `migrate.sh` convierte una copia de los átomos de specIR y `migrate.md` resuelve lo que quedó pendiente, sin perder ninguno en silencio | M1 |
+| M4 | Todos los aspectos | cada aspecto tiene clases, relaciones, una forma y un caso del blog que cumple y otro que viola | M1, M2, M3 |
+| M5 | Documentos por composición | el spec de una pantalla compone API, estilo y componentes declarados una sola vez, y cambiar uno se ve en todos | M4 |
+| M6 | Aviso de deskops a specIR | cerrar una tarea dispara la comprobación y el cambio de estado, o un motivo de por qué no | M1 |
+
+## Microtareas
+
+- **M0.** Arreglar el import de `test_interface_models.py`: solo carga si otro test corrió antes, así que la validación
+  de T1 falla sola. Cerrar T1 a T6, que ya están en `main`. T7. Triar el inbox.
+- **M1.** Máquina de estados en SCXML. Ancla al docstring. Cómo se verifica cada clase que no se ancla. Versiones y
+  migraciones (`prov:wasRevisionOf`, `dcterms:isReplacedBy`). Evidencia y desconocidos, probando antes REA sobre el blog.
+- **M2.** Definir lo esencial por clase. Leer el detalle por el ancla en una sola pasada por archivo. Sacar lo extraído de git.
+- **M3.** A qué clase va cada tipo de átomo. `migrate.sh`. `migrate.md`. Ensayo sobre una copia del desk de specIR.
+- **M4.** Uno por aspecto, en serie, porque editan la misma ontología: API, dominio y herencia, testeo, arquitectura,
+  datos y ETL, políticas y negocio, procesos (con el BPMN que pidió deskops), estilo y componentes, linting.
+- **M5.** Relación de composición. Vista que arma el documento. La pantalla del blog como caso.
+- **M6.** Acordar con deskops el aviso. Comprobación y cambio de estado. Prueba de punta a punta.
+
+## Orden
+
+M0, M1, y después M2, M3 y M6. M4 cuando cierren M2 y M3, y al final M5. M1, M3 y M4 editan la ontología, así que van en serie.
+
+Queda para después la síntesis: proponer cambios y pruebas desde el modelo (Fases 3 y 6 del plan original).
+
+## API: qué usar en vez de solo OpenAPI
+
+Propuesta: **Hydra** para la ontología y **OpenAPI** como fuente que se lee.
+- Hydra ya es un vocabulario RDF de APIs (operación, método, qué recibe, qué devuelve), o sea `(R A B)` sin traducir.
+  kimun lo compila a 25 relaciones, aunque reporta 469 hechos perdidos que hay que revisar antes de usarlo.
+- Es un borrador de un Community Group del W3C, no una recomendación.
+- OpenAPI no se reescribe: los frameworks lo generan del código, y specIR se ancla ahí.

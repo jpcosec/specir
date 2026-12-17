@@ -1,0 +1,11 @@
+# DAG de macrotareas del modelo coherente.
+plan: modelo-coherente
+status: draft
+nodes:
+  - {id: M0, what: "cerrar lo abierto", depends_on: []}
+  - {id: M1, what: "estado del spec y anclas", depends_on: [M0]}
+  - {id: M2, what: "extracción liviana", depends_on: [M1]}
+  - {id: M3, what: "conocimiento como nodos, con su migración", depends_on: [M1]}
+  - {id: M4, what: "todos los aspectos", depends_on: [M1, M2, M3]}
+  - {id: M5, what: "documentos por composición", depends_on: [M4]}
+  - {id: M6, what: "aviso de deskops a specIR", depends_on: [M1]}

@@ -1,0 +1,61 @@
+---
+sldb:
+  by: agent
+  at: '2026-12-17T13:58:28Z'
+  authority: generated
+  via: create_document
+id: task-mc-m5-documentos-por-composicion
+status: draft
+summary: ''
+tags: []
+current_node: ritual-execution
+history: []
+references: []
+depends_on:
+- task-mc-m4-todos-los-aspectos
+pills: []
+files: []
+pointers: []
+task_type: task.aggregate
+inherits_from: []
+inherit_acceptance_context: false
+atoms: []
+---
+
+# mc M5 documentos por composicion
+
+## Rationale
+
+_Explain why this task exists or the business driver behind it._
+
+JP, 2026-12-17: API, estilo y componentes se declaran una sola vez y el documento que cubre todo es una composición transversal
+
+## Goal
+
+_Describe the concrete result this task must produce._
+
+Un documento de spec se compone de elementos declarados una sola vez
+
+## Scope
+
+_State what is in scope and what is out of scope._
+
+kimun-plugin-specir: relación de composición y vista que arma el documento, con la pantalla del blog como caso. Solo documentos estables (spec, ADR), no tareas
+
+## Implementation Path
+
+_Outline the expected implementation route or affected surface._
+
+Microtareas y orden en desk/drawer/plans/modelo-coherente/README.md, sección M5. Cada micro valida solo con el test que toca.
+
+## Validation
+
+_List the checks required before this task can close._
+
+- pytest de kimun-plugin-specir con KIMUN_BIN del repo de kimun
+
+## Done When
+
+_Name the observable condition that makes the task complete._
+
+Cambiar el estilo o un componente se ve en todos los documentos que lo componen, sin editarlos
