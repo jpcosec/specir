@@ -1,19 +1,19 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T23:19:55Z'
+  at: '2026-12-17T23:21:08Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz-evidence-atom-1
+id: review-task-mc-m0-cerrar-lo-abierto-evidence-commit-2
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
-fact: atom
+fact: commit
 # kind evidence only: what the producer verified, one item per line
-value: ''
+value: 235d4db914564316421df7b44f646773e27b7420
 # doc:<Model>:<id> or empty for reviews of plan nodes
-subject: doc:TaskCodeDoc:task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz@sha256:14fdf8ac1084b4cd76da91cf92381dcf7db453b5df380f098b3c38203fe8dec0
+subject: doc:TaskAggregateDoc:task-mc-m0-cerrar-lo-abierto@sha256:f7db64a41645ab8193e89bc7fec30925adff6324bb84714b44283cba9391967b
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -21,32 +21,32 @@ engine: deskops-closeout
 actor: specir
 # Run evidence directory under runs/, relative to the project root
 run_dir: ''
-input_sha256: 4155f1d271d604932873bf8d4b74c7d7f5082372acd31e1584e2f159585e11a3
+input_sha256: b7cb7cce71de02148940d5e1d7d4fe13591711face7eff0ea42a7c4c567cad34
 # preflight/bundle: SHA-256 of the input with the TaskDoc replaced by its __contract__ digest
 contract_sha256: ''
 output_sha256: ''
 # pending | accepted | rejected | incomplete
-verdict: rejected
-reason: No atom reference or changed-file materialization coverage found.
+verdict: accepted
+reason: 'verified: commit 235d4db914564316421df7b44f646773e27b7420'
 # ISO 8601 timestamp
-created_at: '2026-12-17T23:19:53.468116+00:00'
+created_at: '2026-12-17T23:21:07.004144+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-17T23:19:53.468116+00:00'
+disposed_at: '2026-12-17T23:21:07.004144+00:00'
 disposed_by: specir
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence atom of task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz
+# Closeout evidence commit of task-mc-m0-cerrar-lo-abierto
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked atom: (nothing found)
+closeout verify checked commit: 235d4db914564316421df7b44f646773e27b7420
 
 ## Disposition
 
 _Record the verdict rationale and who disposed of the review._
 
-Verdict rejected: No atom reference or changed-file materialization coverage found.
+Verdict accepted: verified: commit 235d4db914564316421df7b44f646773e27b7420
