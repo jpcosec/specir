@@ -478,6 +478,18 @@ include:
     name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-bundle-2
   - path: desk/reviews/task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo/reproduction-1.md
     name: review-task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo-reproduction-1
+  - path: desk/reviews/task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo/evidence-tests-1.md
+    name: review-task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo-evidence-tests-1
+  - path: desk/reviews/task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo/evidence-commit-1.md
+    name: review-task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo-evidence-commit-1
+  - path: desk/reviews/task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo/evidence-materialization-1.md
+    name: review-task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo-evidence-materialization-1
+  - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/evidence-tests-1.md
+    name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-evidence-tests-1
+  - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/evidence-commit-1.md
+    name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-evidence-commit-1
+  - path: desk/reviews/task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia/evidence-materialization-1.md
+    name: review-task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia-evidence-materialization-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -966,9 +978,6 @@ include:
   - desk/tasks/task-mc-m4-todos-los-aspectos.md
   - desk/tasks/task-mc-m5-documentos-por-composicion.md
   - desk/tasks/task-mc-m6-aviso-de-deskops-a-specir.md
-- model: TaskDebugDoc
-  paths:
-  - desk/tasks/task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo.md
 - model: TaskDocsDoc
   paths:
   - desk/tasks/task-mc-m1a-que-evidencia-y-que-desconocidos-entrega-rea.md
