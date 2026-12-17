@@ -81,3 +81,4 @@
 {"path": "desk/inbox/20261217-164719-suggestion-correcci-n-a-ad08-y-funciones-p-blicas-de-la-direcci-n.md", "reason": "", "refs": []}
 {"path": "desk/inbox/20261217-171851-suggestion-arreglados-el-puente-de-kimun-y-el-rollback.md", "reason": "", "refs": []}
 {"path": "desk/inbox/20261217-192603-suggestion-ad07-y-ad08-en-main-de-sldb-address-en-las-salidas-y-edges-canonicalize.md", "reason": "va a task-specir-usa-la-direccion-canonica-de-sldb (references)", "refs": []}
+{"path": "desk/inbox/20261217-204352-suggestion-m6-deskops-acepta-el-contrato-del-aviso-al-cerrar-con-spec-id.md", "reason": "contrato anotado en references de task-mc-m6-aviso-de-deskops-a-specir", "refs": []}
