@@ -154,3 +154,4 @@
 {"task_id": "task-ui-t3-matriz-por-accion-habilitacion-y-ficha-del-lab", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-ui-t4-tareas-de-pantalla-desde-el-modelo", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
 {"task_id": "task-ui-t5-contrato-de-los-datos-de-demo", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-ui-t6-extractor-de-operaciones-desde-openapi", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
