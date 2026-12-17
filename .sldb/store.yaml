@@ -456,32 +456,46 @@ include:
     name: review-task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz-preflight-6
   - path: desk/reviews/task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz/bundle-1.md
     name: review-task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz-bundle-1
-  - path: desk/reviews/task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo/preflight-1.md
-    name: review-task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo-preflight-1
   - path: desk/reviews/task-mc-m1c-el-estado-de-un-elemento-del-spec/preflight-3.md
     name: review-task-mc-m1c-el-estado-de-un-elemento-del-spec-preflight-3
   - path: desk/reviews/task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios/preflight-3.md
     name: review-task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios-preflight-3
-  - path: desk/reviews/task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo/reproduction-1.md
-    name: review-task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo-reproduction-1
-  - path: desk/reviews/task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo/preflight-2.md
-    name: review-task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo-preflight-2
-  - path: desk/reviews/task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo/bundle-1.md
-    name: review-task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo-bundle-1
   - path: desk/reviews/task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa/preflight-4.md
     name: review-task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa-preflight-4
-  - path: desk/reviews/task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo/evidence-tests-1.md
-    name: review-task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo-evidence-tests-1
-  - path: desk/reviews/task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo/evidence-commit-1.md
-    name: review-task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo-evidence-commit-1
-  - path: desk/reviews/task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo/evidence-materialization-1.md
-    name: review-task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo-evidence-materialization-1
-  - path: desk/reviews/task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo/evidence-commit-2.md
-    name: review-task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo-evidence-commit-2
   - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/preflight-3.md
     name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-preflight-3
   - path: desk/reviews/task-mc-m1c-el-estado-de-un-elemento-del-spec/preflight-4.md
     name: review-task-mc-m1c-el-estado-de-un-elemento-del-spec-preflight-4
+  - path: desk/reviews/task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios/preflight-4.md
+    name: review-task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios-preflight-4
+  - path: desk/reviews/task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa/preflight-5.md
+    name: review-task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa-preflight-5
+  - path: desk/reviews/task-el-test-de-about-no-supone-un-tmp-vacio/reproduction-1.md
+    name: review-task-el-test-de-about-no-supone-un-tmp-vacio-reproduction-1
+  - path: desk/reviews/task-el-test-de-about-no-supone-un-tmp-vacio/preflight-1.md
+    name: review-task-el-test-de-about-no-supone-un-tmp-vacio-preflight-1
+  - path: desk/reviews/task-el-test-de-about-no-supone-un-tmp-vacio/bundle-1.md
+    name: review-task-el-test-de-about-no-supone-un-tmp-vacio-bundle-1
+  - path: desk/reviews/task-la-suite-de-robocop2-encuentra-mmdc/reproduction-1.md
+    name: review-task-la-suite-de-robocop2-encuentra-mmdc-reproduction-1
+  - path: desk/reviews/task-la-suite-de-robocop2-encuentra-mmdc/preflight-1.md
+    name: review-task-la-suite-de-robocop2-encuentra-mmdc-preflight-1
+  - path: desk/reviews/task-la-suite-de-robocop2-encuentra-mmdc/bundle-1.md
+    name: review-task-la-suite-de-robocop2-encuentra-mmdc-bundle-1
+  - path: desk/reviews/task-mc-m1g-versiones-y-migraciones-de-un-elemento/preflight-4.md
+    name: review-task-mc-m1g-versiones-y-migraciones-de-un-elemento-preflight-4
+  - path: desk/reviews/task-la-suite-de-robocop2-encuentra-mmdc/evidence-tests-1.md
+    name: review-task-la-suite-de-robocop2-encuentra-mmdc-evidence-tests-1
+  - path: desk/reviews/task-la-suite-de-robocop2-encuentra-mmdc/evidence-commit-1.md
+    name: review-task-la-suite-de-robocop2-encuentra-mmdc-evidence-commit-1
+  - path: desk/reviews/task-la-suite-de-robocop2-encuentra-mmdc/evidence-atom-1.md
+    name: review-task-la-suite-de-robocop2-encuentra-mmdc-evidence-atom-1
+  - path: desk/reviews/task-el-test-de-about-no-supone-un-tmp-vacio/evidence-tests-1.md
+    name: review-task-el-test-de-about-no-supone-un-tmp-vacio-evidence-tests-1
+  - path: desk/reviews/task-el-test-de-about-no-supone-un-tmp-vacio/evidence-commit-1.md
+    name: review-task-el-test-de-about-no-supone-un-tmp-vacio-evidence-commit-1
+  - path: desk/reviews/task-el-test-de-about-no-supone-un-tmp-vacio/evidence-materialization-1.md
+    name: review-task-el-test-de-about-no-supone-un-tmp-vacio-evidence-materialization-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -971,6 +985,9 @@ include:
 - model: TaskDecisionDoc
   paths:
   - desk/tasks/task-mc-m1b-como-se-verifica-lo-que-no-se-ancla.md
+- model: TaskDebugDoc
+  paths:
+  - desk/tasks/task-la-suite-de-robocop2-encuentra-mmdc.md
 graph_backend: networkx
 policy: {}
 seeds:

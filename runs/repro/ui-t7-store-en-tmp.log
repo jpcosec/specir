@@ -1,0 +1,7 @@
+los 32 fallos repetidos con mmdc en el PATH
+E       assert 'no .sldb store above /tmp/pytest-of-robocop/pytest-274/popen-gw1/test_about_names_the_commands_0' in "specir — semantic specs -> diagrams; the catalog is seen in surface (specIR's visual layer over sldb)\n\nWhere the di...re;\n  `specir catalog export` publishes that composition as a static HTML site. There is no catalog page in specIR.\n"
+E        +  where "specir — semantic specs -> diagrams; the catalog is seen in surface (specIR's visual layer over sldb)\n\nWhere the di...re;\n  `specir catalog export` publishes that composition as a static HTML site. There is no catalog page in specIR.\n" = <Result okay>.output
+FAILED tests/visual/test_cli.py::test_about_names_the_commands_of_specir_and_sldb
+1 failed, 31 passed in 232.38s (0:03:52)
+store suelto:
+drwxr-xr-x 3 robocop robocop 4096 Dec 15 22:45 /tmp/.sldb

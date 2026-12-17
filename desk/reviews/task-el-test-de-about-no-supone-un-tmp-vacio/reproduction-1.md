@@ -1,52 +1,52 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T19:28:04Z'
+  at: '2026-12-17T20:12:32Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 # review-<task>-<kind>-<n>
-id: review-task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo-evidence-materialization-1
+id: review-task-el-test-de-about-no-supone-un-tmp-vacio-reproduction-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
-kind: evidence
+kind: reproduction
 # kind evidence only: tests | commit | atom | materialization | document | external
-fact: materialization
+fact: ''
 # kind evidence only: what the producer verified, one item per line
-value: materialization-mc-m0b-suite-del-plugin-de-kimun
+value: ''
 # doc:<Model>:<id> or empty for reviews of plan nodes
-subject: doc:TaskDebugDoc:task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo@sha256:dff65ed93bab7b79ae9041102f23552d221b4430e41d5ad63db5a30b0cc33174
+subject: doc:TaskDebugDoc:task-el-test-de-about-no-supone-un-tmp-vacio@sha256:76126df302e367452d7a7e48fdd3cd26463ff436209ee289b6ca7a0f2b33460c
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
-engine: deskops-closeout
+engine: human
 actor: specir
 # Run evidence directory under runs/, relative to the project root
 run_dir: ''
-input_sha256: d1fae491c8f9844d69522bc28665f6a9814630ce07125f03f22d5b6dcd388fc2
+input_sha256: 68b27a407ad844e35a919885b08fc84b98339153a3fe3801b077d9c921f95f75
 # preflight/bundle: SHA-256 of the input with the TaskDoc replaced by its __contract__ digest
 contract_sha256: ''
 output_sha256: ''
 # pending | accepted | rejected | incomplete
 verdict: accepted
-reason: 'verified: materialization materialization-mc-m0b-suite-del-plugin-de-kimun'
+reason: encargo entendido; lo que pregunta está en los archivos que la tarea cita
 # ISO 8601 timestamp
-created_at: '2026-12-17T19:27:56.317091+00:00'
+created_at: '2026-12-17T20:08:49Z'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-17T19:27:56.317091+00:00'
+disposed_at: '2026-12-17T20:12:25Z'
 disposed_by: specir
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence materialization of task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo
+# Reproduction review of task-el-test-de-about-no-supone-un-tmp-vacio
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked materialization: materialization-mc-m0b-suite-del-plugin-de-kimun
+reproduction receipt recorded by specir; evidence: runs/repro/ui-t7-store-en-tmp.log
 
 ## Disposition
 
 _Record the verdict rationale and who disposed of the review._
 
-Verdict accepted: verified: materialization materialization-mc-m0b-suite-del-plugin-de-kimun
+Verdict accepted: encargo entendido; lo que pregunta está en los archivos que la tarea cita
