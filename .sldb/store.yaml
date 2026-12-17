@@ -890,7 +890,6 @@ include:
   paths:
   - desk/tasks/task-specir-extract-describe-una-libreria-de-python-con-cli-con-los-tipos-que-ya-tiene-y-sobre-el-repo-de.md
   - desk/tasks/task-los-ids-de-nodo-de-sldb-se-arman-y-cortan-con-los-helpers-de-sldb-api.md
-  - desk/tasks/task-ui-t5-contrato-de-los-datos-de-demo.md
   - desk/tasks/task-ui-t6-extractor-de-operaciones-desde-openapi.md
   - desk/tasks/task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz.md
   - desk/tasks/task-mc-m1c-el-estado-de-un-elemento-del-spec.md
