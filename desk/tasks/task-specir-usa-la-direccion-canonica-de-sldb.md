@@ -1,0 +1,67 @@
+---
+sldb:
+  by: agent
+  at: '2026-12-17T19:40:50Z'
+  authority: generated
+  via: create_document
+id: task-specir-usa-la-direccion-canonica-de-sldb
+status: draft
+summary: ''
+tags:
+- system:sldb
+current_node: ritual-execution
+history: []
+references:
+- desk/drawer/plans/modelo-coherente/decisiones.md
+depends_on: []
+pills:
+- pill-guardrail-primero-el-estandar-y-lo-que-ya-existe
+- pill-guardrail-pruebas-por-nivel
+files:
+- src/specir/impact.py
+- src/specir/extract/plan.py
+pointers: []
+task_type: task.code
+inherits_from: []
+inherit_acceptance_context: false
+atoms: []
+---
+
+# specir usa la direccion canonica de sldb
+
+## Rationale
+
+_Explain why this task exists or the business driver behind it._
+
+sldb 0.1.17 cambia la forma de nombrar un documento de Modelo:nombre a st/Modelo/nombre, y en su paso AD09 la forma vieja pasa a ser un error. specIR deja sldb recién en M7, después de AD09, así que necesita este mantenimiento para no romperse antes. No agrega nada nuevo a sldb.
+
+## Goal
+
+_Describe the concrete result this task must produce._
+
+specIR funciona igual con un sldb que escribe solo la dirección canónica, y ningún documento suyo se escribe con la forma vieja.
+
+## Scope
+
+_State what is in scope and what is out of scope._
+
+src/specir, los datos que instala (src/specir/data y el spec de ejemplo en specir/), skills/use-specir y los tests que comparan esas direcciones. Fuera: las otras tres escrituras viejas, que specIR no usa, y mudar los documentos ya escritos en otros repos.
+
+## Implementation Path
+
+_Outline the expected implementation route or affected surface._
+
+Medido el 2026-12-17 con grep de "[A-Z][A-Za-z]+Doc:": 22 líneas en src, 271 en tests, 6 en specir y 2 en skills. 1. Correr la suite de los tests citados en Validation con el sldb 0.1.17 o posterior del checkout ../sldb, sin cambiar nada, y guardar la salida en runs/repro/ad08-antes.log: dice qué se rompe ya hoy. 2. Leer en ../sldb/src/sldb/api qué función pública arma y lee una dirección canónica, y usar esa. Si no hay una pública, pedirla con deskops message send --to sldb --kind unclear y parar. 3. Reemplazar cada f"{modelo}:{nombre}" y cada comparación por prefijo, como row["doc"].startswith("CodeAnchorDoc:") en src/specir/impact.py, por esa función. Los módulos son impact.py, install.py, extract/routes.py, extract/django_drf.py, extract/plan.py, extract/control_check.py, extract/openapi.py, extract/dependencies.py, ux/dictionary.py, ux/matrix.py y mcp_extension.py. Cuidado: en install.py, _declaration_for usa modulo:Clase, que es una referencia de Python y no una dirección; esa no se toca. 4. Actualizar los datos y los tests. Un argumento que escribe una persona (por ejemplo el filtro view de ux/dictionary.py) se sigue aceptando en la forma que acepte sldb.
+
+## Validation
+
+_List the checks required before this task can close._
+
+- PYTHONHASHSEED=0 python -m pytest -q tests/extract tests/ux tests/test_install.py tests/test_mcp_extension.py
+- en robocop2, el comando integrate.suite de desk/config.json
+
+## Done When
+
+_Name the observable condition that makes the task complete._
+
+Los tests pasan con el sldb que trae la dirección canónica, y buscar "[A-Z][A-Za-z]+Doc:[a-z{]" en src no encuentra direcciones armadas a mano. Evidencia de cierre: los tests, el commit y una materialización hacia src/specir/impact.py.

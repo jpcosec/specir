@@ -924,6 +924,7 @@ include:
   - desk/tasks/task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa.md
   - desk/tasks/task-mc-m1f-implementado-exige-comprobacion.md
   - desk/tasks/task-mc-m1g-versiones-y-migraciones-de-un-elemento.md
+  - desk/tasks/task-specir-usa-la-direccion-canonica-de-sldb.md
 - model: CapabilityDoc
   paths:
   - specir/capabilities/capacidad-1-ver-los-8-tipos-de-diagrama.md
