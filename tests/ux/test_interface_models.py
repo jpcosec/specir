@@ -2,14 +2,18 @@
 
 from __future__ import annotations
 
+import sys
+from pathlib import Path
+
 import pytest
 import sldb.api as api
 
-from extraction import rules_findings
-from shop import build, operations, shop  # noqa: F401  (shop is a fixture)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "extract"))
+from extraction import rules_findings  # noqa: E402
+from shop import build, operations, shop  # noqa: E402, F401  (shop is a fixture)
 
-from specir.install import package_pythonpath
-from specir.models import InterfaceComponentDoc, InterfaceExampleDoc, InterfaceScreenDoc
+from specir.install import package_pythonpath  # noqa: E402
+from specir.models import InterfaceComponentDoc, InterfaceExampleDoc, InterfaceScreenDoc  # noqa: E402
 
 
 def test_the_shop_spec_is_accepted_and_reads_back(shop) -> None:
