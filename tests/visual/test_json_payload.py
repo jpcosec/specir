@@ -49,7 +49,7 @@ def test_json_payload_dispatches_by_diagram_type():
     assert not isinstance_calls
 
 
-@pytest.mark.parametrize(("diagram_cls", "spec_and_keys"), CASES.items(), ids=lambda value: getattr(value, "__name__", str(value)))
+@pytest.mark.parametrize(("diagram_cls", "spec_and_keys"), CASES.items(), ids=lambda value: value[0].name if isinstance(value, tuple) else value.__name__)
 def test_json_payload_keys_per_diagram_type(diagram_cls, spec_and_keys):
     spec, keys = spec_and_keys
     diagram = load_spec(spec)
