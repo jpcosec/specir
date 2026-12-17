@@ -1,11 +1,11 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T23:30:25Z'
+  at: '2026-12-17T23:30:56Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-mc-m1c-el-estado-de-un-elemento-del-spec-evidence-materialization-1
+id: review-task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios-evidence-materialization-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
@@ -13,9 +13,11 @@ fact: materialization
 # kind evidence only: what the producer verified, one item per line
 value: 'materialization-el-estado-de-un-elemento-del-spec
 
-  materialization-el-lector-de-specir-en-kimun-lee-el-spec-de-deskops'
+  materialization-el-lector-de-specir-en-kimun-lee-el-spec-de-deskops
+
+  materialization-evidencia-y-desconocidos-como-elementos-propios'
 # doc:<Model>:<id> or empty for reviews of plan nodes
-subject: doc:TaskCodeDoc:task-mc-m1c-el-estado-de-un-elemento-del-spec@sha256:5d4f610a53b234bc06fc08f3af5bb72de934ddae99d2a05eacb4d06044360475
+subject: doc:TaskCodeDoc:task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios@sha256:247f6b37f146a61937d5090994ae6298cb96ebadaa0a72233d670c95a8db542b
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -23,7 +25,7 @@ engine: deskops-closeout
 actor: specir
 # Run evidence directory under runs/, relative to the project root
 run_dir: ''
-input_sha256: 2c470f113248d6f20981e4d6a1afde35ceeba372eb4056dc897b17f86544c840
+input_sha256: 447132513ecebf5e811aa6c99ff18a4dfb08a2ff1cb36ea656eb7850f05a052c
 # preflight/bundle: SHA-256 of the input with the TaskDoc replaced by its __contract__ digest
 contract_sha256: ''
 output_sha256: ''
@@ -31,23 +33,25 @@ output_sha256: ''
 verdict: accepted
 reason: 'verified: materialization materialization-el-estado-de-un-elemento-del-spec
 
-  materialization-el-lector-de-specir-en-kimun-lee-el-spec-de-deskops'
+  materialization-el-lector-de-specir-en-kimun-lee-el-spec-de-deskops
+
+  materialization-evidencia-y-desconocidos-como-elementos-propios'
 # ISO 8601 timestamp
-created_at: '2026-12-17T23:30:22.365234+00:00'
+created_at: '2026-12-17T23:30:53.482559+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-17T23:30:22.365234+00:00'
+disposed_at: '2026-12-17T23:30:53.482559+00:00'
 disposed_by: specir
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence materialization of task-mc-m1c-el-estado-de-un-elemento-del-spec
+# Closeout evidence materialization of task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked materialization: materialization-el-estado-de-un-elemento-del-spec, materialization-el-lector-de-specir-en-kimun-lee-el-spec-de-deskops
+closeout verify checked materialization: materialization-el-estado-de-un-elemento-del-spec, materialization-el-lector-de-specir-en-kimun-lee-el-spec-de-deskops, materialization-evidencia-y-desconocidos-como-elementos-propios
 
 ## Disposition
 
@@ -55,3 +59,4 @@ _Record the verdict rationale and who disposed of the review._
 
 Verdict accepted: verified: materialization materialization-el-estado-de-un-elemento-del-spec
 materialization-el-lector-de-specir-en-kimun-lee-el-spec-de-deskops
+materialization-evidencia-y-desconocidos-como-elementos-propios
