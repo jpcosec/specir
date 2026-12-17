@@ -1,0 +1,101 @@
+bringing up nodes...
+bringing up nodes...
+
+
+==================================== ERRORS ====================================
+_____________________________ ERROR collecting gw2 _____________________________
+Different tests were collected between gw0 and gw2. The difference is:
+--- gw0
+
++++ gw2
+
+@@ -341,13 +341,13 @@
+
+ tests/visual/test_cli.py::test_the_skill_names_only_commands_that_exist
+ tests/visual/test_cli.py::test_the_skill_names_no_spec2viz_command
+ tests/visual/test_json_payload.py::test_json_payload_dispatches_by_diagram_type
+-tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[ClassDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/class.packages.yml'), {'direction', 'title', 'packages', 'classes', 'relations', 'style_kinds'})]
+-tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[SequenceDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/sequence.create-quotation.yml'), {'messages', 'title', 'participants'})]
+-tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[StateDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/state.quotation.yml'), {'transitions', 'states', 'title', 'initial', 'entity'})]
+-tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[ComponentDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/component.kinds.yml'), {'nodes', 'edges', 'title', 'style_kinds'})]
+-tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[DeploymentDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/deployment.nested.yml'), {'nodes', 'title', 'artifacts', 'connections', 'style_kinds'})]
+-tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[ActivityDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/activity.groups.yml'), {'title', 'start', 'end', 'steps', 'groups', 'style_kinds'})]
+-tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[MatrixDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/matrix.quotation-view.yml'), {'spans', 'rows', 'stages', 'title'})]
++tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[ClassDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/class.packages.yml'), {'direction', 'title', 'relations', 'packages', 'style_kinds', 'classes'})]
++tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[SequenceDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/sequence.create-quotation.yml'), {'title', 'participants', 'messages'})]
++tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[StateDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/state.quotation.yml'), {'transitions', 'title', 'entity', 'states', 'initial'})]
++tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[ComponentDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/component.kinds.yml'), {'style_kinds', 'nodes', 'edges', 'title'})]
++tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[DeploymentDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/deployment.nested.yml'), {'artifacts', 'nodes', 'title', 'connections', 'style_kinds'})]
++tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[ActivityDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/activity.groups.yml'), {'start', 'title', 'steps', 'style_kinds', 'end', 'groups'})]
++tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[MatrixDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/matrix.quotation-view.yml'), {'spans', 'rows', 'title', 'stages'})]
+ tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[ReflectionDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/examples/reflection/canonical.yml'), {'facts', 'fingerprint'})]
+ tests/visual/test_json_payload.py::test_json_payload_unknown_diagram_type_raises
+ tests/visual/test_lint_mermaid.py::test_mmdc_catches_broken[paren-edge-label]
+To see why this happens see 'Known limitations' in documentation for pytest-xdist
+_____________________________ ERROR collecting gw1 _____________________________
+Different tests were collected between gw0 and gw1. The difference is:
+--- gw0
+
++++ gw1
+
+@@ -341,14 +341,14 @@
+
+ tests/visual/test_cli.py::test_the_skill_names_only_commands_that_exist
+ tests/visual/test_cli.py::test_the_skill_names_no_spec2viz_command
+ tests/visual/test_json_payload.py::test_json_payload_dispatches_by_diagram_type
+-tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[ClassDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/class.packages.yml'), {'direction', 'title', 'packages', 'classes', 'relations', 'style_kinds'})]
+-tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[SequenceDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/sequence.create-quotation.yml'), {'messages', 'title', 'participants'})]
+-tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[StateDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/state.quotation.yml'), {'transitions', 'states', 'title', 'initial', 'entity'})]
+-tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[ComponentDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/component.kinds.yml'), {'nodes', 'edges', 'title', 'style_kinds'})]
+-tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[DeploymentDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/deployment.nested.yml'), {'nodes', 'title', 'artifacts', 'connections', 'style_kinds'})]
+-tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[ActivityDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/activity.groups.yml'), {'title', 'start', 'end', 'steps', 'groups', 'style_kinds'})]
+-tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[MatrixDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/matrix.quotation-view.yml'), {'spans', 'rows', 'stages', 'title'})]
+-tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[ReflectionDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/examples/reflection/canonical.yml'), {'facts', 'fingerprint'})]
++tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[ClassDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/class.packages.yml'), {'style_kinds', 'relations', 'direction', 'classes', 'title', 'packages'})]
++tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[SequenceDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/sequence.create-quotation.yml'), {'messages', 'participants', 'title'})]
++tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[StateDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/state.quotation.yml'), {'entity', 'title', 'transitions', 'states', 'initial'})]
++tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[ComponentDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/component.kinds.yml'), {'style_kinds', 'edges', 'nodes', 'title'})]
++tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[DeploymentDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/deployment.nested.yml'), {'style_kinds', 'connections', 'nodes', 'title', 'artifacts'})]
++tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[ActivityDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/activity.groups.yml'), {'start', 'style_kinds', 'groups', 'title', 'end', 'steps'})]
++tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[MatrixDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/matrix.quotation-view.yml'), {'rows', 'stages', 'spans', 'title'})]
++tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[ReflectionDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/examples/reflection/canonical.yml'), {'fingerprint', 'facts'})]
+ tests/visual/test_json_payload.py::test_json_payload_unknown_diagram_type_raises
+ tests/visual/test_lint_mermaid.py::test_mmdc_catches_broken[paren-edge-label]
+ tests/visual/test_lint_mermaid.py::test_mmdc_catches_broken[brace-edge-label]
+To see why this happens see 'Known limitations' in documentation for pytest-xdist
+_____________________________ ERROR collecting gw3 _____________________________
+Different tests were collected between gw0 and gw3. The difference is:
+--- gw0
+
++++ gw3
+
+@@ -341,14 +341,14 @@
+
+ tests/visual/test_cli.py::test_the_skill_names_only_commands_that_exist
+ tests/visual/test_cli.py::test_the_skill_names_no_spec2viz_command
+ tests/visual/test_json_payload.py::test_json_payload_dispatches_by_diagram_type
+-tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[ClassDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/class.packages.yml'), {'direction', 'title', 'packages', 'classes', 'relations', 'style_kinds'})]
++tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[ClassDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/class.packages.yml'), {'direction', 'style_kinds', 'title', 'relations', 'classes', 'packages'})]
+ tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[SequenceDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/sequence.create-quotation.yml'), {'messages', 'title', 'participants'})]
+-tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[StateDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/state.quotation.yml'), {'transitions', 'states', 'title', 'initial', 'entity'})]
+-tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[ComponentDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/component.kinds.yml'), {'nodes', 'edges', 'title', 'style_kinds'})]
+-tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[DeploymentDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/deployment.nested.yml'), {'nodes', 'title', 'artifacts', 'connections', 'style_kinds'})]
+-tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[ActivityDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/activity.groups.yml'), {'title', 'start', 'end', 'steps', 'groups', 'style_kinds'})]
+-tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[MatrixDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/matrix.quotation-view.yml'), {'spans', 'rows', 'stages', 'title'})]
+-tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[ReflectionDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/examples/reflection/canonical.yml'), {'facts', 'fingerprint'})]
++tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[StateDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/state.quotation.yml'), {'transitions', 'title', 'entity', 'initial', 'states'})]
++tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[ComponentDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/component.kinds.yml'), {'edges', 'style_kinds', 'nodes', 'title'})]
++tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[DeploymentDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/deployment.nested.yml'), {'style_kinds', 'artifacts', 'nodes', 'title', 'connections'})]
++tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[ActivityDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/activity.groups.yml'), {'end', 'steps', 'style_kinds', 'groups', 'title', 'start'})]
++tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[MatrixDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/matrix.quotation-view.yml'), {'rows', 'spans', 'stages', 'title'})]
++tests/visual/test_json_payload.py::test_json_payload_keys_per_diagram_type[ReflectionDiagram-(PosixPath('/mnt/ssd/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/examples/reflection/canonical.yml'), {'fingerprint', 'facts'})]
+ tests/visual/test_json_payload.py::test_json_payload_unknown_diagram_type_raises
+ tests/visual/test_lint_mermaid.py::test_mmdc_catches_broken[paren-edge-label]
+ tests/visual/test_lint_mermaid.py::test_mmdc_catches_broken[brace-edge-label]
+To see why this happens see 'Known limitations' in documentation for pytest-xdist
+=========================== short test summary info ============================
+ERROR gw2 - Different tests were collected between gw0 and gw2. The differenc...
+ERROR gw1 - Different tests were collected between gw0 and gw1. The differenc...
+ERROR gw3 - Different tests were collected between gw0 and gw3. The differenc...
+3 errors in 83.44s (0:01:23)
+SALIDA=1

@@ -1,0 +1,9 @@
+{
+  "key": "task-mc-m0c-los-tests-se-juntan-en-el-mismo-orden-en-cada-proceso/preflight",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "3bb3035f85aba7d6005cc55cfc9bf10d928d55903a78b1f6896fc9b5b08febdd",
+  "output_sha256": "3b0edb6de41a33bdc8372271c32f6664cfee8d0068c3e98472d3db177bbfbd57",
+  "start": "2026-12-17T18:21:31Z",
+  "end": "2026-12-17T18:21:37Z"
+}

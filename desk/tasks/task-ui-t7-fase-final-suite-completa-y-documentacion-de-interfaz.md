@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T18:17:07Z'
+  at: '2026-12-17T18:21:09Z'
   authority: generated
   via: save_document_payload
 id: task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz
@@ -17,10 +17,7 @@ references:
 - skills/use-specir/SKILL.md
 - docs/modelo/README.md
 depends_on:
-- task-ui-t2-notacion-ifml-y-vistas-de-interfaz
-- task-ui-t4-tareas-de-pantalla-desde-el-modelo
-- task-ui-t5-contrato-de-los-datos-de-demo
-- task-ui-t6-extractor-de-operaciones-desde-openapi
+- task-mc-m0c-los-tests-se-juntan-en-el-mismo-orden-en-cada-proceso
 pills: []
 files: []
 pointers: []

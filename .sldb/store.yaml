@@ -456,6 +456,10 @@ include:
     name: review-task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz-preflight-6
   - path: desk/reviews/task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz/bundle-1.md
     name: review-task-ui-t7-fase-final-suite-completa-y-documentacion-de-interfaz-bundle-1
+  - path: desk/reviews/task-mc-m0c-los-tests-se-juntan-en-el-mismo-orden-en-cada-proceso/preflight-1.md
+    name: review-task-mc-m0c-los-tests-se-juntan-en-el-mismo-orden-en-cada-proceso-preflight-1
+  - path: desk/reviews/task-mc-m0c-los-tests-se-juntan-en-el-mismo-orden-en-cada-proceso/reproduction-1.md
+    name: review-task-mc-m0c-los-tests-se-juntan-en-el-mismo-orden-en-cada-proceso-reproduction-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -943,6 +947,9 @@ include:
 - model: TaskDecisionDoc
   paths:
   - desk/tasks/task-mc-m1b-como-se-verifica-lo-que-no-se-ancla.md
+- model: TaskDebugDoc
+  paths:
+  - desk/tasks/task-mc-m0c-los-tests-se-juntan-en-el-mismo-orden-en-cada-proceso.md
 graph_backend: networkx
 policy: {}
 seeds:
