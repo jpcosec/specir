@@ -1,11 +1,11 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T23:33:30Z'
+  at: '2026-12-17T23:34:01Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa-evidence-commit-1
+id: review-task-mc-m1f-implementado-exige-comprobacion-evidence-commit-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
@@ -13,7 +13,7 @@ fact: commit
 # kind evidence only: what the producer verified, one item per line
 value: repo-kimun-plugin-specir:1526a62e7b6a0b56bfac81307af2190569ec5c68
 # doc:<Model>:<id> or empty for reviews of plan nodes
-subject: doc:TaskCodeDoc:task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa@sha256:1799a59cc37987fd679d8950c287e913d3042b3e8e862a3cadbd0e3e28c05c9a
+subject: doc:TaskCodeDoc:task-mc-m1f-implementado-exige-comprobacion@sha256:9411dd939311c47e67342b1e8a8c34cabd5fe5edab44c59e7e2bd4f0457d637a
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -29,15 +29,15 @@ output_sha256: ''
 verdict: accepted
 reason: 'verified: commit repo-kimun-plugin-specir:1526a62e7b6a0b56bfac81307af2190569ec5c68'
 # ISO 8601 timestamp
-created_at: '2026-12-17T23:33:29.366465+00:00'
+created_at: '2026-12-17T23:33:59.868151+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-17T23:33:29.366465+00:00'
+disposed_at: '2026-12-17T23:33:59.868151+00:00'
 disposed_by: specir
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence commit of task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa
+# Closeout evidence commit of task-mc-m1f-implementado-exige-comprobacion
 
 ## Summary
 
