@@ -150,3 +150,4 @@
 {"task_id": "task-mc-m0a-el-test-de-modelos-de-interfaz-carga-solo", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "manual", "commit": null}
 {"task_id": "task-mc-m0b-la-suite-del-plugin-de-kimun-cuenta-como-evidencia", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "manual", "commit": null}
 {"task_id": "task-ui-t1-modelos-relaciones-y-reglas-de-interfaz", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
+{"task_id": "task-ui-t2-notacion-ifml-y-vistas-de-interfaz", "run_id": null, "run_dir": null, "session_sha256": null, "mode": "resolved-by", "commit": null}
