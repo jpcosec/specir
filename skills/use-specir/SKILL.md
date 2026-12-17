@@ -137,6 +137,82 @@ specir mcp --store <.sldb>
   (`items`, `total`, `next_offset`). An unknown view answers an empty page whose `explanation` and
   `signal.class: unknown_view` name the available views, instead of failing.
 
+## Interface model: matrix, lab sheet, screen tasks, contract and OpenAPI
+
+Another repo declares its interface in its own store (`InterfaceScreenDoc`, `InterfaceViewDoc`,
+`InterfaceActionDoc`, `PolicyDoc`, `EnvironmentDoc`…; install the models with
+`python -m specir.install --store <.sldb>`) and reads it with these functions. There is no CLI command for
+them. `store` is the `.sldb` directory; they return plain data and only `extract_openapi` writes. The
+examples ran on 2026-12-17 over the shop of `tests/ux/shop.py`.
+
+**Action matrix and enablement.** One row per action, and whether a user can use it in an environment.
+
+```python
+from specir.ux.matrix import build_matrix, build_enablement
+
+build_matrix(store)["resumen"]
+# {"acciones": 5, "existe": 2, "falta_operacion": 1, "falta_paquete": 1, "falta_servicio": 1}
+build_enablement(store, "env-lab", level="editor")
+```
+
+`build_matrix` gives `{resumen, filas}`; each row has its action key (`hoja`), its view (`celda`), its minimum
+level (`nivel`), its operation, its tests and `estado_destino`: `existe` or what is missing. `build_enablement`
+takes an `EnvironmentDoc` and, if given, a level; per action it gives `existe`, `disponible`, `permitida` (null
+without a level), `habilitada` and `motivo`, the first reason that fails. An unknown environment raises
+`ValueError` naming the declared ones.
+
+**Lab sheet.** What a component lab needs to mount each screen.
+
+```python
+from specir.ux.lab import build_lab
+
+sheet = build_lab(store)  # {"screens": [...], "components": [...]}
+```
+
+Each screen carries its views, and each view its question, states with transitions, instances, operations
+and actions.
+
+**Screen tasks.** The payloads `deskops add task --from-yaml` takes: one task per screen (split above
+`max_views`) and, last, a final one that depends on all of them.
+
+```python
+from specir.ux.screen_tasks import build_screen_tasks
+
+*screens, final = build_screen_tasks(
+    store, ["npx vitest run src/screens/{key}"], ["npm run e2e", "npm run check"])
+screens[0]["validation"]  # ["npx vitest run src/screens/shop.orders"]
+```
+
+`{key}` becomes the screen key. A screen task that repeats a command of the final one raises `ValueError`: the
+heavy checks run once.
+
+**Contract of the demo data.** Each `InterfaceExampleDoc` against the response schema of its operations, and
+each field an instance shows against those schemas.
+
+```python
+from specir.ux.contract import check_contract
+
+check_contract(store)
+# {"ok": True, "checked": {"examples": 1, "views": 3}, "failures": [],
+#  "without_example": ["InterfaceViewDoc:view-detail"]}
+```
+
+`root` is the product holding the schema files; by default, the store's parent. A view without an example is
+reported and does not make `ok` false.
+
+**Operations from OpenAPI.** Writes one `ApiOperationDoc` per operation of a JSON snapshot, owned by its service.
+
+```python
+from specir.extract.openapi import extract_openapi
+
+extract_openapi(root, "schemas.json", service="orders", version="v1")
+# {"created": ["ApiOperationDoc:api-orders-orders-cancel", ...], "updated": [], "unchanged": []}
+```
+
+`file` is relative to `root`, the project that holds the store. Running it again over the same file changes
+nothing and keeps what the product verified. `permission_key` is the key of an operation that holds its
+permission (`x-permission` by default).
+
 ## Renderer contract
 
 The six renderer names (`RENDERER_MAP` in `src/specir/visual/renderers/__init__.py`):
