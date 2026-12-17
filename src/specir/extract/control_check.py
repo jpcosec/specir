@@ -54,11 +54,16 @@ def playwright_locator(page: Any, fields: dict[str, Any]) -> Any:
 
 
 def _found(page: Any, fields: dict[str, Any], timeout_ms: int) -> bool:
+    """Whether the page has the control. Running out of time is not an answer, so the page is
+    looked at once more; any other failure (a closed page, a dead browser) is raised, because
+    a page nobody could look at refutes nothing."""
+    from playwright.sync_api import TimeoutError as PlaywrightTimeout
+
     locator = playwright_locator(page, fields)
     try:
         locator.first.wait_for(state="attached", timeout=timeout_ms)
-    except Exception:
-        return False
+    except PlaywrightTimeout:
+        pass
     return locator.count() > 0
 
 

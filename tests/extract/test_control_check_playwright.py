@@ -13,7 +13,7 @@ from extraction import documents, new_project
 
 pytest.importorskip("playwright", reason="Playwright not installed (extra specir[playwright])")
 
-from specir.extract.control_check import CHECKER, check_controls  # noqa: E402
+from specir.extract.control_check import CHECKER, check_controls, evaluate_page  # noqa: E402
 
 TSX = """\
 export function Controls() {
@@ -94,3 +94,30 @@ def test_a_control_without_a_locator_is_not_touched(checked) -> None:
     plain = _controls(root)[plain_id.split(":", 1)[1]]
     assert plain["verificacion"] == "sin_verificar" and not plain.get("verificado_por") and not plain.get("evidencia")
     assert plain.get("test_id") is None and plain.get("accessible_name") is None
+
+
+@pytest.fixture()
+def page(checked, tmp_path: Path):  # `checked` skips when Chromium is missing
+    from playwright.sync_api import sync_playwright
+
+    html = tmp_path / "page.html"
+    html.write_text(PAGE, encoding="utf-8")
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch()
+        opened = browser.new_page()
+        opened.goto(html.as_uri(), wait_until="domcontentloaded")
+        yield opened
+        browser.close()
+
+
+CONTROLS = [("there", {"test_id": "publish-button"}), ("missing", {"test_id": "ghost"})]
+
+
+def test_running_out_of_time_does_not_refute_a_control_that_is_there(page) -> None:
+    assert evaluate_page(page, CONTROLS, timeout_ms=0.01) == {"there": True, "missing": False}
+
+
+def test_a_page_that_cannot_be_looked_at_refutes_nothing(page) -> None:
+    page.close()
+    with pytest.raises(Exception, match="closed"):
+        evaluate_page(page, CONTROLS, timeout_ms=300)
