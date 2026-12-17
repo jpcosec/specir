@@ -224,10 +224,13 @@ def test_every_alias_stands_for_a_group_command_with_the_same_parameters():
 
 
 def test_about_names_the_commands_of_specir_and_sldb(tmp_path, monkeypatch):
+    from sldb.api import find_spec_store
+
     monkeypatch.chdir(tmp_path)
     r = runner.invoke(main, ["about"])
     assert r.exit_code == 0, r.output
-    assert f"no .sldb store above {tmp_path}" in r.output
+    store = find_spec_store(tmp_path)  # a machine may hold a store above the temporary folder
+    assert (str(store) if store else f"no .sldb store above {tmp_path}") in r.output
     named = {}
     for line in r.output.splitlines():
         line = re.sub(r"^\d\. ", "", line.strip())
