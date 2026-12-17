@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T17:26:43Z'
+  at: '2026-12-17T19:32:06Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 # runtime-xxx
 id: runtime-pi-qwen36-local
 # draft | active | archived
@@ -19,7 +19,7 @@ fallback_models_join: comma
 tools_flag: ''
 # comma | space | repeat
 tools_join: comma
-system_prompt_flag: ''
+system_prompt_flag: --system-prompt
 # inline | file
 system_prompt_delivery: inline
 # Optional fixed system prompt text; empty means role-provided

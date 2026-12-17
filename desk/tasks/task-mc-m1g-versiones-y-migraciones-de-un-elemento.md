@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T18:29:20Z'
+  at: '2026-12-17T19:32:19Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m1g-versiones-y-migraciones-de-un-elemento
@@ -72,4 +72,4 @@ _List the checks required before this task can close._
 
 _Name the observable condition that makes the task complete._
 
-En un test, dos versiones de una InterfaceScreen conviven, kimun specir migrations las muestra, y retirar la vieja con la nueva por implementar sale como shapes/Violation en kimun doctor. Evidencia de cierre: (a) tests, tests/test_kimun_plugin_suite.py de specIR, que corre la suite del plugin; (b) commit, citado en references como kimun-plugin-specir:<sha>; (c) un MaterializationContractDoc (deskops add materialization) con target_identity kimun-plugin-specir:tests/test_plugin.py.
+En un test, dos versiones de una InterfaceScreen conviven, kimun specir migrations las muestra, y retirar la vieja con la nueva por implementar sale como shapes/Violation en kimun doctor. Evidencia de cierre: (a) tests, tests/test_kimun_plugin_suite.py de specIR, que corre la suite del plugin; (b) commit, citado en references como repo-kimun-plugin-specir:<sha> (el id del registro del desk); (c) un MaterializationContractDoc (deskops add materialization) con target_identity kimun-plugin-specir:tests/test_plugin.py.
