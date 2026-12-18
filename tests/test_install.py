@@ -49,6 +49,7 @@ def test_install_seeds_the_layers_notation(project: Path) -> None:
 
 
 def test_sldb_validates_and_lists_the_seeded_notation(project: Path) -> None:
+    install(project / ".sldb")  # on its own: under xdist the test that seeds may run in another worker
     listed = cli(project, "notations", "list")
     assert listed.returncode == 0, listed.stderr
     for name in ALL_NOTATIONS:
