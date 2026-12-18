@@ -1,20 +1,23 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T06:17:05Z'
+  at: '2026-12-18T06:35:58Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c
-status: draft
+status: ready_for_closeout
 summary: ''
 tags:
 - topic:modelo-coherente
-current_node: ritual-execution
-history: []
+current_node: ritual-closeout
+history:
+- task_hands_to_testing
+- task_hands_to_closeout
 references:
-- task-mc-m3-conocimiento-como-nodos-con-su-migracion
-- task-mc-m3a-cada-grupo-de-conocimiento-tiene-su-clase-en-kimun
-- task-mc-m3b-migrate-sh-muda-los-atomos-de-deskops-a-kimun-ensayado-sobre-una-copia
+- 3a67bd09
+- repo-kimun-plugin-specir:4508643
+- tests/test_migrate.py
+- desk/materializations/materialization-las-clases-de-conocimiento-usan-los-terminos-del-w3c.md
 - desk/drawer/plans/modelo-coherente/decisiones.md
 depends_on: []
 pills: []
@@ -54,7 +57,6 @@ kimun-plugin-specir: packages/specir/onto/src/specir/onto.clj, tests/test_plugin
 ## Implementation Path
 
 _Outline the expected implementation route or affected surface._
-
 
 Dos worktrees, uno por repo, en serie: primero el plugin.
 Plugin (onto.clj):
