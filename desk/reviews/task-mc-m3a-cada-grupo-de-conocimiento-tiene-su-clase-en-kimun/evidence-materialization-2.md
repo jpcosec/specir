@@ -1,19 +1,19 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T04:37:42Z'
+  at: '2026-12-18T05:37:03Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10-evidence-materialization-1
+id: review-task-mc-m3a-cada-grupo-de-conocimiento-tiene-su-clase-en-kimun-evidence-materialization-2
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
 fact: materialization
 # kind evidence only: what the producer verified, one item per line
-value: desk/materializations/materialization-specir-escribe-la-direccion-canonica.md
+value: desk/materializations/materialization-cada-grupo-de-conocimiento-tiene-su-clase-en-kimun.md
 # doc:st/<Model>/<id> or empty for reviews of plan nodes
-subject: doc:st/TaskCodeDoc/task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10@sha256:1cbae8902e173311ddb1f2a9a83c6334b0a01b8001bd6febb7511087c6170fa3
+subject: doc:st/TaskCodeDoc/task-mc-m3a-cada-grupo-de-conocimiento-tiene-su-clase-en-kimun@sha256:88b293aacca0ee576a1a76575d07882f1b28dbde83649be1f441932635118cc6
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -29,21 +29,21 @@ output_sha256: ''
 verdict: accepted
 reason: verified
 # ISO 8601 timestamp
-created_at: '2026-12-18T04:37:41+00:00'
+created_at: '2026-12-18T05:37:02+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-18T04:37:41+00:00'
+disposed_at: '2026-12-18T05:37:02+00:00'
 disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence materialization of task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10
+# Closeout evidence materialization of task-mc-m3a-cada-grupo-de-conocimiento-tiene-su-clase-en-kimun
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked materialization: desk/materializations/materialization-specir-escribe-la-direccion-canonica.md
+closeout verify checked materialization: desk/materializations/materialization-cada-grupo-de-conocimiento-tiene-su-clase-en-kimun.md
 
 ## Disposition
 
