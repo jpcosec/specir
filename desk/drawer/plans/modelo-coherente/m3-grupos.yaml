@@ -2,7 +2,7 @@ fuente:
 - deskops:desk/drawer/plans/conocimiento-a-specir/inventario.md (Anexo A, sección 3)
 - deskops:desk/drawer/plans/conocimiento-a-specir/capacidades-y-codigo.md (Parte 2)
 nota: 'La tabla de dudosos de deskops dice 26, pero tiene 27 filas: aquí van las 27. Cotejada el 2026-12-18 contra find desk/atoms de deskops (264 archivos: 263 átomos y 1 crossroad): atom-001 es atom-001-self-described-store-layout;
-  tres retirados salen; cinco nuevos entran como capacidad sin revisar.'
+  tres retirados salen; cinco nuevos entran como capacidad, confirmada por deskops. deskops confirma que los dudosos son 27 (su total se contó antes de la última fila).'
 de_proceso:
 - atom-agents-read-by-decision-need
 - atom-agents-read-through-semantic-tools
@@ -148,7 +148,7 @@ atomos:
   grupo: restricción
 - atom: atom-cerrar-una-tarea-que-implementa-elementos-del-spec-avisa-a-specir-por-su-inbox
   grupo: capacidad
-  duda: 'nuevo, posterior al inventario: describe código de deskops (five_wh how); grupo propuesto por specIR el 2026-12-18, sin revisar'
+  revisado: 'deskops, 2026-12-18: capacidad (describe un comando u operación de deskops)'
 - atom: atom-clean-code-reduces-knowledge-drift
   grupo: política
 - atom: atom-cli-is-thin-over-primitives-and-sldb
@@ -213,7 +213,7 @@ atomos:
   grupo: capacidad
 - atom: atom-deskops-listen-corre-los-hooks-que-disparan-las-escrituras-del-store
   grupo: capacidad
-  duda: 'nuevo, posterior al inventario: describe código de deskops (five_wh how); grupo propuesto por specIR el 2026-12-18, sin revisar'
+  revisado: 'deskops, 2026-12-18: capacidad (describe un comando u operación de deskops)'
 - atom: atom-deskops-message-es-el-unico-comando-de-mensajeria-del-desk
   grupo: política
   segundo_grupo: capacidad
@@ -340,7 +340,7 @@ atomos:
   duda: define las tres capas y dice cómo deben separarse
 - atom: atom-las-vistas-de-deskops-declaran-gates-fases-y-herencia-en-su-viewdoc
   grupo: capacidad
-  duda: 'nuevo, posterior al inventario: describe código de deskops (five_wh how); grupo propuesto por specIR el 2026-12-18, sin revisar'
+  revisado: 'deskops, 2026-12-18: capacidad (describe un comando u operación de deskops)'
 - atom: atom-los-4-atomos-de-salud-del-desk-dejan-de-dar-ruido-estructural-en-sldb-stores-check
   grupo: otro
 - atom: atom-los-bloques-bash-runnable-del-manual-del-operador-se-ejecutan-en-orden-contra-el-cli-real
@@ -469,7 +469,7 @@ atomos:
   grupo: capacidad
 - atom: atom-un-agente-deja-una-pregunta-a-una-persona-sin-parar-y-una-decision-liviana-que-muere-con-su-tarea
   grupo: capacidad
-  duda: 'nuevo, posterior al inventario: describe código de deskops (five_wh how); grupo propuesto por specIR el 2026-12-18, sin revisar'
+  revisado: 'deskops, 2026-12-18: capacidad (describe un comando u operación de deskops)'
 - atom: atom-un-archivo-de-codigo-cita-los-atomos-que-implementa-y-deskops-atoms-citations-lo-comprueba
   grupo: estándar
 - atom: atom-un-cambio-de-contrato-de-un-modelo-se-registra-a-propósito-en-el-snapshot-y-en-el-store
@@ -480,7 +480,7 @@ atomos:
   grupo: política
 - atom: atom-una-nota-del-inbox-sin-cuerpo-se-rechaza-antes-de-escribir-nada
   grupo: capacidad
-  duda: 'nuevo, posterior al inventario: describe código de deskops (five_wh how); grupo propuesto por specIR el 2026-12-18, sin revisar'
+  revisado: 'deskops, 2026-12-18: capacidad (describe un comando u operación de deskops)'
 - atom: atom-una-taxonomia-de-comandos-servida-por-fastmcp
   grupo: decisión
 - atom: atom-unwritten-knowledge-belongs-in-atoms-or-materializations
