@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T12:16:48Z'
+  at: '2026-12-18T12:21:29Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 # review-<task>-<kind>-<n>
 id: review-task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola-preflight-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
@@ -26,13 +26,13 @@ input_sha256: 4f1effd475ccc26c925b1ae22d39dd3535453d0e22f4c09adb4bee652859764e
 contract_sha256: 7321caadfe4084837b5a84e093603705255018b6268dc23ce8798b64568d8f2f
 output_sha256: 1065bdeddd61907ac47498f0cb752ca99fd0481466076a2b6fbc78c29b146a41
 # pending | accepted | rejected | incomplete
-verdict: pending
-reason: ''
+verdict: accepted
+reason: '''Respuestas: (1) onto.clj está en /home/jp/proyectos/kimun-plugins/kimun-plugin-specir/packages/specir/onto/src/specir/onto.clj;'
 # ISO 8601 timestamp
 created_at: '2026-12-18T12:16:31+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: ''
-disposed_by: ''
+disposed_at: '2026-12-18T12:21:09+00:00'
+disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
@@ -48,3 +48,5 @@ preflight review of task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cu
 ## Disposition
 
 _Record the verdict rationale and who disposed of the review._
+
+Verdict accepted: 'Respuestas: (1) onto.clj está en /home/jp/proyectos/kimun-plugins/kimun-plugin-specir/packages/specir/onto/src/specir/onto.clj;; disposed_by deskops

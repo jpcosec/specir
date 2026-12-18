@@ -1,16 +1,18 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T12:16:02Z'
+  at: '2026-12-18T12:22:27Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola
-status: draft
+status: ready_for_closeout
 summary: ''
 tags:
 - topic:modelo-coherente
-current_node: ritual-execution
-history: []
+current_node: ritual-closeout
+history:
+- task_hands_to_testing
+- task_hands_to_closeout
 references:
 - task-mc-m4-todos-los-aspectos
 - desk/drawer/plans/modelo-coherente/README.md
