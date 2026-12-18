@@ -242,3 +242,16 @@ Acordado por mensaje directo con la sesión de deskops (especificar-deskops-inge
   tests como `repo-<name>:<ruta>`. `<name>` es el id de la entrada de `specir/desk/registry/repo-*.md` cuyo checkout es el del
   repo que cierra; si no hay ninguna, usa su project_identity. Si specIR cierra su propia tarea, el sha y las rutas van sueltos.
   deskops lo integró en 82cf2371a y sigue con este ajuste.
+
+## 2026-12-18: taxonomía de ontologías
+
+JP corrigió el uso del W3C para todo: "w3c es para algunas cosas, un ADL como acme es para otra; el secreto es saber decidir qué ontología representa qué cosa".
+
+Tres capas, todas en el anillo 1 de kimun (la capa dice qué representa una ontología, el anillo de qué puede depender):
+- **representación:** RDF, RDFS, OWL, SHACL.
+- **transversal:** SKOS, PROV-O, Dublin Core, ODRL.
+- **aspecto:** el estándar del dominio decide qué conceptos existen. Arquitectura: ADL (Acme) y C4. Procesos: BPMN. Dominio: UML de clases. Interfaz: IFML. Contratos: OpenAPI y Hydra para HTTP, AsyncAPI para eventos. Datos: DCAT. Pruebas: EARL. Linting: SARIF. Estilo: Design Tokens CG.
+
+Cada ontología es un brick de kimun (Polylith): `(R A B)` es el medio común, la interfaz son sus términos públicos, y la base es el lenguaje del anillo 3 que lee la sintaxis propia del estándar. El plan completo, con lo que le falta a kimun (interfaz declarada, chequeo de interfaz, capa en el manifiesto, `pkg doc` autodocumentado, paquetes de aspecto), está en `kimun/desk/drawer/plans/taxonomia-de-ontologias/README.md`.
+
+Abierto, decide JP después: si las ontologías de aspecto son todas patrimonio de kimun o cada una pasa por un caso particular.
