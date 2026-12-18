@@ -398,22 +398,6 @@ include:
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-1
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-root/node-2.md
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-2
-  - path: desk/reviews/task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse/preflight-1.md
-    name: review-task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse-preflight-1
-  - path: desk/reviews/task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse/bundle-1.md
-    name: review-task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse-bundle-1
-  - path: desk/reviews/task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse/preflight-2.md
-    name: review-task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse-preflight-2
-  - path: desk/reviews/task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse/bundle-2.md
-    name: review-task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse-bundle-2
-  - path: desk/reviews/task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse/evidence-tests-1.md
-    name: review-task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse-evidence-tests-1
-  - path: desk/reviews/task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse/evidence-commit-1.md
-    name: review-task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse-evidence-commit-1
-  - path: desk/reviews/task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse/evidence-atom-1.md
-    name: review-task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse-evidence-atom-1
-  - path: desk/reviews/task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse/evidence-materialization-1.md
-    name: review-task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse-evidence-materialization-1
   - path: desk/reviews/task-mc-m4b-el-aspecto-dominio-y-herencia-tiene-sus-formas-en-kimun/preflight-1.md
     name: review-task-mc-m4b-el-aspecto-dominio-y-herencia-tiene-sus-formas-en-kimun-preflight-1
   - path: desk/reviews/task-mc-m4b-el-aspecto-dominio-y-herencia-tiene-sus-formas-en-kimun/bundle-1.md
@@ -422,6 +406,14 @@ include:
     name: review-task-mc-m4b-el-aspecto-dominio-y-herencia-tiene-sus-formas-en-kimun-preflight-2
   - path: desk/reviews/task-mc-m4b-el-aspecto-dominio-y-herencia-tiene-sus-formas-en-kimun/bundle-2.md
     name: review-task-mc-m4b-el-aspecto-dominio-y-herencia-tiene-sus-formas-en-kimun-bundle-2
+  - path: desk/reviews/task-mc-m4b-el-aspecto-dominio-y-herencia-tiene-sus-formas-en-kimun/evidence-tests-1.md
+    name: review-task-mc-m4b-el-aspecto-dominio-y-herencia-tiene-sus-formas-en-kimun-evidence-tests-1
+  - path: desk/reviews/task-mc-m4b-el-aspecto-dominio-y-herencia-tiene-sus-formas-en-kimun/evidence-commit-1.md
+    name: review-task-mc-m4b-el-aspecto-dominio-y-herencia-tiene-sus-formas-en-kimun-evidence-commit-1
+  - path: desk/reviews/task-mc-m4b-el-aspecto-dominio-y-herencia-tiene-sus-formas-en-kimun/evidence-atom-1.md
+    name: review-task-mc-m4b-el-aspecto-dominio-y-herencia-tiene-sus-formas-en-kimun-evidence-atom-1
+  - path: desk/reviews/task-mc-m4b-el-aspecto-dominio-y-herencia-tiene-sus-formas-en-kimun/evidence-materialization-1.md
+    name: review-task-mc-m4b-el-aspecto-dominio-y-herencia-tiene-sus-formas-en-kimun-evidence-materialization-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -944,9 +936,6 @@ include:
   glob: desk/steps/*.md
 - model: DeskFAQDoc
   glob: desk/faq/*.md
-- model: TaskCodeDoc
-  paths:
-  - desk/tasks/task-mc-m4b-el-aspecto-dominio-y-herencia-tiene-sus-formas-en-kimun.md
 graph_backend: networkx
 policy: {}
 seeds:
