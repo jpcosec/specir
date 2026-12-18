@@ -1,19 +1,19 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T06:56:29Z'
+  at: '2026-12-18T07:06:26Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-las-capacidades-1-a-3-de-specir-citan-su-prueba-de-aceptacion-de-graph-ui-evidence-commit-1
+id: review-task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh-evidence-atom-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
-fact: commit
+fact: atom
 # kind evidence only: what the producer verified, one item per line
-value: 88c42d3e
+value: ''
 # doc:st/<Model>/<id> or empty for reviews of plan nodes
-subject: doc:st/TaskCodeDoc/task-las-capacidades-1-a-3-de-specir-citan-su-prueba-de-aceptacion-de-graph-ui@sha256:9b394b9b8f6f85f1a12b17e7ab177c1e30542f64032c636cb794b3d14044dbf5
+subject: doc:st/TaskCodeDoc/task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh@sha256:ec348d7c08c6acfb0195fe5987a6383c5e4480498fd2f9769b263a116ea1c200
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -26,27 +26,27 @@ input_sha256: ''
 contract_sha256: ''
 output_sha256: ''
 # pending | accepted | rejected | incomplete
-verdict: accepted
-reason: verified
+verdict: rejected
+reason: not found
 # ISO 8601 timestamp
-created_at: '2026-12-18T06:56:28+00:00'
+created_at: '2026-12-18T07:06:25+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-18T06:56:28+00:00'
+disposed_at: '2026-12-18T07:06:25+00:00'
 disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence commit of task-las-capacidades-1-a-3-de-specir-citan-su-prueba-de-aceptacion-de-graph-ui
+# Closeout evidence atom of task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked commit: 88c42d3e
+closeout verify checked atom: (nothing found)
 
 ## Disposition
 
 _Record the verdict rationale and who disposed of the review._
 
-Verdict accepted: verified
+Verdict rejected: not found
