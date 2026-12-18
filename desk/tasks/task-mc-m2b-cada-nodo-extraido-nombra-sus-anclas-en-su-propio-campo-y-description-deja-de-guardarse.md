@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T09:36:38Z'
+  at: '2026-12-18T10:40:48Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse
@@ -14,9 +14,9 @@ history:
 - task_hands_to_testing
 - task_hands_to_closeout
 references:
-- task-mc-m2-extraccion-liviana
-- 8d433b65
-- desk/drawer/plans/modelo-coherente/m2-lo-esencial.md
+- 255672bb
+- tests/extract/test_essential_fields.py
+- desk/materializations/materialization-cada-nodo-extraido-nombra-sus-anclas.md
 depends_on: []
 pills: []
 files:
