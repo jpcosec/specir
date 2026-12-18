@@ -1,19 +1,19 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T07:06:25Z'
+  at: '2026-12-18T07:47:08Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh-evidence-commit-1
+id: review-task-la-capacidad-5-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui-evidence-materialization-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
-fact: commit
+fact: materialization
 # kind evidence only: what the producer verified, one item per line
-value: 37ca74d3
+value: desk/materializations/materialization-la-capacidad-5-cita-su-prueba-de-graph-ui.md
 # doc:st/<Model>/<id> or empty for reviews of plan nodes
-subject: doc:st/TaskCodeDoc/task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh@sha256:ec348d7c08c6acfb0195fe5987a6383c5e4480498fd2f9769b263a116ea1c200
+subject: doc:st/TaskCodeDoc/task-la-capacidad-5-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui@sha256:291b8c8d824a9429b7ed67a77eae37159eb6995eb874d6b57d96610e57f11bec
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -29,21 +29,21 @@ output_sha256: ''
 verdict: accepted
 reason: verified
 # ISO 8601 timestamp
-created_at: '2026-12-18T07:06:23+00:00'
+created_at: '2026-12-18T07:47:06+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-18T07:06:23+00:00'
+disposed_at: '2026-12-18T07:47:06+00:00'
 disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence commit of task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh
+# Closeout evidence materialization of task-la-capacidad-5-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked commit: 37ca74d3
+closeout verify checked materialization: desk/materializations/materialization-la-capacidad-5-cita-su-prueba-de-graph-ui.md
 
 ## Disposition
 
