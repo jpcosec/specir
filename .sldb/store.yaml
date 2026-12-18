@@ -398,14 +398,6 @@ include:
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-1
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-root/node-2.md
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-2
-  - path: desk/reviews/task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase/preflight-1.md
-    name: review-task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase-preflight-1
-  - path: desk/reviews/task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase/bundle-1.md
-    name: review-task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase-bundle-1
-  - path: desk/reviews/task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase/preflight-2.md
-    name: review-task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase-preflight-2
-  - path: desk/reviews/task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase/bundle-2.md
-    name: review-task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase-bundle-2
   - path: desk/reviews/task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse/preflight-1.md
     name: review-task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse-preflight-1
   - path: desk/reviews/task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse/bundle-1.md
@@ -414,14 +406,14 @@ include:
     name: review-task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse-preflight-2
   - path: desk/reviews/task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse/bundle-2.md
     name: review-task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse-bundle-2
-  - path: desk/reviews/task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase/evidence-tests-1.md
-    name: review-task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase-evidence-tests-1
-  - path: desk/reviews/task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase/evidence-commit-1.md
-    name: review-task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase-evidence-commit-1
-  - path: desk/reviews/task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase/evidence-atom-1.md
-    name: review-task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase-evidence-atom-1
-  - path: desk/reviews/task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase/evidence-materialization-1.md
-    name: review-task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase-evidence-materialization-1
+  - path: desk/reviews/task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse/evidence-tests-1.md
+    name: review-task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse-evidence-tests-1
+  - path: desk/reviews/task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse/evidence-commit-1.md
+    name: review-task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse-evidence-commit-1
+  - path: desk/reviews/task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse/evidence-atom-1.md
+    name: review-task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse-evidence-atom-1
+  - path: desk/reviews/task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse/evidence-materialization-1.md
+    name: review-task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse-evidence-materialization-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -856,9 +848,6 @@ include:
   - desk/runtimes/runtime-claude-en-scion.md
   - desk/runtimes/runtime-claude-haiku-revisor.md
   - desk/runtimes/runtime-pi-qwen36-local.md
-- model: TaskCodeDoc
-  paths:
-  - desk/tasks/task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse.md
 - model: CapabilityDoc
   paths:
   - specir/capabilities/capacidad-1-ver-los-8-tipos-de-diagrama.md
