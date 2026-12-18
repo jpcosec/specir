@@ -79,7 +79,7 @@ def _synthetic_boundary_view() -> dict:
             style["fill"] = {"light": fill, "dark": fill}
         if stroke:
             style["stroke"] = {"light": stroke, "dark": stroke}
-        return {"doc": f"SpecNodeDoc:synthetic.{element}", "element": element, "label": label, "kind": kind, "style": style}
+        return {"doc": f"st/SpecNodeDoc/synthetic.{element}", "element": element, "label": label, "kind": kind, "style": style}
 
     zona = node("ZONA-afuera", "Zona Afuera", "zona", "#aabbcc", "#112233")
     dentro = node("dentro", "Dentro", "core", "#ddeeff", "#445566")

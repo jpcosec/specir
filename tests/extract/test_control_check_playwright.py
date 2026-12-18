@@ -5,6 +5,7 @@ its headless Chromium is not installed (`specir[playwright]`)."""
 
 from __future__ import annotations
 
+from sldb.api import normalize_address
 from pathlib import Path
 
 import pytest
@@ -91,7 +92,7 @@ def test_the_verification_names_the_checker_and_the_lookup(checked) -> None:
 def test_a_control_without_a_locator_is_not_touched(checked) -> None:
     root, report = checked
     (plain_id,) = report.without_locator
-    plain = _controls(root)[plain_id.split(":", 1)[1]]
+    plain = _controls(root)[normalize_address(plain_id).document]
     assert plain["verificacion"] == "sin_verificar" and not plain.get("verificado_por") and not plain.get("evidencia")
     assert plain.get("test_id") is None and plain.get("accessible_name") is None
 

@@ -48,11 +48,11 @@ def operations(root: Path) -> dict[str, dict]:
 def test_routes_with_router_and_include_prefix(static) -> None:
     root, _ = static
     found = operations(root)
-    assert set(found) == {"ApiOperationDoc:api-post-api-v1-items", "ApiOperationDoc:api-get-api-v1-items-item-id"}
-    post = found["ApiOperationDoc:api-post-api-v1-items"]
+    assert set(found) == {"st/ApiOperationDoc/api-post-api-v1-items", "st/ApiOperationDoc/api-get-api-v1-items-item-id"}
+    post = found["st/ApiOperationDoc/api-post-api-v1-items"]
     assert (post["method"], post["route"], post["origen"]) == ("POST", "/api/v1/items/", "derivado")
     assert "fastapi-route-decorator" in post["description"] and "operationId: create_item" in post["description"]
-    assert found["ApiOperationDoc:api-get-api-v1-items-item-id"]["route"] == "/api/v1/items/{item_id}"
+    assert found["st/ApiOperationDoc/api-get-api-v1-items-item-id"]["route"] == "/api/v1/items/{item_id}"
 
 
 def test_handler_and_response_fields(static) -> None:
@@ -82,7 +82,7 @@ def test_openapi_merges_one_node_per_operation_and_brings_the_input_fields(merge
     root, _ = merged
     found = operations(root)
     assert len(found) == 2, found
-    post = found["ApiOperationDoc:api-post-api-v1-items"]
+    post = found["st/ApiOperationDoc/api-post-api-v1-items"]
     assert "openapi-operation" in post["description"] and "operationId: create_item" in post["description"]
     fields = sorted(d.payload["title"] for d in extracted(root).values() if d.model_name == "ApiFieldDoc")
     assert "ItemIn.name" in fields and "ItemIn.qty" in fields

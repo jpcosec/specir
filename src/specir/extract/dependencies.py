@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from sldb.api import doc_node_id
 from sldb.api import code_facts
 
 from specir.extract.facts import Fact, Facts
@@ -105,7 +106,7 @@ def _imports_between_pieces(modules: list[Fact], pieces: set[str], root_name: st
 def _dependency_edges(nodes: dict[str, Planned], uses: dict[tuple[str, str], list[tuple[Fact, str, int | None]]]) -> dict[str, Planned]:
     edges: dict[str, Planned] = {}
     for (source, target), sites in sorted(uses.items()):
-        src, dst = nodes[f"PieceDoc:{node_name('PieceDoc', source)}"], nodes[f"PieceDoc:{node_name('PieceDoc', target)}"]
+        src, dst = nodes[doc_node_id(f"PieceDoc:{node_name('PieceDoc', source)}")], nodes[doc_node_id(f"PieceDoc:{node_name('PieceDoc', target)}")]
         used = list({m["id"]: m for m, _, _ in sites}.values())
         by_site = {site: (m["path"], line) for m, site, line in sites}
         listed = [site for site, _ in sorted(by_site.items(), key=lambda kv: (kv[1][1] is None, kv[1][0], kv[1][1] or 0, kv[0]))]
@@ -114,7 +115,7 @@ def _dependency_edges(nodes: dict[str, Planned], uses: dict[tuple[str, str], lis
             "title": f"{source} {RELATION} {target}", "source_id": src.export_id, "target_id": dst.export_id, "relation_type": RELATION, "condition": "",
             "notes": f"{sentence(RULE, used, derived=False)} Importa en: {'; '.join(listed)}.",
         }
-        edges[f"RelationDoc:{name}"] = Planned("RelationDoc", name, fields, "observado", RULE, used, {"sitios": listed})
+        edges[doc_node_id(f"RelationDoc:{name}")] = Planned("RelationDoc", name, fields, "observado", RULE, used, {"sitios": listed})
     return edges
 
 

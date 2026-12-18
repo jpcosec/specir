@@ -293,12 +293,12 @@ def test_plantuml_activity_broken_chain():
     view = {
         "diagram_type": "activity", "title": "Test",
         "nodes": [
-            {"doc": "SpecNodeDoc:t.__initial", "element": "__initial", "label": "", "data": {"initial": True}},
-            {"doc": "SpecNodeDoc:t.step1", "element": "step1", "label": "Step 1", "title": "Step 1",
+            {"doc": "st/SpecNodeDoc/t.__initial", "element": "__initial", "label": "", "data": {"initial": True}},
+            {"doc": "st/SpecNodeDoc/t.step1", "element": "step1", "label": "Step 1", "title": "Step 1",
              "kind": "action", "data": {"next": "missing"}},
-            {"doc": "SpecNodeDoc:t.end", "element": "end", "label": "", "data": {"final": True}},
+            {"doc": "st/SpecNodeDoc/t.end", "element": "end", "label": "", "data": {"final": True}},
         ],
-        "links": [{"source": "SpecNodeDoc:t.__initial", "target": "SpecNodeDoc:t.step1", "relation": "next"}],
+        "links": [{"source": "st/SpecNodeDoc/t.__initial", "target": "st/SpecNodeDoc/t.step1", "relation": "next"}],
     }
     out = PlantUMLRenderer().render(view)
     assert "@startuml" in out

@@ -81,7 +81,7 @@ def test_an_interface_field_the_serializer_lacks_is_reported(blog) -> None:
     api_field = {"action": "create", "model": "ApiFieldDoc", "name": "post-title", "path": "blog/api/post-title.md",
                  "payload": {"title": "post title", "origen": "declarado", "description": "The title the serializer carries."}}
     bound = {"action": "assert_edge", "name": "title-input-bound-to-post-title", "path": "blog/edges/title-input-bound-to-post-title.md",
-             "source": "InterfaceFieldDoc:title-input", "target": "ApiFieldDoc:post-title", "relation_type": "bound_to",
+             "source": "st/InterfaceFieldDoc/title-input", "target": "st/ApiFieldDoc/post-title", "relation_type": "bound_to",
              "attributes": {"origen": "declarado", "verificacion": "sin_verificar"}}
     assert apply(blog, [field])["applied"] is True
     try:
@@ -99,22 +99,22 @@ RELATIONS = ["triggers", "invokes", "handled_by", "executes", "writes"]
 
 
 def test_the_status_column_of_posts_reaches_the_publish_button_with_its_whole_path(blog) -> None:
-    answer = blog.call("specir_impact", node="TableDoc:posts", field="status", limit=100)
-    assert answer["changed"] == {"node": "TableDoc:posts", "field": "status", "direction": "dependents"}
+    answer = blog.call("specir_impact", node="st/TableDoc/posts", field="status", limit=100)
+    assert answer["changed"] == {"node": "st/TableDoc/posts", "field": "status", "direction": "dependents"}
     by_id = {r["export_id"]: r for r in answer["items"]}
-    button = by_id["InterfaceControlDoc:publish-button"]
+    button = by_id["st/InterfaceControlDoc/publish-button"]
     assert (button["type"], button["layer"], button["title"]) == ("InterfaceControlDoc", "interface", "PublishButton")
     path = button["path"]
     assert [bare(n) if kind(n) == "document" else n for n in path["nodes"]] == CHAIN
     assert [e["relation"] for s in path["steps"] for e in s["edges"]] == RELATIONS
     # Every layer above the table is reached, and the policy (which the table does not feed) is not.
     assert {r["layer"] for r in answer["items"]} == {"interface", "api", "backend", "domain"}
-    assert "PolicyDoc:can-publish" not in by_id and "TableDoc:posts" not in by_id
-    assert [r["export_id"] for r in every(blog, "specir_impact", node="TableDoc:posts", layer="interface")] == ["InterfaceActionDoc:publish-action", "InterfaceControlDoc:publish-button"]
+    assert "st/PolicyDoc/can-publish" not in by_id and "st/TableDoc/posts" not in by_id
+    assert [r["export_id"] for r in every(blog, "specir_impact", node="st/TableDoc/posts", layer="interface")] == ["st/InterfaceActionDoc/publish-action", "st/InterfaceControlDoc/publish-button"]
 
 
 def test_every_hop_carries_its_provenance_and_an_inferred_one_is_flagged(blog) -> None:
-    for item in blog.call("specir_impact", node="TableDoc:posts", limit=100)["items"]:
+    for item in blog.call("specir_impact", node="st/TableDoc/posts", limit=100)["items"]:
         assert item["path"]["inferred"] is False
         for step in item["path"]["steps"]:
             for e in step["edges"]:
@@ -123,32 +123,32 @@ def test_every_hop_carries_its_provenance_and_an_inferred_one_is_flagged(blog) -
     archive = {"action": "create", "model": "InterfaceControlDoc", "name": "archive-button", "path": "blog/interface/archive-button.md",
                "payload": {"title": "ArchiveButton", "origen": "inferido", "kind": "button", "description": "Seen next to PublishButton."}}
     inferred = {"action": "assert_edge", "name": "archive-button-triggers-publish-action", "path": "blog/edges/archive-button-triggers-publish-action.md",
-                "source": "InterfaceControlDoc:archive-button", "target": "InterfaceActionDoc:publish-action", "relation_type": "triggers",
+                "source": "st/InterfaceControlDoc/archive-button", "target": "st/InterfaceActionDoc/publish-action", "relation_type": "triggers",
                 "attributes": {"origen": "inferido", "verificacion": "sin_verificar", "evidencia": ""}}
     assert apply(blog, [archive, inferred])["applied"] is True
     try:
-        by_id = {r["export_id"]: r for r in blog.call("specir_impact", node="TableDoc:posts", limit=100)["items"]}
-        assert by_id["InterfaceControlDoc:archive-button"]["path"]["inferred"] is True
-        assert by_id["InterfaceControlDoc:publish-button"]["path"]["inferred"] is False
-        hop = by_id["InterfaceControlDoc:archive-button"]["path"]["steps"][0]["edges"][0]
+        by_id = {r["export_id"]: r for r in blog.call("specir_impact", node="st/TableDoc/posts", limit=100)["items"]}
+        assert by_id["st/InterfaceControlDoc/archive-button"]["path"]["inferred"] is True
+        assert by_id["st/InterfaceControlDoc/publish-button"]["path"]["inferred"] is False
+        hop = by_id["st/InterfaceControlDoc/archive-button"]["path"]["steps"][0]["edges"][0]
         assert hop["origen"] == "inferido" and hop["relation"] == "triggers"
     finally:
         apply(blog, [delete(inferred), delete(archive)])
 
 
 def test_impact_reads_endpoints_and_policies_in_both_directions(blog) -> None:
-    endpoint = every(blog, "specir_impact", node="ApiOperationDoc:publish-post-endpoint")
-    assert {r["export_id"] for r in endpoint} == {"InterfaceActionDoc:publish-action", "InterfaceControlDoc:publish-button"}
-    policy = every(blog, "specir_impact", node="PolicyDoc:can-publish")
-    assert "InterfaceControlDoc:publish-button" in {r["export_id"] for r in policy}
-    below = every(blog, "specir_impact", node="ApiOperationDoc:publish-post-endpoint", direction="dependencies")
-    assert {r["export_id"] for r in below} >= {"HandlerDoc:publish-handler", "DomainOperationDoc:publish-post", "TableDoc:posts"}
+    endpoint = every(blog, "specir_impact", node="st/ApiOperationDoc/publish-post-endpoint")
+    assert {r["export_id"] for r in endpoint} == {"st/InterfaceActionDoc/publish-action", "st/InterfaceControlDoc/publish-button"}
+    policy = every(blog, "specir_impact", node="st/PolicyDoc/can-publish")
+    assert "st/InterfaceControlDoc/publish-button" in {r["export_id"] for r in policy}
+    below = every(blog, "specir_impact", node="st/ApiOperationDoc/publish-post-endpoint", direction="dependencies")
+    assert {r["export_id"] for r in below} >= {"st/HandlerDoc/publish-handler", "st/DomainOperationDoc/publish-post", "st/TableDoc/posts"}
 
 
 def test_impact_answers_an_unknown_node_or_field_without_failing(blog) -> None:
-    assert blog.call("specir_impact", node="TableDoc:nope")["signal"] == "unknown_document"
+    assert blog.call("specir_impact", node="st/TableDoc/nope")["signal"] == "unknown_document"
     assert blog.call("specir_impact", node="Nothing:x")["signal"] == "unknown_model"
-    assert blog.call("specir_impact", node="TableDoc:posts", field="ghost")["signal"] == "unknown_field"
+    assert blog.call("specir_impact", node="st/TableDoc/posts", field="ghost")["signal"] == "unknown_field"
 
 
 def banned_keys(value: Any, path: str = "") -> list[str]:
@@ -169,8 +169,8 @@ def test_rules_and_impact_write_nothing_and_propose_nothing(blog, blog_root) -> 
     assert apply(blog, [delete(gap)])["applied"] is True
     try:
         before = tree_digest(blog_root)
-        answers = [blog.call("specir_rules", limit=200), blog.call("specir_impact", node="TableDoc:posts", field="status", limit=200),
-                   blog.call("specir_impact", node="PolicyDoc:can-publish", direction="dependencies", limit=200)]
+        answers = [blog.call("specir_rules", limit=200), blog.call("specir_impact", node="st/TableDoc/posts", field="status", limit=200),
+                   blog.call("specir_impact", node="st/PolicyDoc/can-publish", direction="dependencies", limit=200)]
         assert answers[0]["total"] >= 1 and answers[1]["total"] >= 1
         assert tree_digest(blog_root) == before
         assert [banned_keys(a) for a in answers] == [[], [], []]

@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import sldb.api as api
-from sldb.api import Address, AddressError, doc_node_id, graph_path, normalize_address
+from sldb.api import Address, AddressError, doc_node_id, format_address, graph_path, normalize_address
 import yaml
 
 from specir.models import DOMAIN_MODELS
@@ -39,8 +39,9 @@ def layer_of(model: type[SpecIRNodeDoc]) -> str:
 
 
 def export_id(node: str) -> str:
-    """`Model:name` of a node given in any spelling of its document's address."""
-    return _canonical_document(node) or node
+    """The canonical address (`st/Model/name`) of a node given in any spelling of its document's address."""
+    address = _document_address(node)
+    return node if address is None else format_address(address)
 
 
 def _document_address(text: str) -> Address | None:
@@ -54,7 +55,7 @@ def _document_address(text: str) -> Address | None:
 
 def _canonical_document(text: str) -> str | None:
     address = _document_address(text)
-    return None if address is None else f"{address.model}:{address.document}"
+    return None if address is None else doc_node_id(f"{address.model}:{address.document}")
 
 
 def _edge(store_path: Any, edge: dict[str, Any]) -> dict[str, Any]:
@@ -84,14 +85,14 @@ def affected(store_path: Any, node: str, direction: Direction = "dependents", ki
 
     `dependents`: nodes with a chain of relations leading to `node` (the interface above a table);
     `dependencies`: nodes `node` leads to. Ordered by layer of the domain types, then export id."""
-    target = doc_node_id(export_id(node))
+    target = export_id(node)
     relations = relation_names()
     rows = []
     for model in DOMAIN_MODELS:
         if kinds is not None and model.__name__ not in kinds or not api.is_model_registered(store_path, model.__name__):
             continue
         for row in api.select_documents(store_path, {"model": model.__name__}):
-            candidate = doc_node_id(row["export_id"])
+            candidate = export_id(row["export_id"])
             if candidate == target:
                 continue
             source, goal = (candidate, target) if direction == "dependents" else (target, candidate)
@@ -99,7 +100,7 @@ def affected(store_path: Any, node: str, direction: Direction = "dependents", ki
             if not found:
                 continue
             payload = api.serialize_document(api.runtime_document(store_path, None, f"{row['model']}/{row['name']}"))["payload"]
-            rows.append({"export_id": row["export_id"], "address": candidate, "type": row["model"], "layer": layer_of(model), "title": payload.get("title"), "path": _explained(store_path, found)})
+            rows.append({"export_id": candidate, "address": candidate, "type": row["model"], "layer": layer_of(model), "title": payload.get("title"), "path": _explained(store_path, found)})
     return rows
 
 
@@ -209,7 +210,7 @@ def _nodes_by_anchor(payloads, models):
     by_anchor: dict[str, list[dict[str, Any]]] = {}
     all_nodes: list[dict[str, Any]] = []
     for row in payloads:
-        node = {"export_id": f"{row['model']}:{row['name']}", "model": row["model"], "layer": layer_of(models[row["model"]]), "payload": row["payload"] or {}}
+        node = {"export_id": doc_node_id(f"{row['model']}:{row['name']}"), "model": row["model"], "layer": layer_of(models[row["model"]]), "payload": row["payload"] or {}}
         all_nodes.append(node)
         for anchor in _anchor_names_of(node["payload"]):
             by_anchor.setdefault(anchor, []).append(node)
@@ -249,7 +250,7 @@ def _work_documents(store_path: Any) -> list[dict[str, Any]]:
         except Exception:
             continue
         for row in indexed:
-            rows[(row["model"], row["name"])] = {"doc": f"{row['model']}:{row['name']}", "model": row["model"], "name": row["name"], "payload": row["payload"] or {}}
+            rows[(row["model"], row["name"])] = {"doc": doc_node_id(f"{row['model']}:{row['name']}"), "model": row["model"], "name": row["name"], "payload": row["payload"] or {}}
     return [rows[key] for key in sorted(rows)]
 
 

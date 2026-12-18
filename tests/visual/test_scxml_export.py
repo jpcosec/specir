@@ -174,14 +174,14 @@ def test_python_statemachine_conserva_paralelo_historia_y_eventless(spec, tmp_pa
 
 def test_ambos_renderers_salen_de_la_vista_y_rechazan_otro_tipo():
     def node(element, data=None):
-        return {"doc": f"SpecNodeDoc:order.{element}", "element": element, "title": element.title(),
+        return {"doc": f"st/SpecNodeDoc/order.{element}", "element": element, "title": element.title(),
                 "label": element.title(), "data": data or {}}
 
     view = {
         "diagram_type": "state", "title": "Order",
         "nodes": [node("open", {"initial": True}), node("closed")],
         "links": [{
-            "source": "SpecNodeDoc:order.open", "target": "SpecNodeDoc:order.closed",
+            "source": "st/SpecNodeDoc/order.open", "target": "st/SpecNodeDoc/order.closed",
             "relation": "transitions_to", "data": {"event": "finish", "type": "internal"},
         }],
     }

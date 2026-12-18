@@ -3,6 +3,7 @@ store and specIR installed, the extraction of it, and what is read back from the
 
 from __future__ import annotations
 
+from sldb.api import normalize_address
 import json
 import shutil
 import subprocess
@@ -33,8 +34,8 @@ def new_project(base: Path, name: str = "blog_app") -> Path:
 
 
 def documents(root: Path) -> dict[str, Any]:
-    """Every tracked document of the store by export id (`Model:name`)."""
-    return {f"{d.model_name}:{d.name}": d for d in api.load_runtime_documents(root / ".sldb", package_pythonpath())}
+    """Every tracked document of the store by canonical address (`st/Model/name`)."""
+    return {f"st/{d.model_name}/{d.name}": d for d in api.load_runtime_documents(root / ".sldb", package_pythonpath())}
 
 
 def extracted(root: Path) -> dict[str, Any]:
@@ -46,7 +47,7 @@ def extracted(root: Path) -> dict[str, Any]:
 def triples(root: Path) -> set[tuple[str, str, str]]:
     """(source model, relation type, target model) of every extracted edge."""
     edges = [d for d in extracted(root).values() if d.model_name == "RelationDoc"]
-    return {(d.payload["source_id"].split(":")[0], d.payload["relation_type"], d.payload["target_id"].split(":")[0]) for d in edges}
+    return {(normalize_address(d.payload["source_id"]).model, d.payload["relation_type"], normalize_address(d.payload["target_id"]).model) for d in edges}
 
 
 def rules_findings(root: Path) -> list[dict[str, Any]]:

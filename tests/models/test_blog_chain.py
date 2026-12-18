@@ -17,12 +17,12 @@ from conftest import BLOG_WRITER
 #: The chain of fundamentos §4 the validation names: control, action, endpoint, handler,
 #: operation and table, with the relation type of each hop.
 CHAIN = [
-    "InterfaceControlDoc:publish-button", "triggers",
-    "InterfaceActionDoc:publish-action", "invokes",
-    "ApiOperationDoc:publish-post-endpoint", "handled_by",
-    "HandlerDoc:publish-handler", "executes",
-    "DomainOperationDoc:publish-post", "writes",
-    "TableDoc:posts",
+    "st/InterfaceControlDoc/publish-button", "triggers",
+    "st/InterfaceActionDoc/publish-action", "invokes",
+    "st/ApiOperationDoc/publish-post-endpoint", "handled_by",
+    "st/HandlerDoc/publish-handler", "executes",
+    "st/DomainOperationDoc/publish-post", "writes",
+    "st/TableDoc/posts",
 ]
 TITLES = ["PublishButton", "PublishAction", "POST /posts/{id}/publish", "publish handler", "PublishPost", "posts"]
 ORIGENES = {"observado", "derivado", "inferido", "declarado"}
@@ -82,9 +82,9 @@ def test_removing_the_invoked_api_operation_breaks_its_rule(blog, blog_root) -> 
 
 
 def test_two_views_show_the_one_post(blog) -> None:
-    post = address(blog, "DomainEntityDoc:post")
+    post = address(blog, "st/DomainEntityDoc/post")
     shown = {}
-    for view in ("ViewDoc:post-states", "ViewDoc:publish-components"):
+    for view in ("st/ViewDoc/post-states", "st/ViewDoc/publish-components"):
         answer = blog.call("resolve_view", view=view)
         assert answer["found"] and answer["kind"] == "projection", answer
         shown[view] = {n["id"]: n for n in answer["result"]["nodes"]}
@@ -99,7 +99,7 @@ def test_two_views_show_the_one_post(blog) -> None:
 def blog_documents(session) -> list[dict[str, Any]]:
     """Every document of the chain, read through the MCP."""
     written = [c for b in blog_chain()["batches"] for c in b["changes"]]
-    refs = [f"{c['model']}:{c['name']}" if "model" in c else f"RelationDoc:{c['name']}" for c in written]
+    refs = [f"st/{c['model']}/{c['name']}" if "model" in c else f"st/RelationDoc/{c['name']}" for c in written]
     return [session.call("read_document", ref=ref) for ref in refs]
 
 
@@ -132,7 +132,7 @@ def test_an_edge_without_its_provenance_is_refused_by_the_rule(blog) -> None:
     edge = {**changes_of("edges")[0], "name": "ir06-edge-without-provenance", "path": "blog/edges/ir06-edge-without-provenance.md", "attributes": {}}
     refused = apply(blog, [edge])
     assert refused["applied"] is False and refused["rejected"] == "rules" and refused["rules"] == [EDGE_RULE], refused
-    assert blog.call("read_document", ref=f"RelationDoc:{edge['name']}")["found"] is False
+    assert blog.call("read_document", ref=f"st/RelationDoc/{edge['name']}")["found"] is False
 
 
 def test_an_agent_does_not_verify_through_the_mcp(blog) -> None:
@@ -143,14 +143,14 @@ def test_an_agent_does_not_verify_through_the_mcp(blog) -> None:
         edge,
     ):
         assert "IR05 D2-E" in blog.error_of("propose_changes", changes=[change]), change
-    assert blog.call("read_document", ref="DomainEntityDoc:post")["payload"]["verificacion"] == "sin_verificar"
+    assert blog.call("read_document", ref="st/DomainEntityDoc/post")["payload"]["verificacion"] == "sin_verificar"
 
 
 def test_a_relation_between_types_not_allowed_is_refused_before_writing(blog) -> None:
     """sldb checks an edge against its RelationTypeDoc when the batch is proposed (560e5a1e0): a
     control that `writes` a table is refused by its relation type and nothing is written."""
     wrong = {"action": "assert_edge", "name": "ir06-button-writes-table-refused", "path": "blog/edges/ir06-button-writes-table-refused.md",
-             "source": "InterfaceControlDoc:publish-button", "target": "TableDoc:posts", "relation_type": "writes",
+             "source": "st/InterfaceControlDoc/publish-button", "target": "st/TableDoc/posts", "relation_type": "writes",
              "attributes": {"origen": "declarado", "verificacion": "sin_verificar"}}
     answer = blog.call("propose_changes", changes=[wrong])
     assert answer["applied"] is False and answer["rejected"] == "edges" and answer["written"] is False, answer

@@ -54,7 +54,7 @@ StateData = _MODELS["StateData"]
 def test_models_accept_refs(model):
     assert model.model_fields["refs"].default_factory() == []
     kwargs = {"id": "p"} if model is ParticipantModel else {"label": "L"} if model is StepModel else {}
-    assert model(**kwargs, refs=["TaskDoc:task-x", "desk:AtomDoc:atom-y"]).refs == ["TaskDoc:task-x", "desk:AtomDoc:atom-y"]
+    assert model(**kwargs, refs=["st/TaskDoc/task-x", "desk:st/AtomDoc/atom-y"]).refs == ["st/TaskDoc/task-x", "desk:st/AtomDoc/atom-y"]
 
 
 @pytest.mark.parametrize("bad", ["sin-modelo", "Model:", ":name", "a b:c", "Model:na me"])
@@ -64,6 +64,6 @@ def test_refs_without_model_part_are_rejected(bad):
 
 
 def test_state_model_and_schema_expose_refs():
-    data = StateData(entity="E", initial="a", states=[{"id": "a", "label": "A", "refs": ["TaskDoc:t"]}], transitions=[])
-    assert data.states[0].refs == ["TaskDoc:t"]
+    data = StateData(entity="E", initial="a", states=[{"id": "a", "label": "A", "refs": ["st/TaskDoc/t"]}], transitions=[])
+    assert data.states[0].refs == ["st/TaskDoc/t"]
     assert "refs" in json.dumps(json_schema("state"))

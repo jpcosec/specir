@@ -99,7 +99,7 @@ def test_mermaid_view_draws_action_and_initial(spec):
 def _view_with_internal_initial() -> dict:
     def node(element, label, data=None, markers=None):
         return {
-            "doc": f"SpecNodeDoc:state.synthetic40.{element}",
+            "doc": f"st/SpecNodeDoc/state.synthetic40.{element}",
             "element": element,
             "title": label,
             "label": label,

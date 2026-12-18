@@ -5,7 +5,7 @@ over a store with spec2viz's specs synced by sldb (D1).
   same generator as `sldb notations from-graph`) show the entity Post, and the store still has
   one document for it: projecting writes nothing.
 - The authored spec of the publish components (fixtures/blog/) and the projection of
-  ViewDoc:publish-components give the same nodes and edges; so does a composed ViewDoc (with
+  st/ViewDoc/publish-components give the same nodes and edges; so does a composed ViewDoc (with
   sections, run by `run_view`) and the same selection as a projection.
 - A SpecDoc with its SpecNodeDoc, resolved by `resolve_view`, is a view of the diagram type its
   YAML declares.
@@ -37,7 +37,7 @@ SYNCED = [
     "tests/fixtures/component.quotation.yml", "tests/fixtures/component.kinds.yml", "tests/fixtures/component.styled.yml",
     "tests/fixtures/state.quotation.yml", "examples/state/example.yml",
 ]
-POST = "DomainEntityDoc:post"
+POST = "st/DomainEntityDoc/post"
 COMPOSED = "post-persistence"
 
 
@@ -47,7 +47,7 @@ def documents_named_post(root: Path) -> list[str]:
     for document in api.load_runtime_documents(root / ".sldb", None, include_linked=False):
         payload = document.payload or {}
         if payload.get("title") == "Post" or POST in (payload.get("refs") or []):
-            found.append(f"{document.model_name}:{document.name}")
+            found.append(f"st/{document.model_name}/{document.name}")
     return found
 
 
@@ -60,7 +60,7 @@ def blog_store(blog, blog_root: Path) -> Path:
 
 def test_component_projection_shows_post_and_writes_nothing(blog_store: Path, blog_root: Path) -> None:
     before = tree_digest(blog_root)
-    spec = component_spec_of(view_graph(blog_store, "ViewDoc:publish-components"), "publish-components")
+    spec = component_spec_of(view_graph(blog_store, "st/ViewDoc/publish-components"), "publish-components")
     diagram = ComponentDiagram.model_validate(spec)
     validate_spec(diagram)
     post_id = "document_DomainEntityDoc_post"
@@ -74,7 +74,7 @@ def test_component_projection_shows_post_and_writes_nothing(blog_store: Path, bl
 
 def test_state_projection_graph_shows_post_and_writes_nothing(blog_store: Path, blog_root: Path) -> None:
     before = tree_digest(blog_root)
-    graph = view_graph(blog_store, "ViewDoc:post-states")
+    graph = view_graph(blog_store, "st/ViewDoc/post-states")
     states = {n["name"]: n for n in graph["nodes"].values() if n["model"] == "StateDoc"}
     assert states.keys() == {"post-draft", "post-published"}
     assert ("DomainEntityDoc", "post") in {(n["model"], n["name"]) for n in graph["nodes"].values()}
@@ -87,7 +87,7 @@ def test_authored_spec_and_projection_give_the_same_nodes_and_edges(blog_store: 
     authored = load_spec(AUTHORED)
     validate_spec(authored)
     projected = ComponentDiagram.model_validate(
-        component_spec_of(view_graph(blog_store, "ViewDoc:publish-components"), "publish-components")
+        component_spec_of(view_graph(blog_store, "st/ViewDoc/publish-components"), "publish-components")
     )
     assert authored.data.nodes.keys() == projected.data.nodes.keys()
     assert {(n.label, n.kind) for n in authored.data.nodes.values()} == {(n.label, n.kind) for n in projected.data.nodes.values()}
@@ -116,10 +116,10 @@ def test_a_composed_view_projects_like_a_projection_view(blog, blog_store: Path,
     assert written["applied"] is True, written
     try:
         from_sections = ComponentDiagram.model_validate(
-            component_spec_of(view_graph(blog_store, f"ViewDoc:{COMPOSED}"), COMPOSED)
+            component_spec_of(view_graph(blog_store, f"st/ViewDoc/{COMPOSED}"), COMPOSED)
         )
         from_projection = ComponentDiagram.model_validate(
-            component_spec_of(view_graph(blog_store, f"ViewDoc:{COMPOSED}-projection"), f"{COMPOSED}-projection")
+            component_spec_of(view_graph(blog_store, f"st/ViewDoc/{COMPOSED}-projection"), f"{COMPOSED}-projection")
         )
         assert {n.label for n in from_sections.data.nodes.values()} == {"Post", "posts", "Comment", "comments"}
         assert {(e.from_, e.to, e.relation) for e in from_sections.data.edges} == {("document_DomainEntityDoc_post", "document_TableDoc_posts", "persisted_in"), ("document_DomainEntityDoc_comment", "document_TableDoc_comments", "persisted_in")}
@@ -156,7 +156,7 @@ def spec_store(tmp_path_factory: pytest.TempPathFactory) -> Path:
 @pytest.mark.parametrize("rel", SYNCED)
 def test_a_spec_doc_resolves_to_a_view_of_its_yaml_type(spec_store: Path, rel: str) -> None:
     diagram = load_spec(SPEC2VIZ / rel)
-    view = resolve_view(spec_store / ".sldb", f"SpecDoc:{diagram.id}")
+    view = resolve_view(spec_store / ".sldb", f"st/SpecDoc/{diagram.id}")
     expected_type = str(getattr(diagram.type, "value", diagram.type))
     assert view["diagram_type"] == expected_type
     assert view["nodes"]

@@ -156,7 +156,7 @@
         "refs": {
           "description": "Optional sldb document refs `Model:name` (or `store:Model:name` for a linked store) this element points at; the catalog resolves and lists them.",
           "items": {
-            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*:)?[A-Za-z_][A-Za-z0-9_]*:[^\\s:]+$",
+            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*:)?(?:[A-Za-z_][A-Za-z0-9_]*:[^\\s:]+|st/[A-Za-z_][A-Za-z0-9_]*/[^\\s/:@#]+)$",
             "type": "string"
           },
           "title": "Refs",

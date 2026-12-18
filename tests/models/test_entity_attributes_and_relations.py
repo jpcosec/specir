@@ -19,11 +19,11 @@ BLOG_APP = REPO / "tests" / "fixtures" / "blog_app"
 
 
 def test_the_attribute_is_a_domain_type_with_provenance() -> None:
-    attribute = models.EntityAttributeDoc(title="Post.title", origen="observado", entity="DomainEntityDoc:entity-post", field_type="CharField")
+    attribute = models.EntityAttributeDoc(title="Post.title", origen="observado", entity="st/DomainEntityDoc/entity-post", field_type="CharField")
     assert attribute.__semantics__["layer"] == ["domain"]
     assert "entity_attribute" in attribute.__semantics__["type"]
     assert attribute.verificacion == "sin_verificar" and not attribute.verificado_por and not attribute.evidencia
-    unknown = models.EntityAttributeDoc(title="Post.title", origen="observado", entity="DomainEntityDoc:entity-post",
+    unknown = models.EntityAttributeDoc(title="Post.title", origen="observado", entity="st/DomainEntityDoc/entity-post",
                                         field_type=None, desconocidos={"field_type": "los facts no dan el campo"})
     assert unknown.field_type is None
 
@@ -80,15 +80,15 @@ def test_each_entity_of_the_blog_app_comes_out_with_its_attributes() -> None:
 def test_the_entities_of_the_blog_app_come_out_related_with_cardinality() -> None:
     plan = blog_plan()
     (relates,) = [e for e in plan.edges.values() if e.fields["relation_type"] == "relates_to"]
-    assert relates.fields["source_id"] == "DomainEntityDoc:entity-comment"
-    assert relates.fields["target_id"] == "DomainEntityDoc:entity-post"
+    assert relates.fields["source_id"] == "st/DomainEntityDoc/entity-comment"
+    assert relates.fields["target_id"] == "st/DomainEntityDoc/entity-post"
     assert relates.attributes == {"field": "Comment.post", "cardinality": "many_to_one"}
     edge = relates.payload()["attributes"]
     assert edge["origen"] == "derivado" and edge["verificacion"] == "sin_verificar" and not edge["verificado_por"]
     # Post.author points at the swappable user model, and this settings.py assigns no literal to
     # AUTH_USER_MODEL, so sldb marks it unresolved: no relates_to is invented for it and the gap
     # is reported as a warning carrying that status and via.
-    assert not [e for e in plan.edges.values() if e.fields["relation_type"] == "relates_to" and e.fields["source_id"] == "DomainEntityDoc:entity-post"]
+    assert not [e for e in plan.edges.values() if e.fields["relation_type"] == "relates_to" and e.fields["source_id"] == "st/DomainEntityDoc/entity-post"]
     assert any("Post.author" in note and "settings.AUTH_USER_MODEL" in note and "unresolved" in note and "via=None" in note for note in plan.not_derived), plan.not_derived
 
 

@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 import sldb.api as api
-from sldb.api import AddressError, evaluate_projection_view, format_address, list_projection_views, normalize_address
+from sldb.api import AddressError, doc_node_id, evaluate_projection_view, format_address, list_projection_views, normalize_address
 from sldb.api import GraphFilter, SpecHeader, component_spec_from_graph, projection_node_id
 
 from specir.visual.exceptions import CompileError
@@ -60,7 +60,7 @@ def _node_id(text: str) -> str:
 
 
 def _view_address(name: str) -> str:
-    return f"ViewDoc:{name}"
+    return doc_node_id(f"ViewDoc:{name}")
 
 
 def _composed_graph(store: Path, name: str, sections: list[dict[str, Any]], params: dict[str, str] | None) -> Graph:
@@ -103,7 +103,7 @@ def _rows(section: dict[str, Any]) -> list[dict[str, Any]]:
 def view_graph(store: Path | str, ref: str, params: dict[str, str] | None = None) -> Graph:
     """`{title, nodes: {node id: {model, name, title}}, edges: [(source, target, relation)]}` of the
     ViewDoc `ref`, evaluated by SLDB: `run_view` when it has sections, else
-    `evaluate_projection_view`. Node ids are SLDB's document node ids (SLDB's canonical `st/<Model>/<name>`)."""
+    `evaluate_projection_view`. Node ids are SLDB's document node ids (the canonical address `st/<Model>/<name>`)."""
     store = _store(store)
     payload = _view_payload(store, ref)
     if payload.get("sections"):

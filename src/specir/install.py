@@ -44,6 +44,7 @@ from typing import Any
 import sldb.api as api
 import yaml
 
+from sldb.api import doc_node_id
 from sldb.api import glyph_payload, link_payload, notation_payload, palette_payload, relation_type_payload
 from sldb.api import NOTATION_MODEL_REFS, NOTATIONS_DIR, PALETTES_DIR
 from sldb.api import RELATION_TYPES_DIR as NOTATION_RELATION_TYPES_DIR
@@ -157,7 +158,7 @@ def notation_seeds() -> list[api.Seed]:
     seeds: dict[str, api.Seed] = {}
 
     def add(model: str, name: str, path: Path, payload: dict[str, Any], mode: str = "managed") -> None:
-        seeds.setdefault(f"{model}:{name}", api.Seed(path=path.as_posix(), mode=mode, document={"model": model, "name": name, "payload": payload}, track=True))
+        seeds.setdefault(doc_node_id(f"{model}:{name}"), api.Seed(path=path.as_posix(), mode=mode, document={"model": model, "name": name, "payload": payload}, track=True))
 
     # specIR's own relation types (`relation_types.yaml`, seeded as `type-*` with source and target
     # types) already declare some of these relations; seeding SLDB's empty `reltype-*` beside them

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from sldb.api import doc_node_id
 import sldb.api as api
 import yaml
 
@@ -69,5 +70,5 @@ def extract_routes(yaml_path: str | Path, store: str | Path) -> ExtractionReport
             raise ValueError(f"{node.export_id} ({node.fields['title']}): already exists with origen {old.payload.get('origen')!r}; nothing written")
     report = write_plan(WritePlanParams(store_path, store_path.parent, package_pythonpath(), nodes, [], []))
     wanted = {n.name for n in nodes}
-    report.stale_declared = [f"ApiOperationDoc:{n}" for n, d in sorted(held.items()) if d.payload.get("origen") == "declarado" and n not in wanted]
+    report.stale_declared = [doc_node_id(f"ApiOperationDoc:{n}") for n, d in sorted(held.items()) if d.payload.get("origen") == "declarado" and n not in wanted]
     return report

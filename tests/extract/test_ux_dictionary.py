@@ -79,14 +79,14 @@ def store(tmp_path_factory: pytest.TempPathFactory) -> Path:
     api.apply_batch(
         app_store,
         [
-            _edge("e-publish-belongs", "InterfaceControlDoc:publish-button", "InterfaceScreenDoc:posts-screen", "belongs_to"),
-            _edge("e-publish-triggers", "InterfaceControlDoc:publish-button", "InterfaceActionDoc:publish-action", "triggers"),
-            _edge("e-publish-invokes", "InterfaceActionDoc:publish-action", "ApiOperationDoc:publish-op", "invokes"),
-            _edge("e-search-belongs", "InterfaceControlDoc:search-input", "InterfaceScreenDoc:posts-screen", "belongs_to"),
-            _edge("e-search-triggers", "InterfaceControlDoc:search-input", "InterfaceActionDoc:search-action", "triggers"),
-            _edge("e-search-invokes", "InterfaceActionDoc:search-action", "ApiOperationDoc:search-op", "invokes"),
-            _edge("e-archive-belongs", "InterfaceControlDoc:archive-button", "InterfaceScreenDoc:archive-screen", "belongs_to"),
-            _edge("e-archive-triggers", "InterfaceControlDoc:archive-button", "InterfaceActionDoc:archive-action", "triggers"),
+            _edge("e-publish-belongs", "st/InterfaceControlDoc/publish-button", "st/InterfaceScreenDoc/posts-screen", "belongs_to"),
+            _edge("e-publish-triggers", "st/InterfaceControlDoc/publish-button", "st/InterfaceActionDoc/publish-action", "triggers"),
+            _edge("e-publish-invokes", "st/InterfaceActionDoc/publish-action", "st/ApiOperationDoc/publish-op", "invokes"),
+            _edge("e-search-belongs", "st/InterfaceControlDoc/search-input", "st/InterfaceScreenDoc/posts-screen", "belongs_to"),
+            _edge("e-search-triggers", "st/InterfaceControlDoc/search-input", "st/InterfaceActionDoc/search-action", "triggers"),
+            _edge("e-search-invokes", "st/InterfaceActionDoc/search-action", "st/ApiOperationDoc/search-op", "invokes"),
+            _edge("e-archive-belongs", "st/InterfaceControlDoc/archive-button", "st/InterfaceScreenDoc/archive-screen", "belongs_to"),
+            _edge("e-archive-triggers", "st/InterfaceControlDoc/archive-button", "st/InterfaceActionDoc/archive-action", "triggers"),
         ],
     )
     return app_store
@@ -102,15 +102,15 @@ def test_json_groups_controls_by_view_with_locator_action_and_invokes(store: Pat
     data = json.loads(result.output)
     views = {v["id"]: v for v in data["views"]}
     assert [v["id"] for v in data["views"]] == [
-        "InterfaceScreenDoc:archive-screen",
-        "InterfaceScreenDoc:posts-screen",
+        "st/InterfaceScreenDoc/archive-screen",
+        "st/InterfaceScreenDoc/posts-screen",
         None,
     ]
-    posts = views["InterfaceScreenDoc:posts-screen"]
+    posts = views["st/InterfaceScreenDoc/posts-screen"]
     assert (posts["title"], posts["route"], posts["component"]) == ("PostsPage", "/posts", "PostsPage")
     assert [c["id"] for c in posts["controls"]] == [
-        "InterfaceControlDoc:publish-button",
-        "InterfaceControlDoc:search-input",
+        "st/InterfaceControlDoc/publish-button",
+        "st/InterfaceControlDoc/search-input",
     ]
     publish = posts["controls"][0]
     assert publish["kind"] == "button"
@@ -122,12 +122,12 @@ def test_json_groups_controls_by_view_with_locator_action_and_invokes(store: Pat
     }
     assert publish["actions"] == [
         {
-            "id": "InterfaceActionDoc:publish-action",
+            "id": "st/InterfaceActionDoc/publish-action",
             "title": "handlePublish",
             "event": "click",
             "invokes": [
                 {
-                    "id": "ApiOperationDoc:publish-op",
+                    "id": "st/ApiOperationDoc/publish-op",
                     "title": "POST /posts/{id}/publish",
                     "method": "POST",
                     "route": "/posts/{id}/publish",
@@ -137,10 +137,10 @@ def test_json_groups_controls_by_view_with_locator_action_and_invokes(store: Pat
     ]
     # the control with no screen is listed, under no view, never dropped
     loose = views[None]["controls"]
-    assert [c["id"] for c in loose] == ["InterfaceControlDoc:loose-button"]
+    assert [c["id"] for c in loose] == ["st/InterfaceControlDoc/loose-button"]
     assert loose[0]["actions"] == []
     # the action that invokes nothing says so with an empty invokes list
-    archive = views["InterfaceScreenDoc:archive-screen"]["controls"][0]
+    archive = views["st/InterfaceScreenDoc/archive-screen"]["controls"][0]
     assert archive["actions"][0]["invokes"] == []
     assert archive["locator"]["test_id"] is None and archive["locator"]["accessible_name"] is None
 
@@ -153,19 +153,19 @@ def test_md_is_deterministic_and_shows_the_chain(store: Path):
     out = first.output
     assert out.startswith("# Diccionario de controles por vista")
     assert "## PostsPage — `/posts`" in out
-    assert "`InterfaceControlDoc:publish-button`" in out
+    assert "`st/InterfaceControlDoc/publish-button`" in out
     assert "data-testid='publish-button'" in out
-    assert "`InterfaceActionDoc:publish-action` (click)" in out
-    assert "`ApiOperationDoc:publish-op` (POST /posts/{id}/publish)" in out
-    assert "## (sin vista)" in out and "`InterfaceControlDoc:loose-button`" in out
+    assert "`st/InterfaceActionDoc/publish-action` (click)" in out
+    assert "`st/ApiOperationDoc/publish-op` (POST /posts/{id}/publish)" in out
+    assert "## (sin vista)" in out and "`st/InterfaceControlDoc/loose-button`" in out
 
 
 def test_view_filter_accepts_route_name_and_export_id(store: Path):
-    for view in ("/posts", "posts-screen", "InterfaceScreenDoc:posts-screen", "PostsPage"):
+    for view in ("/posts", "posts-screen", "st/InterfaceScreenDoc/posts-screen", "PostsPage"):
         result = _invoke("--store", str(store), "--view", view, "--format", "json")
         assert result.exit_code == 0, (view, result.output)
         data = json.loads(result.output)
-        assert [v["id"] for v in data["views"]] == ["InterfaceScreenDoc:posts-screen"], view
+        assert [v["id"] for v in data["views"]] == ["st/InterfaceScreenDoc/posts-screen"], view
 
 
 def test_unknown_view_fails_naming_it(store: Path):

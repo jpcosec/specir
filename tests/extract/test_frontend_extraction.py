@@ -4,6 +4,7 @@ a .ts (the API client, openapi-fetch style) and a .js (an axios call): one mappi
 
 from __future__ import annotations
 
+from sldb.api import normalize_address
 import re
 import shutil
 import subprocess
@@ -73,15 +74,15 @@ def test_publish_button_triggers_publish_action_that_invokes_the_publish_operati
     assert (action["title"], action["event"]) == ("handlePublish", "click")
     edges = {(d.payload["source_id"], d.payload["relation_type"], d.payload["target_id"]) for d in found.values() if d.model_name == "RelationDoc"}
     assert (control_id, "triggers", action_id) in edges
-    assert (action_id, "invokes", "ApiOperationDoc:api-post-posts-id-publish") in edges
+    assert (action_id, "invokes", "st/ApiOperationDoc/api-post-posts-id-publish") in edges
     assert len([e for e in edges if e[1] == "invokes"]) == 1
 
 
 def test_types_and_relations_are_those_of_the_hand_made_chain(project) -> None:
     root, _ = project
     chain = [c for b in blog_chain()["batches"] for c in b["changes"]]
-    want = {(c["source"].split(":")[0], c["relation_type"], c["target"].split(":")[0]) for c in chain if c.get("relation_type") in ("triggers", "invokes")}
-    got = {(d.payload["source_id"].split(":")[0], d.payload["relation_type"], d.payload["target_id"].split(":")[0]) for d in mine(root).values() if d.model_name == "RelationDoc" and d.payload["relation_type"] in ("triggers", "invokes")}
+    want = {(normalize_address(c["source"]).model, c["relation_type"], normalize_address(c["target"]).model) for c in chain if c.get("relation_type") in ("triggers", "invokes")}
+    got = {(normalize_address(d.payload["source_id"]).model, d.payload["relation_type"], normalize_address(d.payload["target_id"]).model) for d in mine(root).values() if d.model_name == "RelationDoc" and d.payload["relation_type"] in ("triggers", "invokes")}
     assert want == got
     assert golden("InterfaceControlDoc") and golden("InterfaceActionDoc")
     assert {d.model_name for d in mine(root).values()} >= set(INTERFACE)

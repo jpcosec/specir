@@ -64,7 +64,7 @@ def test_declared_route_links_the_invoke_of_the_frontend_and_fetch_reads_its_met
     (src / "FetchButton.tsx").write_text('export function FetchButton() {\n  const send = () => { fetch("/api/x", { method: "POST" }); };\n  return <button onClick={send}>Enviar</button>;\n}\n')
     report = extract_frontend(project)
     edges = {(d.payload["relation_type"], d.payload["target_id"]) for d in documents(project).values() if d.model_name == "RelationDoc"}
-    assert ("invokes", "ApiOperationDoc:api-guardar-x") in edges
+    assert ("invokes", "st/ApiOperationDoc/api-guardar-x") in edges
     # axios.post por el verbo y fetch por el {method: "POST"} de su segundo argumento: dos invokes (mismo destino), y ninguno queda sin derivar
     invokes = [d for d in documents(project).values() if d.model_name == "RelationDoc" and d.payload["relation_type"] == "invokes"]
     assert len(invokes) == 2 and len({d.payload["source_id"] for d in invokes}) == 2
@@ -87,5 +87,5 @@ def test_a_name_held_by_a_derived_operation_is_refused_without_writing(project: 
 def test_declared_operations_that_left_the_table_are_reported_not_deleted(project: Path) -> None:
     extract_routes(table(project, TWO), project / ".sldb")
     report = extract_routes(table(project, "routes:\n  - {method: GET, route: /api/items}\n"), project / ".sldb")
-    assert report.stale_declared == ["ApiOperationDoc:api-guardar-x"]
-    assert "ApiOperationDoc:api-guardar-x" in operations(project)
+    assert report.stale_declared == ["st/ApiOperationDoc/api-guardar-x"]
+    assert "st/ApiOperationDoc/api-guardar-x" in operations(project)

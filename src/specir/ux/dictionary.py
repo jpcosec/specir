@@ -10,7 +10,7 @@ operations by export id); `render_dictionary` formats it as md or json. Nothing 
 written: the command `specir ux dictionary` and a future MCP tool are two callers of
 this one projection.
 
-The `view` filter names a screen by address (`InterfaceScreenDoc:posts-screen`, or `st/InterfaceScreenDoc/posts-screen`), bare
+The `view` filter names a screen by address (`st/InterfaceScreenDoc/posts-screen`, or the old `InterfaceScreenDoc:posts-screen`), bare
 name (`posts-screen`), title, route (`/posts`) or component (`PostsPage`); a view that
 matches no screen is a `ValueError` naming the available ones.
 """
@@ -21,8 +21,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from sldb.api import AddressError, doc_node_id, format_address, normalize_address
 import sldb.api as api
-from sldb.api import normalize_address
 
 from specir.extract.control_locator import describe_locator
 from specir.install import package_pythonpath
@@ -33,8 +33,17 @@ _MODELS = ("InterfaceControlDoc", "InterfaceScreenDoc", "InterfaceActionDoc", "A
 _SCREEN = "InterfaceScreenDoc"
 
 
+def _document_end(text: str) -> str:
+    """`text` as the canonical address when it names a document in any spelling; a name, title or route stays as written."""
+    try:
+        address = normalize_address(text)
+    except AddressError:
+        return text
+    return format_address(address) if address.kind == "document" else text
+
+
 def _export_id(document: Any) -> str:
-    return f"{document.model_name}:{document.name}"
+    return doc_node_id(f"{document.model_name}:{document.name}")
 
 
 def _screen_matches(screen: dict[str, Any], wanted: str) -> bool:
@@ -110,7 +119,7 @@ def _select_views(screens: dict[str, dict[str, Any]], viewless: dict[str, Any], 
         views = [s for s in screens.values() if s["controls"]]
         return views + [viewless] if viewless["controls"] else views
     wanted = view.strip()
-    wanted = canonical(wanted)
+    wanted = _document_end(wanted)
     matched = [s for s in screens.values() if _screen_matches(s, wanted)]
     if not matched:
         available = ", ".join(sorted(screens)) or "(none)"

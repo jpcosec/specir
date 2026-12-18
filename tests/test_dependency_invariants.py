@@ -54,7 +54,7 @@ def test_an_import_leaves_the_edge_observed_with_its_site_and_the_rule_reports_i
     view.write_text(view.read_text() + "\nfrom pron.core import run\n")
     report = extract_dependencies(project)
     [edge] = edges(project).values()
-    assert (edge["source_id"], edge["target_id"]) == ("PieceDoc:piece-graph-ui", "PieceDoc:piece-pron")
+    assert (edge["source_id"], edge["target_id"]) == ("st/PieceDoc/piece-graph-ui", "st/PieceDoc/piece-pron")
     assert edge["attributes"]["origen"] == "observado" and edge["attributes"]["verificacion"] == "sin_verificar"
     assert edge["attributes"]["sitios"] == ["graph_ui/view.py:7"]
     assert edge["attributes"]["anchors"]
@@ -152,5 +152,5 @@ def test_a_failed_extraction_leaves_no_anchor_behind_and_the_retry_works(synthet
     assert not [d for d in documents(root).values() if d.model_name == "CodeAnchorDoc"]
     assert not list((root / "specir" / "anchors").glob("*.md")) if (root / "specir" / "anchors").exists() else True
     report = attempt("core")
-    assert report.created == ["PieceDoc:piece-core"]
+    assert report.created == ["st/PieceDoc/piece-core"]
     assert [d.name for d in documents(root).values() if d.model_name == "CodeAnchorDoc"]

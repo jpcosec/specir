@@ -60,7 +60,7 @@ def test_mermaid_from_view_without_font_keeps_theme_ink():
     # sin font en la vista resuelta, el texto sigue siendo el ink por defecto del tema
     view = {
         "diagram_type": "component",
-        "nodes": [{"doc": "SpecNodeDoc:x.solo", "element": "solo", "label": "Solo", "kind": "core",
+        "nodes": [{"doc": "st/SpecNodeDoc/x.solo", "element": "solo", "label": "Solo", "kind": "core",
                    "style": {"fill": {"light": "#aabbcc", "dark": "#aabbcc"}}}],
         "links": [],
     }

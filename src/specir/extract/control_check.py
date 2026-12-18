@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from sldb.api import normalize_address
+from sldb.api import doc_node_id, normalize_address
 import sldb.api as api
 
 from specir.extract.control_locator import describe_locator, has_locator, locator_counts
@@ -104,7 +104,7 @@ def check_controls(store: str | Path, url: str, pythonpath: str | None = None, t
     report = ControlCheckReport(url=url)
     looked: list[tuple[str, dict[str, Any]]] = []
     for name, payload in controls:
-        export_id = f"InterfaceControlDoc:{name}"
+        export_id = doc_node_id(f"InterfaceControlDoc:{name}")
         if has_locator(payload):
             looked.append((export_id, payload))
         else:

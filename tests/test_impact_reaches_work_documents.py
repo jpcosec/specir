@@ -3,7 +3,7 @@ other stores that point at the specIR nodes anchored to those files (or at their
 
 Synthetic stores in tmp, never the real desks: a specIR store with a TableDoc anchored to
 `src/models.py`, and a work store (stub deskops-shaped models) where an AtomAdrDoc points at the
-node (`doc:TableDoc:posts`), a task points at the node's layer (`tag:layer.data`), a pill points
+node (`doc:st/TableDoc/posts`), a task points at the node's layer (`tag:layer.data`), a pill points
 at the code and another pill carries the category the other store's anchor carries."""
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ pytestmark = pytest.mark.skipif(not code_runtime_available(), reason="tree-sitte
 CODE = 'class Post:\n    """A post."""\n\n    title: str\n'
 ANCHOR = "anchor-0123456789abcdef"
 FILE = "src/models.py"
-NODE = "TableDoc:posts"
+NODE = "st/TableDoc/posts"
 
 WORK_MODELS = '''from pydantic import Field
 from sldb.api import StructuredNLDoc
@@ -94,7 +94,7 @@ def stores(tmp_path):
     api.create_document(work_store, "PillDoc", work_root / "pill-tag.md",
                         {"title": "Pill tag", "tags": ["layer.data"]}, "pill-etiqueta", py)
     api.create_document(work_store, "TaskDoc", work_root / "far.md",
-                        {"title": "Far", "pointers": ["doc:TableDoc:otra"]}, "task-lejos", py)
+                        {"title": "Far", "pointers": ["doc:st/TableDoc/otra"]}, "task-lejos", py)
     work_block = {**record_anchor(work_root, f"code:{FILE}::Post"), "tags": ["layer.data.posts"]}
     write_anchor(work_store, py, work_root / "anchors" / "post.md", work_block, "Post anchor", "post")
     yield SimpleNamespace(specir=specir_store, work=work_store, pythonpath=py)
@@ -109,11 +109,11 @@ def test_the_file_delivers_the_node_the_decision_and_the_task_by_layer(stores):
     answer = work_documents_for_files(stores.specir, [FILE], stores=[stores.work], pythonpath=stores.pythonpath)
     assert answer["nodes"] == [NODE]
     docs = by_doc(answer["documents"])
-    assert docs["AtomAdrDoc:atom-decision"] == {"doc": "AtomAdrDoc:atom-decision", "model": "AtomAdrDoc", "via": "direct", "node": NODE}
-    assert docs["TaskCodeDoc:task-capa"] == {"doc": "TaskCodeDoc:task-capa", "model": "TaskCodeDoc", "via": "tag:layer.data", "node": NODE}
-    assert docs["PillDoc:pill-codigo"]["via"] == "direct"
-    assert docs["PillDoc:pill-etiqueta"] == {"doc": "PillDoc:pill-etiqueta", "model": "PillDoc", "via": "tag:layer.data", "node": NODE}
-    assert "TaskDoc:task-lejos" not in docs
+    assert docs["st/AtomAdrDoc/atom-decision"] == {"doc": "st/AtomAdrDoc/atom-decision", "model": "AtomAdrDoc", "via": "direct", "node": NODE}
+    assert docs["st/TaskCodeDoc/task-capa"] == {"doc": "st/TaskCodeDoc/task-capa", "model": "TaskCodeDoc", "via": "tag:layer.data", "node": NODE}
+    assert docs["st/PillDoc/pill-codigo"]["via"] == "direct"
+    assert docs["st/PillDoc/pill-etiqueta"] == {"doc": "st/PillDoc/pill-etiqueta", "model": "PillDoc", "via": "tag:layer.data", "node": NODE}
+    assert "st/TaskDoc/task-lejos" not in docs
     assert [d["doc"] for d in answer["documents"]] == sorted(d["doc"] for d in answer["documents"])
 
 
@@ -128,10 +128,10 @@ def test_the_cli_and_the_mcp_tool_answer_the_same(stores):
     assert result.exit_code == 0, result.output
     payload = json.loads(result.output)
     assert payload["nodes"] == [NODE]
-    assert by_doc(payload["documents"])["TaskCodeDoc:task-capa"]["via"] == "tag:layer.data"
+    assert by_doc(payload["documents"])["st/TaskCodeDoc/task-capa"]["via"] == "tag:layer.data"
 
     tools = DomainTools(SimpleNamespace(store_path=stores.specir))
     answer = tools.specir_impact(files=[FILE], stores=[str(stores.work)], pythonpath=stores.pythonpath)
     assert answer["nodes"] == [NODE]
-    assert by_doc(answer["items"])["AtomAdrDoc:atom-decision"]["via"] == "direct"
+    assert by_doc(answer["items"])["st/AtomAdrDoc/atom-decision"]["via"] == "direct"
     assert tools.specir_impact(files=["src/nope.py"], stores=[str(stores.work)], pythonpath=stores.pythonpath)["total"] == 0

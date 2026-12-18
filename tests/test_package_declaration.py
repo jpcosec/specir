@@ -26,12 +26,12 @@ MODELS_WITH_DOCUMENTS = ("RelationTypeDoc", "RuleDoc", "ViewDoc", "NotationDoc",
 
 
 def inventory(root: Path) -> dict[str, dict]:
-    """Every seeded document of a store, by `Model:name`, as its payload."""
+    """Every seeded document of a store, by `st/Model/name`, as its payload."""
     store = root / ".sldb"
     documents = {}
     for model in MODELS_WITH_DOCUMENTS:
         for row in api.select_documents(store, {"model": model}):
-            documents[f"{model}:{row['name']}"] = api.serialize_document(api.runtime_document(store, None, f"{model}/{row['name']}"))["payload"]
+            documents[f"st/{model}/{row['name']}"] = api.serialize_document(api.runtime_document(store, None, f"{model}/{row['name']}"))["payload"]
     return documents
 
 
@@ -127,11 +127,11 @@ def test_install_package_leaves_the_same_store_as_specir_install(
     assert package_inventory == specir_inventory
     documents = package_inventory
     # 41 declared here + the builtin-only ones sldb seeded itself on install.
-    assert sum(name.startswith("RelationTypeDoc:") for name in documents) == 54
+    assert sum(name.startswith("st/RelationTypeDoc/") for name in documents) == 54
     # `contains` arrived as a generic notation seed and sldb refreshed it to its builtin payload.
-    contains = documents["RelationTypeDoc:reltype-contains"]
+    contains = documents["st/RelationTypeDoc/reltype-contains"]
     assert contains["cardinality"] == "one_to_many" and contains["axis"] == "WHERE"
-    assert sum(name.startswith("NotationDoc:") for name in documents) == 13
+    assert sum(name.startswith("st/NotationDoc/") for name in documents) == 13
     assert (package_store / "sldb" / "relation_types" / "has_model.md").is_file()
 
 

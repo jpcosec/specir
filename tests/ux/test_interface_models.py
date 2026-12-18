@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from sldb.api import normalize_address
 import sys
 from pathlib import Path
 
@@ -17,10 +18,10 @@ from specir.models import InterfaceComponentDoc, InterfaceExampleDoc, InterfaceS
 
 
 def test_the_shop_spec_is_accepted_and_reads_back(shop) -> None:
-    docs = {f"{d.model_name}:{d.name}": d.payload for d in api.load_runtime_documents(shop / ".sldb", package_pythonpath())}
-    assert docs["InterfaceInstanceDoc:list-table"]["fields"] == ["items[].order_id", "items[].customer"]
-    assert docs["PolicyDoc:level-admin"]["order"] == 3
-    assert len([k for k in docs if k.startswith("RelationDoc:")]) == len([o for o in operations() if o["model"] == "RelationDoc"])
+    docs = {f"st/{d.model_name}/{d.name}": d.payload for d in api.load_runtime_documents(shop / ".sldb", package_pythonpath())}
+    assert docs["st/InterfaceInstanceDoc/list-table"]["fields"] == ["items[].order_id", "items[].customer"]
+    assert docs["st/PolicyDoc/level-admin"]["order"] == 3
+    assert len([k for k in docs if k.startswith("st/RelationDoc/")]) == len([o for o in operations() if o["model"] == "RelationDoc"])
 
 
 def test_the_new_fields_are_optional_for_documents_written_before() -> None:
@@ -30,9 +31,9 @@ def test_the_new_fields_are_optional_for_documents_written_before() -> None:
 
 def test_a_duplicate_piece_says_so_and_an_example_is_json() -> None:
     with pytest.raises(ValueError, match="availability"):
-        InterfaceComponentDoc(title="Grid", origen="declarado", duplicate_of="InterfaceComponentDoc:table")
+        InterfaceComponentDoc(title="Grid", origen="declarado", duplicate_of="st/InterfaceComponentDoc/table")
     with pytest.raises(ValueError, match="not JSON"):
-        InterfaceExampleDoc(title="x", origen="declarado", view="InterfaceViewDoc:v", data={"op": "{"})
+        InterfaceExampleDoc(title="x", origen="declarado", view="st/InterfaceViewDoc/v", data={"op": "{"})
 
 
 def errors_of(root) -> list[dict]:
@@ -49,6 +50,6 @@ def test_the_rules_accept_the_interface_spec(shop) -> None:
 def test_a_piece_less_instance_is_an_error(tmp_path) -> None:
     root = build(tmp_path)
     edge = next(o["id"] for o in operations() if o["model"] == "RelationDoc" and o["payload"]["relation_type"] == "instance_of")
-    api.apply_batch(root / ".sldb", [{"action": "delete", "id": f"RelationDoc:{edge}"}], pythonpath=package_pythonpath())
+    api.apply_batch(root / ".sldb", [{"action": "delete", "id": f"st/RelationDoc/{edge}"}], pythonpath=package_pythonpath())
     errors = errors_of(root)
-    assert [f["subject"] for f in errors] == ["InterfaceInstanceDoc:list-table"], errors
+    assert [normalize_address(f["subject"]).document for f in errors] == ["list-table"], errors

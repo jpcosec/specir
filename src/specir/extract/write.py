@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from sldb.api import doc_node_id
 import sldb.api as api
 from sldb.api import check_anchors, code_facts, record_anchor
 
@@ -151,7 +152,7 @@ class _ScanParams:
 
 
 def _retire_relation(key: tuple[str, str], old: Any, params: _ScanParams) -> bool:
-    export_id = f"{key[0]}:{key[1]}"
+    export_id = doc_node_id(f"{key[0]}:{key[1]}")
     if not (params.retire and key[0] == "RelationDoc" and export_id not in params.planned_ids and old.payload.get("relation_type") == params.retire):
         return False
     edge = old.payload.get("attributes") or {}
@@ -163,7 +164,7 @@ def _retire_relation(key: tuple[str, str], old: Any, params: _ScanParams) -> boo
 
 
 def _flag_moved_legacy(key: tuple[str, str], old: Any, params: _ScanParams) -> None:
-    export_id = f"{key[0]}:{key[1]}"
+    export_id = doc_node_id(f"{key[0]}:{key[1]}")
     fields = old.payload.get("attributes") or old.payload if key[0] == "RelationDoc" else old.payload
     if export_id in params.planned_ids or fields.get("origen") not in ("observado", "derivado"):
         return

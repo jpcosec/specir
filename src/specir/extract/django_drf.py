@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from sldb.api import doc_node_id
 from specir.extract import sql
 from specir.extract.facts import Fact, Facts, last, literal, literal_list
 from specir.extract.plan import Planned, bounded_name, edge_name, node_name, sentence, slug
@@ -70,7 +71,7 @@ class Plan:
             "target_id": target.export_id, "relation_type": relation, "condition": "",
             "notes": f"{sentence(rule, used, derived=True)} {what}".strip(),
         }
-        return self.edges.setdefault(f"RelationDoc:{name}", Planned("RelationDoc", name, fields, "derivado", rule, used, dict(attributes or {})))
+        return self.edges.setdefault(doc_node_id(f"RelationDoc:{name}"), Planned("RelationDoc", name, fields, "derivado", rule, used, dict(attributes or {})))
 
 
 def interpret(facts: Facts) -> Plan:

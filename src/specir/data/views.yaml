@@ -25,7 +25,7 @@
     - {model: HandlerDoc}
     - {model: TableDoc}
   relations: [has_attribute, relates_to, persisted_in, writes, invokes, handled_by, executes]
-  notation: 'NotationDoc:orca'
+  notation: 'st/NotationDoc/orca'
   direction: both
 - name: view-specir-screens
   id: view-specir-screens
@@ -37,7 +37,7 @@
     - {model: InterfaceFieldDoc}
     - {model: InterfaceActionDoc}
   relations: [belongs_to, triggers, navigates_to]
-  notation: 'NotationDoc:ifml'
+  notation: 'st/NotationDoc/ifml'
   direction: both
 - name: view-specir-view-states
   id: view-specir-view-states
@@ -50,7 +50,7 @@
     - {model: InterfaceInstanceDoc}
     - {model: InterfaceComponentDoc}
   relations: [belongs_to, uses_machine, triggers, navigates_to, appears_in, instance_of]
-  notation: 'NotationDoc:ifml'
+  notation: 'st/NotationDoc/ifml'
   direction: both
 - name: view-specir-bindings
   id: view-specir-bindings
@@ -60,5 +60,5 @@
     - {model: InterfaceActionDoc}
     - {model: ApiOperationDoc}
   relations: [belongs_to, invokes, navigates_to]
-  notation: 'NotationDoc:ifml'
+  notation: 'st/NotationDoc/ifml'
   direction: both

@@ -11,7 +11,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from specir.ux.graph import Graph, canonical
+from sldb.api import doc_node_id, format_address, normalize_address
+from specir.ux.graph import Graph
 
 EXISTS = "existe"
 MISSING_OPERATION = "falta_operacion"
@@ -166,10 +167,10 @@ def _allowed(graph: Graph, row: dict[str, Any], level: str) -> bool:
 
 
 def _environment_address(environment: str) -> str:
-    """`EnvironmentDoc:<name>` of an environment given as a bare name or as an address in any spelling."""
+    """The canonical address of an environment given as a bare name or as an address in any spelling."""
     if ":" in environment or "/" in environment:
-        return canonical(environment)
-    return f"EnvironmentDoc:{environment}"
+        return format_address(normalize_address(environment))
+    return doc_node_id(f"EnvironmentDoc:{environment}")
 
 
 def build_enablement(store: str | Path, environment: str, level: str | None = None, pythonpath: str | None = None) -> dict[str, Any]:

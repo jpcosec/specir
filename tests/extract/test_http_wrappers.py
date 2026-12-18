@@ -84,9 +84,9 @@ def test_fetch_and_configured_wrappers_produce_invokes_with_their_method(tmp_pat
     actions = {k: d.payload["title"] for k, d in documents(root).items() if d.model_name == "InterfaceActionDoc"}
     by_action = {actions[source]: target for source, target in invokes}
     assert by_action == {
-        "save": "ApiOperationDoc:api-guardar-x",
-        "load": "ApiOperationDoc:api-listar-items",
-        "remove": "ApiOperationDoc:api-borrar-item",
+        "save": "st/ApiOperationDoc/api-guardar-x",
+        "load": "st/ApiOperationDoc/api-listar-items",
+        "remove": "st/ApiOperationDoc/api-borrar-item",
     }
     # `fetch` sin segundo argumento y el envoltorio no declarado quedan como hueco declarado, sin inventar.
     assert any("fetch" in n and "hueco declarado" in n for n in report.not_derived), report.not_derived

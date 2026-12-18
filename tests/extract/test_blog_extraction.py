@@ -3,6 +3,7 @@ a second run or a change of the code does."""
 
 from __future__ import annotations
 
+from sldb.api import normalize_address
 import re
 import subprocess
 from pathlib import Path
@@ -34,7 +35,7 @@ def project(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, ExtractionR
 
 
 def golden_model(ref: str) -> str:
-    return ref.split(":")[0]
+    return normalize_address(ref).model
 
 
 def test_it_extracts_the_nodes_and_relations_of_the_hand_made_chain(project) -> None:
@@ -57,13 +58,13 @@ def test_the_route_is_made_from_register_and_action(project) -> None:
     (route,) = [d for d in extracted(root).values() if d.model_name == "ApiOperationDoc"]
     assert (route.payload["method"], route.payload["route"], route.payload["origen"]) == ("POST", "/posts/{id}/publish", "derivado")
     assert "drf-router-register-action" in route.payload["description"]
-    handler = documents(root)["HandlerDoc:handler-postviewset-publish"]
+    handler = documents(root)["st/HandlerDoc/handler-postviewset-publish"]
     assert (handler.payload["symbol"], handler.payload["origen"]) == ("PostViewSet.publish", "observado")
 
 
 def test_the_tables_columns_and_keys_come_from_the_sql_facts(project) -> None:
     root, _ = project
-    table = documents(root)["TableDoc:table-posts"].payload
+    table = documents(root)["st/TableDoc/table-posts"].payload
     assert table["columns"] == ["id", "title", "body", "status", "published_at", "author_id"]
     assert "id bigint PK identity" in table["description"]
     assert "foreign_key posts_author_id_099b8aca_fk_auth_user_id (author_id) -> auth_user (id)" in table["description"]
@@ -141,18 +142,18 @@ def test_a_changed_file_flags_its_nodes_and_never_overwrites_a_verified_one(tmp_
     extract(root)
     store, pythonpath = root / ".sldb", package_pythonpath()
     verified = {"verificacion": "verificado", "verificado_por": "human:jp", "evidencia": "revisado a mano"}
-    policy = documents(root)["PolicyDoc:policy-can-publish"]
+    policy = documents(root)["st/PolicyDoc/policy-can-publish"]
     api.save_document_payload(store, "PolicyDoc", policy.name, {**policy.payload, **verified}, pythonpath)
-    edge = documents(root)["RelationDoc:edge-op-post-publish--governed_by--policy-can-publish"]
+    edge = documents(root)["st/RelationDoc/edge-op-post-publish--governed_by--policy-can-publish"]
     api.save_document_payload(store, "RelationDoc", edge.name, {**edge.payload, "attributes": {**edge.payload["attributes"], **verified}}, pythonpath)
-    kept = {k: documents(root)[k].payload for k in ("PolicyDoc:policy-can-publish", "RelationDoc:edge-op-post-publish--governed_by--policy-can-publish")}
+    kept = {k: documents(root)[k].payload for k in ("st/PolicyDoc/policy-can-publish", "st/RelationDoc/edge-op-post-publish--governed_by--policy-can-publish")}
 
     edit(root, "blog/models.py", 'return user == post.author or user.has_perm("blog.change_post")', 'return user == post.author or user.is_staff')
     report = extract(root)
 
-    assert set(report.changed) == {"PolicyDoc:policy-can-publish", "RelationDoc:edge-op-post-publish--governed_by--policy-can-publish"}
+    assert set(report.changed) == {"st/PolicyDoc/policy-can-publish", "st/RelationDoc/edge-op-post-publish--governed_by--policy-can-publish"}
     assert report.created == []
-    assert "TableDoc:table-posts" in report.unchanged and "ApiOperationDoc:api-post-posts-id-publish" in report.unchanged
+    assert "st/TableDoc/table-posts" in report.unchanged and "st/ApiOperationDoc/api-post-posts-id-publish" in report.unchanged
     after = documents(root)
     for key, payload in kept.items():
         assert after[key].payload == payload, key
@@ -166,8 +167,8 @@ def test_a_changed_file_updates_what_was_not_verified(tmp_path) -> None:
     edit(root, "blog/models.py", '    """Publish the post: it becomes visible to readers."""\n', "")
     edit(root, "blog/models.py", "        self.published_at = timezone.now()\n", "        self.published_at = timezone.now()\n        self.status = self.Status.PUBLISHED\n")
     report = extract(root)
-    assert "DomainOperationDoc:op-post-publish" in report.changed
-    assert "TableDoc:table-posts" in report.unchanged
+    assert "st/DomainOperationDoc/op-post-publish" in report.changed
+    assert "st/TableDoc/table-posts" in report.unchanged
     assert [r for r in check_anchors(root / ".sldb", package_pythonpath()) if r.state.value != "intact"] == []
 
 
@@ -199,14 +200,14 @@ def test_a_function_of_the_project_without_a_policy_signal_is_reported_not_dropp
 
 def test_the_predicate_convention_is_named_in_what_it_creates(project) -> None:
     root, _ = project
-    edge = documents(root)["RelationDoc:edge-op-post-publish--governed_by--policy-can-publish"]
+    edge = documents(root)["st/RelationDoc/edge-op-post-publish--governed_by--policy-can-publish"]
     assert "convención de specIR" in edge.payload["notes"] and "can_/is_/has_/may_" in edge.payload["notes"]
 
 
 def test_a_relation_the_new_plan_no_longer_produces_is_flagged_and_kept(tmp_path) -> None:
     root = new_project(tmp_path)
     extract(root)
-    writes = "RelationDoc:edge-op-post-publish--writes--table-posts"
+    writes = "st/RelationDoc/edge-op-post-publish--writes--table-posts"
     assert writes in documents(root)
     edit(root, "blog/models.py", '        self.save(update_fields=["status", "published_at"])\n', "")
     before = documents(root)[writes].payload

@@ -37,7 +37,7 @@ def project(tmp_path_factory: pytest.TempPathFactory):
 
 
 def payloads(root: Path, model: str) -> dict[str, dict]:
-    return {d.payload["title"]: d.payload for k, d in documents(root).items() if k.startswith(f"{model}:")}
+    return {d.payload["title"]: d.payload for k, d in documents(root).items() if k.startswith(f"st/{model}/")}
 
 
 def test_argparse_command_is_control_and_action(project):
@@ -95,7 +95,7 @@ def test_unknowns_are_named_and_counted(project):
     text = "\n".join(report.not_derived)
     assert all(item.startswith("desconocido:") for item in report.not_derived)
     assert "mylib/dynamic.py" in text and "sin argumentos" in text
-    assert "InterfaceControlDoc:control-" in text and "set_defaults" in text  # `idle` has no handler
+    assert "st/InterfaceControlDoc/control-" in text and "set_defaults" in text  # `idle` has no handler
     assert len(report.not_derived) == 2
 
 

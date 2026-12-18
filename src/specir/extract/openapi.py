@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 import sldb.api as api
+from sldb.api import doc_node_id
 
 from specir.extract.plan import node_name
 from specir.install import package_pythonpath
@@ -73,11 +74,11 @@ def _new(title_payload: dict[str, Any]) -> dict[str, Any]:
 def _changes(existing: dict[str, Any], operations: dict[str, dict[str, Any]], piece: str, service: str) -> tuple[list[dict[str, Any]], dict[str, list[str]]]:
     report: dict[str, list[str]] = {"created": [], "updated": [], "unchanged": []}
     changes = []
-    piece_address = f"PieceDoc:{piece}"
+    piece_address = doc_node_id(f"PieceDoc:{piece}")
     if piece_address not in existing:
         changes.append(_create("PieceDoc", piece, _new({"title": service, "kind": "service"})))
     for name, fields in sorted(operations.items()):
-        export_id = f"ApiOperationDoc:{name}"
+        export_id = doc_node_id(f"ApiOperationDoc:{name}")
         current = existing.get(export_id)
         if current is None:
             changes.append(_create("ApiOperationDoc", name, _new(fields)))
@@ -87,7 +88,7 @@ def _changes(existing: dict[str, Any], operations: dict[str, dict[str, Any]], pi
             report["created"].append(export_id)
         elif any(current.get(k) != v for k, v in fields.items()):
             stale = {"verificacion": "sin_verificar", "verificado_por": "", "evidencia": ""}
-            changes.append({"action": "update", "id": export_id, "payload": {**current, **fields, **stale}})
+            changes.append({"action": "update", "id": name, "payload": {**current, **fields, **stale}})
             report["updated"].append(export_id)
         else:
             report["unchanged"].append(export_id)
@@ -96,12 +97,12 @@ def _changes(existing: dict[str, Any], operations: dict[str, dict[str, Any]], pi
 
 def extract_openapi(root: str | Path, file: str, service: str, version: str, store: str | Path | None = None,
                     permission_key: str = "x-permission") -> dict[str, list[str]]:
-    """`{created, updated, unchanged}` export ids (`Model:name`). `file` is relative to `root`; `permission_key`
+    """`{created, updated, unchanged}` canonical addresses (`st/Model/name`). `file` is relative to `root`; `permission_key`
     is the dotted key of an operation that holds its permission."""
     base = Path(root)
     target = Path(store) if store else base / ".sldb"
     data, pointer = _document(base / file)
-    existing = {f"{d.model_name}:{d.name}": d.payload for d in api.load_runtime_documents(target, package_pythonpath())}
+    existing = {doc_node_id(f"{d.model_name}:{d.name}"): d.payload for d in api.load_runtime_documents(target, package_pythonpath())}
     operations = _operations(data, file, pointer, service, version, permission_key)
     changes, report = _changes(existing, operations, node_name("PieceDoc", service), service)
     if changes:

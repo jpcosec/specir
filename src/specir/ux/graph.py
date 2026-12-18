@@ -6,26 +6,25 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from sldb.api import AddressError, normalize_address
+from sldb.api import AddressError, doc_node_id, format_address, normalize_address
 import sldb.api as api
 
 from specir.install import package_pythonpath
 
 
 def canonical(text: str) -> str:
-    """A relation end written in any spelling as the `Model:name` sldb validates in refs; what is no document address stays as written."""
+    """The canonical address of a relation end written in any spelling; what is no address stays as written."""
     try:
-        address = normalize_address(text)
+        return format_address(normalize_address(text))
     except AddressError:
         return text
-    return f"{address.model}:{address.document}" if address.kind == "document" else text
 
 
 class Graph:
     """Documents by export id and the edges between them."""
 
     def __init__(self, documents: list[Any]) -> None:
-        self.docs = {f"{d.model_name}:{d.name}": d for d in documents}
+        self.docs = {doc_node_id(f"{d.model_name}:{d.name}"): d for d in documents}
         self._out: dict[tuple[str, str], set[str]] = {}
         self._into: dict[tuple[str, str], set[str]] = {}
         for document in documents:

@@ -77,9 +77,9 @@ def store(tmp_path_factory: pytest.TempPathFactory) -> Path:
     api.apply_batch(
         app_store,
         [
-            _edge("e-publish-belongs", "InterfaceControlDoc:publish-button", "InterfaceScreenDoc:posts-screen", "belongs_to"),
-            _edge("e-search-belongs", "InterfaceControlDoc:search-input", "InterfaceScreenDoc:posts-screen", "belongs_to"),
-            _edge("e-archive-belongs", "InterfaceControlDoc:archive-button", "InterfaceScreenDoc:archive-screen", "belongs_to"),
+            _edge("e-publish-belongs", "st/InterfaceControlDoc/publish-button", "st/InterfaceScreenDoc/posts-screen", "belongs_to"),
+            _edge("e-search-belongs", "st/InterfaceControlDoc/search-input", "st/InterfaceScreenDoc/posts-screen", "belongs_to"),
+            _edge("e-archive-belongs", "st/InterfaceControlDoc/archive-button", "st/InterfaceScreenDoc/archive-screen", "belongs_to"),
         ],
     )
     return app_store
@@ -122,31 +122,31 @@ def test_json_marks_covered_by_each_locator_form_and_gives_the_percentage(store:
     assert data["skipped"] == []
     views = {v["id"]: v for v in data["views"]}
     assert [v["id"] for v in data["views"]] == [
-        "InterfaceScreenDoc:archive-screen",
-        "InterfaceScreenDoc:posts-screen",
+        "st/InterfaceScreenDoc/archive-screen",
+        "st/InterfaceScreenDoc/posts-screen",
         None,
     ]
-    assert (views["InterfaceScreenDoc:archive-screen"]["covered"], views["InterfaceScreenDoc:archive-screen"]["percentage"]) == (1, 100.0)
-    assert (views["InterfaceScreenDoc:posts-screen"]["covered"], views["InterfaceScreenDoc:posts-screen"]["percentage"]) == (2, 100.0)
+    assert (views["st/InterfaceScreenDoc/archive-screen"]["covered"], views["st/InterfaceScreenDoc/archive-screen"]["percentage"]) == (1, 100.0)
+    assert (views["st/InterfaceScreenDoc/posts-screen"]["covered"], views["st/InterfaceScreenDoc/posts-screen"]["percentage"]) == (2, 100.0)
     assert (views[None]["covered"], views[None]["percentage"]) == (0, 0.0)
 
     controls = _controls(data)
-    publish = controls["InterfaceControlDoc:publish-button"]
+    publish = controls["st/InterfaceControlDoc/publish-button"]
     assert publish["covered"] is True
     assert publish["covered_by"] == ["test_posts.py:4 get_by_test_id('publish-button')"]
     assert publish["locator"]["test_id"] == "publish-button"
 
     # search is covered by rol+nombre aunque su test_id no aparece en la prueba
-    search = controls["InterfaceControlDoc:search-input"]
+    search = controls["st/InterfaceControlDoc/search-input"]
     assert search["covered"] is True
     assert search["covered_by"] == ["test_posts.py:5 get_by_role('searchbox', name='Buscar')"]
 
-    archive = controls["InterfaceControlDoc:archive-button"]
+    archive = controls["st/InterfaceControlDoc/archive-button"]
     assert archive["covered"] is True
     assert archive["covered_by"] == ["test_posts.py:6 locator('[data-testid=archive-button]')"]
 
     # un rol sin nombre no distingue un control: loose-button y la variable dinámica no cubren nada
-    loose = controls["InterfaceControlDoc:loose-button"]
+    loose = controls["st/InterfaceControlDoc/loose-button"]
     assert loose["covered"] is False and loose["covered_by"] == []
 
 
@@ -159,11 +159,11 @@ def test_md_is_deterministic_and_shows_coverage_by_view(store: Path, tests_dir: 
     assert out.startswith("# Cobertura e2e de controles por vista")
     assert "Cobertura total: 3/4 (75.0%)" in out
     assert "## PostsPage — `/posts` (100.0%)" in out
-    assert "`InterfaceControlDoc:publish-button`" in out
+    assert "`st/InterfaceControlDoc/publish-button`" in out
     assert "get_by_test_id('publish-button')" in out
     assert "## ArchivePage — `/archive` (100.0%)" in out
     assert "## (sin vista) (0.0%)" in out
-    assert "`InterfaceControlDoc:loose-button`" in out
+    assert "`st/InterfaceControlDoc/loose-button`" in out
 
 
 def test_the_projection_is_reusable_without_the_cli(store: Path, tests_dir: Path):

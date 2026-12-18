@@ -38,9 +38,9 @@ def test_specir_types_counts_what_the_store_tracks(blog) -> None:
 
 def test_specir_nodes_carry_the_provenance_of_each_node(blog) -> None:
     nodes = {n["export_id"]: n for n in every_node(blog)}
-    assert set(nodes) == {f"{c['model']}:{c['name']}" for c in written_nodes()}
+    assert set(nodes) == {f"st/{c['model']}/{c['name']}" for c in written_nodes()}
     for change in written_nodes():
-        node = nodes[f"{change['model']}:{change['name']}"]
+        node = nodes[f"st/{change['model']}/{change['name']}"]
         payload = change["payload"]
         assert node["title"] == payload["title"] and node["origen"] == payload["origen"] and node["verificacion"] == "sin_verificar"
         assert node["desconocidos"] == payload.get("desconocidos", {}) and node["layer"] == LAYER[change["model"]]
@@ -50,7 +50,7 @@ def test_specir_nodes_carry_the_provenance_of_each_node(blog) -> None:
 
 def test_specir_nodes_filter_by_type_layer_and_provenance(blog) -> None:
     written = written_nodes()
-    assert {n["export_id"] for n in every_node(blog, kind="StateDoc")} == {f"StateDoc:{c['name']}" for c in written if c["model"] == "StateDoc"}
+    assert {n["export_id"] for n in every_node(blog, kind="StateDoc")} == {f"st/StateDoc/{c['name']}" for c in written if c["model"] == "StateDoc"}
     assert {n["type"] for n in every_node(blog, layer="domain")} == {c["model"] for c in written if LAYER[c["model"]] == "domain"}
     assert len(every_node(blog, origen="declarado")) == len(written)
     empty = blog.call("specir_nodes", origen="observado")

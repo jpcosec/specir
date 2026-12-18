@@ -38,7 +38,7 @@ from dataclasses import dataclass
 from typing import Any, Literal
 
 import sldb.api as api
-from sldb.api import AddressError, doc_node_id, normalize_address
+from sldb.api import AddressError, normalize_address
 from sldb.api.mcp import AssertEdge, BatchChange, CreateDocument, UpdateDocument, extend_tool_description
 from sldb.api.mcp import DEFAULT_LIMIT, page
 from sldb.api.mcp import READ_ONLY
@@ -156,7 +156,7 @@ class DomainTools:
                 document = api.serialize_document(api.runtime_document(self.store_path, None, f"{row['model']}/{row['name']}"))
                 payload = document["payload"]
                 provenance = {name: payload.get(name) for name in PROVENANCE_FIELDS}
-                rows.append({"export_id": row["export_id"], "address": doc_node_id(row["export_id"]), "type": row["model"], "layer": layer_of(model), "title": payload.get("title"), "path": row["path"], **provenance})
+                rows.append({"export_id": export_id(row["export_id"]), "address": export_id(row["export_id"]), "type": row["model"], "layer": layer_of(model), "title": payload.get("title"), "path": row["path"], **provenance})
         explanation = None
         if not rows:
             explanation = "the store does not register specIR's domain types" if not self._registered() else "no specIR node matches these filters"
@@ -194,7 +194,7 @@ class DomainTools:
         for finding in api.rules_check(self.store_path):
             if not finding.code.startswith(RULE_PREFIX) or severity not in (None, finding.level):
                 continue
-            rows.append({"severity": finding.level, "rule": finding.code.removeprefix("rules/"), "subject": finding.subject, "address": doc_node_id(finding.subject), "path": finding.document, "what": finding.what})
+            rows.append({"severity": finding.level, "rule": finding.code.removeprefix("rules/"), "subject": finding.subject, "address": export_id(finding.subject), "path": finding.document, "what": finding.what})
         rows.sort(key=lambda r: (r["severity"], r["rule"], r["subject"]))
         return page(rows, offset, limit, None if rows else "no specIR rule reports a finding")
 
@@ -210,8 +210,8 @@ class DomainTools:
         offset: int = 0,
         limit: int = DEFAULT_LIMIT,
     ) -> dict[str, Any]:
-        """The specIR nodes a change to `node` (`Model:name`, e.g. TableDoc:posts, ApiOperationDoc:...,
-        PolicyDoc:...; the address `st/Model/name` is read too) affects, in the other layers: with `direction` dependents (default) the nodes
+        """The specIR nodes a change to `node` (`st/Model/name`, e.g. st/TableDoc/posts, st/ApiOperationDoc/...,
+        st/PolicyDoc/...; the old `Model:name` is read too) affects, in the other layers: with `direction` dependents (default) the nodes
         whose chain of relations leads to it (the interface above a table or an endpoint),
         with dependencies the nodes it leads to. `field` names the changed field or column of the
         node (a column of a TableDoc, a field of the document) and must exist. Each affected node
@@ -230,7 +230,7 @@ class DomainTools:
             page_rows = page(answer["documents"], offset, limit, None if answer["documents"] else "no work document points at a node anchored to those files")
             return {"changed": {"files": list(files)}, "nodes": answer["nodes"], **page_rows}
         if node is None:
-            return {**page([], offset, limit), "explanation": "specir_impact takes a node (Model:name) or files (paths); specir_nodes lists the nodes"}
+            return {**page([], offset, limit), "explanation": "specir_impact takes a node (st/Model/name) or files (paths); specir_nodes lists the nodes"}
         return self._impact_for_node(_ImpactNodeParams(self.store_path, node, field, direction, layer, offset, limit))
 
     def _impact_for_node(self, params: _ImpactNodeParams) -> dict[str, Any]:

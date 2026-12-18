@@ -7,6 +7,7 @@ import hashlib
 from dataclasses import dataclass, field
 from typing import Any
 
+from sldb.api import doc_node_id
 
 #: Where a planned document lands in the store's project, relative to its root.
 DOCUMENT_DIR = "specir/extracted"
@@ -46,7 +47,7 @@ class Planned:
 
     @property
     def export_id(self) -> str:
-        return f"{self.model}:{self.name}"
+        return doc_node_id(f"{self.model}:{self.name}")
 
     @property
     def path(self) -> str:

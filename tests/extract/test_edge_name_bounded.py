@@ -3,6 +3,7 @@ long ones are cut to a readable prefix plus a sha256 digest."""
 
 from __future__ import annotations
 
+from sldb.api import normalize_address
 import re
 import shutil
 from pathlib import Path
@@ -61,6 +62,6 @@ def test_extract_frontend_writes_a_component_in_a_deep_path(tmp_path: Path) -> N
     extract_frontend(root)
     files = [p.name for p in root.rglob("*") if p.is_file()]
     assert files and all(len(n.encode()) <= 255 for n in files)
-    edges = [k.split(":", 1)[1] for k in documents(root) if k.startswith("RelationDoc:")]
+    edges = [normalize_address(k).document for k in documents(root) if k.startswith("st/RelationDoc/")]
     assert edges and all(len(n.encode()) <= MAX_NAME_BYTES for n in edges)
     assert any(re.search(r"-[0-9a-f]{12}$", n) for n in edges)

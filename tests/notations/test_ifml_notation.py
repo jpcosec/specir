@@ -82,11 +82,11 @@ def test_the_ifml_view_resolves_without_documents_without_a_glyph(project, ifml)
 
 def test_the_interface_views_of_the_shop_resolve_with_every_node_and_edge_drawn(shop) -> None:
     for name in ("view-specir-screens", "view-specir-view-states", "view-specir-bindings"):
-        result = api.evaluate_projection_view(shop / ".sldb", f"ViewDoc:{name}", pythonpath=package_pythonpath())
+        result = api.evaluate_projection_view(shop / ".sldb", f"st/ViewDoc/{name}", pythonpath=package_pythonpath())
         assert result["gaps"] == [], (name, result["gaps"])
         looks = result["notation"]["nodes"]
         assert result["nodes"] and all(looks[node["id"]]["glyph"] for node in result["nodes"]), name
         assert all(look and look["link"] for look in result["notation"]["edges"]), name
-    states = api.evaluate_projection_view(shop / ".sldb", "ViewDoc:view-specir-view-states", pythonpath=package_pythonpath())
+    states = api.evaluate_projection_view(shop / ".sldb", "st/ViewDoc/view-specir-view-states", pythonpath=package_pythonpath())
     views = [n["id"] for n in states["nodes"] if "view-list" in n["id"] and "Edge" not in n["id"]]
     assert views and states["notation"]["nodes"][views[0]]["glyph"].endswith("nested-view")

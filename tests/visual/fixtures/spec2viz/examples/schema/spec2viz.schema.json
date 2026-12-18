@@ -148,7 +148,7 @@
         "refs": {
           "description": "Optional sldb document refs `Model:name` (or `store:Model:name` for a linked store) this element points at; the catalog resolves and lists them.",
           "items": {
-            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*:)?[A-Za-z_][A-Za-z0-9_]*:[^\\s:]+$",
+            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*:)?(?:[A-Za-z_][A-Za-z0-9_]*:[^\\s:]+|st/[A-Za-z_][A-Za-z0-9_]*/[^\\s/:@#]+)$",
             "type": "string"
           },
           "title": "Refs",
@@ -296,7 +296,7 @@
         "refs": {
           "description": "Optional sldb document refs `Model:name` (or `store:Model:name` for a linked store) this element points at; the catalog resolves and lists them.",
           "items": {
-            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*:)?[A-Za-z_][A-Za-z0-9_]*:[^\\s:]+$",
+            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*:)?(?:[A-Za-z_][A-Za-z0-9_]*:[^\\s:]+|st/[A-Za-z_][A-Za-z0-9_]*/[^\\s/:@#]+)$",
             "type": "string"
           },
           "title": "Refs",
@@ -472,7 +472,7 @@
         "refs": {
           "description": "Optional sldb document refs this package points at.",
           "items": {
-            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*:)?[A-Za-z_][A-Za-z0-9_]*:[^\\s:]+$",
+            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*:)?(?:[A-Za-z_][A-Za-z0-9_]*:[^\\s:]+|st/[A-Za-z_][A-Za-z0-9_]*/[^\\s/:@#]+)$",
             "type": "string"
           },
           "title": "Refs",
@@ -681,7 +681,7 @@
         },
         "kind": {
           "default": "communication",
-          "description": "communication (default): a communication path between two nodes, or between two artifacts as before; deploy: «deploy» from an artifact to the node it is deployed on; manifest: «manifest» from an artifact to the node or artifact it manifests.",
+          "description": "communication (default): a communication path between two nodes, or between two artifacts as before; deploy: \u00abdeploy\u00bb from an artifact to the node it is deployed on; manifest: \u00abmanifest\u00bb from an artifact to the node or artifact it manifests.",
           "enum": [
             "communication",
             "deploy",
@@ -744,7 +744,7 @@
           "type": "object"
         },
         "connections": {
-          "description": "Communication paths between nodes (or artifacts) and «deploy»/«manifest» relations from artifacts.",
+          "description": "Communication paths between nodes (or artifacts) and \u00abdeploy\u00bb/\u00abmanifest\u00bb relations from artifacts.",
           "items": {
             "$ref": "#/$defs/ConnectionModel"
           },
@@ -862,7 +862,7 @@
         "refs": {
           "description": "Optional sldb document refs `Model:name` (or `store:Model:name` for a linked store) this element points at; the catalog resolves and lists them.",
           "items": {
-            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*:)?[A-Za-z_][A-Za-z0-9_]*:[^\\s:]+$",
+            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*:)?(?:[A-Za-z_][A-Za-z0-9_]*:[^\\s:]+|st/[A-Za-z_][A-Za-z0-9_]*/[^\\s/:@#]+)$",
             "type": "string"
           },
           "title": "Refs",
@@ -1388,7 +1388,7 @@
         "refs": {
           "description": "Optional sldb document refs `Model:name` (or `store:Model:name` for a linked store) this element points at; the catalog resolves and lists them.",
           "items": {
-            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*:)?[A-Za-z_][A-Za-z0-9_]*:[^\\s:]+$",
+            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*:)?(?:[A-Za-z_][A-Za-z0-9_]*:[^\\s:]+|st/[A-Za-z_][A-Za-z0-9_]*/[^\\s/:@#]+)$",
             "type": "string"
           },
           "title": "Refs",
@@ -1455,7 +1455,7 @@
         "refs": {
           "description": "Optional sldb document refs `Model:name` (or `store:Model:name` for a linked store) this element points at; the catalog resolves and lists them.",
           "items": {
-            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*:)?[A-Za-z_][A-Za-z0-9_]*:[^\\s:]+$",
+            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*:)?(?:[A-Za-z_][A-Za-z0-9_]*:[^\\s:]+|st/[A-Za-z_][A-Za-z0-9_]*/[^\\s/:@#]+)$",
             "type": "string"
           },
           "title": "Refs",
@@ -2118,7 +2118,7 @@
         "refs": {
           "description": "Optional sldb document refs `Model:name` (or `store:Model:name` for a linked store) this element points at; the catalog resolves and lists them.",
           "items": {
-            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*:)?[A-Za-z_][A-Za-z0-9_]*:[^\\s:]+$",
+            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*:)?(?:[A-Za-z_][A-Za-z0-9_]*:[^\\s:]+|st/[A-Za-z_][A-Za-z0-9_]*/[^\\s/:@#]+)$",
             "type": "string"
           },
           "title": "Refs",
@@ -2261,7 +2261,7 @@
         "refs": {
           "description": "Optional sldb document refs `Model:name` (or `store:Model:name` for a linked store) this element points at; the catalog resolves and lists them.",
           "items": {
-            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*:)?[A-Za-z_][A-Za-z0-9_]*:[^\\s:]+$",
+            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*:)?(?:[A-Za-z_][A-Za-z0-9_]*:[^\\s:]+|st/[A-Za-z_][A-Za-z0-9_]*/[^\\s/:@#]+)$",
             "type": "string"
           },
           "title": "Refs",
@@ -2401,7 +2401,7 @@
         "refs": {
           "description": "Optional sldb document refs `Model:name` (or `store:Model:name` for a linked store) this element points at; the catalog resolves and lists them.",
           "items": {
-            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*:)?[A-Za-z_][A-Za-z0-9_]*:[^\\s:]+$",
+            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9._-]*:)?(?:[A-Za-z_][A-Za-z0-9_]*:[^\\s:]+|st/[A-Za-z_][A-Za-z0-9_]*/[^\\s/:@#]+)$",
             "type": "string"
           },
           "title": "Refs",

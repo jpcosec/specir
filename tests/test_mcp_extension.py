@@ -95,23 +95,23 @@ def test_specir_controls_lists_the_controls_of_a_synthetic_store_by_view(tmp_pat
         _control_node("ApiOperationDoc", "publish-op", "POST /posts/{id}/publish", method="POST", route="/posts/{id}/publish"),
     ])
     api.apply_batch(root / ".sldb", [
-        _control_edge("e-publish-belongs", "InterfaceControlDoc:publish-button", "InterfaceScreenDoc:posts-screen", "belongs_to"),
-        _control_edge("e-publish-triggers", "InterfaceControlDoc:publish-button", "InterfaceActionDoc:publish-action", "triggers"),
-        _control_edge("e-publish-invokes", "InterfaceActionDoc:publish-action", "ApiOperationDoc:publish-op", "invokes"),
-        _control_edge("e-search-belongs", "InterfaceControlDoc:search-input", "InterfaceScreenDoc:posts-screen", "belongs_to"),
+        _control_edge("e-publish-belongs", "st/InterfaceControlDoc/publish-button", "st/InterfaceScreenDoc/posts-screen", "belongs_to"),
+        _control_edge("e-publish-triggers", "st/InterfaceControlDoc/publish-button", "st/InterfaceActionDoc/publish-action", "triggers"),
+        _control_edge("e-publish-invokes", "st/InterfaceActionDoc/publish-action", "st/ApiOperationDoc/publish-op", "invokes"),
+        _control_edge("e-search-belongs", "st/InterfaceControlDoc/search-input", "st/InterfaceScreenDoc/posts-screen", "belongs_to"),
     ])
     with served(root) as session:
         assert "specir_controls" in {t.name for t in session.list_tools()}
         controls = every_page(session, "specir_controls")
         assert [c["id"] for c in controls] == [
-            "InterfaceControlDoc:publish-button",
-            "InterfaceControlDoc:search-input",
-            "InterfaceControlDoc:loose-button",
+            "st/InterfaceControlDoc/publish-button",
+            "st/InterfaceControlDoc/search-input",
+            "st/InterfaceControlDoc/loose-button",
         ]
         publish = controls[0]
-        assert publish["view"] == {"id": "InterfaceScreenDoc:posts-screen", "title": "PostsPage", "route": "/posts", "component": "PostsPage"}
+        assert publish["view"] == {"id": "st/InterfaceScreenDoc/posts-screen", "title": "PostsPage", "route": "/posts", "component": "PostsPage"}
         assert publish["locator"]["test_id"] == "publish-button"
-        assert publish["actions"][0]["invokes"][0]["id"] == "ApiOperationDoc:publish-op"
+        assert publish["actions"][0]["invokes"][0]["id"] == "st/ApiOperationDoc/publish-op"
         # the control with no screen is listed, under no view, never dropped
         assert controls[-1]["view"]["id"] is None
         # the `view` filter and the paging answer like the other tools
@@ -192,7 +192,7 @@ def test_reading_through_every_tool_leaves_every_store_untouched(mcp, store_copy
         ("specir_nodes", {"layer": "api"}),
         ("specir_controls", {}),
         ("specir_rules", {}),
-        ("specir_impact", {"node": "TableDoc:posts"}),
+        ("specir_impact", {"node": "st/TableDoc/posts"}),
     ]
     for tool, arguments in calls:
         mcp.call(tool, **arguments)
@@ -238,7 +238,7 @@ def test_a_change_that_writes_verificado_is_refused_in_propose_as_a_tool_error_a
         proposal = session.call("propose_changes", changes=[seed])["proposal"]
         assert session.call("apply_changes", proposal=proposal)["applied"] is True
         seeded = copy_digest(writable, spec_store, federated)
-        edge = {"action": "assert_edge", "name": "d2e-edge", "path": "d2e/edges/d2e-edge.md", "source": "DomainEntityDoc:d2e-seed", "target": "DomainEntityDoc:d2e-seed",
+        edge = {"action": "assert_edge", "name": "d2e-edge", "path": "d2e/edges/d2e-edge.md", "source": "st/DomainEntityDoc/d2e-seed", "target": "st/DomainEntityDoc/d2e-seed",
                 "relation_type": "references", "attributes": {"origen": "declarado", **VERIFIED}}
         refused = [
             create("d2e-self-verified", **VERIFIED),
@@ -301,7 +301,7 @@ def test_an_edit_of_a_node_a_human_verified_is_not_a_claim_of_the_agent(writable
     seed = CreateDocument(**create("d2e-human"))
     assert writes.apply_changes(Proposal.model_validate(writes.propose_changes([seed])["proposal"]))["applied"] is True
     with served(writable, "--level", "1", "--actor", ACTOR) as session:
-        stored = session.call("read_document", ref="DomainEntityDoc:d2e-human")["payload"]
+        stored = session.call("read_document", ref="st/DomainEntityDoc/d2e-human")["payload"]
     assert stored["verificacion"] == "sin_verificar"
     claim = BatchChange(id="d2e-human", action="update", model="DomainEntityDoc", payload={**stored, **VERIFIED})
     assert extension.claims_verified(claim, writable / ".sldb") is True

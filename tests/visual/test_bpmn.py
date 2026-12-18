@@ -40,7 +40,7 @@ def _activity_view(title="T", start=None, end=None, steps=(), groups=None):
     groups = groups or {}
     nodes, links = [], []
     def doc(element):
-        return f"SpecNodeDoc:t.{element}"
+        return f"st/SpecNodeDoc/t.{element}"
     for gid, group in groups.items():
         nodes.append({"doc": doc(gid), "element": gid, "label": group.label, "title": group.label,
                       "collection": "groups", "data": {"tone": group.tone, "detail": group.detail}})
