@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T13:08:58Z'
+  at: '2026-12-18T13:29:57Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora
@@ -14,11 +14,9 @@ history:
 - task_hands_to_testing
 - task_hands_to_closeout
 references:
-- task-mc-m2-extraccion-liviana
-- desk/drawer/plans/modelo-coherente/m2c-borrador.md
-- desk/drawer/plans/modelo-coherente/m2-lo-esencial.md
-- scripts/migrate.sh
-- tests/test_migrate.py
+- 46c9b5d4
+- tests/extract/test_to_kimun.py
+- desk/materializations/materialization-lo-extraido-queda-en-kimun-ignorado-por-git.md
 depends_on: []
 pills:
 - pill-guardrail-sin-mocks-ni-datos-fabricados-detenerse-ante-un-bloqueo
