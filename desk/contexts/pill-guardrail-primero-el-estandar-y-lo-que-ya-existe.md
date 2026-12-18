@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T14:21:38Z'
+  at: '2026-12-18T08:47:00Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 # pill-xxx
 id: pill-guardrail-primero-el-estandar-y-lo-que-ya-existe
 status: active
@@ -14,6 +14,9 @@ tags:
 - system:specir
 - topic:estandares
 pointers: []
+# the work it belongs to (task id or drawer plan) and how it ends: code, atom or delete
+work: desk/drawer/plans/modelo-coherente/README.md
+exit: atom
 ---
 
 # Guardrail: primero el estándar y lo que ya existe

@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T14:21:49Z'
+  at: '2026-12-18T08:47:33Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 # pill-xxx
 id: pill-guardrail-pruebas-por-nivel
 status: active
@@ -13,6 +13,9 @@ summary: La micro corre solo su test; la suite completa corre una vez al cerrar 
 tags:
 - topic:pruebas
 pointers: []
+# the work it belongs to (task id or drawer plan) and how it ends: code, atom or delete
+work: desk/drawer/plans/modelo-coherente/README.md
+exit: atom
 ---
 
 # Guardrail: pruebas por nivel

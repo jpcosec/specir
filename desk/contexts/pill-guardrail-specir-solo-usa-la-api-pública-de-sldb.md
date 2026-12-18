@@ -1,17 +1,20 @@
 ---
 sldb:
   by: agent
-  at: '2026-11-12T01:22:48Z'
+  at: '2026-12-18T08:45:19Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 # pill-xxx
 id: pill-guardrail-specir-solo-usa-la-api-pública-de-sldb
 status: active
 summary: Dependencias permitidas del paquete specIR.
 # e.g., language:python, library:pydantic
 tags:
-- workspace:desk
 - system:specir
+pointers: []
+# the work it belongs to (task id or drawer plan) and how it ends: code, atom or delete
+work: desk/drawer/plans/modelo-coherente/README.md
+exit: atom
 ---
 
 # Guardrail: specIR solo usa la API pública de SLDB

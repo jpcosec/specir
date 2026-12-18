@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T14:21:27Z'
+  at: '2026-12-18T08:46:29Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 # pill-xxx
 id: pill-pattern-trabajar-en-kimun-plugin-specir
 status: active
@@ -13,6 +13,9 @@ tags:
 - system:specir
 - system:kimun
 pointers: []
+# the work it belongs to (task id or drawer plan) and how it ends: code, atom or delete
+work: desk/drawer/plans/modelo-coherente/README.md
+exit: atom
 ---
 
 # Pattern: trabajar en kimun-plugin-specir

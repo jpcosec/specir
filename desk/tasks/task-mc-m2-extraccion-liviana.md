@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T14:29:24Z'
+  at: '2026-12-18T08:21:38Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m2-extraccion-liviana
@@ -52,8 +52,7 @@ Sus micro se redactan al cerrar mc-f5: qué es lo esencial de cada clase depende
 
 _List the checks required before this task can close._
 
-- python -m pytest -q tests/extract
-- pytest de kimun-plugin-specir con KIMUN_BIN del repo de kimun
+- PYTHONHASHSEED=0 SLDB_NO_RESIDENT=1 python -m pytest -q tests/extract tests/test_impact_reaches_work_documents.py
 
 ## Done When
 

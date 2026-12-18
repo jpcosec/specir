@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T14:22:27Z'
+  at: '2026-12-18T08:44:02Z'
   authority: generated
   via: save_document_payload
 # pill-xxx
@@ -12,6 +12,9 @@ summary: Frontera de edición de las tareas de specIR.
 tags:
 - system:specir
 pointers: []
+# the work it belongs to (task id or drawer plan) and how it ends: code, atom or delete
+work: desk/drawer/plans/modelo-coherente/README.md
+exit: atom
 ---
 
 # Guardrail: los cambios en otros repos se piden por su desk

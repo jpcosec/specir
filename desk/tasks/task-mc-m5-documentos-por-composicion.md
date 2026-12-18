@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T14:29:55Z'
+  at: '2026-12-18T08:22:38Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m5-documentos-por-composicion
@@ -52,7 +52,7 @@ Sus micro se redactan al cerrar M4: compone elementos que M4 declara. El desglos
 
 _List the checks required before this task can close._
 
-- pytest de kimun-plugin-specir con KIMUN_BIN del repo de kimun
+- cd /home/jp/proyectos/kimun-plugins/kimun-plugin-specir && KIMUN_NO_RESIDENT=1 KIMUN_BIN=/home/jp/proyectos/kimun/bin/kimun python -m pytest -q tests/test_plugin.py -k composition
 
 ## Done When
 

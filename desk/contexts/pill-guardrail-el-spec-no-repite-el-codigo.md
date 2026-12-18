@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T14:21:16Z'
+  at: '2026-12-18T08:45:56Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 # pill-xxx
 id: pill-guardrail-el-spec-no-repite-el-codigo
 status: active
@@ -13,6 +13,9 @@ tags:
 - system:specir
 - topic:modelo
 pointers: []
+# the work it belongs to (task id or drawer plan) and how it ends: code, atom or delete
+work: desk/drawer/plans/modelo-coherente/README.md
+exit: atom
 ---
 
 # Guardrail: el spec no repite el código

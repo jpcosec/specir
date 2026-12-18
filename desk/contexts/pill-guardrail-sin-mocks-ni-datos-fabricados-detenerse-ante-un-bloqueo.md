@@ -1,17 +1,20 @@
 ---
 sldb:
   by: agent
-  at: '2026-11-12T01:22:49Z'
+  at: '2026-12-18T08:44:45Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 # pill-xxx
 id: pill-guardrail-sin-mocks-ni-datos-fabricados-detenerse-ante-un-bloqueo
 status: active
 summary: Mandato anti-mock para toda tarea de código de specIR.
 # e.g., language:python, library:pydantic
 tags:
-- workspace:desk
 - system:specir
+pointers: []
+# the work it belongs to (task id or drawer plan) and how it ends: code, atom or delete
+work: desk/drawer/plans/modelo-coherente/README.md
+exit: atom
 ---
 
 # Guardrail: sin mocks ni datos fabricados; detenerse ante un bloqueo

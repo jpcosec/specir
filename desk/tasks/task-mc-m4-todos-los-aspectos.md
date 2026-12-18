@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T19:01:32Z'
+  at: '2026-12-18T08:22:08Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m4-todos-los-aspectos
@@ -59,8 +59,8 @@ Sus micro se redactan al cerrar M2 y M3: cada aspecto usa el estado, las anclas 
 
 _List the checks required before this task can close._
 
-- pytest de kimun-plugin-specir con KIMUN_BIN del repo de kimun
-- kimun pkg check --lean
+- cd /home/jp/proyectos/kimun-plugins/kimun-plugin-specir && KIMUN_NO_RESIDENT=1 KIMUN_BIN=/home/jp/proyectos/kimun/bin/kimun python -m pytest -q tests/test_plugin.py -k aspect
+- cd /home/jp/proyectos/kimun-plugins/kimun-plugin-specir && KIMUN_NO_RESIDENT=1 /home/jp/proyectos/kimun/bin/kimun pkg check --lean
 
 ## Done When
 

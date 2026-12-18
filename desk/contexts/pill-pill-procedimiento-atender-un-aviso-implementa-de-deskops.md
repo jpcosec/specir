@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T23:48:30Z'
+  at: '2026-12-18T08:48:04Z'
   authority: generated
   via: save_document_payload
 # pill-xxx
@@ -14,6 +14,9 @@ tags:
 - topic:modelo-coherente
 pointers:
 - doc:TaskAggregateDoc:task-mc-m6-aviso-de-deskops-a-specir
+# the work it belongs to (task id or drawer plan) and how it ends: code, atom or delete
+work: desk/drawer/plans/modelo-coherente/README.md
+exit: delete
 ---
 
 # pill-procedimiento atender un aviso implementa de deskops

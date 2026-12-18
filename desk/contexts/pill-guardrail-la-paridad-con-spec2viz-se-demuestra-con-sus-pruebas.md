@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-11-25T14:20:33Z'
+  at: '2026-12-18T08:43:16Z'
   authority: generated
   via: save_document_payload
 # pill-xxx
@@ -12,6 +12,10 @@ summary: Una capacidad esta cubierta cuando su prueba de aceptacion pasa; sin go
 # e.g., language:python, library:pydantic
 tags:
 - system:specir
+pointers: []
+# the work it belongs to (task id or drawer plan) and how it ends: code, atom or delete
+work: desk/drawer/plans/modelo-coherente/README.md
+exit: atom
 ---
 
 # Guardrail: la paridad con spec2viz se demuestra con sus pruebas
