@@ -235,6 +235,9 @@ include:
   - desk/lifecycle/closeout-resolved-by.md
   - desk/lifecycle/closeout-legacy-resolved.md
   - specir/edges/capacidad-6-incrustar-un-diagrama-como-svg-o-html-accepted-by.md
+  - specir/edges/capacidad-1-ver-los-8-tipos-de-diagrama-accepted-by.md
+  - specir/edges/capacidad-2-navegar-el-catalogo-por-categoria-accepted-by.md
+  - specir/edges/capacidad-3-abrir-un-nodo-y-ver-su-documento-accepted-by.md
 - model: RelationTypeDoc
   paths:
   - desk/lifecycle/type-task_completes.md
@@ -403,30 +406,6 @@ include:
     name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-preflight-4
   - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/bundle-1.md
     name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-bundle-1
-  - path: desk/reviews/task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c/preflight-1.md
-    name: review-task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c-preflight-1
-  - path: desk/reviews/task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c/bundle-1.md
-    name: review-task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c-bundle-1
-  - path: desk/reviews/task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c/evidence-tests-1.md
-    name: review-task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c-evidence-tests-1
-  - path: desk/reviews/task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c/evidence-commit-1.md
-    name: review-task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c-evidence-commit-1
-  - path: desk/reviews/task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c/evidence-atom-1.md
-    name: review-task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c-evidence-atom-1
-  - path: desk/reviews/task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c/evidence-materialization-1.md
-    name: review-task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c-evidence-materialization-1
-  - path: desk/reviews/task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c/preflight-2.md
-    name: review-task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c-preflight-2
-  - path: desk/reviews/task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c/bundle-2.md
-    name: review-task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c-bundle-2
-  - path: desk/reviews/task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c/evidence-tests-2.md
-    name: review-task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c-evidence-tests-2
-  - path: desk/reviews/task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c/evidence-commit-2.md
-    name: review-task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c-evidence-commit-2
-  - path: desk/reviews/task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c/evidence-atom-2.md
-    name: review-task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c-evidence-atom-2
-  - path: desk/reviews/task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c/evidence-materialization-2.md
-    name: review-task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c-evidence-materialization-2
   - path: desk/reviews/task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh/preflight-1.md
     name: review-task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh-preflight-1
   - path: desk/reviews/task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh/preflight-2.md
@@ -441,6 +420,18 @@ include:
     name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-evidence-atom-1
   - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/evidence-materialization-1.md
     name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-evidence-materialization-1
+  - path: desk/reviews/task-las-capacidades-1-a-3-de-specir-citan-su-prueba-de-aceptacion-de-graph-ui/preflight-1.md
+    name: review-task-las-capacidades-1-a-3-de-specir-citan-su-prueba-de-aceptacion-de-graph-ui-preflight-1
+  - path: desk/reviews/task-las-capacidades-1-a-3-de-specir-citan-su-prueba-de-aceptacion-de-graph-ui/bundle-1.md
+    name: review-task-las-capacidades-1-a-3-de-specir-citan-su-prueba-de-aceptacion-de-graph-ui-bundle-1
+  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/evidence-tests-2.md
+    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-evidence-tests-2
+  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/evidence-commit-2.md
+    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-evidence-commit-2
+  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/evidence-atom-2.md
+    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-evidence-atom-2
+  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/evidence-materialization-2.md
+    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-evidence-materialization-2
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -877,8 +868,8 @@ include:
   - desk/runtimes/runtime-pi-qwen36-local.md
 - model: TaskCodeDoc
   paths:
-  - desk/tasks/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita.md
   - desk/tasks/task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh.md
+  - desk/tasks/task-las-capacidades-1-a-3-de-specir-citan-su-prueba-de-aceptacion-de-graph-ui.md
 - model: CapabilityDoc
   paths:
   - specir/capabilities/capacidad-1-ver-los-8-tipos-de-diagrama.md
@@ -894,6 +885,9 @@ include:
   - specir/capabilities/materialization-capacidad-7-validar-una-spec-y-sincronizarla-al-store.md
   - specir/capabilities/materialization-capacidad-8-exportar-a-plantuml-mermaid-d2-o-bpmn-xml.md
   - specir/capabilities/materialization-capacidad-6-incrustar-un-diagrama-como-svg-o-html.md
+  - specir/capabilities/materialization-capacidad-1-ver-los-8-tipos-de-diagrama.md
+  - specir/capabilities/materialization-capacidad-2-navegar-el-catalogo-por-categoria.md
+  - specir/capabilities/materialization-capacidad-3-abrir-un-nodo-y-ver-su-documento.md
 - model: CodeAnchorDoc
   paths:
   - specir/capabilities/anchor-capacidad-7-test-validate-passes.md
