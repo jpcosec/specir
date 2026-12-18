@@ -417,6 +417,14 @@ include:
     name: review-task-mc-m6b-el-aviso-de-deskops-lleva-un-elemento-a-implementado-preflight-3
   - path: desk/reviews/task-mc-m6b-el-aviso-de-deskops-lleva-un-elemento-a-implementado/bundle-3.md
     name: review-task-mc-m6b-el-aviso-de-deskops-lleva-un-elemento-a-implementado-bundle-3
+  - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/preflight-1.md
+    name: review-task-specir-usa-la-direccion-canonica-de-sldb-preflight-1
+  - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/bundle-1.md
+    name: review-task-specir-usa-la-direccion-canonica-de-sldb-bundle-1
+  - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/preflight-2.md
+    name: review-task-specir-usa-la-direccion-canonica-de-sldb-preflight-2
+  - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/bundle-2.md
+    name: review-task-specir-usa-la-direccion-canonica-de-sldb-bundle-2
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
