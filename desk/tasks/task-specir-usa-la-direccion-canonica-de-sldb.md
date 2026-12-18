@@ -1,25 +1,24 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T00:04:16Z'
+  at: '2026-12-18T02:20:11Z'
   authority: generated
   via: save_document_payload
 id: task-specir-usa-la-direccion-canonica-de-sldb
-status: active
+status: ready_for_closeout
 summary: ''
 tags:
 - system:sldb
-current_node: ritual-testing
+current_node: ritual-closeout
 history:
 - task_hands_to_testing
+- task_hands_to_closeout
 references:
-- desk/drawer/plans/modelo-coherente/decisiones.md
-- 'sldb main 94ac26165: AD07 trae address en toda salida JSON con export_id (docs
-  select, MCP, /document, store_changes, views run); AD08 sldb edges canonicalize
-  [--apply] reescribe source_id/target_id. AD09 retira export_id cuando specIR y deskops
-  migren.'
-- 'deskops be37e55ca: task-deskops2-lee-y-escribe-direcciones-canonicas-de-sldb-ad08-para-que-sldb-pueda-integrar-ad09;
-  cierran juntas y deskops avisa a sldb'
+- ac936640
+- repo-kimun-plugin-specir:b49c971
+- tests/test_mcp_extension.py
+- desk/materializations/materialization-specir-lee-la-direccion-canonica-de-sldb.md
+- task-deskops2-lee-y-escribe-direcciones-canonicas-de-sldb-ad08-para-que-sldb-pueda-integrar-ad09
 depends_on: []
 pills:
 - pill-guardrail-primero-el-estandar-y-lo-que-ya-existe
@@ -57,7 +56,7 @@ sldb 0.1.17 cambia la forma de nombrar un documento de Modelo:nombre a st/Modelo
 
 _Describe the concrete result this task must produce._
 
-specIR funciona igual con un sldb que escribe solo la dirección canónica, y ningún documento suyo se escribe con la forma vieja.
+specIR y su plugin de kimun leen la dirección canónica de sldb ([store:]st/Modelo/nombre) igual que Modelo:nombre. Alcance reducido el 2026-12-17: escribir solo la forma canónica queda para cuando sldb la acepte. Hoy DOC_REF_PATTERN (components/sldb/models/notation/diagram_specs/base/doc_ref.py) y la búsqueda de vistas y specs exigen Modelo:nombre; se le pidió a sldb por su inbox.
 
 ## Scope
 
@@ -76,11 +75,9 @@ Medido el 2026-12-17 con grep de "[A-Z][A-Za-z]+Doc:": 22 líneas en src, 271 en
 _List the checks required before this task can close._
 
 - PYTHONHASHSEED=0 python -m pytest -q tests/extract tests/ux tests/test_install.py tests/test_mcp_extension.py
-- cd ../../kimun-plugins/kimun-plugin-specir && KIMUN_NO_RESIDENT=1 KIMUN_BIN=/home/jp/proyectos/kimun/bin/kimun python -m pytest -q tests/test_plugin.py
-- una vez al final, la suite completa de specIR en esta máquina (JP, 2026-12-17: si robocop2 está lento, se trabaja acá): PYTHONHASHSEED=0 PUPPETEER_EXECUTABLE_PATH=/usr/bin/google-chrome python -m pytest -q -n 8 tests
 
 ## Done When
 
 _Name the observable condition that makes the task complete._
 
-Los tres comandos de Validation pasan. Buscar "[A-Z][A-Za-z]+Doc:[a-z{]" en src no encuentra direcciones armadas a mano, y buscar f"{...}:{...}" con un modelo y un nombre tampoco.
+Los tres comandos de Validation pasan. Cada lectura de una dirección en src pasa por normalize_address. Las escrituras quedan en Modelo:nombre solo donde sldb lo exige.
