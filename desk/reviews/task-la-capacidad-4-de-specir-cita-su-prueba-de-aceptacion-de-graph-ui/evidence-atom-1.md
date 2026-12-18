@@ -1,29 +1,19 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T08:02:40Z'
+  at: '2026-12-18T08:18:28Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-mc-m3-conocimiento-como-nodos-con-su-migracion-evidence-commit-1
+id: review-task-la-capacidad-4-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui-evidence-atom-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
-fact: commit
+fact: atom
 # kind evidence only: what the producer verified, one item per line
-value: 'bcfb3304
-
-  37ca74d3
-
-  3a67bd09
-
-  e8a4fac9
-
-  repo-kimun-plugin-specir:b8981f4
-
-  repo-kimun-plugin-specir:4508643'
+value: ''
 # doc:st/<Model>/<id> or empty for reviews of plan nodes
-subject: doc:st/TaskAggregateDoc/task-mc-m3-conocimiento-como-nodos-con-su-migracion@sha256:771b866f7a624553e05fa8f769acce424b053c6ae83ca0f517a025656a362e9f
+subject: doc:st/TaskCodeDoc/task-la-capacidad-4-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui@sha256:b003156f41917a9181d2a4515e8ab94409f2a7e80a26debf86f7105911e5c9e5
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -36,27 +26,27 @@ input_sha256: ''
 contract_sha256: ''
 output_sha256: ''
 # pending | accepted | rejected | incomplete
-verdict: accepted
-reason: verified
+verdict: rejected
+reason: not found
 # ISO 8601 timestamp
-created_at: '2026-12-18T08:02:31+00:00'
+created_at: '2026-12-18T08:18:25+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-18T08:02:31+00:00'
+disposed_at: '2026-12-18T08:18:25+00:00'
 disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence commit of task-mc-m3-conocimiento-como-nodos-con-su-migracion
+# Closeout evidence atom of task-la-capacidad-4-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked commit: bcfb3304, 37ca74d3, 3a67bd09, e8a4fac9, repo-kimun-plugin-specir:b8981f4, repo-kimun-plugin-specir:4508643
+closeout verify checked atom: (nothing found)
 
 ## Disposition
 
 _Record the verdict rationale and who disposed of the review._
 
-Verdict accepted: verified
+Verdict rejected: not found
