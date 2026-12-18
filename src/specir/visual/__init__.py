@@ -39,6 +39,7 @@ from sldb.api import (
     SequenceDiagram,
     StateDiagram,
 )
+from specir.visual.activity_from_edges import activity_from_edges
 from specir.visual.exceptions import CompileError, RenderError, Spec2VizError
 from specir.visual.lint_mermaid import MermaidEngineUnavailable, MermaidLintError, assert_mermaid_ok, lint_mermaid
 from specir.visual.normalize import differences, equivalent, normalize
@@ -62,7 +63,7 @@ __all__ = [
     "StateDiagram",
     # IR13d: the rest of what the spec2viz package exported, and the linter.
     "DEFAULT_RENDERER", "EXT_MAP", "RENDERER_MAP", "render",
-    "provenance_header", "provenance_text", "render_to_file", "with_provenance",
+    "activity_from_edges", "provenance_header", "provenance_text", "render_to_file", "with_provenance",
     "json_schema", "write_json_schema",
     "MermaidEngineUnavailable", "MermaidLintError", "assert_mermaid_ok", "lint_mermaid",
 ]

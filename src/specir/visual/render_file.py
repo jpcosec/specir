@@ -18,7 +18,10 @@ import hashlib
 import json
 import shutil
 import tempfile
+from collections.abc import Mapping
 from pathlib import Path
+
+import yaml
 
 import sldb.api as sldb_api
 from sldb.api import resolve_view
@@ -295,11 +298,27 @@ def _json_payload(diagram) -> dict:
 
 
 def render_to_file(
-    path: str | Path,
+    spec: str | Path | Mapping,
     out: str | Path = ".",
     renderer: str | None = None,
 ) -> Path:
-    path = Path(path)
+    """Render `spec` (a file path, or the spec as a mapping) to `out`.
+
+    A mapping is written as `<id>.yml` in a scratch directory of its own (sldb loads specs from
+    files), so the output is named `<spec["id"]>` and no consumer writes YAML; its provenance
+    header names it as an in-memory spec. A path behaves as it always did."""
+    if isinstance(spec, Mapping):
+        spec_id = str(spec.get("id") or "")
+        if not spec_id:
+            raise RenderError("An in-memory spec needs an `id`")
+        with tempfile.TemporaryDirectory(prefix="specir-spec-") as tmp:
+            source = Path(tmp) / f"{spec_id}.yml"
+            source.write_text(yaml.safe_dump(dict(spec), sort_keys=False, allow_unicode=True), encoding="utf-8")
+            return _render_path(source, out, renderer, shown=f"spec en memoria {spec_id}")
+    return _render_path(Path(spec), out, renderer)
+
+
+def _render_path(path: Path, out: str | Path, renderer: str | None, shown: str | None = None) -> Path:
     out_dir = Path(out)
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -336,11 +355,11 @@ def render_to_file(
         )
     result = render(view, renderer_name)
     if renderer_name == "bpmn":
-        return _write_bpmn(path, output_path, result)
+        return _write_bpmn(path, output_path, result, shown)
     if isinstance(result, dict):
         output_path.write_text(json.dumps(result, indent=2))
     else:
-        result = with_provenance(renderer_name, path, result)
+        result = with_provenance(renderer_name, path, result, shown)
         # El texto se escribe antes de validarlo con el motor real (mmdc): el `.mmd`
         # queda en disco aunque mmdc no esté o no pueda lanzar el navegador.
         output_path.write_text(result, encoding="utf-8")
@@ -357,11 +376,11 @@ def render_to_file(
     return output_path
 
 
-def _write_bpmn(spec_path: Path, output_path: Path, xml: str) -> Path:
+def _write_bpmn(spec_path: Path, output_path: Path, xml: str, shown: str | None = None) -> Path:
     """`<stem>.bpmn` only (the XML, with its provenance header)."""
     from specir.visual.renderers.bpmn import with_xml_provenance
 
-    output_path.write_text(with_xml_provenance(xml, provenance_text(spec_path)), encoding="utf-8")
+    output_path.write_text(with_xml_provenance(xml, provenance_text(spec_path, shown)), encoding="utf-8")
     return output_path
 
 
@@ -369,13 +388,13 @@ def _write_bpmn(spec_path: Path, output_path: Path, xml: str) -> Path:
 _COMMENT_PREFIX = {"mermaid": "%%", "plantuml": "'", "d2": "#", "python-statemachine": "#"}
 
 
-def with_provenance(renderer_name: str, spec_path: str | Path, text: str) -> str:
+def with_provenance(renderer_name: str, spec_path: str | Path, text: str, shown: str | None = None) -> str:
     """El texto con su cabecera de trazabilidad. En mermaid, un frontmatter de config (`---`) tiene
     que ser la primera linea, asi que la cabecera va justo despues de el. Una salida no-texto
     (el dict del renderer `json`) no lleva cabecera y se devuelve tal cual."""
     if not isinstance(text, str):
         return text
-    header = provenance_header(renderer_name, spec_path)
+    header = provenance_header(renderer_name, spec_path, shown)
     if header and text.startswith("---\n"):
         end = text.find("\n---\n", 3)
         if end != -1:
@@ -384,17 +403,20 @@ def with_provenance(renderer_name: str, spec_path: str | Path, text: str) -> str
     return header + text
 
 
-def provenance_header(renderer_name: str, spec_path: str | Path) -> str:
+def provenance_header(renderer_name: str, spec_path: str | Path, shown: str | None = None) -> str:
     """La cabecera de trazabilidad de una proyeccion de texto: de que spec sale y como se
     valida, para que nadie la edite a mano. Vacia para las salidas sin sintaxis de comentario."""
     prefix = _COMMENT_PREFIX.get(renderer_name)
     if prefix is None:
         return ""
-    return f"{prefix} {provenance_text(spec_path)}\n"
+    return f"{prefix} {provenance_text(spec_path, shown)}\n"
 
 
-def provenance_text(spec_path: str | Path) -> str:
-    """El texto de la cabecera de trazabilidad, sin sintaxis de comentario."""
+def provenance_text(spec_path: str | Path, shown: str | None = None) -> str:
+    """El texto de la cabecera de trazabilidad, sin sintaxis de comentario. `shown` reemplaza a la
+    ruta cuando el spec no vive en un archivo (un spec en memoria)."""
+    if shown is not None:
+        return f"{COMMAND}: generated from {shown}; do not edit, re-render it from its source"
     spec = Path(spec_path)
     try:
         shown = spec.resolve().relative_to(Path.cwd().resolve())
