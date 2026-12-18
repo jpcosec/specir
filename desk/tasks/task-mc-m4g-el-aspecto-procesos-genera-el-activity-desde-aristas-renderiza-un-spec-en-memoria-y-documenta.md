@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T11:39:48Z'
+  at: '2026-12-18T11:56:49Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m4g-el-aspecto-procesos-genera-el-activity-desde-aristas-renderiza-un-spec-en-memoria-y-documenta
@@ -14,9 +14,9 @@ history:
 - task_hands_to_testing
 - task_hands_to_closeout
 references:
-- task-mc-m4-todos-los-aspectos
-- /home/jp/proyectos/SLDB_1/deskops/deskops/operations/flujo.py
-- src/specir/visual/renderers/bpmn/graph.py
+- bba34a38
+- tests/visual/test_activity_from_edges.py
+- desk/materializations/materialization-el-aspecto-procesos-genera-el-activity-desde-aristas.md
 depends_on: []
 pills: []
 files:
