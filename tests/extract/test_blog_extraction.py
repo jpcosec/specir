@@ -57,7 +57,9 @@ def test_the_route_is_made_from_register_and_action(project) -> None:
     root, _ = project
     (route,) = [d for d in extracted(root).values() if d.model_name == "ApiOperationDoc"]
     assert (route.payload["method"], route.payload["route"], route.payload["origen"]) == ("POST", "/posts/{id}/publish", "derivado")
-    assert "drf-router-register-action" in route.payload["description"]
+    planned = next(n for n in interpret(Facts(code_facts(root)["facts"])).nodes.values() if n.name == route.name)
+    assert "drf-router-register-action" in planned.fields["description"]  # the plan still words the rule; the store keeps only the anchors (M2b)
+    assert route.payload["anchors"] and not route.payload.get("description")
     handler = documents(root)["st/HandlerDoc/handler-postviewset-publish"]
     assert (handler.payload["symbol"], handler.payload["origen"]) == ("PostViewSet.publish", "observado")
 
@@ -66,7 +68,9 @@ def test_the_tables_columns_and_keys_come_from_the_sql_facts(project) -> None:
     root, _ = project
     table = documents(root)["st/TableDoc/table-posts"].payload
     assert not table["columns"]  # read from the SQL by the anchor (M2a)
-    assert "id bigint PK identity" in table["description"]
+    planned = next(n for n in interpret(Facts(code_facts(root)["facts"])).nodes.values() if n.name == "table-posts")
+    assert "id bigint PK identity" in planned.fields["description"]  # read from the SQL by the anchor; the plan still words it
+    assert table["anchors"] and not table.get("description")
     assert table["origen"] == "observado" and table["desconocidos"] == {"schema_name": "el SQL leído no dice el esquema de la tabla"}
     constraint = next(f for f in code_facts(root, ["sql"])["facts"] if f["kind"] == "constraint")
     assert constraint["attrs"]["constraint_type"] == "foreign_key" and constraint["attrs"]["references"] == {"table": "auth_user", "columns": ["id"]}
@@ -94,8 +98,7 @@ def test_every_node_and_edge_names_anchors_with_file_line_and_source_hash(projec
         assert fact["source_hash"] in doc.payload["claim"] and fact["path"] in doc.payload["claim"]
         assert doc.payload["seen"] == fact["fingerprints"]
     for export_id, doc in extracted(root).items():
-        text = doc.payload.get("description") or doc.payload.get("notes")
-        named = set(re.findall(r"\[(anchor-[0-9a-f]{16})\]", text))
+        named = set(doc.payload["anchors"]) if doc.model_name != "RelationDoc" else set(re.findall(r"\[(anchor-[0-9a-f]{16})\]", doc.payload["notes"]))
         assert named and named <= set(held), export_id
         if doc.model_name == "RelationDoc":
             assert {held[n].payload["ref"] for n in named} == set(doc.payload["attributes"]["anchors"]), export_id

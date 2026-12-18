@@ -185,6 +185,10 @@ def _covering(store_path: Any, file: str, pythonpath: str | None = None) -> list
 
 
 def _anchor_names_of(payload: dict[str, Any]) -> set[str]:
+    named = payload.get("anchors")
+    if named:
+        return {str(name) for name in named}
+    # fallback for stores written before M2b; it goes away with M2c, when the extracted nodes are regenerated whole
     text = str(payload.get("description") or "")
     return {m.group(1) or m.group(2) for m in _ANCHOR_NAME.finditer(text)}
 
@@ -226,7 +230,8 @@ def _hits_for_file(store_path, file, pythonpath, by_anchor, all_nodes):
                 hits[node["export_id"]] = node
     if hits:
         return hits
-    # the description of an extracted node names its facts as `path:line symbol [anchor]`
+    # fallback for stores written before M2b (goes away with M2c): the description of an extracted node
+    # names its facts as `path:line symbol [anchor]`
     candidates = _path_candidates(store_path, file)
     for node in all_nodes:
         text = str(node["payload"].get("description") or "")

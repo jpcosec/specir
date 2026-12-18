@@ -61,6 +61,7 @@ verificacion: ⸢rev•verificacion⸥
 verificado_por: ⸢rev•verificado_por⸥
 evidencia: ⸢rev•evidencia⸥
 desconocidos: ⸢rev,dict•desconocidos⸥
+anchors: ⸢optrev,list•anchors⸥
 {own}
 ---
 # ⸢rev•title⸥
@@ -85,6 +86,7 @@ class SpecIRNodeDoc(StructuredNLDoc):
     evidencia: str = Field(default="", description="What the verification rests on (a test, an anchored observation); empty while sin_verificar.")
     desconocidos: dict[str, str] = Field(default_factory=dict, description="Fields whose value is not known (null), each with the reason (IR05 D2-B).")
     description: str = Field(default="", description="Markdown section describing the element.")
+    anchors: list[str] = Field(default_factory=list, description="Names of the CodeAnchorDocs of the code facts the element stands on; empty in a declared element.")
 
     @model_validator(mode="after")
     def _provenance(self) -> "SpecIRNodeDoc":

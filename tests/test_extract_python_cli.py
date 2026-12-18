@@ -84,7 +84,13 @@ def test_provenance_layer_and_anchors(project):
     root, _ = project
     nodes = [d for k, d in documents(root).items() if d.model_name in LAYERS]
     assert nodes and all(d.payload["origen"] == "observado" and d.payload["verificacion"] == "sin_verificar" for d in nodes)
-    assert all("mylib/" in d.payload["description"] and ".py:" in d.payload["description"] for d in nodes)
+    assert all(d.payload["anchors"] and all(a.startswith("anchor-") for a in d.payload["anchors"]) and not d.payload.get("description") for d in nodes)
+    # each anchor resolves to a CodeAnchorDoc over a mylib/ Python file (what the description used to name as path:line)
+    held = {d.name: d for d in documents(root).values() if d.model_name == "CodeAnchorDoc"}
+    for d in nodes:
+        for name in d.payload["anchors"]:
+            assert name in held, (d.name, name)
+            assert "mylib/" in held[name].payload["claim"] and ".py" in held[name].payload["claim"], held[name].payload["claim"]
     assert {d.model_name for d in nodes} == set(LAYERS)
     for model, layer in LAYERS.items():
         assert domain.__dict__[model].__semantics__["layer"] == [layer]

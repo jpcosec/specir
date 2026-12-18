@@ -93,8 +93,7 @@ def test_every_node_and_edge_has_anchors_with_file_line_and_source_hash_of_the_f
     held = {d.name: d for d in documents(root).values() if d.model_name == "CodeAnchorDoc"}
     facts = anchored_facts(root)
     for export_id, doc in mine(root).items():
-        text = doc.payload.get("description") or doc.payload.get("notes")
-        named = set(re.findall(r"\[(anchor-[0-9a-f]{16})\]", text))
+        named = set(doc.payload["anchors"]) if doc.model_name != "RelationDoc" else set(re.findall(r"\[(anchor-[0-9a-f]{16})\]", doc.payload["notes"]))
         assert named and named <= set(held), export_id
         for name in named:
             fact = facts[held[name].payload["ref"]]

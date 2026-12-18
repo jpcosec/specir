@@ -14,7 +14,9 @@ from conftest import REPO, sldb, tree_digest
 from extraction import extracted, triples
 
 from specir.extract import ExtractionReport, extract_fastapi
-from specir.extract.fastapi import find_openapi, read_openapi
+from sldb.api import code_facts
+from specir.extract.facts import Facts
+from specir.extract.fastapi import find_openapi, interpret_fastapi, read_openapi
 
 FIXTURE = REPO / "tests" / "fixtures" / "fastapi_app"
 
@@ -41,6 +43,10 @@ def merged(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, ExtractionRe
     return root, extract_fastapi(root, openapi=root / "openapi.json")
 
 
+def _planned_post(plan):
+    return next(n for n in plan.nodes.values() if n.name == "api-post-api-v1-items")
+
+
 def operations(root: Path) -> dict[str, dict]:
     return {k: d.payload for k, d in extracted(root).items() if d.model_name == "ApiOperationDoc"}
 
@@ -51,7 +57,9 @@ def test_routes_with_router_and_include_prefix(static) -> None:
     assert set(found) == {"st/ApiOperationDoc/api-post-api-v1-items", "st/ApiOperationDoc/api-get-api-v1-items-item-id"}
     post = found["st/ApiOperationDoc/api-post-api-v1-items"]
     assert (post["method"], post["route"], post["origen"]) == ("POST", "/api/v1/items/", "derivado")
-    assert "fastapi-route-decorator" in post["description"] and "operationId: create_item" in post["description"]
+    planned = _planned_post(interpret_fastapi(Facts(code_facts(root)["facts"])))
+    assert "fastapi-route-decorator" in planned.fields["description"] and "operationId: create_item" in planned.fields["description"]  # the plan words it; the store keeps the anchors (M2b)
+    assert post["anchors"] and not post.get("description")
     assert found["st/ApiOperationDoc/api-get-api-v1-items-item-id"]["route"] == "/api/v1/items/{item_id}"
 
 
@@ -83,7 +91,9 @@ def test_openapi_merges_one_node_per_operation_and_brings_the_input_fields(merge
     found = operations(root)
     assert len(found) == 2, found
     post = found["st/ApiOperationDoc/api-post-api-v1-items"]
-    assert "openapi-operation" in post["description"] and "operationId: create_item" in post["description"]
+    planned = _planned_post(interpret_fastapi(Facts(code_facts(root)["facts"]), read_openapi(root / "openapi.json")))
+    assert "openapi-operation" in planned.fields["description"] and "operationId: create_item" in planned.fields["description"]
+    assert post["anchors"] and not post.get("description")
     fields = sorted(d.payload["title"] for d in extracted(root).values() if d.model_name == "ApiFieldDoc")
     assert "ItemIn.name" in fields and "ItemIn.qty" in fields
     assert "ItemOut.name" in fields and "parameter.item_id" in fields

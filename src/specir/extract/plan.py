@@ -22,13 +22,12 @@ PREFIXES = {
 #: What the extractor writes of each element (M2a, m2-lo-esencial.md): the rest is read from the code by the
 #: anchor. `title` is the rdfs:label, rewritten on every pass. Provenance (`PROVENANCE`) is written for all.
 PROVENANCE = ("origen", "verificacion", "verificado_por", "evidencia")
-_TITLE = ("title", "description", "desconocidos")  # description names the facts as `path:line symbol [anchor]`: it is the
-# node's only link to its anchors (impact and the anchor checks read it) until M2b gives the node its own anchor field;
+_TITLE = ("title", "anchors", "desconocidos")  # anchors: the names of the CodeAnchorDocs of the facts the node stands on (M2b);
 # desconocidos stays until M1d turns it into Unknown nodes
 ESENCIAL: dict[str, tuple[str, ...]] = {
     "ApiOperationDoc": (*_TITLE, "method", "route"),  # method/route join the frontend call to its handler without opening the code
     "InterfaceControlDoc": (*_TITLE, "test_id", "accessible_name", "role"),  # the Playwright locator; role is read by control_check
-    "HandlerDoc": (*_TITLE, "symbol"),  # symbol is the only code pointer a node has until M2b's anchor
+    "HandlerDoc": (*_TITLE, "symbol"),  # symbol stays: the readable code pointer
     "DomainOperationDoc": (*_TITLE, "symbol"),
     "ApiFieldDoc": _TITLE,
     "InterfaceActionDoc": _TITLE,
@@ -88,7 +87,8 @@ class Planned:
             attributes = {k: v for k, v in attributes.items() if k not in RELATION_ATTRIBUTES_DROPPED}
             return {**self.fields, "attributes": attributes}
         kept = ESENCIAL[self.model]
-        return {"origen": self.origen, "verificacion": "sin_verificar", "verificado_por": "", "evidencia": "", **{k: v for k, v in self.fields.items() if k in kept}}
+        fields = {**self.fields, "anchors": [anchor_name(ref) for ref in anchor_refs(self.facts)]}
+        return {"origen": self.origen, "verificacion": "sin_verificar", "verificado_por": "", "evidencia": "", **{k: v for k, v in fields.items() if k in kept}}
 
 
 def node_name(model: str, text: str) -> str:

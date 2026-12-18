@@ -168,8 +168,8 @@ def _flag_moved_legacy(key: tuple[str, str], old: Any, params: _ScanParams) -> N
     fields = old.payload.get("attributes") or old.payload if key[0] == "RelationDoc" else old.payload
     if export_id in params.planned_ids or fields.get("origen") not in ("observado", "derivado"):
         return
-    text = old.payload.get("description") or old.payload.get("notes") or ""
-    refs = [params.anchored[n] for n in ANCHOR_NAME.findall(text) if n in params.anchored]
+    names = old.payload.get("anchors") or ANCHOR_NAME.findall(old.payload.get("description") or old.payload.get("notes") or "")  # the description fallback goes away with M2c
+    refs = [params.anchored[n] for n in names if n in params.anchored]
     # Written by the extractor and anchored to code that moved, and the new plan no longer produces it:
     # flagged, never deleted nor modified.
     if refs and _anchors_moved(refs, params.states):
