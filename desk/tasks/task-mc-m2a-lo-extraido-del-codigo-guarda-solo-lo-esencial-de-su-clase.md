@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T07:25:07Z'
+  at: '2026-12-18T09:57:25Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase
@@ -14,9 +14,9 @@ history:
 - task_hands_to_testing
 - task_hands_to_closeout
 references:
-- task-mc-m2-extraccion-liviana
-- desk/drawer/plans/modelo-coherente/m2-lo-esencial.md
-- desk/drawer/plans/modelo-coherente/decisiones.md
+- 8d433b65
+- tests/extract/test_essential_fields.py
+- desk/materializations/materialization-lo-extraido-guarda-solo-lo-esencial.md
 depends_on: []
 pills: []
 files:
