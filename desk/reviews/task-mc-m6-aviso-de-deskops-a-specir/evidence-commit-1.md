@@ -1,19 +1,21 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T12:56:54Z'
+  at: '2026-12-18T13:01:08Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-mc-m6b-prueba-de-punta-a-punta-del-aviso-de-cierre-de-deskops-a-kimun-evidence-commit-1
+id: review-task-mc-m6-aviso-de-deskops-a-specir-evidence-commit-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
 fact: commit
 # kind evidence only: what the producer verified, one item per line
-value: 60fad14e
+value: '60fad14e
+
+  50f57009'
 # doc:st/<Model>/<id> or empty for reviews of plan nodes
-subject: doc:st/TaskCodeDoc/task-mc-m6b-prueba-de-punta-a-punta-del-aviso-de-cierre-de-deskops-a-kimun@sha256:47945bc14d99a7af2634bee83aeb8408a712a4837bb8007d8f7e13022298b92e
+subject: doc:st/TaskAggregateDoc/task-mc-m6-aviso-de-deskops-a-specir@sha256:76fff9aba2770bc18b109b385dba598fe54b4f17fbe7aa0298cdc2b7abd1621f
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -29,21 +31,21 @@ output_sha256: ''
 verdict: accepted
 reason: verified
 # ISO 8601 timestamp
-created_at: '2026-12-18T12:56:53+00:00'
+created_at: '2026-12-18T13:00:55+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-18T12:56:53+00:00'
+disposed_at: '2026-12-18T13:00:55+00:00'
 disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence commit of task-mc-m6b-prueba-de-punta-a-punta-del-aviso-de-cierre-de-deskops-a-kimun
+# Closeout evidence commit of task-mc-m6-aviso-de-deskops-a-specir
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked commit: 60fad14e
+closeout verify checked commit: 60fad14e, 50f57009
 
 ## Disposition
 
