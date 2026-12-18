@@ -1,11 +1,11 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T08:18:28Z'
+  at: '2026-12-18T09:57:41Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-la-capacidad-4-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui-evidence-atom-1
+id: review-task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase-evidence-atom-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
@@ -13,7 +13,7 @@ fact: atom
 # kind evidence only: what the producer verified, one item per line
 value: ''
 # doc:st/<Model>/<id> or empty for reviews of plan nodes
-subject: doc:st/TaskCodeDoc/task-la-capacidad-4-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui@sha256:b003156f41917a9181d2a4515e8ab94409f2a7e80a26debf86f7105911e5c9e5
+subject: doc:st/TaskCodeDoc/task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase@sha256:b187e0606b20c5b4708ec03059e45deaef8ce1a29754bcb69555e7a37e399d13
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -29,15 +29,15 @@ output_sha256: ''
 verdict: rejected
 reason: not found
 # ISO 8601 timestamp
-created_at: '2026-12-18T08:18:25+00:00'
+created_at: '2026-12-18T09:57:40+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-18T08:18:25+00:00'
+disposed_at: '2026-12-18T09:57:40+00:00'
 disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence atom of task-la-capacidad-4-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui
+# Closeout evidence atom of task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase
 
 ## Summary
 

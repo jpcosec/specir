@@ -1,19 +1,21 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T08:18:22Z'
+  at: '2026-12-18T09:57:39Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-la-capacidad-4-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui-evidence-tests-1
+id: review-task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase-evidence-tests-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
 fact: tests
 # kind evidence only: what the producer verified, one item per line
-value: repo-graph-ui:tests/e2e_acceptance_annotate.py
+value: 'tests/extract/test_essential_fields.py
+
+  tests/extract/test_essential_fields.py'
 # doc:st/<Model>/<id> or empty for reviews of plan nodes
-subject: doc:st/TaskCodeDoc/task-la-capacidad-4-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui@sha256:b003156f41917a9181d2a4515e8ab94409f2a7e80a26debf86f7105911e5c9e5
+subject: doc:st/TaskCodeDoc/task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase@sha256:b187e0606b20c5b4708ec03059e45deaef8ce1a29754bcb69555e7a37e399d13
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -29,21 +31,21 @@ output_sha256: ''
 verdict: accepted
 reason: verified
 # ISO 8601 timestamp
-created_at: '2026-12-18T08:18:05+00:00'
+created_at: '2026-12-18T09:57:31+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-18T08:18:05+00:00'
+disposed_at: '2026-12-18T09:57:31+00:00'
 disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence tests of task-la-capacidad-4-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui
+# Closeout evidence tests of task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked tests: repo-graph-ui:tests/e2e_acceptance_annotate.py
+closeout verify checked tests: tests/extract/test_essential_fields.py, tests/extract/test_essential_fields.py
 
 ## Disposition
 
