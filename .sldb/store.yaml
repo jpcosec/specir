@@ -397,16 +397,6 @@ include:
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-1
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-root/node-2.md
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-2
-  - path: desk/reviews/task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto/preflight-1.md
-    name: review-task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto-preflight-1
-  - path: desk/reviews/task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto/bundle-1.md
-    name: review-task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto-bundle-1
-  - path: desk/reviews/task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto/preflight-2.md
-    name: review-task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto-preflight-2
-  - path: desk/reviews/task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto/bundle-2.md
-    name: review-task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto-bundle-2
-  - path: desk/reviews/task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto/preflight-3.md
-    name: review-task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto-preflight-3
   - path: desk/reviews/task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase/preflight-1.md
     name: review-task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase-preflight-1
   - path: desk/reviews/task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase/bundle-1.md
@@ -415,18 +405,8 @@ include:
     name: review-task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase-preflight-2
   - path: desk/reviews/task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase/bundle-2.md
     name: review-task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase-bundle-2
-  - path: desk/reviews/task-la-capacidad-5-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui/preflight-1.md
-    name: review-task-la-capacidad-5-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui-preflight-1
-  - path: desk/reviews/task-la-capacidad-5-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui/bundle-1.md
-    name: review-task-la-capacidad-5-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui-bundle-1
-  - path: desk/reviews/task-la-capacidad-5-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui/evidence-tests-1.md
-    name: review-task-la-capacidad-5-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui-evidence-tests-1
-  - path: desk/reviews/task-la-capacidad-5-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui/evidence-commit-1.md
-    name: review-task-la-capacidad-5-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui-evidence-commit-1
-  - path: desk/reviews/task-la-capacidad-5-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui/evidence-atom-1.md
-    name: review-task-la-capacidad-5-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui-evidence-atom-1
-  - path: desk/reviews/task-la-capacidad-5-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui/evidence-materialization-1.md
-    name: review-task-la-capacidad-5-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui-evidence-materialization-1
+  - path: desk/reviews/task-mc-m3-conocimiento-como-nodos-con-su-migracion/evidence-commit-1.md
+    name: review-task-mc-m3-conocimiento-como-nodos-con-su-migracion-evidence-commit-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -863,7 +843,6 @@ include:
   - desk/runtimes/runtime-pi-qwen36-local.md
 - model: TaskCodeDoc
   paths:
-  - desk/tasks/task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto.md
   - desk/tasks/task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase.md
 - model: CapabilityDoc
   paths:
@@ -902,7 +881,6 @@ include:
 - model: TaskAggregateDoc
   paths:
   - desk/tasks/task-mc-m2-extraccion-liviana.md
-  - desk/tasks/task-mc-m3-conocimiento-como-nodos-con-su-migracion.md
   - desk/tasks/task-mc-m4-todos-los-aspectos.md
   - desk/tasks/task-mc-m5-documentos-por-composicion.md
   - desk/tasks/task-mc-m6-aviso-de-deskops-a-specir.md
