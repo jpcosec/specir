@@ -11,7 +11,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from specir.ux.graph import Graph
+from specir.ux.graph import Graph, canonical
 
 EXISTS = "existe"
 MISSING_OPERATION = "falta_operacion"
@@ -165,12 +165,19 @@ def _allowed(graph: Graph, row: dict[str, Any], level: str) -> bool:
     return row["nivel"] is not None and by_name[level] >= by_name[row["nivel"]]
 
 
+def _environment_address(environment: str) -> str:
+    """`EnvironmentDoc:<name>` of an environment given as a bare name or as an address in any spelling."""
+    if ":" in environment or "/" in environment:
+        return canonical(environment)
+    return f"EnvironmentDoc:{environment}"
+
+
 def build_enablement(store: str | Path, environment: str, level: str | None = None, pythonpath: str | None = None) -> dict[str, Any]:
     """Per action key: `existe`, `disponible`, `permitida` (None without a level), `habilitada`
     and `motivo`, the first that fails: a `falta_*`/`decision_pendiente` state, `not_deployed`,
     `not_activated` or `forbidden`."""
     graph = Graph.load(store, pythonpath)
-    wanted = environment if ":" in environment else f"EnvironmentDoc:{environment}"
+    wanted = _environment_address(environment)
     if wanted not in graph.docs:
         raise ValueError(f"environment {environment!r} not found; environments: {', '.join(graph.of('EnvironmentDoc')) or '(none)'}")
     actions = {}

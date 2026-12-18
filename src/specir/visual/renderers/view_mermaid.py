@@ -29,7 +29,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from specir.visual.renderers.mermaid import FLOWCHART_CONFIG
-from specir.visual.renderers.view_common import view_index, transition_text
+from specir.visual.renderers.view_common import view_index, transition_text, doc_name
 
 # forma de la notacion -> nodo de mermaid; `{l}` es el rotulo ya escapado
 _SHAPES = {
@@ -98,7 +98,7 @@ def _esc_label(text: Any) -> str:
 
 
 def _node_id(node: dict[str, Any]) -> str:
-    return node.get("element") or str(node.get("doc", "")).split(":", 1)[-1].rsplit(".", 1)[-1]
+    return node.get("element") or doc_name(node.get("doc")).rsplit(".", 1)[-1]
 
 
 def _safe_ids(nodes: list[dict[str, Any]]) -> dict[str, str]:

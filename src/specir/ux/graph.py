@@ -6,9 +6,19 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from sldb.api import AddressError, normalize_address
 import sldb.api as api
 
 from specir.install import package_pythonpath
+
+
+def canonical(text: str) -> str:
+    """A relation end written in any spelling as the `Model:name` sldb validates in refs; what is no document address stays as written."""
+    try:
+        address = normalize_address(text)
+    except AddressError:
+        return text
+    return f"{address.model}:{address.document}" if address.kind == "document" else text
 
 
 class Graph:
@@ -22,15 +32,16 @@ class Graph:
             if document.model_name != "RelationDoc":
                 continue
             edge = document.payload
-            self._out.setdefault((edge["source_id"], edge["relation_type"]), set()).add(edge["target_id"])
-            self._into.setdefault((edge["target_id"], edge["relation_type"]), set()).add(edge["source_id"])
+            source, target = canonical(edge["source_id"]), canonical(edge["target_id"])
+            self._out.setdefault((source, edge["relation_type"]), set()).add(target)
+            self._into.setdefault((target, edge["relation_type"]), set()).add(source)
 
     @classmethod
     def load(cls, store: str | Path, pythonpath: str | None = None) -> "Graph":
         return cls(api.load_runtime_documents(Path(store), pythonpath or package_pythonpath()))
 
     def payload(self, export_id: str | None) -> dict[str, Any]:
-        document = self.docs.get(export_id or "")
+        document = self.docs.get(canonical(export_id or ""))
         return document.payload if document else {}
 
     def of(self, *models: str) -> list[str]:
@@ -38,11 +49,11 @@ class Graph:
 
     def out(self, source: str, relation: str) -> list[str]:
         """The existing documents `source` points at with `relation`."""
-        return sorted(t for t in self._out.get((source, relation), ()) if t in self.docs)
+        return sorted(t for t in self._out.get((canonical(source), relation), ()) if t in self.docs)
 
     def into(self, target: str, relation: str, *models: str) -> list[str]:
         """The existing documents (of `models`, when given) pointing at `target` with `relation`."""
-        found = (s for s in self._into.get((target, relation), ()) if s in self.docs)
+        found = (s for s in self._into.get((canonical(target), relation), ()) if s in self.docs)
         return sorted(s for s in found if not models or self.docs[s].model_name in models)
 
     def first(self, source: str, relation: str) -> str | None:
@@ -50,7 +61,7 @@ class Graph:
         return found[0] if found else None
 
     def name(self, export_id: str) -> str:
-        return export_id.split(":", 1)[1]
+        return normalize_address(export_id).document
 
     def key(self, export_id: str) -> str:
         """The stable id of a document in its product: its `key`, else its name."""

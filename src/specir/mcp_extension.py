@@ -38,7 +38,7 @@ from dataclasses import dataclass
 from typing import Any, Literal
 
 import sldb.api as api
-from sldb.api import doc_node_id
+from sldb.api import AddressError, doc_node_id, normalize_address
 from sldb.api.mcp import AssertEdge, BatchChange, CreateDocument, UpdateDocument, extend_tool_description
 from sldb.api.mcp import DEFAULT_LIMIT, page
 from sldb.api.mcp import READ_ONLY
@@ -211,7 +211,7 @@ class DomainTools:
         limit: int = DEFAULT_LIMIT,
     ) -> dict[str, Any]:
         """The specIR nodes a change to `node` (`Model:name`, e.g. TableDoc:posts, ApiOperationDoc:...,
-        PolicyDoc:...) affects, in the other layers: with `direction` dependents (default) the nodes
+        PolicyDoc:...; the address `st/Model/name` is read too) affects, in the other layers: with `direction` dependents (default) the nodes
         whose chain of relations leads to it (the interface above a table or an endpoint),
         with dependencies the nodes it leads to. `field` names the changed field or column of the
         node (a column of a TableDoc, a field of the document) and must exist. Each affected node
@@ -237,11 +237,15 @@ class DomainTools:
         node, field, direction, layer = params.node, params.field, params.direction, params.layer
         offset, limit = params.offset, params.limit
         ref = export_id(node)
-        model_name = ref.split(":", 1)[0]
+        try:
+            located = normalize_address(ref)
+        except AddressError:
+            located = None
+        model_name = located.model if located is not None and located.kind == "document" else ref
         if model_name not in KINDS or not api.is_model_registered(params.store_path, model_name):
             return {**page([], offset, limit), "explanation": f"{node!r} is not a node of a specIR type registered in this store; specir_nodes lists them", "signal": {"class": "unknown_model", "name": model_name, "candidates": sorted(KINDS)}}
         try:
-            payload = api.serialize_document(api.runtime_document(params.store_path, None, ref.replace(":", "/", 1)))["payload"]
+            payload = api.serialize_document(api.runtime_document(params.store_path, None, f"{located.model}/{located.document}"))["payload"]
         except Exception:
             return {**page([], offset, limit), "explanation": f"the store has no document {ref}; specir_nodes lists the nodes", "signal": {"class": "unknown_document", "name": ref}}
         if field is not None and field not in (payload.get("columns") or []) and field not in payload:

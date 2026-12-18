@@ -13,7 +13,7 @@ from typing import Any
 
 import jsonschema
 
-from specir.ux.graph import Graph
+from specir.ux.graph import Graph, canonical
 
 
 def _walk(node: Any, parts: list[str]) -> Any:
@@ -90,7 +90,7 @@ def check_contract(store: str | Path, root: str | Path | None = None, pythonpath
     views = graph.of("InterfaceViewDoc", "InterfaceScreenDoc")
     failures = [f for e in examples for f in _example(graph, base, e)]
     failures += [f for v in views for f in _fields(graph, base, v)]
-    covered = {graph.payload(e)["view"] for e in examples}
+    covered = {canonical(graph.payload(e)["view"]) for e in examples}
     missing = [v for v in views if v not in covered and graph.operations(v)]
     return {"ok": not failures, "checked": {"examples": len(examples), "views": len(views)},
             "failures": failures, "without_example": missing}

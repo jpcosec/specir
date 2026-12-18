@@ -22,13 +22,13 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 from typing import Any
-from specir.visual.renderers.view_common import light as _light
+from specir.visual.renderers.view_common import light as _light, doc_name
 
 VISIBILITY = {"public": "+", "private": "-", "protected": "#", "package": "~"}
 
 
 def _element(node: dict[str, Any]) -> str:
-    return node.get("element") or str(node.get("doc", "")).split(":", 1)[-1].rsplit(".", 1)[-1]
+    return node.get("element") or doc_name(node.get("doc")).rsplit(".", 1)[-1]
 
 
 def _class_kind(node: dict[str, Any]) -> str:

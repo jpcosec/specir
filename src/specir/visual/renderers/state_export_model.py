@@ -13,6 +13,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
+from specir.visual.renderers.view_common import doc_name
+
 from specir.visual.exceptions import RenderError
 
 #: El origen de una transicion cuyo estado no se nombra (proyeccion del grafo); una vista
@@ -143,7 +145,7 @@ def _as_list(value: Any) -> list[str]:
 
 
 def _view_node_id(node: dict[str, Any]) -> str:
-    return str(node.get("element") or str(node.get("doc") or "").split(":", 1)[-1].rsplit(".", 1)[-1])
+    return str(node.get("element") or doc_name(node.get("doc")).rsplit(".", 1)[-1])
 
 
 def _view_export_node(raw: dict[str, Any], node_id: str) -> ExportNode:

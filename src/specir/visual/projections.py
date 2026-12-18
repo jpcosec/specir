@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 import sldb.api as api
-from sldb.api import doc_node_id, evaluate_projection_view, kind, list_projection_views
+from sldb.api import AddressError, evaluate_projection_view, format_address, list_projection_views, normalize_address
 from sldb.api import GraphFilter, SpecHeader, component_spec_from_graph, projection_node_id
 
 from specir.visual.exceptions import CompileError
@@ -35,12 +35,32 @@ def _store(store: Path | str) -> Path:
 
 
 def _view_payload(store: Path, ref: str) -> dict[str, Any]:
-    """The payload of the ViewDoc `ref` (`ViewDoc:<name>` or `<name>`)."""
-    name = ref.split(":", 1)[-1]
+    """The payload of the ViewDoc `ref` (its address in any spelling, or `<name>`)."""
+    name = _view_name(ref)
     for view in list_projection_views(store):
-        if view["ref"] == f"ViewDoc:{name}":
+        if _view_name(view["ref"]) == name:
             return dict(view["payload"] or {})
-    raise CompileError(f"ViewDoc:{name} is not in the store {store}")
+    raise CompileError(f"{_view_address(name)} is not in the store {store}")
+
+
+def _view_name(ref: str) -> str:
+    """The name of the ViewDoc `ref` names, in any spelling of its address or bare."""
+    try:
+        return normalize_address(ref).document or ref
+    except AddressError:
+        return ref
+
+
+def _node_id(text: str) -> str:
+    """The canonical address of a node a view row names, in any spelling; what is no address stays as written."""
+    try:
+        return format_address(normalize_address(text))
+    except AddressError:
+        return text
+
+
+def _view_address(name: str) -> str:
+    return f"ViewDoc:{name}"
 
 
 def _composed_graph(store: Path, name: str, sections: list[dict[str, Any]], params: dict[str, str] | None) -> Graph:
@@ -69,7 +89,7 @@ def _section_edges(section, rows, edges) -> None:
         for row in rows:
             here = projection_node_id(row["model"], row["name"])
             for other in row.get(key) or []:
-                there = other if kind(other) == "document" else doc_node_id(other)
+                there = _node_id(other)
                 pair = (here, there) if declared["direction"] == "out" else (there, here)
                 edges.add((*pair, declared["relation"]))
 
@@ -83,13 +103,13 @@ def _rows(section: dict[str, Any]) -> list[dict[str, Any]]:
 def view_graph(store: Path | str, ref: str, params: dict[str, str] | None = None) -> Graph:
     """`{title, nodes: {node id: {model, name, title}}, edges: [(source, target, relation)]}` of the
     ViewDoc `ref`, evaluated by SLDB: `run_view` when it has sections, else
-    `evaluate_projection_view`. Node ids are SLDB's document node ids (`doc_node_id` of `<Model>:<name>`)."""
+    `evaluate_projection_view`. Node ids are SLDB's document node ids (SLDB's canonical `st/<Model>/<name>`)."""
     store = _store(store)
     payload = _view_payload(store, ref)
     if payload.get("sections"):
-        graph = _composed_graph(store, payload.get("name") or ref.split(":", 1)[-1], payload["sections"], params)
+        graph = _composed_graph(store, payload.get("name") or _view_name(ref), payload["sections"], params)
     else:
-        result = evaluate_projection_view(store, f"ViewDoc:{ref.split(':', 1)[-1]}")
+        result = evaluate_projection_view(store, _view_address(_view_name(ref)))
         graph = {
             "nodes": {n["id"]: {"model": n["model"], "name": n["name"], "title": n["title"], "payload": n.get("payload") or {}} for n in result["nodes"]},
             "edges": sorted((e["source"], e["target"], e["relation_type"]) for e in result["edges"]),
@@ -106,7 +126,7 @@ def component_spec_of(graph: Graph, spec_id: str) -> dict[str, Any]:
     return component_spec_from_graph(
         nodes, graph["edges"],
         graph_filter=GraphFilter(relations=relations, exclude_relations=() if not relations else None),
-        header=SpecHeader(spec_id=spec_id, title=graph["title"], source=f"ViewDoc:{spec_id}"), attrs=attrs,
+        header=SpecHeader(spec_id=spec_id, title=graph["title"], source=_view_address(spec_id)), attrs=attrs,
     )
 
 

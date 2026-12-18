@@ -73,14 +73,16 @@ def _new(title_payload: dict[str, Any]) -> dict[str, Any]:
 def _changes(existing: dict[str, Any], operations: dict[str, dict[str, Any]], piece: str, service: str) -> tuple[list[dict[str, Any]], dict[str, list[str]]]:
     report: dict[str, list[str]] = {"created": [], "updated": [], "unchanged": []}
     changes = []
-    if f"PieceDoc:{piece}" not in existing:
+    piece_address = f"PieceDoc:{piece}"
+    if piece_address not in existing:
         changes.append(_create("PieceDoc", piece, _new({"title": service, "kind": "service"})))
     for name, fields in sorted(operations.items()):
-        export_id, current = f"ApiOperationDoc:{name}", existing.get(f"ApiOperationDoc:{name}")
+        export_id = f"ApiOperationDoc:{name}"
+        current = existing.get(export_id)
         if current is None:
             changes.append(_create("ApiOperationDoc", name, _new(fields)))
             changes.append(_create("RelationDoc", f"edge-{name}-owned-by", {
-                "title": f"{name} owned_by {piece}", "source_id": export_id, "target_id": f"PieceDoc:{piece}", "relation_type": "owned_by",
+                "title": f"{name} owned_by {piece}", "source_id": export_id, "target_id": piece_address, "relation_type": "owned_by",
                 "attributes": {"origen": "derivado", "verificacion": "sin_verificar"}, "description": "", "notes": ""}))
             report["created"].append(export_id)
         elif any(current.get(k) != v for k, v in fields.items()):
@@ -94,7 +96,7 @@ def _changes(existing: dict[str, Any], operations: dict[str, dict[str, Any]], pi
 
 def extract_openapi(root: str | Path, file: str, service: str, version: str, store: str | Path | None = None,
                     permission_key: str = "x-permission") -> dict[str, list[str]]:
-    """`{created, updated, unchanged}` export ids. `file` is relative to `root`; `permission_key`
+    """`{created, updated, unchanged}` export ids (`Model:name`). `file` is relative to `root`; `permission_key`
     is the dotted key of an operation that holds its permission."""
     base = Path(root)
     target = Path(store) if store else base / ".sldb"

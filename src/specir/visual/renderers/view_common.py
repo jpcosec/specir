@@ -3,6 +3,17 @@ from __future__ import annotations
 
 from typing import Any
 
+from sldb.api import AddressError, normalize_address
+
+
+def doc_name(doc: Any) -> str:
+    """El nombre del documento que `doc` nombra, en cualquiera de las formas de su dirección; lo que no es una dirección queda igual."""
+    text = str(doc or "")
+    try:
+        return normalize_address(text).document or text
+    except AddressError:
+        return text
+
 
 def light(node: dict[str, Any], prop: str) -> str:
     """El valor de un estilo de nodo en el tema claro, o el valor plano si no tiene temas."""

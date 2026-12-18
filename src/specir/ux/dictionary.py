@@ -10,7 +10,7 @@ operations by export id); `render_dictionary` formats it as md or json. Nothing 
 written: the command `specir ux dictionary` and a future MCP tool are two callers of
 this one projection.
 
-The `view` filter names a screen by export id (`InterfaceScreenDoc:posts-screen`), bare
+The `view` filter names a screen by address (`InterfaceScreenDoc:posts-screen`, or `st/InterfaceScreenDoc/posts-screen`), bare
 name (`posts-screen`), title, route (`/posts`) or component (`PostsPage`); a view that
 matches no screen is a `ValueError` naming the available ones.
 """
@@ -22,10 +22,11 @@ from pathlib import Path
 from typing import Any
 
 import sldb.api as api
-from sldb.api import bare, kind
+from sldb.api import normalize_address
 
 from specir.extract.control_locator import describe_locator
 from specir.install import package_pythonpath
+from specir.ux.graph import canonical
 
 #: The document models the projection reads, besides the relations between them.
 _MODELS = ("InterfaceControlDoc", "InterfaceScreenDoc", "InterfaceActionDoc", "ApiOperationDoc")
@@ -40,7 +41,7 @@ def _screen_matches(screen: dict[str, Any], wanted: str) -> bool:
     """Whether `wanted` names this screen by export id, bare name, title, route or component."""
     candidates = {
         screen["id"],
-        screen["id"].split(":", 1)[1],
+        normalize_address(screen["id"]).document,
         screen["title"],
         screen["route"],
         screen["component"],
@@ -65,7 +66,7 @@ class _Graph:
         ]
 
     def targets(self, source: str, relation: str) -> list[str]:
-        return sorted({p["target_id"] for p in self.relations if p.get("source_id") == source and p.get("relation_type") == relation})
+        return sorted({canonical(p["target_id"]) for p in self.relations if canonical(p.get("source_id") or "") == source and p.get("relation_type") == relation})
 
     def action(self, action_id: str) -> dict[str, Any]:
         action = _entry(self.by_id, action_id, ("title", "event"))
@@ -109,7 +110,7 @@ def _select_views(screens: dict[str, dict[str, Any]], viewless: dict[str, Any], 
         views = [s for s in screens.values() if s["controls"]]
         return views + [viewless] if viewless["controls"] else views
     wanted = view.strip()
-    wanted = bare(wanted) if kind(wanted) == "document" else wanted
+    wanted = canonical(wanted)
     matched = [s for s in screens.values() if _screen_matches(s, wanted)]
     if not matched:
         available = ", ".join(sorted(screens)) or "(none)"

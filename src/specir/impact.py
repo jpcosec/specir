@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 import sldb.api as api
-from sldb.api import bare, doc_node_id, graph_path, kind
+from sldb.api import Address, AddressError, doc_node_id, graph_path, normalize_address
 import yaml
 
 from specir.models import DOMAIN_MODELS
@@ -39,8 +39,22 @@ def layer_of(model: type[SpecIRNodeDoc]) -> str:
 
 
 def export_id(node: str) -> str:
-    """`Model:name` of a node given as `Model:name` or as the node id of the document."""
-    return bare(node) if kind(node) == "document" else node
+    """`Model:name` of a node given in any spelling of its document's address."""
+    return _canonical_document(node) or node
+
+
+def _document_address(text: str) -> Address | None:
+    """The address of the document `text` names, in any of its spellings; None when it names none."""
+    try:
+        address = normalize_address(text)
+    except AddressError:
+        return None
+    return address if address.kind == "document" else None
+
+
+def _canonical_document(text: str) -> str | None:
+    address = _document_address(text)
+    return None if address is None else f"{address.model}:{address.document}"
 
 
 def _edge(store_path: Any, edge: dict[str, Any]) -> dict[str, Any]:
@@ -205,8 +219,9 @@ def _nodes_by_anchor(payloads, models):
 def _hits_for_file(store_path, file, pythonpath, by_anchor, all_nodes):
     hits: dict[str, dict[str, Any]] = {}
     for row in _covering(store_path, file, pythonpath):
-        if row["via"] == "direct" and row["doc"].startswith("CodeAnchorDoc:"):
-            for node in by_anchor.get(row["doc"].split(":", 1)[1], []):
+        anchor = _document_address(row["doc"])
+        if row["via"] == "direct" and anchor is not None and anchor.model == "CodeAnchorDoc":
+            for node in by_anchor.get(anchor.document, []):
                 hits[node["export_id"]] = node
     if hits:
         return hits
@@ -284,7 +299,7 @@ class _StoreDocumentsParams:
 
 def _covering_documents(found: dict[tuple[str, str, str], dict[str, Any]], work_by_doc: dict[str, dict[str, Any]], params: _StoreDocumentsParams) -> None:
     for row in _covering(params.other, params.file, params.pythonpath):
-        hit = work_by_doc.get(row["doc"])
+        hit = work_by_doc.get(_canonical_document(row["doc"]) or row["doc"])
         if hit is None:
             continue
         for node in params.nodes:
@@ -293,7 +308,7 @@ def _covering_documents(found: dict[tuple[str, str, str], dict[str, Any]], work_
 
 def _pointer_via(pointer: str, node: dict[str, Any], params: _StoreDocumentsParams) -> str | None:
     export = node["export_id"]
-    if pointer == f"doc:{export}":
+    if pointer.startswith("doc:") and _canonical_document(pointer.removeprefix("doc:")) == export:
         return "direct"
     if pointer.startswith("code:"):
         return "direct" if pointer.removeprefix("code:").split("::", 1)[0] in params.candidates else None
@@ -310,13 +325,14 @@ def _pointer_documents(found: dict[tuple[str, str, str], dict[str, Any]], row: d
     # An ADR also names what it applies to in `references` (free text in deskops):
     # only an exact export id or code reference there counts as pointing at the node/file.
     references = [str(p) for p in (payload.get("references") or []) if isinstance(p, str)]
+    cited = {c for r in references if (c := _canonical_document(r))}
     for node in params.nodes:
         export = node["export_id"]
         for pointer in pointers:
             via = _pointer_via(pointer, node, params)
             if via is not None:
                 _add_found(found, row["doc"], row["model"], via, export)
-        if export in references or params.file in references or any(c in references for c in params.candidates):
+        if export in cited or params.file in references or any(c in references for c in params.candidates):
             _add_found(found, row["doc"], row["model"], "direct", export)
 
 

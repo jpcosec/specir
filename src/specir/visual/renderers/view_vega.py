@@ -18,13 +18,15 @@ from __future__ import annotations
 
 from typing import Any
 
+from specir.visual.renderers.view_common import doc_name
+
 from specir.visual.renderers.vega import _KIND_COLORS, _DEFAULT_COLOR, _marks, matrix_signals
 
 # los marks son los mismos que el renderer de IR (`vega._marks`); aqui solo cambian los datos.
 
 
 def _element(node: dict[str, Any]) -> str:
-    return node.get("element") or str(node.get("doc", "")).split(":", 1)[-1].rsplit(".", 1)[-1]
+    return node.get("element") or doc_name(node.get("doc")).rsplit(".", 1)[-1]
 
 
 def _stage_ids(view: dict, by_doc: dict) -> dict[str, str]:

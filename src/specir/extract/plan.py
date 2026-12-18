@@ -7,6 +7,7 @@ import hashlib
 from dataclasses import dataclass, field
 from typing import Any
 
+
 #: Where a planned document lands in the store's project, relative to its root.
 DOCUMENT_DIR = "specir/extracted"
 ANCHOR_DIR = "specir/anchors"

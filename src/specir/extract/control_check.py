@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from sldb.api import normalize_address
 import sldb.api as api
 
 from specir.extract.control_locator import describe_locator, has_locator, locator_counts
@@ -118,7 +119,7 @@ def check_controls(store: str | Path, url: str, pythonpath: str | None = None, t
             browser.close()
     changes = []
     for export_id, payload in looked:
-        name = export_id.split(":", 1)[1]
+        name = normalize_address(export_id).document
         hit = found[export_id]
         (report.verified if hit else report.refuted).append(export_id)
         updated = {
