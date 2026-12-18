@@ -1,16 +1,18 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T05:26:09Z'
+  at: '2026-12-18T05:37:43Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m3b-migrate-sh-muda-los-atomos-de-deskops-a-kimun-ensayado-sobre-una-copia
-status: draft
+status: ready_for_closeout
 summary: ''
 tags:
 - topic:modelo-coherente
-current_node: ritual-execution
-history: []
+current_node: ritual-closeout
+history:
+- task_hands_to_testing
+- task_hands_to_closeout
 references:
 - task-mc-m3-conocimiento-como-nodos-con-su-migracion
 - task-mc-m3a-cada-grupo-de-conocimiento-tiene-su-clase-en-kimun
@@ -52,8 +54,6 @@ specIR: scripts/migrate.sh, docs/modelo/migrate.md (qué hace, qué no muda y po
 ## Implementation Path
 
 _Outline the expected implementation route or affected surface._
-
-
 
 Empieza cuando M3a (task-mc-m3a-cada-grupo-de-conocimiento-tiene-su-clase-en-kimun) esté cerrada: necesita sus clases.
 Uso: scripts/migrate.sh --deskops <checkout de deskops> --project <proyecto kimun destino> [--lista desk/drawer/plans/modelo-coherente/m3-grupos.yaml].
