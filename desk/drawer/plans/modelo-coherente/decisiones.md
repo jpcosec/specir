@@ -199,3 +199,18 @@ Pregunta: ¿dejamos todo specIR en kimun, con sldb solo como origen de la mudanz
 - En kimun: clases, reglas, anclas, estados y los documentos nuevos del spec.
 - En sldb: lo que ya existe, sin agregarle nada. El lector lo trae a kimun y se borra al terminar la mudanza.
 - El desk de specIR sigue en deskops, que por ahora usa sldb. deskops y graph_ui tampoco se mueven con esto.
+
+## 2026-12-18: la tabla de M3 se responde con el W3C
+
+JP, ante las preguntas de la tabla de clases de M3: "al respecto de las preguntas que me estay haciendo. Esa es la respuesta", es decir, lo que dicen las ontologías del W3C. Aplicado:
+
+| Grupo | Clase | Por qué |
+|---|---|---|
+| definición | `Term`, subclase de `skos:Concept`, con `skos:definition` y `skos:inScheme` | SKOS lo cubre entero |
+| restricción, estándar | `Constraint`; si es comprobable, la regla es una `sh:NodeShape` (`checked-by-rule`); la norma externa con `dcterms:conformsTo` | SHACL y DCMI |
+| política | `Guideline`, subclase de `odrl:Policy`; lo que exige va como `odrl:duty` y lo que prohíbe como `odrl:prohibition` | ODRL es el estándar de políticas; la `Policy` de ejecución sigue aparte |
+| decisión | `Decision`, propia, con PROV-O para quién decidió (`prov:wasAttributedTo`) y `dcterms:isReplacedBy` | el W3C no tiene ADR |
+| capacidad | `Capability`, propia | el W3C no tiene capacidad |
+| origen de lo mudado | `prov:wasDerivedFrom` hacia un nodo `prov:Entity` del átomo de deskops | PROV-O; no un texto en `dcterms:source` |
+
+La pregunta de M2 se responde con la misma regla.
