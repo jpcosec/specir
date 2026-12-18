@@ -410,6 +410,10 @@ include:
     name: review-task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun-evidence-atom-1
   - path: desk/reviews/task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun/evidence-materialization-1.md
     name: review-task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun-evidence-materialization-1
+  - path: desk/reviews/task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola/preflight-1.md
+    name: review-task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola-preflight-1
+  - path: desk/reviews/task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola/bundle-1.md
+    name: review-task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola-bundle-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -932,6 +936,9 @@ include:
   glob: desk/steps/*.md
 - model: DeskFAQDoc
   glob: desk/faq/*.md
+- model: TaskCodeDoc
+  paths:
+  - desk/tasks/task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola.md
 graph_backend: networkx
 policy: {}
 seeds:
