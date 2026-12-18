@@ -9,6 +9,7 @@ test; the other six have none, and the rule reports them (no test is invented fo
 from __future__ import annotations
 
 import json
+import os
 import shutil
 from pathlib import Path
 from typing import Any
@@ -26,6 +27,17 @@ DECISION = REPO / "docs" / "decisiones" / "paridad-por-capacidades.md"
 WITH_TEST = {
     7: "tests/visual/test_api.py::test_validate_passes",
     8: "tests/visual/test_cli.py::test_render_each_type",
+}
+# Capabilities 1 to 6 are accredited by graph_ui's acceptance tests (2026-12-18), cited as
+# `graph_ui:<path>`; the file lives in that repo.
+GRAPH_UI = Path(os.environ.get("SPECIR_WORKSPACE", REPO.parent)) / "UIs" / "graph_ui"
+WITH_GRAPH_UI_TEST = {
+    1: "graph_ui:tests/e2e_acceptance_diagram_types.py",
+    2: "graph_ui:tests/e2e_acceptance_catalog_category.py",
+    3: "graph_ui:tests/e2e_acceptance_node_document.py",
+    4: "graph_ui:tests/e2e_acceptance_annotate.py",
+    5: "graph_ui:tests/e2e_acceptance_edit_from_diagram.py",
+    6: "graph_ui:tests/e2e_notation_export.py",
 }
 
 
@@ -83,12 +95,22 @@ def _field(document: dict[str, Any], name: str) -> Any:
     raise AssertionError(f"{name} not in {sorted(document)}")
 
 
-def test_the_rule_reports_the_six_capabilities_without_a_test_and_not_the_two_with_one(mcp) -> None:
+def test_the_rule_reports_no_capability_once_each_has_its_test(mcp) -> None:
     reported = [f for f in every(mcp, "specir_rules") if f["rule"] == RULE]
-    stored = capabilities(mcp)
-    assert {f["subject"] for f in reported} == {stored[n]["export_id"] for n in range(1, 7)}
-    assert {f["severity"] for f in reported} == {"error"}
-    assert all(f["what"] and f["path"] for f in reported)
+    assert reported == []
+
+
+@pytest.mark.parametrize("number", sorted(WITH_GRAPH_UI_TEST))
+def test_a_capability_accredited_by_graph_ui_links_its_test(mcp, number: int) -> None:
+    capability = capabilities(mcp)[number]["export_id"]
+    neighbours = mcp.call("neighbors", node=capability, relation="accepted_by", direction="outgoing")
+    targets = [(bare(e["target"]) if kind(e["target"]) == "document" else e["target"]) if "target" in e else e["target_id"] for e in _items(neighbours)]
+    assert len(targets) == 1 and targets[0].startswith("MaterializationContractDoc:"), neighbours
+    contract = mcp.call("read_document", ref=targets[0])
+    assert _field(contract, "target_kind") == "test"
+    assert _field(contract, "target_identity") == WITH_GRAPH_UI_TEST[number]
+    if GRAPH_UI.is_dir():
+        assert (GRAPH_UI / WITH_GRAPH_UI_TEST[number].split(":", 1)[1]).is_file(), WITH_GRAPH_UI_TEST[number]
 
 
 @pytest.mark.parametrize("number", sorted(WITH_TEST))
@@ -143,9 +165,9 @@ def test_the_view_lists_capability_audience_and_test(store_copy: Path) -> None:
     for name, row in rows.items():
         number = int(name.split("-")[1])
         assert row["fields"]["audience"], name
-        assert bool(row["test"]) == (number in WITH_TEST), (name, row["test"])
+        assert row["test"], (name, row["test"])
     tests = {r["fields"]["target_identity"] for r in sections["tests"]["rows"]}
-    assert tests == set(WITH_TEST.values())
+    assert tests == set(WITH_TEST.values()) | set(WITH_GRAPH_UI_TEST.values())
 
 
 def test_the_view_and_the_rule_are_seeded_by_install() -> None:
