@@ -1,21 +1,19 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T13:01:08Z'
+  at: '2026-12-18T13:30:47Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-mc-m6-aviso-de-deskops-a-specir-evidence-commit-1
+id: review-task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora-evidence-materialization-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
-fact: commit
+fact: materialization
 # kind evidence only: what the producer verified, one item per line
-value: '60fad14e
-
-  50f57009'
+value: desk/materializations/materialization-lo-extraido-queda-en-kimun-ignorado-por-git.md
 # doc:st/<Model>/<id> or empty for reviews of plan nodes
-subject: doc:st/TaskAggregateDoc/task-mc-m6-aviso-de-deskops-a-specir@sha256:76fff9aba2770bc18b109b385dba598fe54b4f17fbe7aa0298cdc2b7abd1621f
+subject: doc:st/TaskCodeDoc/task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora@sha256:56f1277c17246ef1526983efaa5643dce9b4bc5efcf47f04bb0968a2f9823d42
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -31,21 +29,21 @@ output_sha256: ''
 verdict: accepted
 reason: verified
 # ISO 8601 timestamp
-created_at: '2026-12-18T13:00:55+00:00'
+created_at: '2026-12-18T13:30:45+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-18T13:00:55+00:00'
+disposed_at: '2026-12-18T13:30:45+00:00'
 disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence commit of task-mc-m6-aviso-de-deskops-a-specir
+# Closeout evidence materialization of task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked commit: 60fad14e, 50f57009
+closeout verify checked materialization: desk/materializations/materialization-lo-extraido-queda-en-kimun-ignorado-por-git.md
 
 ## Disposition
 
