@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T11:17:48Z'
+  at: '2026-12-18T11:34:34Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m4e-el-aspecto-datos-y-etl-tiene-sus-formas-en-kimun
@@ -14,8 +14,9 @@ history:
 - task_hands_to_testing
 - task_hands_to_closeout
 references:
-- task-mc-m4-todos-los-aspectos
-- task-mc-m4d-el-aspecto-arquitectura-tiene-sus-formas-en-kimun
+- repo-kimun-plugin-specir:13b934a
+- repo-kimun-plugin-specir:tests/test_plugin.py
+- desk/materializations/materialization-el-aspecto-datos-y-etl-tiene-sus-formas.md
 depends_on: []
 pills: []
 files:
