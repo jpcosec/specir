@@ -234,6 +234,7 @@ include:
   - desk/lifecycle/closeout-superseded.md
   - desk/lifecycle/closeout-resolved-by.md
   - desk/lifecycle/closeout-legacy-resolved.md
+  - specir/edges/capacidad-6-incrustar-un-diagrama-como-svg-o-html-accepted-by.md
 - model: RelationTypeDoc
   paths:
   - desk/lifecycle/type-task_completes.md
@@ -884,6 +885,7 @@ include:
   paths:
   - specir/capabilities/materialization-capacidad-7-validar-una-spec-y-sincronizarla-al-store.md
   - specir/capabilities/materialization-capacidad-8-exportar-a-plantuml-mermaid-d2-o-bpmn-xml.md
+  - specir/capabilities/materialization-capacidad-6-incrustar-un-diagrama-como-svg-o-html.md
 - model: CodeAnchorDoc
   paths:
   - specir/capabilities/anchor-capacidad-7-test-validate-passes.md
