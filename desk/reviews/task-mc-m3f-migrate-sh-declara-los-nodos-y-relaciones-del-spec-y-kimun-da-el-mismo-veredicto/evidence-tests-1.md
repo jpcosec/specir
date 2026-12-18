@@ -1,19 +1,21 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T07:47:02Z'
+  at: '2026-12-18T08:01:18Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-la-capacidad-5-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui-evidence-tests-1
+id: review-task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto-evidence-tests-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
 fact: tests
 # kind evidence only: what the producer verified, one item per line
-value: repo-graph-ui:tests/e2e_acceptance_edit_from_diagram.py
+value: 'tests/test_migrate.py
+
+  tests/test_migrate.py'
 # doc:st/<Model>/<id> or empty for reviews of plan nodes
-subject: doc:st/TaskCodeDoc/task-la-capacidad-5-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui@sha256:291b8c8d824a9429b7ed67a77eae37159eb6995eb874d6b57d96610e57f11bec
+subject: doc:st/TaskCodeDoc/task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto@sha256:82ec68aaacde36b16c943824985d2a21071a848485a873e1957d55c782a19995
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -29,21 +31,21 @@ output_sha256: ''
 verdict: accepted
 reason: verified
 # ISO 8601 timestamp
-created_at: '2026-12-18T07:46:50+00:00'
+created_at: '2026-12-18T08:01:11+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-18T07:46:50+00:00'
+disposed_at: '2026-12-18T08:01:11+00:00'
 disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence tests of task-la-capacidad-5-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui
+# Closeout evidence tests of task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked tests: repo-graph-ui:tests/e2e_acceptance_edit_from_diagram.py
+closeout verify checked tests: tests/test_migrate.py, tests/test_migrate.py
 
 ## Disposition
 
