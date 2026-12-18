@@ -52,3 +52,25 @@ Decidido por JP el 2026-12-17: **Hydra** para la ontología y **OpenAPI** como f
   porque Hydra las tipa como `hydra:Link`; está avisado en su inbox, y M4 lo necesita resuelto para el aspecto API.
 - Es un borrador de un Community Group del W3C, no una recomendación.
 - OpenAPI no se reescribe: los frameworks lo generan del código, y specIR se ancla ahí.
+
+## Estado de M4 (2026-12-18)
+
+Integrados en kimun-plugin-specir, cada uno con un test que declara un caso que cumple y otro que viola cada forma:
+
+| Aspecto | Micro | Commit | Vocabulario del W3C |
+|---|---|---|---|
+| dominio y herencia | M4b | 0c2bf60 | OWL 2 (rdfs:subClassOf con punning) |
+| arquitectura | M4d | 19cd1a8 | owl:deprecated, dcterms:isReplacedBy |
+| datos y ETL | M4e | 13b934a | PROV (prov:used, prov:generated), DCAT |
+| políticas y negocio | M4f | 91bedc7 | ODRL |
+| estilo y componentes | M4h | 302803b | SKOS; formato del Design Tokens CG |
+| linting | M4i | 17e475a | dcterms:identifier |
+| procesos (en specIR) | M4g | bba34a38, b4f13261 | BPMN; los tres pedidos de deskops |
+
+Esperan a kimun, con nota en su inbox (sin subir al origin de kimun hasta que JP lo autorice):
+- API: que el compilador de Hydra no pierda `expects`, `returns` ni `supportedOperation`.
+- testeo: que kimun compile EARL (`earl:TestCase`, `earl:Assertion`, `earl:outcome`).
+
+Falta para cerrar la macro: su criterio pide un caso **del blog** que cumple y otro que viola por aspecto. Las micros lo prueban
+con casos declarados en el test, no con el blog. Antes de cerrar M4 hay que declarar sobre el blog (tests/fixtures/blog_app)
+los hechos de cada aspecto y comprobar el veredicto de shapes, en la fase final de la macro.
