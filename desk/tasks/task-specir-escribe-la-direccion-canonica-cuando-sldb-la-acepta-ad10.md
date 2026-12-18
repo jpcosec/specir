@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T03:19:24Z'
+  at: '2026-12-18T04:37:27Z'
   authority: generated
   via: save_document_payload
 id: task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10
@@ -14,9 +14,10 @@ history:
 - task_hands_to_testing
 - task_hands_to_closeout
 references:
+- 5e5c1c28
+- tests/test_install.py
+- desk/materializations/materialization-specir-escribe-la-direccion-canonica.md
 - task-specir-usa-la-direccion-canonica-de-sldb
-- e447cd7b
-- 7cef6bd8
 depends_on: []
 pills: []
 files:
