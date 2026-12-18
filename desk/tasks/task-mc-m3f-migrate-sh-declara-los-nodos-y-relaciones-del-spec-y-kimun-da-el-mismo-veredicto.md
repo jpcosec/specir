@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T07:10:54Z'
+  at: '2026-12-18T08:01:06Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto
@@ -14,9 +14,9 @@ history:
 - task_hands_to_testing
 - task_hands_to_closeout
 references:
-- task-mc-m3-conocimiento-como-nodos-con-su-migracion
-- task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh
-- repo-kimun-plugin-specir:4508643
+- bcfb3304
+- tests/test_migrate.py
+- desk/materializations/materialization-migrate-sh-declara-el-spec-con-el-mismo-veredicto.md
 depends_on:
 - task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh
 pills: []
