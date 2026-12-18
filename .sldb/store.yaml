@@ -398,18 +398,12 @@ include:
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-1
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-root/node-2.md
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-2
-  - path: desk/reviews/task-mc-m6b-prueba-de-punta-a-punta-del-aviso-de-cierre-de-deskops-a-kimun/preflight-1.md
-    name: review-task-mc-m6b-prueba-de-punta-a-punta-del-aviso-de-cierre-de-deskops-a-kimun-preflight-1
-  - path: desk/reviews/task-mc-m6b-prueba-de-punta-a-punta-del-aviso-de-cierre-de-deskops-a-kimun/bundle-1.md
-    name: review-task-mc-m6b-prueba-de-punta-a-punta-del-aviso-de-cierre-de-deskops-a-kimun-bundle-1
-  - path: desk/reviews/task-mc-m6b-prueba-de-punta-a-punta-del-aviso-de-cierre-de-deskops-a-kimun/evidence-tests-1.md
-    name: review-task-mc-m6b-prueba-de-punta-a-punta-del-aviso-de-cierre-de-deskops-a-kimun-evidence-tests-1
-  - path: desk/reviews/task-mc-m6b-prueba-de-punta-a-punta-del-aviso-de-cierre-de-deskops-a-kimun/evidence-commit-1.md
-    name: review-task-mc-m6b-prueba-de-punta-a-punta-del-aviso-de-cierre-de-deskops-a-kimun-evidence-commit-1
-  - path: desk/reviews/task-mc-m6b-prueba-de-punta-a-punta-del-aviso-de-cierre-de-deskops-a-kimun/evidence-atom-1.md
-    name: review-task-mc-m6b-prueba-de-punta-a-punta-del-aviso-de-cierre-de-deskops-a-kimun-evidence-atom-1
-  - path: desk/reviews/task-mc-m6b-prueba-de-punta-a-punta-del-aviso-de-cierre-de-deskops-a-kimun/evidence-materialization-1.md
-    name: review-task-mc-m6b-prueba-de-punta-a-punta-del-aviso-de-cierre-de-deskops-a-kimun-evidence-materialization-1
+  - path: desk/reviews/task-mc-m6-aviso-de-deskops-a-specir/preflight-1.md
+    name: review-task-mc-m6-aviso-de-deskops-a-specir-preflight-1
+  - path: desk/reviews/task-mc-m6-aviso-de-deskops-a-specir/bundle-1.md
+    name: review-task-mc-m6-aviso-de-deskops-a-specir-bundle-1
+  - path: desk/reviews/task-mc-m6-aviso-de-deskops-a-specir/evidence-commit-1.md
+    name: review-task-mc-m6-aviso-de-deskops-a-specir-evidence-commit-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -884,7 +878,6 @@ include:
   - desk/tasks/task-mc-m2-extraccion-liviana.md
   - desk/tasks/task-mc-m4-todos-los-aspectos.md
   - desk/tasks/task-mc-m5-documentos-por-composicion.md
-  - desk/tasks/task-mc-m6-aviso-de-deskops-a-specir.md
   - desk/tasks/task-mc-m7-specir-deja-de-usar-sldb.md
 - model: RelationTypeDoc
   glob: desk/lifecycle/type-*.md
