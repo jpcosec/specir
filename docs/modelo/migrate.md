@@ -1,6 +1,6 @@
 # migrate.sh: de los átomos de deskops a kimun
 
-`scripts/migrate.sh` (M3b, M3e) muda a un proyecto kimun los átomos de conocimiento de un checkout de origen: deskops (lista `m3-grupos.yaml`) o specIR (lista `m3-grupos-specir.yaml`). Se ensaya sobre una copia; correrlo sobre specIR real es M3c.
+`scripts/migrate.sh` (M3b, M3e, M3f) muda a un proyecto kimun los átomos de conocimiento de un checkout de origen: deskops (lista `m3-grupos.yaml`) o specIR (lista `m3-grupos-specir.yaml`). Se ensaya sobre una copia; correrlo sobre specIR real es M3c.
 
 ```
 scripts/migrate.sh --checkout <checkout de origen> --project <proyecto kimun>
@@ -48,4 +48,21 @@ Como un archivo creado con `--context` trae un `(ns ...)` sin `:require`, el scr
 
 ## Informe
 
+Un átomo del checkout que la lista no nombra (ni en atomos, ni en de_proceso, ni en retirados) no se muda y queda en la sección "Sin fila en la lista": ninguno se pierde en silencio.
+
 `<proyecto>/kimun/specir/migrate-informe.md` (para otro origen, `migrate-informe-<origen>.md`): mudados por clase, no mudados con su motivo, los de proceso y los dudosos (fila con `duda` o `segundo_grupo`) con su segundo grupo, para revisión de una persona. Un dudoso se muda por su primer grupo.
+
+## `--spec`: los nodos y relaciones del spec (M3f)
+
+```
+scripts/migrate.sh --spec --project <copia de un proyecto kimun con el store de sldb>
+```
+
+El proyecto es una copia con el store de sldb, bajo git, y un `kimun.lock.edn` con `specir/onto` y `specir/readers`. No muda átomos ni toca el checkout de origen. La fuente no se reimplementa: `kimun declare read --format json` trae en `data.read-propositions` lo que los readers sacan del store (`r`, `a`, `b`; `b` es `{"term": ...}` o un literal), y esa es la entrada.
+
+1. Guarda los hallazgos de `kimun doctor` de la categoría `shapes` como conjunto de `(code, doc, detalle)` ("antes", leyendo el store).
+2. Declara cada proposición como la forma `(r a b)` en `kimun/specir/spec.clj`, contexto `specir.spec`. `a` y `b` son símbolo si son `{"term": X}` (X ya viene calificado) y cadena EDN si son literales. Se usa el mismo truco de `ns` de arriba, con un `require` donde cada prefijo que aparece en las proposiciones es su propio alias (`[vocab.rdf :as vocab.rdf]`). Las formas de un mismo sujeto (`a`) van juntas en un `(do ...)`; si kimun lo rechaza, no queda nada declarado y se reintenta forma por forma. Una proposición repetida se declara una vez.
+3. Una forma que kimun rechaza no detiene el script: queda pendiente con el mensaje de error del JSON de kimun (`ok` en `false`).
+4. Copia el proyecto ya declarado a `<proyecto>-sin-readers`, le reescribe el lock solo con `specir/onto` (sin readers: no se lee el store) y vuelve a correr `doctor` ("después").
+
+El informe `<proyecto>/kimun/specir/migrate-informe-spec.md` da proposiciones leídas, únicas, declaradas y pendientes (cada una con su error y agrupadas por error), y la comparación de los hallazgos de shapes: `IGUALES`, o la diferencia exacta (solo antes / solo después). El script sale con 0 si son iguales y con 1 si difieren; en ese caso la tarea no cierra como hecha y la diferencia se reporta. No borra el store ni los readers (eso es M7).
