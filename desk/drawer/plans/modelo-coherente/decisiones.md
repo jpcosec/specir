@@ -214,3 +214,9 @@ JP, ante las preguntas de la tabla de clases de M3: "al respecto de las pregunta
 | origen de lo mudado | `prov:wasDerivedFrom` hacia un nodo `prov:Entity` del átomo de deskops | PROV-O; no un texto en `dcterms:source` |
 
 La pregunta de M2 se responde con la misma regla.
+
+## 2026-12-18: M2 con la misma regla
+
+- La tabla de lo esencial (m2-lo-esencial.md) queda tal cual.
+- Los títulos se guardan como `rdfs:label` y se recalculan en cada pasada. RDFS y SKOS esperan un nombre legible por recurso, para no abrir el código al dibujar.
+- Lo extraído lleva su origen en PROV-O: `prov:wasGeneratedBy` hacia la pasada de extracción, una `prov:Activity` con su commit. El `derivado` de hoy se expresa así.
