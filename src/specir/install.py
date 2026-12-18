@@ -66,11 +66,12 @@ SLDB_MODELS = {
     # The owned notations (`specir-layers`, `ifml`, `orca`, `bpmn` and the eight UML ones) are seeded as NotationDoc/GlyphDoc/LinkDoc documents.
     **{name: NOTATION_MODEL_REFS[name] for name in ("NotationDoc", "GlyphDoc", "LinkDoc", "PaletteDoc")},
     # The acceptance test of a capability is one of deskops's materializations (`accepted_by`).
-    "MaterializationContractDoc": "deskops.core.models:MaterializationContractDoc",
+    "MaterializationContractDoc": "deskops.models:MaterializationContractDoc",
 }
 
-#: The old path of that same class: stores declared before deskops moved its models still name it.
-OLD_MATERIALIZATION_REF = "deskops.models:MaterializationContractDoc"
+#: The path that class had while deskops kept its models in `deskops.core` (until R8, 2026-12-17):
+#: stores declared then still name it.
+OLD_MATERIALIZATION_REF = "deskops.core.models:MaterializationContractDoc"
 
 
 def package_pythonpath() -> str:
