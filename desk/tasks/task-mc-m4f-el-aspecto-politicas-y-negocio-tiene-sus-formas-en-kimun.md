@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T11:21:56Z'
+  at: '2026-12-18T11:35:49Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m4f-el-aspecto-politicas-y-negocio-tiene-sus-formas-en-kimun
@@ -14,8 +14,9 @@ history:
 - task_hands_to_testing
 - task_hands_to_closeout
 references:
-- task-mc-m4-todos-los-aspectos
-- task-mc-m4e-el-aspecto-datos-y-etl-tiene-sus-formas-en-kimun
+- repo-kimun-plugin-specir:91bedc7
+- repo-kimun-plugin-specir:tests/test_plugin.py
+- desk/materializations/materialization-el-aspecto-politicas-y-negocio-tiene-sus-formas.md
 depends_on: []
 pills: []
 files:
