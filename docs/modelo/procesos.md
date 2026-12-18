@@ -10,7 +10,7 @@ no el consumidor.
 ## Ids de los elementos BPMN
 
 El renderer `bpmn` da a cada paso un id estable, formado con el `id` del paso (`<paso>`, el nombre del nodo:
-lo que va después del último `/`):
+el documento de su dirección de sldb (`st/Modelo/nombre` o la vieja `Modelo:nombre`); si no es una dirección, lo que va después del último `/`):
 
 | Elemento | Id |
 |---|---|

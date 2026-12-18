@@ -65,3 +65,18 @@ def test_bpmn_ids_are_stable_and_ncnames(tmp_path):
     assert 'id="Task_a_b"' in first and 'id="StartEvent_a_b"' in first
     assert 'id="EndEvent_fin"' in first
     assert first == second
+
+
+def test_addresses_old_and_canonical_name_the_same_step_and_start_can_be_given():
+    """deskops' edges use `RitualDoc:ritual-x` (old) or `st/RitualDoc/ritual-x`; both are the step
+    `ritual-x`. In a cycle every step is reached, so `start` is given."""
+    edges = [
+        {"source_id": "RitualDoc:ritual-closeout", "target_id": "st/RitualDoc/ritual-execution", "relation_type": "reopens"},
+        {"source_id": "st/RitualDoc/ritual-execution", "target_id": "RitualDoc:ritual-closeout", "relation_type": "closes"},
+    ]
+    spec = activity_from_edges(edges, spec_id="ciclo", title="Ciclo", start="RitualDoc:ritual-execution")
+    assert set(spec["data"]["steps"]) == {"ritual-closeout", "ritual-execution"}
+    assert spec["data"]["start"] == "ritual-execution"
+    assert activity_from_edges(edges, spec_id="ciclo", title="Ciclo")["data"]["start"] == "ritual-closeout"
+    with pytest.raises(ValueError):
+        activity_from_edges(edges, spec_id="ciclo", title="Ciclo", start="ritual-otro")

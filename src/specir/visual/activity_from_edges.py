@@ -10,13 +10,19 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Mapping
 from typing import Any
 
+from sldb.api import AddressError, normalize_address
+
 #: A branch label carries the edge condition only when it is short enough to read in a diagram.
 _MAX_CONDITION = 40
 
 
 def _name(ref: str) -> str:
-    """The step name of a node id: what follows the last `/` (the whole id without one)."""
-    return str(ref).rsplit("/", 1)[-1]
+    """The step name of a node id: the document of its sldb address (`st/Model/name` or the
+    old `Model:name`), as deskops' `name_of` does; otherwise what follows the last `/`."""
+    try:
+        return str(normalize_address(str(ref)).document)
+    except AddressError:
+        return str(ref).rsplit("/", 1)[-1]
 
 
 def _label(edge: Mapping[str, Any]) -> str:
@@ -47,6 +53,7 @@ def activity_from_edges(
     terminal_step: Callable[[Mapping[str, Any]], tuple[str, str]] | None = None,
     partition: str | None = None,
     end: str = "fin",
+    start: str | None = None,
 ) -> dict[str, Any]:
     """The `activity` spec of `edges` (dicts with `source_id`, `target_id`, `relation_type` and
     optionally `condition` and `attributes`).
@@ -55,8 +62,9 @@ def activity_from_edges(
     itself by default). One branch per non-terminal edge, `"relation_type [condition]"` -> target
     step. A terminal edge (`attributes.terminal`) is a branch to the final step that
     `terminal_step(edge)` returns as `(id, label)`, by default `("fin-" + relation_type,
-    relation_type)`; each final step goes `next: end`. `start` is the first step that no
-    edge reaches (the first step when all are reached).
+    relation_type)`; each final step goes `next: end`. `start` is the given step (a node id or
+    its name; ValueError when it is no step), else the first step that no edge reaches (the
+    first step when all are reached, as in a cyclic graph).
 
     Raises ValueError when two different node ids give the same step name."""
     edges = list(edges)
@@ -92,7 +100,12 @@ def activity_from_edges(
     for step in steps.values():
         if not step["branches"]:
             del step["branches"]
-    start = next((name for name in steps if name not in reached), next(iter(steps), ""))
+    if start is not None:
+        start = _name(start)
+        if start not in steps:
+            raise ValueError(f"start {start!r} is no step of the edges")
+    else:
+        start = next((name for name in steps if name not in reached), next(iter(steps), ""))
     steps.update(finals)
     return {
         "id": spec_id, "title": title, "type": "activity", "version": "0.1",
