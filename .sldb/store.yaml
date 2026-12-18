@@ -404,6 +404,10 @@ include:
     name: review-task-mc-m6-aviso-de-deskops-a-specir-bundle-1
   - path: desk/reviews/task-mc-m6-aviso-de-deskops-a-specir/evidence-commit-1.md
     name: review-task-mc-m6-aviso-de-deskops-a-specir-evidence-commit-1
+  - path: desk/reviews/task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora/preflight-1.md
+    name: review-task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora-preflight-1
+  - path: desk/reviews/task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora/bundle-1.md
+    name: review-task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora-bundle-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -925,6 +929,9 @@ include:
   glob: desk/steps/*.md
 - model: DeskFAQDoc
   glob: desk/faq/*.md
+- model: TaskCodeDoc
+  paths:
+  - desk/tasks/task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora.md
 graph_backend: networkx
 policy: {}
 seeds:
