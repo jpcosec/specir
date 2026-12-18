@@ -30,3 +30,10 @@ salidas; la segunda es la que el plan ya decidió y la que encaja con M7:
 - Confirmar con kimun cómo trata un archivo generado e ignorado por git antes de elegir 1 o 2.
 - Done When debe incluir: el veredicto de shapes sobre el blog es el mismo antes y después, y `git status` del
   proyecto analizado no muestra lo extraído tras una pasada.
+
+## Verificado (2026-12-18)
+
+`kimun/components/ops/src/kimun/ops/workspace.cljc:35` (`file-scope`): los candidatos de los readers son
+`git ls-files`, así que un archivo ignorado no lo lee ningún reader. Falta saber si los `.clj` de declaraciones
+bajo `kimun/` siguen la misma regla; se preguntó a kimun por su inbox (nota "Cómo lee kimun algo generado que git
+ignora"). M2c no se redacta hasta tener la respuesta.
