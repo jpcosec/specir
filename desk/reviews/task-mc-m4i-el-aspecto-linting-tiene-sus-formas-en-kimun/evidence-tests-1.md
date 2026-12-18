@@ -1,19 +1,21 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T12:08:19Z'
+  at: '2026-12-18T12:11:49Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-mc-m4h-el-aspecto-estilo-y-componentes-tiene-sus-formas-en-kimun-evidence-atom-1
+id: review-task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun-evidence-tests-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
-fact: atom
+fact: tests
 # kind evidence only: what the producer verified, one item per line
-value: ''
+value: 'repo-kimun-plugin-specir:tests/test_plugin.py
+
+  kimun-plugin-specir:tests/test_plugin.py'
 # doc:st/<Model>/<id> or empty for reviews of plan nodes
-subject: doc:st/TaskCodeDoc/task-mc-m4h-el-aspecto-estilo-y-componentes-tiene-sus-formas-en-kimun@sha256:a84941a1a9bb1139cb76b0e648d97ba6d4aed4c8378555f27a1ecb1d4e618e51
+subject: doc:st/TaskCodeDoc/task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun@sha256:e75f1648d7b8a3ca58ff84b1882c811362a2de2b6a7f259c2a28e08b9e786382
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -26,27 +28,27 @@ input_sha256: ''
 contract_sha256: ''
 output_sha256: ''
 # pending | accepted | rejected | incomplete
-verdict: rejected
-reason: not found
+verdict: accepted
+reason: verified
 # ISO 8601 timestamp
-created_at: '2026-12-18T12:08:19+00:00'
+created_at: '2026-12-18T12:11:36+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-18T12:08:19+00:00'
+disposed_at: '2026-12-18T12:11:36+00:00'
 disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence atom of task-mc-m4h-el-aspecto-estilo-y-componentes-tiene-sus-formas-en-kimun
+# Closeout evidence tests of task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked atom: (nothing found)
+closeout verify checked tests: repo-kimun-plugin-specir:tests/test_plugin.py, kimun-plugin-specir:tests/test_plugin.py
 
 ## Disposition
 
 _Record the verdict rationale and who disposed of the review._
 
-Verdict rejected: not found
+Verdict accepted: verified
