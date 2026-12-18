@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T00:01:23Z'
+  at: '2026-12-18T02:10:26Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 # review-<task>-<kind>-<n>
 id: review-task-specir-usa-la-direccion-canonica-de-sldb-bundle-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
@@ -12,8 +12,8 @@ kind: bundle
 fact: ''
 # kind evidence only: what the producer verified, one item per line
 value: ''
-# doc:<Model>:<id> or empty for reviews of plan nodes
-subject: doc:TaskCodeDoc:task-specir-usa-la-direccion-canonica-de-sldb@sha256:3c5ef73e2a79815ecc3b725bcf9d8fdb1065f12e248fdfa8b710af939e02b7ec
+# doc:st/<Model>/<id> or empty for reviews of plan nodes
+subject: doc:st/TaskCodeDoc/task-specir-usa-la-direccion-canonica-de-sldb@sha256:3c5ef73e2a79815ecc3b725bcf9d8fdb1065f12e248fdfa8b710af939e02b7ec
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"

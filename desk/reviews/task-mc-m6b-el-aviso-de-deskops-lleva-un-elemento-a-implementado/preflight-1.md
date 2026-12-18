@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T23:47:25Z'
+  at: '2026-12-18T02:10:19Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 # review-<task>-<kind>-<n>
 id: review-task-mc-m6b-el-aviso-de-deskops-lleva-un-elemento-a-implementado-preflight-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
@@ -12,8 +12,8 @@ kind: preflight
 fact: ''
 # kind evidence only: what the producer verified, one item per line
 value: ''
-# doc:<Model>:<id> or empty for reviews of plan nodes
-subject: doc:TaskCodeDoc:task-mc-m6b-el-aviso-de-deskops-lleva-un-elemento-a-implementado@sha256:4f29b5be6f6d95867049a2871963ce082785d40568ecc19e43049cf5e6981e44
+# doc:st/<Model>/<id> or empty for reviews of plan nodes
+subject: doc:st/TaskCodeDoc/task-mc-m6b-el-aviso-de-deskops-lleva-un-elemento-a-implementado@sha256:4f29b5be6f6d95867049a2871963ce082785d40568ecc19e43049cf5e6981e44
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"

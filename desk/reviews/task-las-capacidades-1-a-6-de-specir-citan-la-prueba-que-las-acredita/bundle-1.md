@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T01:38:53Z'
+  at: '2026-12-18T02:09:49Z'
   authority: generated
   via: save_document_payload
 # review-<task>-<kind>-<n>
@@ -12,8 +12,8 @@ kind: bundle
 fact: ''
 # kind evidence only: what the producer verified, one item per line
 value: ''
-# doc:<Model>:<id> or empty for reviews of plan nodes
-subject: doc:TaskCodeDoc:task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita@sha256:42738188e6e33ffa7e3a97e04b6e6e2ab0c442abebcdc1dd358d7183166cf0e3
+# doc:st/<Model>/<id> or empty for reviews of plan nodes
+subject: doc:st/TaskCodeDoc/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita@sha256:42738188e6e33ffa7e3a97e04b6e6e2ab0c442abebcdc1dd358d7183166cf0e3
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"

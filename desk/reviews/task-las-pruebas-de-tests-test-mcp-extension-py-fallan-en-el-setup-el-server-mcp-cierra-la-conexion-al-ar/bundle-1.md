@@ -1,19 +1,19 @@
 ---
 sldb:
   by: agent
-  at: '2026-11-25T13:28:38Z'
+  at: '2026-12-18T02:10:00Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 # review-<task>-<kind>-<n>
 id: review-task-las-pruebas-de-tests-test-mcp-extension-py-fallan-en-el-setup-el-server-mcp-cierra-la-conexion-al-ar-bundle-1
-# preflight | bundle | reproduction | goldens | owner | node | evidence
+# preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: bundle
 # kind evidence only: tests | commit | atom | materialization | document | external
 fact: ''
 # kind evidence only: what the producer verified, one item per line
 value: ''
-# doc:<Model>:<id> or empty for reviews of plan nodes
-subject: doc:TaskDebugDoc:task-las-pruebas-de-tests-test-mcp-extension-py-fallan-en-el-setup-el-server-mcp-cierra-la-conexion-al-ar@sha256:504340bea3dc7213ea52c5b16d1ded00685c06cae9433077a9f2d2c31354c04a
+# doc:st/<Model>/<id> or empty for reviews of plan nodes
+subject: doc:st/TaskDebugDoc/task-las-pruebas-de-tests-test-mcp-extension-py-fallan-en-el-setup-el-server-mcp-cierra-la-conexion-al-ar@sha256:504340bea3dc7213ea52c5b16d1ded00685c06cae9433077a9f2d2c31354c04a
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"

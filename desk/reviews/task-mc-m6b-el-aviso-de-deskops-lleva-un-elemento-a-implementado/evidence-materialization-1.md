@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T00:17:28Z'
+  at: '2026-12-18T02:10:14Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 # review-<task>-<kind>-<n>
 id: review-task-mc-m6b-el-aviso-de-deskops-lleva-un-elemento-a-implementado-evidence-materialization-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
@@ -24,8 +24,8 @@ value: 'materialization-el-aviso-de-deskops-lleva-un-elemento-a-implementado
   materialization-un-elemento-se-ancla-al-docstring-que-lo-implementa
 
   materialization-versiones-y-migraciones-de-un-elemento'
-# doc:<Model>:<id> or empty for reviews of plan nodes
-subject: doc:TaskCodeDoc:task-mc-m6b-el-aviso-de-deskops-lleva-un-elemento-a-implementado@sha256:f5e0d9d04b94ddec4213658e1831ad7db93a66f16f00178d56110df0c57d315e
+# doc:st/<Model>/<id> or empty for reviews of plan nodes
+subject: doc:st/TaskCodeDoc/task-mc-m6b-el-aviso-de-deskops-lleva-un-elemento-a-implementado@sha256:f5e0d9d04b94ddec4213658e1831ad7db93a66f16f00178d56110df0c57d315e
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
