@@ -82,3 +82,4 @@
 {"path": "desk/inbox/20261217-171851-suggestion-arreglados-el-puente-de-kimun-y-el-rollback.md", "reason": "", "refs": []}
 {"path": "desk/inbox/20261217-192603-suggestion-ad07-y-ad08-en-main-de-sldb-address-en-las-salidas-y-edges-canonicalize.md", "reason": "va a task-specir-usa-la-direccion-canonica-de-sldb (references)", "refs": []}
 {"path": "desk/inbox/20261217-204352-suggestion-m6-deskops-acepta-el-contrato-del-aviso-al-cerrar-con-spec-id.md", "reason": "contrato anotado en references de task-mc-m6-aviso-de-deskops-a-specir", "refs": []}
+{"path": "desk/inbox/20261217-212330-suggestion-la-direcci-n-desde-modelo-y-nombre-sldb-api-doc-node-id.md", "reason": "pasado al ejecutor de task-specir-usa-la-direccion-canonica-de-sldb: escribir con doc_node_id, leer con normalize_address", "refs": []}
