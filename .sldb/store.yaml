@@ -398,22 +398,10 @@ include:
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-1
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-root/node-2.md
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-2
-  - path: desk/reviews/task-mc-m4g-el-aspecto-procesos-genera-el-activity-desde-aristas-renderiza-un-spec-en-memoria-y-documenta/preflight-1.md
-    name: review-task-mc-m4g-el-aspecto-procesos-genera-el-activity-desde-aristas-renderiza-un-spec-en-memoria-y-documenta-preflight-1
-  - path: desk/reviews/task-mc-m4g-el-aspecto-procesos-genera-el-activity-desde-aristas-renderiza-un-spec-en-memoria-y-documenta/bundle-1.md
-    name: review-task-mc-m4g-el-aspecto-procesos-genera-el-activity-desde-aristas-renderiza-un-spec-en-memoria-y-documenta-bundle-1
   - path: desk/reviews/task-mc-m4h-el-aspecto-estilo-y-componentes-tiene-sus-formas-en-kimun/preflight-1.md
     name: review-task-mc-m4h-el-aspecto-estilo-y-componentes-tiene-sus-formas-en-kimun-preflight-1
   - path: desk/reviews/task-mc-m4h-el-aspecto-estilo-y-componentes-tiene-sus-formas-en-kimun/bundle-1.md
     name: review-task-mc-m4h-el-aspecto-estilo-y-componentes-tiene-sus-formas-en-kimun-bundle-1
-  - path: desk/reviews/task-mc-m4g-el-aspecto-procesos-genera-el-activity-desde-aristas-renderiza-un-spec-en-memoria-y-documenta/evidence-tests-1.md
-    name: review-task-mc-m4g-el-aspecto-procesos-genera-el-activity-desde-aristas-renderiza-un-spec-en-memoria-y-documenta-evidence-tests-1
-  - path: desk/reviews/task-mc-m4g-el-aspecto-procesos-genera-el-activity-desde-aristas-renderiza-un-spec-en-memoria-y-documenta/evidence-commit-1.md
-    name: review-task-mc-m4g-el-aspecto-procesos-genera-el-activity-desde-aristas-renderiza-un-spec-en-memoria-y-documenta-evidence-commit-1
-  - path: desk/reviews/task-mc-m4g-el-aspecto-procesos-genera-el-activity-desde-aristas-renderiza-un-spec-en-memoria-y-documenta/evidence-atom-1.md
-    name: review-task-mc-m4g-el-aspecto-procesos-genera-el-activity-desde-aristas-renderiza-un-spec-en-memoria-y-documenta-evidence-atom-1
-  - path: desk/reviews/task-mc-m4g-el-aspecto-procesos-genera-el-activity-desde-aristas-renderiza-un-spec-en-memoria-y-documenta/evidence-materialization-1.md
-    name: review-task-mc-m4g-el-aspecto-procesos-genera-el-activity-desde-aristas-renderiza-un-spec-en-memoria-y-documenta-evidence-materialization-1
   - path: desk/reviews/task-mc-m4h-el-aspecto-estilo-y-componentes-tiene-sus-formas-en-kimun/preflight-2.md
     name: review-task-mc-m4h-el-aspecto-estilo-y-componentes-tiene-sus-formas-en-kimun-preflight-2
   - path: desk/reviews/task-mc-m4h-el-aspecto-estilo-y-componentes-tiene-sus-formas-en-kimun/bundle-2.md
@@ -422,6 +410,14 @@ include:
     name: review-task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun-preflight-1
   - path: desk/reviews/task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun/bundle-1.md
     name: review-task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun-bundle-1
+  - path: desk/reviews/task-mc-m4h-el-aspecto-estilo-y-componentes-tiene-sus-formas-en-kimun/evidence-tests-1.md
+    name: review-task-mc-m4h-el-aspecto-estilo-y-componentes-tiene-sus-formas-en-kimun-evidence-tests-1
+  - path: desk/reviews/task-mc-m4h-el-aspecto-estilo-y-componentes-tiene-sus-formas-en-kimun/evidence-commit-1.md
+    name: review-task-mc-m4h-el-aspecto-estilo-y-componentes-tiene-sus-formas-en-kimun-evidence-commit-1
+  - path: desk/reviews/task-mc-m4h-el-aspecto-estilo-y-componentes-tiene-sus-formas-en-kimun/evidence-atom-1.md
+    name: review-task-mc-m4h-el-aspecto-estilo-y-componentes-tiene-sus-formas-en-kimun-evidence-atom-1
+  - path: desk/reviews/task-mc-m4h-el-aspecto-estilo-y-componentes-tiene-sus-formas-en-kimun/evidence-materialization-1.md
+    name: review-task-mc-m4h-el-aspecto-estilo-y-componentes-tiene-sus-formas-en-kimun-evidence-materialization-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -946,7 +942,6 @@ include:
   glob: desk/faq/*.md
 - model: TaskCodeDoc
   paths:
-  - desk/tasks/task-mc-m4h-el-aspecto-estilo-y-componentes-tiene-sus-formas-en-kimun.md
   - desk/tasks/task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun.md
 graph_backend: networkx
 policy: {}
