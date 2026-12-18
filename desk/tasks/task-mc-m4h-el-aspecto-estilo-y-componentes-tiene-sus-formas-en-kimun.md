@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T12:00:58Z'
+  at: '2026-12-18T12:08:00Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m4h-el-aspecto-estilo-y-componentes-tiene-sus-formas-en-kimun
@@ -14,8 +14,9 @@ history:
 - task_hands_to_testing
 - task_hands_to_closeout
 references:
-- task-mc-m4-todos-los-aspectos
-- task-mc-m4f-el-aspecto-politicas-y-negocio-tiene-sus-formas-en-kimun
+- repo-kimun-plugin-specir:302803b
+- repo-kimun-plugin-specir:tests/test_plugin.py
+- desk/materializations/materialization-el-aspecto-estilo-y-componentes-tiene-sus-formas.md
 depends_on: []
 pills:
 - pill-guardrail-sin-mocks-ni-datos-fabricados-detenerse-ante-un-bloqueo
