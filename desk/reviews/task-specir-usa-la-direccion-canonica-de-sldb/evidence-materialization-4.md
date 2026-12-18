@@ -1,52 +1,52 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T02:10:17Z'
+  at: '2026-12-18T02:19:47Z'
   authority: generated
-  via: save_document_payload
+  via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-mc-m6b-el-aviso-de-deskops-lleva-un-elemento-a-implementado-evidence-tests-1
+id: review-task-specir-usa-la-direccion-canonica-de-sldb-evidence-materialization-4
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
-fact: tests
+fact: materialization
 # kind evidence only: what the producer verified, one item per line
-value: tests/test_kimun_plugin_suite.py
+value: desk/materializations/materialization-specir-lee-la-direccion-canonica-de-sldb.md
 # doc:st/<Model>/<id> or empty for reviews of plan nodes
-subject: doc:st/TaskCodeDoc/task-mc-m6b-el-aviso-de-deskops-lleva-un-elemento-a-implementado@sha256:f5e0d9d04b94ddec4213658e1831ad7db93a66f16f00178d56110df0c57d315e
+subject: doc:st/TaskCodeDoc/task-specir-usa-la-direccion-canonica-de-sldb@sha256:540beb875f15655886acda6faa4503e50b166ab5334dd44125431d47e1234a9d
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
 engine: deskops-closeout
-actor: specir
+actor: deskops
 # Run evidence directory under runs/, relative to the project root
 run_dir: ''
-input_sha256: a53cb6cc57a45d1e13f7b77d035fd72c25baabb6dd01b10ffd31664e1db370d9
+input_sha256: ''
 # preflight/bundle: SHA-256 of the input with the TaskDoc replaced by its __contract__ digest
 contract_sha256: ''
 output_sha256: ''
 # pending | accepted | rejected | incomplete
 verdict: accepted
-reason: 'verified: tests tests/test_kimun_plugin_suite.py'
+reason: verified
 # ISO 8601 timestamp
-created_at: '2026-12-18T00:17:25.570167+00:00'
+created_at: '2026-12-18T02:19:46+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-18T00:17:25.570167+00:00'
-disposed_by: specir
+disposed_at: '2026-12-18T02:19:46+00:00'
+disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence tests of task-mc-m6b-el-aviso-de-deskops-lleva-un-elemento-a-implementado
+# Closeout evidence materialization of task-specir-usa-la-direccion-canonica-de-sldb
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked tests: tests/test_kimun_plugin_suite.py
+closeout verify checked materialization: desk/materializations/materialization-specir-lee-la-direccion-canonica-de-sldb.md
 
 ## Disposition
 
 _Record the verdict rationale and who disposed of the review._
 
-Verdict accepted: verified: tests tests/test_kimun_plugin_suite.py
+Verdict accepted: verified
