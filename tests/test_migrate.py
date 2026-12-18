@@ -27,6 +27,12 @@ def _kimun_bin() -> str | None:
     env = os.environ.get("KIMUN_BIN")
     if env and Path(env).is_file():
         return env
+    # The repo's bin/kimun, next to the workspace: the packaged kimun on PATH may be older and lack
+    # the SHACL adapter the verdict needs.
+    workspace = Path(os.environ.get("SPECIR_WORKSPACE", Path(__file__).resolve().parents[2]))
+    repo = workspace.parent / "kimun" / "bin" / "kimun"
+    if repo.is_file():
+        return str(repo)
     return shutil.which("kimun")
 
 
