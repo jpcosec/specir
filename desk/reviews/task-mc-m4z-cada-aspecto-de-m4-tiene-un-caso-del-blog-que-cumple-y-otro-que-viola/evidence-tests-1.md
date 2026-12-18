@@ -1,11 +1,11 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T12:11:49Z'
+  at: '2026-12-18T12:32:23Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun-evidence-tests-1
+id: review-task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola-evidence-tests-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
@@ -15,7 +15,7 @@ value: 'repo-kimun-plugin-specir:tests/test_plugin.py
 
   kimun-plugin-specir:tests/test_plugin.py'
 # doc:st/<Model>/<id> or empty for reviews of plan nodes
-subject: doc:st/TaskCodeDoc/task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun@sha256:e75f1648d7b8a3ca58ff84b1882c811362a2de2b6a7f259c2a28e08b9e786382
+subject: doc:st/TaskCodeDoc/task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola@sha256:7321caadfe4084837b5a84e093603705255018b6268dc23ce8798b64568d8f2f
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -31,15 +31,15 @@ output_sha256: ''
 verdict: accepted
 reason: verified
 # ISO 8601 timestamp
-created_at: '2026-12-18T12:11:36+00:00'
+created_at: '2026-12-18T12:32:11+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-18T12:11:36+00:00'
+disposed_at: '2026-12-18T12:32:11+00:00'
 disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence tests of task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun
+# Closeout evidence tests of task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola
 
 ## Summary
 

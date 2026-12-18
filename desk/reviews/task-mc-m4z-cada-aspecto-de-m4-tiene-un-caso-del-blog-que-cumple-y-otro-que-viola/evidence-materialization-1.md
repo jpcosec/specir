@@ -1,19 +1,19 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T12:11:51Z'
+  at: '2026-12-18T12:32:25Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun-evidence-atom-1
+id: review-task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola-evidence-materialization-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
-fact: atom
+fact: materialization
 # kind evidence only: what the producer verified, one item per line
-value: ''
+value: desk/materializations/materialization-cada-aspecto-de-m4-tiene-un-caso-del-blog.md
 # doc:st/<Model>/<id> or empty for reviews of plan nodes
-subject: doc:st/TaskCodeDoc/task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun@sha256:e75f1648d7b8a3ca58ff84b1882c811362a2de2b6a7f259c2a28e08b9e786382
+subject: doc:st/TaskCodeDoc/task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola@sha256:7321caadfe4084837b5a84e093603705255018b6268dc23ce8798b64568d8f2f
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -26,27 +26,27 @@ input_sha256: ''
 contract_sha256: ''
 output_sha256: ''
 # pending | accepted | rejected | incomplete
-verdict: rejected
-reason: not found
+verdict: accepted
+reason: verified
 # ISO 8601 timestamp
-created_at: '2026-12-18T12:11:50+00:00'
+created_at: '2026-12-18T12:32:24+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-18T12:11:50+00:00'
+disposed_at: '2026-12-18T12:32:24+00:00'
 disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence atom of task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun
+# Closeout evidence materialization of task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked atom: (nothing found)
+closeout verify checked materialization: desk/materializations/materialization-cada-aspecto-de-m4-tiene-un-caso-del-blog.md
 
 ## Disposition
 
 _Record the verdict rationale and who disposed of the review._
 
-Verdict rejected: not found
+Verdict accepted: verified
