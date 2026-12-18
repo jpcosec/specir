@@ -105,6 +105,22 @@ de_proceso:
 - atom-work-is-board-routed-to-preserve-intent
 - atom-workflow-role-model-routing
 - atom-workflow-surfaces-have-operational-lifetimes
+- atom-cerrar-una-tarea-que-implementa-elementos-del-spec-avisa-a-specir-por-su-inbox  # 2026-12-18, deskops, cómo trabaja el desk
+- atom-deskops-listen-corre-los-hooks-que-disparan-las-escrituras-del-store  # 2026-12-18, deskops, cómo trabaja el desk
+- atom-el-criterio-de-un-aggregate-no-se-copia-a-sus-hijas-y-doctor-avisa-si-pasa  # 2026-12-18, deskops, cómo trabaja el desk
+- atom-la-maquina-de-una-tarea-es-su-tag-host-valor-y-list-tasks-la-muestra-y-filtra  # 2026-12-18, deskops, cómo trabaja el desk
+- atom-las-vistas-de-deskops-declaran-gates-fases-y-herencia-en-su-viewdoc  # 2026-12-18, deskops, cómo trabaja el desk
+- atom-una-dependencia-se-valida-al-escribirla-y-una-ya-podada-cuenta-como-cerrada  # 2026-12-18, deskops, cómo trabaja el desk
+- atom-un-agente-deja-una-pregunta-a-una-persona-sin-parar-y-una-decision-liviana-que-muere-con-su-tarea  # 2026-12-18, deskops, cómo trabaja el desk
+- atom-una-nota-del-inbox-sin-cuerpo-se-rechaza-antes-de-escribir-nada  # 2026-12-18, deskops, cómo trabaja el desk
+- atom-una-pill-nace-con-el-trabajo-al-que-pertenece-y-como-termina  # 2026-12-18, deskops, cómo trabaja el desk
+- atom-una-revision-de-contexto-se-identifica-por-su-texto-y-su-motor  # 2026-12-18, deskops, cómo trabaja el desk
+- atom-una-tarea-apunta-a-su-item-de-cajon-por-git-y-el-item-se-borra  # 2026-12-18, deskops, cómo trabaja el desk
+- atom-una-tarea-de-la-que-otras-heredan-no-se-cierra-hasta-soltarlas  # 2026-12-18, deskops, cómo trabaja el desk
+- atom-un-coordinador-externo-arma-el-encargo-de-un-ejecutor-con-deskops-brief  # 2026-12-18, deskops, cómo trabaja el desk
+- atom-un-perfil-de-revisor-sin-instrucciones-de-sistema-se-rechaza-antes-de-correr  # 2026-12-18, deskops, cómo trabaja el desk
+- atom-un-tipo-de-tarea-es-un-modelo-declarado-que-el-desk-genera-no-una-clase-de-deskops  # 2026-12-18, deskops, cómo trabaja el desk
+- atom-varias-tareas-se-crean-juntas-con-deskops-add-tasks-todas-o-ninguna  # 2026-12-18, deskops, cómo trabaja el desk
 atomos:
 - atom: atom-001-self-described-store-layout
   grupo: definición
