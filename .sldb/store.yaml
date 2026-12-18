@@ -427,6 +427,14 @@ include:
     name: review-task-mc-m6b-el-aviso-de-deskops-lleva-un-elemento-a-implementado-evidence-materialization-1
   - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/preflight-1.md
     name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-preflight-1
+  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/preflight-2.md
+    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-preflight-2
+  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/preflight-3.md
+    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-preflight-3
+  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/preflight-4.md
+    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-preflight-4
+  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/bundle-1.md
+    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-bundle-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
