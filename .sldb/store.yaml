@@ -393,14 +393,6 @@ include:
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-1
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-root/node-2.md
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-2
-  - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/preflight-1.md
-    name: review-task-specir-usa-la-direccion-canonica-de-sldb-preflight-1
-  - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/bundle-1.md
-    name: review-task-specir-usa-la-direccion-canonica-de-sldb-bundle-1
-  - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/preflight-2.md
-    name: review-task-specir-usa-la-direccion-canonica-de-sldb-preflight-2
-  - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/bundle-2.md
-    name: review-task-specir-usa-la-direccion-canonica-de-sldb-bundle-2
   - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/preflight-1.md
     name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-preflight-1
   - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/preflight-2.md
@@ -411,44 +403,20 @@ include:
     name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-preflight-4
   - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/bundle-1.md
     name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-bundle-1
-  - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/evidence-tests-1.md
-    name: review-task-specir-usa-la-direccion-canonica-de-sldb-evidence-tests-1
-  - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/evidence-commit-1.md
-    name: review-task-specir-usa-la-direccion-canonica-de-sldb-evidence-commit-1
-  - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/evidence-atom-1.md
-    name: review-task-specir-usa-la-direccion-canonica-de-sldb-evidence-atom-1
-  - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/evidence-materialization-1.md
-    name: review-task-specir-usa-la-direccion-canonica-de-sldb-evidence-materialization-1
-  - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/evidence-tests-2.md
-    name: review-task-specir-usa-la-direccion-canonica-de-sldb-evidence-tests-2
-  - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/evidence-commit-2.md
-    name: review-task-specir-usa-la-direccion-canonica-de-sldb-evidence-commit-2
-  - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/evidence-atom-2.md
-    name: review-task-specir-usa-la-direccion-canonica-de-sldb-evidence-atom-2
-  - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/evidence-materialization-2.md
-    name: review-task-specir-usa-la-direccion-canonica-de-sldb-evidence-materialization-2
-  - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/evidence-tests-3.md
-    name: review-task-specir-usa-la-direccion-canonica-de-sldb-evidence-tests-3
-  - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/evidence-commit-3.md
-    name: review-task-specir-usa-la-direccion-canonica-de-sldb-evidence-commit-3
-  - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/evidence-atom-3.md
-    name: review-task-specir-usa-la-direccion-canonica-de-sldb-evidence-atom-3
-  - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/evidence-materialization-3.md
-    name: review-task-specir-usa-la-direccion-canonica-de-sldb-evidence-materialization-3
-  - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/evidence-tests-4.md
-    name: review-task-specir-usa-la-direccion-canonica-de-sldb-evidence-tests-4
-  - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/evidence-commit-4.md
-    name: review-task-specir-usa-la-direccion-canonica-de-sldb-evidence-commit-4
-  - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/evidence-atom-4.md
-    name: review-task-specir-usa-la-direccion-canonica-de-sldb-evidence-atom-4
-  - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/evidence-materialization-4.md
-    name: review-task-specir-usa-la-direccion-canonica-de-sldb-evidence-materialization-4
   - path: desk/reviews/task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10/preflight-1.md
     name: review-task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10-preflight-1
   - path: desk/reviews/task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10/preflight-2.md
     name: review-task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10-preflight-2
   - path: desk/reviews/task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10/bundle-1.md
     name: review-task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10-bundle-1
+  - path: desk/reviews/task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10/evidence-tests-1.md
+    name: review-task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10-evidence-tests-1
+  - path: desk/reviews/task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10/evidence-commit-1.md
+    name: review-task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10-evidence-commit-1
+  - path: desk/reviews/task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10/evidence-atom-1.md
+    name: review-task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10-evidence-atom-1
+  - path: desk/reviews/task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10/evidence-materialization-1.md
+    name: review-task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10-evidence-materialization-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -886,7 +854,6 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita.md
-  - desk/tasks/task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10.md
 - model: CapabilityDoc
   paths:
   - specir/capabilities/capacidad-1-ver-los-8-tipos-de-diagrama.md
