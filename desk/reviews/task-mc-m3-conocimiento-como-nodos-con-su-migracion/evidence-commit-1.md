@@ -1,21 +1,29 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T08:01:18Z'
+  at: '2026-12-18T08:02:40Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto-evidence-tests-1
+id: review-task-mc-m3-conocimiento-como-nodos-con-su-migracion-evidence-commit-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
-fact: tests
+fact: commit
 # kind evidence only: what the producer verified, one item per line
-value: 'tests/test_migrate.py
+value: 'bcfb3304
 
-  tests/test_migrate.py'
+  37ca74d3
+
+  3a67bd09
+
+  e8a4fac9
+
+  repo-kimun-plugin-specir:b8981f4
+
+  repo-kimun-plugin-specir:4508643'
 # doc:st/<Model>/<id> or empty for reviews of plan nodes
-subject: doc:st/TaskCodeDoc/task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto@sha256:82ec68aaacde36b16c943824985d2a21071a848485a873e1957d55c782a19995
+subject: doc:st/TaskAggregateDoc/task-mc-m3-conocimiento-como-nodos-con-su-migracion@sha256:771b866f7a624553e05fa8f769acce424b053c6ae83ca0f517a025656a362e9f
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -31,21 +39,21 @@ output_sha256: ''
 verdict: accepted
 reason: verified
 # ISO 8601 timestamp
-created_at: '2026-12-18T08:01:11+00:00'
+created_at: '2026-12-18T08:02:31+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-18T08:01:11+00:00'
+disposed_at: '2026-12-18T08:02:31+00:00'
 disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence tests of task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto
+# Closeout evidence commit of task-mc-m3-conocimiento-como-nodos-con-su-migracion
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked tests: tests/test_migrate.py, tests/test_migrate.py
+closeout verify checked commit: bcfb3304, 37ca74d3, 3a67bd09, e8a4fac9, repo-kimun-plugin-specir:b8981f4, repo-kimun-plugin-specir:4508643
 
 ## Disposition
 
