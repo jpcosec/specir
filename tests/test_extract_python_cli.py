@@ -43,14 +43,14 @@ def payloads(root: Path, model: str) -> dict[str, dict]:
 def test_argparse_command_is_control_and_action(project):
     root, _ = project
     controls, actions = payloads(root, "InterfaceControlDoc"), payloads(root, "InterfaceActionDoc")
-    assert controls["mylib run"]["kind"] == "cli_command" and "mylib run" in actions
+    assert "mylib run" in controls and "mylib run" in actions and not controls["mylib run"].get("kind")  # kind is read from the code (M2a)
     assert "mylib idle" in controls
     assert "mylib.cli.cmd_run" not in controls
 
 
 def test_handler_operation_and_public_api(project):
     root, _ = project
-    assert payloads(root, "HandlerDoc")["mylib.cli.cmd_run"]["framework"] == "argparse"
+    assert not payloads(root, "HandlerDoc")["mylib.cli.cmd_run"].get("framework")  # framework is read from the code (M2a)
     assert {"mylib.core.run_thing", "mylib.core._normalize"} >= set(payloads(root, "DomainOperationDoc"))
     assert "mylib.core.run_thing" in payloads(root, "DomainOperationDoc")
     api = payloads(root, "ApiOperationDoc")
@@ -62,7 +62,7 @@ def test_handler_operation_and_public_api(project):
 def test_click_command(project):
     root, _ = project
     assert "main greet" in payloads(root, "InterfaceControlDoc")
-    assert payloads(root, "HandlerDoc")["mylib.clicmd.greet"]["framework"] == "click"
+    assert "mylib.clicmd.greet" in payloads(root, "HandlerDoc")
 
 
 def test_models_are_entities(project):

@@ -19,6 +19,30 @@ PREFIXES = {
     "StateDoc": "state", "InterfaceScreenDoc": "screen", "InterfaceControlDoc": "control", "InterfaceActionDoc": "action", "DomainEntityDoc": "entity", "EntityAttributeDoc": "attribute", "TableDoc": "table", "RelationDoc": "edge", "PieceDoc": "piece",
 }
 
+#: What the extractor writes of each element (M2a, m2-lo-esencial.md): the rest is read from the code by the
+#: anchor. `title` is the rdfs:label, rewritten on every pass. Provenance (`PROVENANCE`) is written for all.
+PROVENANCE = ("origen", "verificacion", "verificado_por", "evidencia")
+_TITLE = ("title", "description", "desconocidos")  # description names the facts as `path:line symbol [anchor]`: it is the
+# node's only link to its anchors (impact and the anchor checks read it) until M2b gives the node its own anchor field;
+# desconocidos stays until M1d turns it into Unknown nodes
+ESENCIAL: dict[str, tuple[str, ...]] = {
+    "ApiOperationDoc": (*_TITLE, "method", "route"),  # method/route join the frontend call to its handler without opening the code
+    "InterfaceControlDoc": (*_TITLE, "test_id", "accessible_name", "role"),  # the Playwright locator; role is read by control_check
+    "HandlerDoc": (*_TITLE, "symbol"),  # symbol is the only code pointer a node has until M2b's anchor
+    "DomainOperationDoc": (*_TITLE, "symbol"),
+    "ApiFieldDoc": _TITLE,
+    "InterfaceActionDoc": _TITLE,
+    "PolicyDoc": _TITLE,
+    "PieceDoc": _TITLE,
+    "InterfaceScreenDoc": _TITLE,
+    "DomainEntityDoc": (*_TITLE, "symbol"),
+    "EntityAttributeDoc": (*_TITLE, "entity"),  # entity: sldb requires it
+    "TableDoc": _TITLE,
+    "StateDoc": (*_TITLE, "entity"),  # entity: sldb requires it
+}
+#: RelationDoc keeps its own shape; only `attributes.sitios` is dropped.
+RELATION_ATTRIBUTES_DROPPED = ("sitios",)
+
 
 def slug(text: str) -> str:
     """Lowercase letters and digits separated by single hyphens."""
@@ -61,8 +85,10 @@ class Planned:
         assert self.origen != "inferido", "inferido is never written by the extractor"
         if self.model == "RelationDoc":
             attributes = {"origen": self.origen, "verificacion": "sin_verificar", "verificado_por": "", "evidencia": "", "anchors": anchor_refs(self.facts), **self.attributes}
+            attributes = {k: v for k, v in attributes.items() if k not in RELATION_ATTRIBUTES_DROPPED}
             return {**self.fields, "attributes": attributes}
-        return {"origen": self.origen, "verificacion": "sin_verificar", "verificado_por": "", "evidencia": "", **self.fields}
+        kept = ESENCIAL[self.model]
+        return {"origen": self.origen, "verificacion": "sin_verificar", "verificado_por": "", "evidencia": "", **{k: v for k, v in self.fields.items() if k in kept}}
 
 
 def node_name(model: str, text: str) -> str:

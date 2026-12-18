@@ -70,8 +70,8 @@ def test_publish_button_triggers_publish_action_that_invokes_the_publish_operati
     (control_id,) = [k for k, d in found.items() if d.model_name == "InterfaceControlDoc" and d.payload["title"] == "PublishButton button"]
     (action_id,) = [k for k, d in found.items() if d.model_name == "InterfaceActionDoc" and d.payload["title"] == "handlePublish"]
     control, action = found[control_id].payload, found[action_id].payload
-    assert (control["title"], control["kind"], control["component"]) == ("PublishButton button", "button", "PublishButton")
-    assert (action["title"], action["event"]) == ("handlePublish", "click")
+    assert control["title"] == "PublishButton button" and not {"kind", "component"} & set(control)  # read from the code (M2a)
+    assert action["title"] == "handlePublish" and "event" not in action
     edges = {(d.payload["source_id"], d.payload["relation_type"], d.payload["target_id"]) for d in found.values() if d.model_name == "RelationDoc"}
     assert (control_id, "triggers", action_id) in edges
     assert (action_id, "invokes", "st/ApiOperationDoc/api-post-posts-id-publish") in edges
@@ -120,13 +120,11 @@ def test_each_component_with_controls_is_a_screen_and_the_control_belongs_to_exa
     root, _ = project
     found = mine(root)
     screens = {k: d.payload for k, d in found.items() if d.model_name == "InterfaceScreenDoc"}
-    _ = {p.get("route"): k for k, p in screens.items() if p.get("route")}
-    module_screen = next(k for k, p in screens.items() if p.get("component") == "PublishButton")
-    assert screens[module_screen]["title"] == "PublishButton"
-    assert screens[module_screen].get("route") is None and "route" in screens[module_screen]["desconocidos"]
+    module_screen = next(k for k, p in screens.items() if p["title"] == "PublishButton")
+    assert "route" in screens[module_screen]["desconocidos"] and "route" not in screens[module_screen]
     edges = [(d.payload["source_id"], d.payload["target_id"]) for d in found.values() if d.model_name == "RelationDoc" and d.payload["relation_type"] == "belongs_to"]
     (control_id,) = [k for k, d in found.items() if d.model_name == "InterfaceControlDoc" and d.payload["title"] == "PublishButton button"]
-    (link_id,) = [k for k, d in found.items() if d.model_name == "InterfaceControlDoc" and d.payload.get("kind") == "Link"]
+    (link_id,) = [k for k, d in found.items() if d.model_name == "InterfaceControlDoc" and d.payload["title"] == "PublishButton Link"]
     assert sorted(edges) == sorted([(control_id, module_screen), (link_id, module_screen)])
 
 
@@ -134,19 +132,20 @@ def test_each_routed_screen_carries_its_route_and_no_route_has_two_screens(proje
     root, _ = project
     found = mine(root)
     screens = [d.payload for d in found.values() if d.model_name == "InterfaceScreenDoc"]
-    routes = [p.get("route") for p in screens if p.get("route")]
-    assert len(routes) == len(set(routes)), routes
-    (posts,) = [p for p in screens if p.get("component") == "PostsPage"]
-    assert posts["route"] == "/posts" and "route" not in posts.get("desconocidos", {})
-    (archive,) = [p for p in screens if p.get("route") == "/archive"]
-    assert archive.get("component") is None and "component" in archive["desconocidos"]
+    # the route and the component are read from the code by the anchor (M2a): what stays is the title
+    titles = [p["title"] for p in screens]
+    assert len(titles) == len(set(titles)), titles
+    (posts,) = [p for p in screens if p["title"] == "PostsPage"]
+    assert "route" not in posts and "route" not in posts.get("desconocidos", {})
+    (archive,) = [p for p in screens if "component" in p.get("desconocidos", {})]
+    assert "route" not in archive and "component" not in archive
 
 
 def test_a_link_to_a_literal_route_navigates_to_the_routed_screen(project) -> None:
     root, _ = project
     found = mine(root)
     screens = {k: d.payload for k, d in found.items() if d.model_name == "InterfaceScreenDoc"}
-    (posts_id,) = [k for k, p in screens.items() if p.get("component") == "PostsPage"]
+    (posts_id,) = [k for k, p in screens.items() if p["title"] == "PostsPage"]
     (link_action_id,) = [k for k, d in found.items() if d.model_name == "InterfaceActionDoc" and d.payload["title"].startswith("Link")]
     navigates = [d.payload for d in found.values() if d.model_name == "RelationDoc" and d.payload["relation_type"] == "navigates_to"]
     from_link = [p for p in navigates if p["source_id"] == link_action_id]
@@ -162,7 +161,7 @@ def test_the_action_that_changes_route_navigates_to_the_destination_screen(proje
     from_handle = [p for p in navigates if p["source_id"] == action_id]
     assert len(from_handle) == 1
     target = found[from_handle[0]["target_id"]].payload
-    assert target["route"] == "/posts" and target["component"] == "PostsPage"
+    assert target["title"] == "PostsPage"
     assert "react-action-navigates-to-screen" in from_handle[0]["notes"]
     assert from_handle[0]["attributes"]["origen"] == "derivado" and from_handle[0]["attributes"]["verificacion"] == "sin_verificar"
 

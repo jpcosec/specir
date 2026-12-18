@@ -56,7 +56,7 @@ def test_an_import_leaves_the_edge_observed_with_its_site_and_the_rule_reports_i
     [edge] = edges(project).values()
     assert (edge["source_id"], edge["target_id"]) == ("st/PieceDoc/piece-graph-ui", "st/PieceDoc/piece-pron")
     assert edge["attributes"]["origen"] == "observado" and edge["attributes"]["verificacion"] == "sin_verificar"
-    assert edge["attributes"]["sitios"] == ["graph_ui/view.py:7"]
+    assert not edge["attributes"].get("sitios")  # the sites are read from the anchors (M2a)
     assert edge["attributes"]["anchors"]
     assert not report.not_derived
     [finding] = violations(project)
@@ -84,7 +84,7 @@ def test_relative_imports_stay_inside_the_piece_and_nested_and_conditional_ones_
     app.write_text(app.read_text() + "\n\ndef late():\n    import pron\n    return pron\n\n\nif __debug__:\n    from pron import core\n")
     extract_dependencies(project)
     [edge] = edges(project).values()
-    assert edge["attributes"]["sitios"] == ["graph_ui/app.py:9", "graph_ui/app.py:14"]
+    assert not edge["attributes"].get("sitios") and edge["attributes"]["anchors"]  # M2a
 
 
 def test_a_dependency_the_rule_does_not_forbid_is_not_reported(project):
@@ -126,9 +126,8 @@ def test_with_paths_the_imports_between_pieces_leave_depends_on_edges(synthetic_
     report = extract_dependencies(synthetic_package, paths=["core", "operations", "surfaces"])
     by_title = {e["title"]: e for e in edges(synthetic_package).values()}
     assert set(by_title) == {"operations depends_on core", "surfaces depends_on operations"}
-    assert by_title["operations depends_on core"]["attributes"]["sitios"] == [
-        "operations/__init__.py:1", "operations/jobs.py:1", "operations/jobs.py:2"]
-    assert by_title["surfaces depends_on operations"]["attributes"]["sitios"] == ["surfaces/view.py:1"]
+    assert not any(e["attributes"].get("sitios") for e in by_title.values())  # the sites are read from the anchors (M2a)
+    assert all(e["attributes"]["anchors"] for e in by_title.values())
     assert not report.not_derived
 
 

@@ -65,9 +65,8 @@ def test_the_route_is_made_from_register_and_action(project) -> None:
 def test_the_tables_columns_and_keys_come_from_the_sql_facts(project) -> None:
     root, _ = project
     table = documents(root)["st/TableDoc/table-posts"].payload
-    assert table["columns"] == ["id", "title", "body", "status", "published_at", "author_id"]
+    assert not table["columns"]  # read from the SQL by the anchor (M2a)
     assert "id bigint PK identity" in table["description"]
-    assert "foreign_key posts_author_id_099b8aca_fk_auth_user_id (author_id) -> auth_user (id)" in table["description"]
     assert table["origen"] == "observado" and table["desconocidos"] == {"schema_name": "el SQL leído no dice el esquema de la tabla"}
     constraint = next(f for f in code_facts(root, ["sql"])["facts"] if f["kind"] == "constraint")
     assert constraint["attrs"]["constraint_type"] == "foreign_key" and constraint["attrs"]["references"] == {"table": "auth_user", "columns": ["id"]}

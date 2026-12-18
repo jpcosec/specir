@@ -97,7 +97,7 @@ def test_every_node_and_edge_carries_its_provenance(static) -> None:
         fields = doc.payload["attributes"] if doc.model_name == "RelationDoc" else doc.payload
         assert fields["origen"] in ("observado", "derivado"), export_id
         assert fields["verificacion"] == "sin_verificar", export_id
-        text = doc.payload.get("description") or doc.payload.get("notes") or ""
+        text = doc.payload.get("notes") or ""
         assert "regla" in text or doc.payload.get("title"), export_id
 
 
