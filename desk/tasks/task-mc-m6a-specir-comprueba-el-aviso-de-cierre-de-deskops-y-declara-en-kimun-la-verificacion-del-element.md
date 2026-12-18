@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T12:29:04Z'
+  at: '2026-12-18T12:45:53Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m6a-specir-comprueba-el-aviso-de-cierre-de-deskops-y-declara-en-kimun-la-verificacion-del-element
@@ -14,10 +14,9 @@ history:
 - task_hands_to_testing
 - task_hands_to_closeout
 references:
-- task-mc-m6-aviso-de-deskops-a-specir
-- desk/drawer/plans/modelo-coherente/decisiones.md
-- scripts/migrate.sh
-- tests/test_migrate.py
+- 50f57009
+- tests/test_closeout_notice.py
+- desk/materializations/materialization-specir-comprueba-el-aviso-de-cierre.md
 depends_on: []
 pills:
 - pill-guardrail-sin-mocks-ni-datos-fabricados-detenerse-ante-un-bloqueo
