@@ -1,11 +1,11 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T02:17:11Z'
+  at: '2026-12-18T04:37:41Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-specir-usa-la-direccion-canonica-de-sldb-evidence-atom-1
+id: review-task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10-evidence-atom-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
@@ -13,7 +13,7 @@ fact: atom
 # kind evidence only: what the producer verified, one item per line
 value: ''
 # doc:st/<Model>/<id> or empty for reviews of plan nodes
-subject: doc:st/TaskCodeDoc/task-specir-usa-la-direccion-canonica-de-sldb@sha256:540beb875f15655886acda6faa4503e50b166ab5334dd44125431d47e1234a9d
+subject: doc:st/TaskCodeDoc/task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10@sha256:1cbae8902e173311ddb1f2a9a83c6334b0a01b8001bd6febb7511087c6170fa3
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -29,15 +29,15 @@ output_sha256: ''
 verdict: rejected
 reason: not found
 # ISO 8601 timestamp
-created_at: '2026-12-18T02:17:10+00:00'
+created_at: '2026-12-18T04:37:40+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-18T02:17:10+00:00'
+disposed_at: '2026-12-18T04:37:40+00:00'
 disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence atom of task-specir-usa-la-direccion-canonica-de-sldb
+# Closeout evidence atom of task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10
 
 ## Summary
 

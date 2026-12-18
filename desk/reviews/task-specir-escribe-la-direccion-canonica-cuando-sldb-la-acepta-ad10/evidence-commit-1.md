@@ -1,19 +1,19 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T02:19:03Z'
+  at: '2026-12-18T04:37:40Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-specir-usa-la-direccion-canonica-de-sldb-evidence-atom-3
+id: review-task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10-evidence-commit-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
-fact: atom
+fact: commit
 # kind evidence only: what the producer verified, one item per line
-value: ''
+value: 5e5c1c28
 # doc:st/<Model>/<id> or empty for reviews of plan nodes
-subject: doc:st/TaskCodeDoc/task-specir-usa-la-direccion-canonica-de-sldb@sha256:540beb875f15655886acda6faa4503e50b166ab5334dd44125431d47e1234a9d
+subject: doc:st/TaskCodeDoc/task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10@sha256:1cbae8902e173311ddb1f2a9a83c6334b0a01b8001bd6febb7511087c6170fa3
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -26,27 +26,27 @@ input_sha256: ''
 contract_sha256: ''
 output_sha256: ''
 # pending | accepted | rejected | incomplete
-verdict: rejected
-reason: not found
+verdict: accepted
+reason: verified
 # ISO 8601 timestamp
-created_at: '2026-12-18T02:19:02+00:00'
+created_at: '2026-12-18T04:37:39+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-18T02:19:02+00:00'
+disposed_at: '2026-12-18T04:37:39+00:00'
 disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence atom of task-specir-usa-la-direccion-canonica-de-sldb
+# Closeout evidence commit of task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked atom: (nothing found)
+closeout verify checked commit: 5e5c1c28
 
 ## Disposition
 
 _Record the verdict rationale and who disposed of the review._
 
-Verdict rejected: not found
+Verdict accepted: verified
