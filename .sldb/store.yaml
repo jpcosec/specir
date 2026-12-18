@@ -398,18 +398,6 @@ include:
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-1
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-root/node-2.md
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-2
-  - path: desk/reviews/task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun/preflight-1.md
-    name: review-task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun-preflight-1
-  - path: desk/reviews/task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun/bundle-1.md
-    name: review-task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun-bundle-1
-  - path: desk/reviews/task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun/evidence-tests-1.md
-    name: review-task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun-evidence-tests-1
-  - path: desk/reviews/task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun/evidence-commit-1.md
-    name: review-task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun-evidence-commit-1
-  - path: desk/reviews/task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun/evidence-atom-1.md
-    name: review-task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun-evidence-atom-1
-  - path: desk/reviews/task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun/evidence-materialization-1.md
-    name: review-task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun-evidence-materialization-1
   - path: desk/reviews/task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola/preflight-1.md
     name: review-task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola-preflight-1
   - path: desk/reviews/task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola/bundle-1.md
@@ -418,6 +406,14 @@ include:
     name: review-task-mc-m6a-specir-comprueba-el-aviso-de-cierre-de-deskops-y-declara-en-kimun-la-verificacion-del-element-preflight-1
   - path: desk/reviews/task-mc-m6a-specir-comprueba-el-aviso-de-cierre-de-deskops-y-declara-en-kimun-la-verificacion-del-element/bundle-1.md
     name: review-task-mc-m6a-specir-comprueba-el-aviso-de-cierre-de-deskops-y-declara-en-kimun-la-verificacion-del-element-bundle-1
+  - path: desk/reviews/task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola/evidence-tests-1.md
+    name: review-task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola-evidence-tests-1
+  - path: desk/reviews/task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola/evidence-commit-1.md
+    name: review-task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola-evidence-commit-1
+  - path: desk/reviews/task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola/evidence-atom-1.md
+    name: review-task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola-evidence-atom-1
+  - path: desk/reviews/task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola/evidence-materialization-1.md
+    name: review-task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola-evidence-materialization-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -942,7 +938,6 @@ include:
   glob: desk/faq/*.md
 - model: TaskCodeDoc
   paths:
-  - desk/tasks/task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola.md
   - desk/tasks/task-mc-m6a-specir-comprueba-el-aviso-de-cierre-de-deskops-y-declara-en-kimun-la-verificacion-del-element.md
 graph_backend: networkx
 policy: {}
