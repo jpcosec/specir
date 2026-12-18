@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T05:22:48Z'
+  at: '2026-12-18T05:34:51Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m3a-cada-grupo-de-conocimiento-tiene-su-clase-en-kimun
@@ -14,8 +14,10 @@ history:
 - task_hands_to_testing
 - task_hands_to_closeout
 references:
+- repo-kimun-plugin-specir:b8981f4
+- tests/test_kimun_plugin_suite.py
+- desk/materializations/materialization-cada-grupo-de-conocimiento-tiene-su-clase-en-kimun.md
 - task-mc-m3-conocimiento-como-nodos-con-su-migracion
-- desk/drawer/plans/modelo-coherente/m3-grupos.yaml
 depends_on: []
 pills: []
 files:
