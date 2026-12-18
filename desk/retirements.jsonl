@@ -85,3 +85,4 @@
 {"path": "desk/inbox/20261217-212330-suggestion-la-direcci-n-desde-modelo-y-nombre-sldb-api-doc-node-id.md", "reason": "pasado al ejecutor de task-specir-usa-la-direccion-canonica-de-sldb: escribir con doc_node_id, leer con normalize_address", "refs": []}
 {"path": "desk/inbox/20261217-230057-suggestion-deskops-ya-escribe-direcciones-y-anclas-can-nicas-ad08-cerrada.md", "reason": "aplicado: deskops desk update --apply movió 21 recibos a doc:st/... (4e064c49)", "refs": []}
 {"path": "desk/inbox/20261217-231739-suggestion-ad09-lista-en-sldb-qu-deja-de-aceptarse.md", "reason": "respondida: la suite de specIR pasa contra AD09 (579 passed); aviso enviado a sldb", "refs": []}
+{"path": "desk/inbox/20261218-000008-suggestion-sldb-ad10-y-la-cach-entre-procesos-en-camino.md", "reason": "AD10 y la caché entre procesos: specIR prueba las dos ramas antes de que entren; con AD10 en main, specIR cambia sus escrituras a doc_node_id", "refs": []}
