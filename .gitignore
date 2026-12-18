@@ -9,3 +9,4 @@ runs/queue/
 runs/hooks/
 # Índice derivado de .sldb/store.yaml y los Markdown (sldb 17e729e5c): se reconstruye, no se versiona.
 .sldb/core/
+desk/config.local.json
