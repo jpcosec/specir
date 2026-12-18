@@ -114,11 +114,9 @@ de_proceso:
 - atom-un-agente-deja-una-pregunta-a-una-persona-sin-parar-y-una-decision-liviana-que-muere-con-su-tarea  # 2026-12-18, deskops, cómo trabaja el desk
 - atom-una-nota-del-inbox-sin-cuerpo-se-rechaza-antes-de-escribir-nada  # 2026-12-18, deskops, cómo trabaja el desk
 - atom-una-pill-nace-con-el-trabajo-al-que-pertenece-y-como-termina  # 2026-12-18, deskops, cómo trabaja el desk
-- atom-una-revision-de-contexto-se-identifica-por-su-texto-y-su-motor  # 2026-12-18, deskops, cómo trabaja el desk
 - atom-una-tarea-apunta-a-su-item-de-cajon-por-git-y-el-item-se-borra  # 2026-12-18, deskops, cómo trabaja el desk
 - atom-una-tarea-de-la-que-otras-heredan-no-se-cierra-hasta-soltarlas  # 2026-12-18, deskops, cómo trabaja el desk
 - atom-un-coordinador-externo-arma-el-encargo-de-un-ejecutor-con-deskops-brief  # 2026-12-18, deskops, cómo trabaja el desk
-- atom-un-perfil-de-revisor-sin-instrucciones-de-sistema-se-rechaza-antes-de-correr  # 2026-12-18, deskops, cómo trabaja el desk
 - atom-un-tipo-de-tarea-es-un-modelo-declarado-que-el-desk-genera-no-una-clase-de-deskops  # 2026-12-18, deskops, cómo trabaja el desk
 - atom-varias-tareas-se-crean-juntas-con-deskops-add-tasks-todas-o-ninguna  # 2026-12-18, deskops, cómo trabaja el desk
 atomos:
