@@ -37,3 +37,17 @@ salidas; la segunda es la que el plan ya decidió y la que encaja con M7:
 `git ls-files`, así que un archivo ignorado no lo lee ningún reader. Falta saber si los `.clj` de declaraciones
 bajo `kimun/` siguen la misma regla; se preguntó a kimun por su inbox (nota "Cómo lee kimun algo generado que git
 ignora"). M2c no se redacta hasta tener la respuesta.
+
+## Respuesta (2026-12-18, leída del código de kimun y comprobada)
+
+kimun carga los `.clj` de declaraciones bajo `kimun/` con un glob del sistema de archivos
+(`components/ops/src/kimun/ops/declare.cljc`, `project-files` y `all-project-items`), no con git: solo los readers usan
+`git ls-files`. Comprobado en un proyecto temporal: con `kimun/specir/extraido.clj` en `.gitignore`, `declare read` lo carga
+y muestra sus proposiciones. Por lo tanto vale la salida 2, y no hace falta pedirle nada a kimun.
+
+M2c se parte en dos micros:
+- **M2c-1.** La pasada de extracción deja lo extraído como declaraciones de kimun en `kimun/specir/extraido.clj`, ignorado por
+  git, con `prov/wasGeneratedBy` hacia la pasada. Roba la mecánica de `migrate.sh --spec`: extraer a un directorio temporal bajo
+  git, `declare read`, y declarar las `read-propositions`. El veredicto de shapes es el mismo que con los readers sobre el store.
+- **M2c-2.** `specir impact` lee los nodos y sus anclas de esas declaraciones y no del store de sldb, y da lo mismo que antes. Ahí
+  se va el respaldo por `description` que dejó M2b.
