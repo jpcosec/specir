@@ -238,3 +238,7 @@ Acordado por mensaje directo con la sesión de deskops (especificar-deskops-inge
      id de la tarea.
   3. Hace `message ack` con el resultado, o con el motivo de lo que no pudo.
 - Sin `spec:` no hay aviso.
+- Ajuste acordado el mismo día: si la tarea la cierra un repo que no es specIR, `commit` va como `repo-<name>:<sha>` y sus
+  tests como `repo-<name>:<ruta>`. `<name>` es el id de la entrada de `specir/desk/registry/repo-*.md` cuyo checkout es el del
+  repo que cierra; si no hay ninguna, usa su project_identity. Si specIR cierra su propia tarea, el sha y las rutas van sueltos.
+  deskops lo integró en 82cf2371a y sigue con este ajuste.
