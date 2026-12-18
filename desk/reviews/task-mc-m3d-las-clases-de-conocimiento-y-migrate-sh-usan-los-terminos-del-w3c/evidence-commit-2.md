@@ -1,21 +1,21 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T06:05:11Z'
+  at: '2026-12-18T06:36:09Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-mc-m3b-migrate-sh-muda-los-atomos-de-deskops-a-kimun-ensayado-sobre-una-copia-evidence-tests-1
+id: review-task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c-evidence-commit-2
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
-fact: tests
+fact: commit
 # kind evidence only: what the producer verified, one item per line
-value: 'tests/test_migrate.py
+value: '3a67bd09
 
-  tests/test_migrate.py'
+  repo-kimun-plugin-specir:4508643'
 # doc:st/<Model>/<id> or empty for reviews of plan nodes
-subject: doc:st/TaskCodeDoc/task-mc-m3b-migrate-sh-muda-los-atomos-de-deskops-a-kimun-ensayado-sobre-una-copia@sha256:2abc1ac9399e0589ccd95f447c38408536ef45f9791b959e5091a9bbc5dd7daa
+subject: doc:st/TaskCodeDoc/task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c@sha256:2a8ad2d540d7a0a534c4bde2d93b7f63290559e5950f7901f461f70008a20292
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -31,21 +31,21 @@ output_sha256: ''
 verdict: accepted
 reason: verified
 # ISO 8601 timestamp
-created_at: '2026-12-18T06:05:04+00:00'
+created_at: '2026-12-18T06:36:08+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-18T06:05:04+00:00'
+disposed_at: '2026-12-18T06:36:08+00:00'
 disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence tests of task-mc-m3b-migrate-sh-muda-los-atomos-de-deskops-a-kimun-ensayado-sobre-una-copia
+# Closeout evidence commit of task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked tests: tests/test_migrate.py, tests/test_migrate.py
+closeout verify checked commit: 3a67bd09, repo-kimun-plugin-specir:4508643
 
 ## Disposition
 

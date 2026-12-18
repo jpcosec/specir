@@ -1,19 +1,19 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T06:05:13Z'
+  at: '2026-12-18T06:36:11Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-mc-m3b-migrate-sh-muda-los-atomos-de-deskops-a-kimun-ensayado-sobre-una-copia-evidence-materialization-1
+id: review-task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c-evidence-materialization-2
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
 fact: materialization
 # kind evidence only: what the producer verified, one item per line
-value: desk/materializations/materialization-migrate-sh-muda-los-atomos-de-deskops-a-kimun.md
+value: desk/materializations/materialization-las-clases-de-conocimiento-usan-los-terminos-del-w3c.md
 # doc:st/<Model>/<id> or empty for reviews of plan nodes
-subject: doc:st/TaskCodeDoc/task-mc-m3b-migrate-sh-muda-los-atomos-de-deskops-a-kimun-ensayado-sobre-una-copia@sha256:2abc1ac9399e0589ccd95f447c38408536ef45f9791b959e5091a9bbc5dd7daa
+subject: doc:st/TaskCodeDoc/task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c@sha256:2a8ad2d540d7a0a534c4bde2d93b7f63290559e5950f7901f461f70008a20292
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -29,21 +29,21 @@ output_sha256: ''
 verdict: accepted
 reason: verified
 # ISO 8601 timestamp
-created_at: '2026-12-18T06:05:12+00:00'
+created_at: '2026-12-18T06:36:10+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-18T06:05:12+00:00'
+disposed_at: '2026-12-18T06:36:10+00:00'
 disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence materialization of task-mc-m3b-migrate-sh-muda-los-atomos-de-deskops-a-kimun-ensayado-sobre-una-copia
+# Closeout evidence materialization of task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked materialization: desk/materializations/materialization-migrate-sh-muda-los-atomos-de-deskops-a-kimun.md
+closeout verify checked materialization: desk/materializations/materialization-las-clases-de-conocimiento-usan-los-terminos-del-w3c.md
 
 ## Disposition
 
