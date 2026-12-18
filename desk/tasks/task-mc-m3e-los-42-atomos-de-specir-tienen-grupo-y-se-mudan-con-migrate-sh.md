@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T06:41:52Z'
+  at: '2026-12-18T07:06:06Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh
@@ -14,10 +14,10 @@ history:
 - task_hands_to_testing
 - task_hands_to_closeout
 references:
-- task-mc-m3-conocimiento-como-nodos-con-su-migracion
-- task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c
-- desk/drawer/plans/modelo-coherente/m3-grupos.yaml
-- desk/drawer/plans/modelo-coherente/decisiones.md
+- 37ca74d3
+- tests/test_migrate.py
+- desk/materializations/materialization-los-atomos-de-specir-se-mudan-con-migrate-sh.md
+- desk/drawer/plans/modelo-coherente/m3-grupos-specir.yaml
 depends_on: []
 pills: []
 files:
