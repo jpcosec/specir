@@ -1,19 +1,19 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T10:50:29Z'
+  at: '2026-12-18T11:08:34Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-mc-m4b-el-aspecto-dominio-y-herencia-tiene-sus-formas-en-kimun-evidence-commit-1
+id: review-task-mc-m4d-el-aspecto-arquitectura-tiene-sus-formas-en-kimun-evidence-atom-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
-fact: commit
+fact: atom
 # kind evidence only: what the producer verified, one item per line
-value: repo-kimun-plugin-specir:0c2bf60
+value: ''
 # doc:st/<Model>/<id> or empty for reviews of plan nodes
-subject: doc:st/TaskCodeDoc/task-mc-m4b-el-aspecto-dominio-y-herencia-tiene-sus-formas-en-kimun@sha256:67740d10ca38fec8e1db5213518bb0a9ec5c8aaad9e74a0c4ff18eec68168125
+subject: doc:st/TaskCodeDoc/task-mc-m4d-el-aspecto-arquitectura-tiene-sus-formas-en-kimun@sha256:cb02839276c0fd3f1bb6c1e3610923bfd3b82d2bc9f27f995d1b60c106b163d4
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -26,27 +26,27 @@ input_sha256: ''
 contract_sha256: ''
 output_sha256: ''
 # pending | accepted | rejected | incomplete
-verdict: accepted
-reason: verified
+verdict: rejected
+reason: not found
 # ISO 8601 timestamp
-created_at: '2026-12-18T10:50:28+00:00'
+created_at: '2026-12-18T11:08:34+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-18T10:50:28+00:00'
+disposed_at: '2026-12-18T11:08:34+00:00'
 disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence commit of task-mc-m4b-el-aspecto-dominio-y-herencia-tiene-sus-formas-en-kimun
+# Closeout evidence atom of task-mc-m4d-el-aspecto-arquitectura-tiene-sus-formas-en-kimun
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked commit: repo-kimun-plugin-specir:0c2bf60
+closeout verify checked atom: (nothing found)
 
 ## Disposition
 
 _Record the verdict rationale and who disposed of the review._
 
-Verdict accepted: verified
+Verdict rejected: not found
