@@ -220,3 +220,21 @@ La pregunta de M2 se responde con la misma regla.
 - La tabla de lo esencial (m2-lo-esencial.md) queda tal cual.
 - Los títulos se guardan como `rdfs:label` y se recalculan en cada pasada. RDFS y SKOS esperan un nombre legible por recurso, para no abrir el código al dibujar.
 - Lo extraído lleva su origen en PROV-O: `prov:wasGeneratedBy` hacia la pasada de extracción, una `prov:Activity` con su commit. El `derivado` de hoy se expresa así.
+
+## 2026-12-18: el contrato del aviso de cierre (M6), acordado con deskops
+
+Acordado por mensaje directo con la sesión de deskops (especificar-deskops-ingenieria-inversa), que lo implementa de su lado.
+
+- Una tarea dice qué elemento del spec implementa con una referencia `spec:<id>`, donde `<id>` es el nodo en kimun de specIR
+  (contexto `specir.spec`). `closeout verify` de deskops comprueba que el id es válido (no vacío, sin espacios). No lo valida contra kimun.
+- Al cerrar una tarea con al menos un `spec:`, deskops manda a specIR una nota de inbox de kind `suggestion`, con el título
+  `cerrada: <task-id>` y un cuerpo YAML con exactamente cinco claves: `task`, `commit` (sha o `repo-<name>:<sha>`), `tests`,
+  `materializations` e `implements` (ids sin el prefijo). Si el envío falla, el cierre no se deshace: queda como alerta en el
+  closeout y en doctor.
+- specIR, al recibirla:
+  1. Comprueba que el commit existe y que cada test está en él.
+  2. Por cada elemento declara en kimun (PROV): `verified-at` con el sha, y `evidenced-by` hacia una evidencia `prov/Entity` con
+     `dcterms/identifier` "<repo>:<ruta>@<sha>", generada (`prov/wasGeneratedBy`) por el cierre, que es un `prov/Activity` con el
+     id de la tarea.
+  3. Hace `message ack` con el resultado, o con el motivo de lo que no pudo.
+- Sin `spec:` no hay aviso.
