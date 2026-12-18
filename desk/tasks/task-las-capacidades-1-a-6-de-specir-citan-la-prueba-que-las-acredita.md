@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T01:39:42Z'
+  at: '2026-12-18T06:46:33Z'
   authority: generated
   via: save_document_payload
 id: task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita
@@ -13,7 +13,11 @@ current_node: ritual-closeout
 history:
 - task_hands_to_testing
 - task_hands_to_closeout
-references: []
+references:
+- a10a67f5
+- repo-graph-ui:tests/e2e_notation_export.py
+- desk/materializations/materialization-la-capacidad-6-cita-su-prueba-de-graph-ui.md
+- specir/capabilities/materialization-capacidad-6-incrustar-un-diagrama-como-svg-o-html.md
 depends_on: []
 pills: []
 files:

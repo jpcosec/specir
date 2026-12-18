@@ -433,6 +433,14 @@ include:
     name: review-task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh-preflight-2
   - path: desk/reviews/task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh/bundle-1.md
     name: review-task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh-bundle-1
+  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/evidence-tests-1.md
+    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-evidence-tests-1
+  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/evidence-commit-1.md
+    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-evidence-commit-1
+  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/evidence-atom-1.md
+    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-evidence-atom-1
+  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/evidence-materialization-1.md
+    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-evidence-materialization-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
