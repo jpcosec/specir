@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T00:32:54Z'
+  at: '2026-12-18T01:01:25Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 id: task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita
 status: draft
 summary: ''
@@ -15,7 +15,7 @@ references: []
 depends_on: []
 pills: []
 files:
-- specir/capabilities/capacidad-1-ver-los-8-tipos-de-diagrama.md
+- specir/edges/capacidad-6-incrustar-un-diagrama-como-svg-o-html-accepted-by.md
 pointers: []
 task_type: task.code
 inherits_from: []
@@ -47,7 +47,7 @@ specir/capabilities, specir/edges y desk/materializations de specIR. Fuera: escr
 
 _Outline the expected implementation route or affected surface._
 
-1. Por cada capacidad, buscar en UIs/graph_ui/tests una prueba que haga lo que dice su título. 2. Si existe: una materialización hacia ese test, con target_identity graph_ui:<ruta del test>, y un RelationDoc accepted_by como specir/edges/capacidad-7-...-accepted-by.md. 3. Si no existe: pedírsela a graph_ui por su inbox y dejar la capacidad por implementar. Cuando M3 mude las capacidades a kimun, esto viaja con ellas.
+Revisado el 2026-12-17 contra UIs/graph_ui/tests, leyendo el docstring de cada e2e. Solo la capacidad 6 (incrustar un diagrama como SVG o HTML estático) tiene una prueba que hace lo que dice: tests/e2e_notation_export.py, donde del spec sale un .svg y un .html autocontenido que se abren sin servidor. Para las otras hay pruebas parecidas que no la acreditan: la 2 se prueba con la categoría vacía en e2e_mindmap_notation.py, y la 5 edita desde un diálogo, no desde el diagrama (e2e_mindmap_doc_edit.py). 1. Para la capacidad 6: una materialización con target_kind test y target_identity graph_ui:tests/e2e_notation_export.py, creada con deskops add materialization. Además, un RelationDoc accepted_by de CapabilityDoc:capacidad-6-incrustar-un-diagrama-como-svg-o-html hacia esa materialización, escrito como specir/edges/capacidad-7-validar-una-spec-y-sincronizarla-al-store-accepted-by.md, que es el modelo. 2. Para las capacidades 1 a 5: una nota al inbox de graph_ui (deskops message send --to graph_ui --kind suggestion) que pide una prueba de aceptación por cada una, con su título y lo que hoy se parece. Esta tarea no inventa pruebas. 3. Mientras graph_ui no las tenga, las cinco siguen dando el error de la regla. Esta tarea cierra con la 6 citada y la nota mandada.
 
 ## Validation
 
@@ -59,4 +59,4 @@ _List the checks required before this task can close._
 
 _Name the observable condition that makes the task complete._
 
-deskops doctor no da rule-specir-capability-has-an-acceptance-test.
+deskops doctor ya no da rule-specir-capability-has-an-acceptance-test para la capacidad 6, y graph_ui tiene en su inbox el pedido de las otras cinco.
