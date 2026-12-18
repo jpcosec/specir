@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T10:45:53Z'
+  at: '2026-12-18T10:50:15Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m4b-el-aspecto-dominio-y-herencia-tiene-sus-formas-en-kimun
@@ -14,9 +14,9 @@ history:
 - task_hands_to_testing
 - task_hands_to_closeout
 references:
-- task-mc-m4-todos-los-aspectos
-- desk/drawer/plans/modelo-coherente/decisiones.md
-- desk/drawer/plans/modelo-coherente/README.md
+- repo-kimun-plugin-specir:0c2bf60
+- repo-kimun-plugin-specir:tests/test_plugin.py
+- desk/materializations/materialization-el-aspecto-dominio-y-herencia-tiene-sus-formas.md
 depends_on: []
 pills: []
 files:
