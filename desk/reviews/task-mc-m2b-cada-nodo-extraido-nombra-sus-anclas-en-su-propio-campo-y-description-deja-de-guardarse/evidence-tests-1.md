@@ -1,19 +1,21 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T09:57:40Z'
+  at: '2026-12-18T10:40:59Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase-evidence-commit-1
+id: review-task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse-evidence-tests-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
-fact: commit
+fact: tests
 # kind evidence only: what the producer verified, one item per line
-value: 8d433b65
+value: 'tests/extract/test_essential_fields.py
+
+  tests/extract/test_essential_fields.py'
 # doc:st/<Model>/<id> or empty for reviews of plan nodes
-subject: doc:st/TaskCodeDoc/task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase@sha256:b187e0606b20c5b4708ec03059e45deaef8ce1a29754bcb69555e7a37e399d13
+subject: doc:st/TaskCodeDoc/task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse@sha256:b5452aedd1447e5994d1ba2a758d482490f697ccd03d0e321d1a75573b446791
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -29,21 +31,21 @@ output_sha256: ''
 verdict: accepted
 reason: verified
 # ISO 8601 timestamp
-created_at: '2026-12-18T09:57:40+00:00'
+created_at: '2026-12-18T10:40:53+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-18T09:57:40+00:00'
+disposed_at: '2026-12-18T10:40:53+00:00'
 disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence commit of task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase
+# Closeout evidence tests of task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked commit: 8d433b65
+closeout verify checked tests: tests/extract/test_essential_fields.py, tests/extract/test_essential_fields.py
 
 ## Disposition
 
