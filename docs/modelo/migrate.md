@@ -25,7 +25,8 @@ De cada átomo se lee `desk/atoms/**/<id>.md` (frontmatter y sección `## Answer
 
 - `rdf/type` con su clase y `dcterms/title`.
 - El texto: `skos/definition` en un Term; `dcterms/description` en los demás. Un ADR se muda siempre como Decision, y su contexto y consecuencias van en `decision-context` y `decision-consequences`.
-- El origen, `deskops:desk/atoms/<ruta>@<sha>` (sha = `git rev-parse HEAD` del checkout; si hay cambios sin commitear en `desk/atoms`, el informe lo dice), en `dcterms/source`.
+- El origen en PROV-O: `(prov/wasDerivedFrom <id> deskops.atoms/<id>)`, con `deskops.atoms/<id>` declarado `prov/Entity` y su `dcterms/identifier` `deskops:desk/atoms/<ruta>@<sha>` (sha = `git rev-parse HEAD` del checkout; si hay cambios sin commitear en `desk/atoms`, el informe lo dice).
+- Cada `Term` va en el esquema SKOS de specIR: `(skos/inScheme <id> specir.onto/Vocabulario)`.
 - `spec-status` en `por-implementar`: nada entra como implementado.
 
 El id del término es el del átomo sin `atom-`. Si lo que queda empieza con un dígito (kimun lo lee como número), se conserva el prefijo.
@@ -36,7 +37,7 @@ Un `kimun declare add` por átomo, con todas sus formas dentro de un `(do ...)`:
 
 Como un archivo creado con `--context` trae un `(ns ...)` sin `:require`, el script lo crea con una forma semilla, completa el `ns` con `kimun edit` y retira la semilla con `declare remove`. Si el proyecto no tiene `kimun.lock.edn`, escribe uno con el paquete `specir/onto`.
 
-Desviación de la tarea: kimun rechaza una cadena como objeto de `prov/wasDerivedFrom` (es relación de objeto), así que el origen va en `dcterms/source`, que sí admite texto.
+`prov/wasDerivedFrom` es una relación de objeto: apunta a un nodo, no a un texto. Por eso el átomo de origen es un nodo `prov/Entity` y el texto de su ruta va en su `dcterms/identifier` (decisión de JP del 2026-12-18: el modelo usa los términos del W3C).
 
 ## Qué no muda y por qué
 

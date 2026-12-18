@@ -143,7 +143,8 @@ def test_migrate_declares_knowledge_and_reports(tmp_path: Path) -> None:
     assert out["ok"] is True, out
     props = [p for f in out["data"]["files"] for p in f["propositions"]
              if p["context"] == "specir.conocimiento"]
-    types = {p["a"]["term"]: p["b"]["term"] for p in props if p["r"] == "vocab.rdf/type"}
+    types = {p["a"]["term"]: p["b"]["term"] for p in props
+             if p["r"] == "vocab.rdf/type" and not p["a"]["term"].startswith("deskops.atoms/")}
     assert types == {"elegimos-el-camino": "specir.onto/Decision", "camino": "specir.onto/Term"}
     assert not any("rutina" in json.dumps(p) for p in props)
 
@@ -152,7 +153,12 @@ def test_migrate_declares_knowledge_and_reports(tmp_path: Path) -> None:
     assert by[("elegimos-el-camino", "vocab.dcterms/description")] == 'Tomamos el primero, con "comillas" y todo.'
     assert by[("elegimos-el-camino", "specir.onto/decision-context")] == "Habia dos caminos y un plazo."
     assert by[("elegimos-el-camino", "specir.onto/decision-consequences")] == "El segundo queda para despues."
-    assert by[("camino", "vocab.dcterms/source")] == f"deskops:desk/atoms/sub/atom-camino.md@{sha}"
+    assert by[("camino", "vocab.prov/wasDerivedFrom")] == {"term": "deskops.atoms/camino"}
+    assert by[("deskops.atoms/camino", "vocab.rdf/type")] == {"term": "vocab.prov/Entity"}
+    assert by[("deskops.atoms/camino", "vocab.dcterms/identifier")] == f"deskops:desk/atoms/sub/atom-camino.md@{sha}"
+    assert by[("camino", "vocab.skos/inScheme")] == {"term": "specir.onto/Vocabulario"}
+    assert ("elegimos-el-camino", "vocab.skos/inScheme") not in by
+    assert not [p for p in props if p["r"] == "vocab.dcterms/source"]
     assert by[("camino", "specir.onto/spec-status")] == {"term": "specir.onto/por-implementar"}
 
     informe = (proj / "kimun" / "specir" / "migrate-informe.md").read_text(encoding="utf-8")

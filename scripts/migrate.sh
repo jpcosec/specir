@@ -197,14 +197,19 @@ def main():
         formas = [f"(rdf/type {tid} {clase})", f"(dcterms/title {tid} {edn(title)})"]
         if clase == "specir.onto/Term":
             formas.append(f"(skos/definition {tid} {edn(texto)})")
+            formas.append(f"(skos/inScheme {tid} specir.onto/Vocabulario)")
         else:
             formas.append(f"(dcterms/description {tid} {edn(texto)})")
         if adr:
             for sec, rel in (("context", "decision-context"), ("consequences", "decision-consequences")):
                 if secs.get(sec):
                     formas.append(f"(specir.onto/{rel} {tid} {edn(secs[sec])})")
-        # kimun exige objeto no literal en prov/wasDerivedFrom: el origen va como cadena en dcterms/source
-        formas.append(f"(dcterms/source {tid} {edn(f'deskops:{ruta}@{sha}')})")
+        # Origen en PROV-O: el termino deriva de un nodo prov/Entity que es el atomo de deskops;
+        # la ruta y el sha quedan como dcterms/identifier de ese nodo.
+        origen = f"deskops.atoms/{tid}"
+        formas.append(f"(prov/wasDerivedFrom {tid} {origen})")
+        formas.append(f"(rdf/type {origen} prov/Entity)")
+        formas.append(f"(dcterms/identifier {origen} {edn(f'deskops:{ruta}@{sha}')})")
         formas.append(f"(specir.onto/spec-status {tid} specir.onto/por-implementar)")
         # `declare add` toma una sola forma y cada llamada evalua el proyecto entero (~5 s): las
         # formas de un atomo van juntas en un (do ...), que entra entero o no entra.
