@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T08:14:41Z'
+  at: '2026-12-18T08:17:49Z'
   authority: generated
   via: save_document_payload
 id: task-la-capacidad-4-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui
@@ -14,8 +14,9 @@ history:
 - task_hands_to_testing
 - task_hands_to_closeout
 references:
-- task-las-capacidades-1-a-3-de-specir-citan-su-prueba-de-aceptacion-de-graph-ui
-- 88c42d3e
+- 168ae04d
+- repo-graph-ui:tests/e2e_acceptance_annotate.py
+- desk/materializations/materialization-la-capacidad-4-cita-su-prueba-de-graph-ui.md
 depends_on: []
 pills: []
 files:
