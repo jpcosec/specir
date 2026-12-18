@@ -1,17 +1,18 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T11:20:44Z'
+  at: '2026-12-18T11:21:56Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m4f-el-aspecto-politicas-y-negocio-tiene-sus-formas-en-kimun
-status: active
+status: ready_for_closeout
 summary: ''
 tags:
 - topic:modelo-coherente
-current_node: ritual-testing
+current_node: ritual-closeout
 history:
 - task_hands_to_testing
+- task_hands_to_closeout
 references:
 - task-mc-m4-todos-los-aspectos
 - task-mc-m4e-el-aspecto-datos-y-etl-tiene-sus-formas-en-kimun
