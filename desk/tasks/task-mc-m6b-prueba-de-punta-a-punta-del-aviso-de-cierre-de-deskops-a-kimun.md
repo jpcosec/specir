@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T12:51:20Z'
+  at: '2026-12-18T12:56:36Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m6b-prueba-de-punta-a-punta-del-aviso-de-cierre-de-deskops-a-kimun
@@ -14,9 +14,9 @@ history:
 - task_hands_to_testing
 - task_hands_to_closeout
 references:
-- task-mc-m6-aviso-de-deskops-a-specir
-- task-mc-m6a-specir-comprueba-el-aviso-de-cierre-de-deskops-y-declara-en-kimun-la-verificacion-del-element
-- tests/test_closeout_notice.py
+- 60fad14e
+- tests/test_closeout_notice_e2e.py
+- desk/materializations/materialization-aviso-de-cierre-de-punta-a-punta.md
 depends_on: []
 pills:
 - pill-guardrail-sin-mocks-ni-datos-fabricados-detenerse-ante-un-bloqueo
