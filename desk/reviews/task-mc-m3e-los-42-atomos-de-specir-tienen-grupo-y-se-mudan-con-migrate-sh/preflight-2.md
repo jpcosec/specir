@@ -1,9 +1,9 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T06:38:59Z'
+  at: '2026-12-18T06:40:58Z'
   authority: generated
-  via: create_document
+  via: save_document_payload
 # review-<task>-<kind>-<n>
 id: review-task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh-preflight-2
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
@@ -26,13 +26,13 @@ input_sha256: 6c82525f310bbe9b3716201715781bc27fcd65c5c355b39e721ab53e44f2883d
 contract_sha256: ec348d7c08c6acfb0195fe5987a6383c5e4480498fd2f9769b263a116ea1c200
 output_sha256: bbe812307495fd8be4fbc6a475d26c6212353d4617ed06ba134f472d7ee81393
 # pending | accepted | rejected | incomplete
-verdict: pending
-reason: ''
+verdict: accepted
+reason: x
 # ISO 8601 timestamp
 created_at: '2026-12-18T06:38:51+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: ''
-disposed_by: ''
+disposed_at: '2026-12-18T06:40:50+00:00'
+disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
@@ -48,3 +48,5 @@ preflight review of task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-
 ## Disposition
 
 _Record the verdict rationale and who disposed of the review._
+
+Verdict accepted: x; disposed_by deskops

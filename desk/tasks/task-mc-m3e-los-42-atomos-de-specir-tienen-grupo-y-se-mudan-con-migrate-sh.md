@@ -1,16 +1,18 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T06:38:09Z'
+  at: '2026-12-18T06:41:52Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh
-status: draft
+status: ready_for_closeout
 summary: ''
 tags:
 - topic:modelo-coherente
-current_node: ritual-execution
-history: []
+current_node: ritual-closeout
+history:
+- task_hands_to_testing
+- task_hands_to_closeout
 references:
 - task-mc-m3-conocimiento-como-nodos-con-su-migracion
 - task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c
@@ -53,7 +55,6 @@ specIR: desk/drawer/plans/modelo-coherente/m3-grupos-specir.yaml, scripts/migrat
 ## Implementation Path
 
 _Outline the expected implementation route or affected surface._
-
 
 1. Clasificar los 42 archivos de desk/atoms de specIR en los grupos de m3-grupos.yaml: decisión, política, definición, restricción, estándar, capacidad, otro, no sé y de proceso. Las definiciones de cada grupo están en el inventario de deskops: /home/jp/proyectos/SLDB_1/deskops/desk/drawer/plans/conocimiento-a-specir/inventario.md, sección 2 ("Los átomos por lo que son") y sección 3 ("Átomos que en realidad son de proceso"). Se aplica la regla de JP del 2026-12-18 (decisiones.md): cuenta lo que el átomo es en términos del W3C. Una regla que se comprueba es una restricción; un término con su definición es una definición. Un átomo que cuenta cómo trabajar (un paso, un ritual o una costumbre de agente) es de proceso: queda como pill y no se muda.
 2. Escribir m3-grupos-specir.yaml con las mismas claves que m3-grupos.yaml (fuente, nota, atomos, de_proceso, retirados_desde_el_inventario). Si un átomo admite dos grupos, lleva segundo_grupo y duda, como en m3-grupos.yaml. La fuente es "specir:desk/atoms".
