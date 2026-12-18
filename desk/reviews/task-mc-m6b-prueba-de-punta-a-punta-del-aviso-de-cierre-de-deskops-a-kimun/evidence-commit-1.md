@@ -1,21 +1,19 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T12:46:25Z'
+  at: '2026-12-18T12:56:54Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-mc-m6a-specir-comprueba-el-aviso-de-cierre-de-deskops-y-declara-en-kimun-la-verificacion-del-element-evidence-tests-1
+id: review-task-mc-m6b-prueba-de-punta-a-punta-del-aviso-de-cierre-de-deskops-a-kimun-evidence-commit-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
-fact: tests
+fact: commit
 # kind evidence only: what the producer verified, one item per line
-value: 'tests/test_closeout_notice.py
-
-  tests/test_closeout_notice.py'
+value: 60fad14e
 # doc:st/<Model>/<id> or empty for reviews of plan nodes
-subject: doc:st/TaskCodeDoc/task-mc-m6a-specir-comprueba-el-aviso-de-cierre-de-deskops-y-declara-en-kimun-la-verificacion-del-element@sha256:d4fd79565617eae9aeafa2dd3d1c4bc6b05bb27cf47276a4373e9acc2c2c8b10
+subject: doc:st/TaskCodeDoc/task-mc-m6b-prueba-de-punta-a-punta-del-aviso-de-cierre-de-deskops-a-kimun@sha256:47945bc14d99a7af2634bee83aeb8408a712a4837bb8007d8f7e13022298b92e
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -31,21 +29,21 @@ output_sha256: ''
 verdict: accepted
 reason: verified
 # ISO 8601 timestamp
-created_at: '2026-12-18T12:46:08+00:00'
+created_at: '2026-12-18T12:56:53+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-18T12:46:08+00:00'
+disposed_at: '2026-12-18T12:56:53+00:00'
 disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence tests of task-mc-m6a-specir-comprueba-el-aviso-de-cierre-de-deskops-y-declara-en-kimun-la-verificacion-del-element
+# Closeout evidence commit of task-mc-m6b-prueba-de-punta-a-punta-del-aviso-de-cierre-de-deskops-a-kimun
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked tests: tests/test_closeout_notice.py, tests/test_closeout_notice.py
+closeout verify checked commit: 60fad14e
 
 ## Disposition
 
