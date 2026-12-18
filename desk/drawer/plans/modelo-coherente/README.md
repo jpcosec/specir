@@ -67,10 +67,21 @@ Integrados en kimun-plugin-specir, cada uno con un test que declara un caso que 
 | linting | M4i | 17e475a | dcterms:identifier |
 | procesos (en specIR) | M4g | bba34a38, b4f13261 | BPMN; los tres pedidos de deskops |
 
-Esperan a kimun, con nota en su inbox (sin subir al origin de kimun hasta que JP lo autorice):
+Esperan a kimun (las notas ya están en su origin desde 2026-12-18):
 - API: que el compilador de Hydra no pierda `expects`, `returns` ni `supportedOperation`.
 - testeo: que kimun compile EARL (`earl:TestCase`, `earl:Assertion`, `earl:outcome`).
 
-Falta para cerrar la macro: su criterio pide un caso **del blog** que cumple y otro que viola por aspecto. Las micros lo prueban
-con casos declarados en el test, no con el blog. Antes de cerrar M4 hay que declarar sobre el blog (tests/fixtures/blog_app)
-los hechos de cada aspecto y comprobar el veredicto de shapes, en la fase final de la macro.
+Casos del blog (M4z, dd26dce): cada aspecto tiene un caso que cumple y otro que viola sobre el store del blog (`test_each_aspect_over_the_blog`). Ya está.
+
+Correcciones que trae la taxonomía de ontologías (ver "2026-12-18: taxonomía de ontologías" en `decisiones.md` y `kimun/desk/drawer/plans/taxonomia-de-ontologias/`):
+- arquitectura (M4d) debe tomar los conceptos de un ADL (Acme): conector como nodo, puertos y roles;
+- linting (M4i) debe alinearse con SARIF (regla, herramienta, resultado).
+Se retoman cuando kimun tenga los paquetes de la capa aspecto; no se hacen en specIR.
+
+## Estado de M2c y cierre de sesión (2026-12-18)
+
+- M2b cerrada (anclas por nodo).
+- M2c-1 cerrada (46c9b5d4): `specir extract kimun` declara lo extraído en `kimun/specir/extraido.clj`, ignorado por git, con su pasada en PROV. Sobre el blog: 60 leídas, 60 declaradas, 0 pendientes, mismo veredicto de shapes.
+- M2c-2 **a medias**: rama `m2c2-ignorado` (commit WIP d727462b, sin validar; falta correr la validación y la suite completa). La tarea sigue activa en el desk. Se retoma abriendo un worktree desde esa rama.
+- M6 cerrada completa (contrato, M6a, M6b, aviso de cierre de deskops).
+- La macro M2 se cierra tras M2c-2. M4 espera a kimun (Hydra, EARL). M5 espera a M4. M7 es el traslado final.
