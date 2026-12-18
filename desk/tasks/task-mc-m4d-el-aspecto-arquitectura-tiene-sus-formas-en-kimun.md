@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T11:03:21Z'
+  at: '2026-12-18T11:08:22Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m4d-el-aspecto-arquitectura-tiene-sus-formas-en-kimun
@@ -14,9 +14,9 @@ history:
 - task_hands_to_testing
 - task_hands_to_closeout
 references:
-- task-mc-m4-todos-los-aspectos
-- task-mc-m4b-el-aspecto-dominio-y-herencia-tiene-sus-formas-en-kimun
-- src/specir/data/rules.yaml
+- repo-kimun-plugin-specir:19cd1a8
+- repo-kimun-plugin-specir:tests/test_plugin.py
+- desk/materializations/materialization-el-aspecto-arquitectura-tiene-sus-formas.md
 depends_on: []
 pills: []
 files:
