@@ -396,42 +396,30 @@ include:
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-1
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-root/node-2.md
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-2
-  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/preflight-1.md
-    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-preflight-1
-  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/preflight-2.md
-    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-preflight-2
-  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/preflight-3.md
-    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-preflight-3
-  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/preflight-4.md
-    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-preflight-4
-  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/bundle-1.md
-    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-bundle-1
   - path: desk/reviews/task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh/preflight-1.md
     name: review-task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh-preflight-1
   - path: desk/reviews/task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh/preflight-2.md
     name: review-task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh-preflight-2
   - path: desk/reviews/task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh/bundle-1.md
     name: review-task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh-bundle-1
-  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/evidence-tests-1.md
-    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-evidence-tests-1
-  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/evidence-commit-1.md
-    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-evidence-commit-1
-  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/evidence-atom-1.md
-    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-evidence-atom-1
-  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/evidence-materialization-1.md
-    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-evidence-materialization-1
-  - path: desk/reviews/task-las-capacidades-1-a-3-de-specir-citan-su-prueba-de-aceptacion-de-graph-ui/preflight-1.md
-    name: review-task-las-capacidades-1-a-3-de-specir-citan-su-prueba-de-aceptacion-de-graph-ui-preflight-1
-  - path: desk/reviews/task-las-capacidades-1-a-3-de-specir-citan-su-prueba-de-aceptacion-de-graph-ui/bundle-1.md
-    name: review-task-las-capacidades-1-a-3-de-specir-citan-su-prueba-de-aceptacion-de-graph-ui-bundle-1
-  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/evidence-tests-2.md
-    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-evidence-tests-2
-  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/evidence-commit-2.md
-    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-evidence-commit-2
-  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/evidence-atom-2.md
-    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-evidence-atom-2
-  - path: desk/reviews/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita/evidence-materialization-2.md
-    name: review-task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita-evidence-materialization-2
+  - path: desk/reviews/task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto/preflight-1.md
+    name: review-task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto-preflight-1
+  - path: desk/reviews/task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto/bundle-1.md
+    name: review-task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto-bundle-1
+  - path: desk/reviews/task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh/evidence-tests-1.md
+    name: review-task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh-evidence-tests-1
+  - path: desk/reviews/task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh/evidence-commit-1.md
+    name: review-task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh-evidence-commit-1
+  - path: desk/reviews/task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh/evidence-atom-1.md
+    name: review-task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh-evidence-atom-1
+  - path: desk/reviews/task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh/evidence-materialization-1.md
+    name: review-task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh-evidence-materialization-1
+  - path: desk/reviews/task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto/preflight-2.md
+    name: review-task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto-preflight-2
+  - path: desk/reviews/task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto/bundle-2.md
+    name: review-task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto-bundle-2
+  - path: desk/reviews/task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto/preflight-3.md
+    name: review-task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto-preflight-3
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -868,8 +856,7 @@ include:
   - desk/runtimes/runtime-pi-qwen36-local.md
 - model: TaskCodeDoc
   paths:
-  - desk/tasks/task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh.md
-  - desk/tasks/task-las-capacidades-1-a-3-de-specir-citan-su-prueba-de-aceptacion-de-graph-ui.md
+  - desk/tasks/task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto.md
 - model: CapabilityDoc
   paths:
   - specir/capabilities/capacidad-1-ver-los-8-tipos-de-diagrama.md
