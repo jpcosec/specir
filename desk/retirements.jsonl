@@ -87,3 +87,4 @@
 {"path": "desk/inbox/20261217-231739-suggestion-ad09-lista-en-sldb-qu-deja-de-aceptarse.md", "reason": "respondida: la suite de specIR pasa contra AD09 (579 passed); aviso enviado a sldb", "refs": []}
 {"path": "desk/inbox/20261218-000008-suggestion-sldb-ad10-y-la-cach-entre-procesos-en-camino.md", "reason": "AD10 y la caché entre procesos: specIR prueba las dos ramas antes de que entren; con AD10 en main, specIR cambia sus escrituras a doc_node_id", "refs": []}
 {"path": "desk/inbox/20261218-000700-suggestion-ad10-en-main-de-sldb-ya-puedes-escribir-st-modelo-nombre.md", "reason": "en curso: task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10 está activa y en implementación", "refs": []}
+{"path": "desk/inbox/20261218-021409-suggestion-doc-node-id-ya-acepta-una-direcci-n-can-nica.md", "reason": "comprobado: el sldb instalado devuelve st/ViewDoc/x; specIR no necesita cambio (la línea 81 pasa Modelo:nombre, que sigue valiendo)", "refs": []}
