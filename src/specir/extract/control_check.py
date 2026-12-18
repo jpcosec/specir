@@ -13,6 +13,8 @@ Playwright is an optional extra (`specir[playwright]`); without it the check rai
 
 from __future__ import annotations
 
+import contextlib
+
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -61,10 +63,8 @@ def _found(page: Any, fields: dict[str, Any], timeout_ms: int) -> bool:
     from playwright.sync_api import TimeoutError as PlaywrightTimeout
 
     locator = playwright_locator(page, fields)
-    try:
+    with contextlib.suppress(PlaywrightTimeout):
         locator.first.wait_for(state="attached", timeout=timeout_ms)
-    except PlaywrightTimeout:
-        pass
     return locator.count() > 0
 
 

@@ -18,11 +18,11 @@ def _card(graph: Graph, export_id: str) -> dict[str, Any]:
 
 
 def _transitions(graph: Graph, state: str) -> list[dict[str, Any]]:
-    found = []
-    for action in graph.out(state, "triggers"):
-        payload = graph.payload(action)
-        for target in graph.out(action, "navigates_to"):
-            found.append({"event": payload.get("event"), "guard": payload.get("guard"), "to": graph.key(target)})
+    found = [
+        {"event": graph.payload(action).get("event"), "guard": graph.payload(action).get("guard"), "to": graph.key(target)}
+        for action in graph.out(state, "triggers")
+        for target in graph.out(action, "navigates_to")
+    ]
     return sorted(found, key=lambda t: (t["event"] or "", t["guard"] or "", t["to"]))
 
 
