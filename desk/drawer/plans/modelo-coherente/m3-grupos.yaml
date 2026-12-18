@@ -1,0 +1,495 @@
+fuente:
+- deskops:desk/drawer/plans/conocimiento-a-specir/inventario.md (Anexo A, sección 3)
+- deskops:desk/drawer/plans/conocimiento-a-specir/capacidades-y-codigo.md (Parte 2)
+nota: 'La tabla de dudosos de deskops dice 26, pero tiene 27 filas: aquí van las 27. Cotejada el 2026-12-18 contra find desk/atoms de deskops (264 archivos: 263 átomos y 1 crossroad): atom-001 es atom-001-self-described-store-layout;
+  tres retirados salen; cinco nuevos entran como capacidad sin revisar.'
+de_proceso:
+- atom-agents-read-by-decision-need
+- atom-agents-read-through-semantic-tools
+- atom-automatic-routines-vs-llm-tasks
+- atom-available-tasks-are-board-routed-work
+- atom-cada-ejecutor-de-dispatch-trabaja-en-su-propio-git-worktree-y-reap-integra-su-rama
+- atom-cada-intento-de-dispatch-tiene-su-propio-rundoc-con-intencion-y-confirmacion-separadas
+- atom-changes-flow-through-tasks-and-pills
+- atom-cheap-zero-context-reviews-test-the-brief-recursively
+- atom-clean-agents-start-from-minimum-workflow-set
+- atom-clean-subagent-ambiguity-review
+- atom-cli-gaps-become-tracked-work
+- atom-cli-mutation-testing-uses-sandbox-desk-roots
+- atom-closeout-evidence-is-declared-at-task-creation-and-verified-exactly
+- atom-closeout-resolved-by-cierra-una-tarea-cuyo-trabajo-ya-entró-por-pr
+- atom-closeout-validates-knowledge-surfaces
+- atom-closeout-verify-cubre-los-archivos-bajo-un-directorio-target-sea-nodo-del-grafo-o-missing
+- atom-closeout-verify-escribe-recibos-de-evidencia-como-reviewdoc-kind-evidence
+- atom-closing-commits-are-tool-made-and-run-linked
+- atom-code-changes-close-with-tests-and-commit
+- atom-deskops-review-record-deja-recibos-reproduction-goldens-y-owner-sin-modelo
+- atom-dispatch-commitea-el-run-md-del-run-dir-junto-con-su-rundoc
+- atom-dispatch-commitea-los-rundoc-que-escribe
+- atom-dispatch-start-no-falla-si-el-rundoc-de-la-identidad-ya-esta-trackeado
+- atom-dispatch-start-sincroniza-el-template-de-scion-por-su-ruta
+- atom-dispatch-start-solo-se-frena-por-la-memoria-de-la-maquina-o-porque-la-tarea-ya-tiene-agente
+- atom-dispatch-start-tester-espera-a-que-la-rama-del-ejecutor-este-integrada
+- atom-do-not-atomize-a-coherent-deliverable-into-disconnected-tasks
+- atom-drawer-is-not-active-work
+- atom-drawers-feed-tasks-through-promotion
+- atom-el-board-declara-las-fases-del-dag
+- atom-el-commit-de-cierre-stagea-solo-lo-que-escribio-el-cierre-en-sldb
+- atom-el-gate-atom-materialization-del-closeout-acepta-un-atomo-declarado-por-la-tarea-que-cita-el-archivo
+- atom-el-gate-de-tests-del-closeout-acepta-archivos-de-test-de-typescript
+- atom-el-gate-de-tests-del-closeout-acepta-pruebas-de-node
+- atom-el-gate-de-tests-del-closeout-acepta-py-bajo-cualquier-tests-del-repo-o-declarados-en-files
+- atom-el-reap-encola-el-tester-tras-integrar-un-ejecutor
+- atom-en-modo-pr-la-rama-task-id-vive-en-su-propio-worktree-y-el-checkout-principal-nunca-cambia-de-rama
+- atom-every-change-needs-descriptive-commit
+- atom-first-safe-action-follows-read-route
+- atom-inbox-is-coordination-intake
+- atom-inbox-routes-external-needs-toward-work
+- atom-integrate-corre-la-suite-con-basetemp-propio-y-limpia-temporales-de-corridas-muertas
+- atom-integrate-en-modo-pr-termina-en-un-pr-hacia-la-rama-base-declarada
+- atom-integrate-extiende-el-tip-a-head-cuando-despues-del-closeout-solo-hay-commits-de-desk
+- atom-integrate-extiende-el-tip-sobre-un-merge-de-la-rama-remota
+- atom-integrate-no-empuja-por-separado-un-commit-de-codigo-que-no-avanza-rapido-sobre-el-remoto
+- atom-integrate-saltea-el-push-del-sha-de-codigo-cuando-ya-es-ancestro-de-origin
+- atom-la-consistencia-del-ciclo-de-vida-de-una-tarea-es-un-validador-de-taskdoc
+- atom-la-guia-versionada-de-deskops-dice-que-los-cambios-solo-de-desk-van-en-el-checkout-principal
+- atom-la-limpieza-de-pytest-of-scion-en-dispatch-reap-se-redirige-por-entorno-y-los-tests-del-cli-no-tocan
+- atom-large-worktree-changes-need-explanatory-slices
+- atom-las-transiciones-del-ciclo-de-vida-de-una-tarea-son-aristas-con-efectos-declarados
+- atom-los-agentes-despachados-corren-pytest-con-basetemp-en-tmp-del-contenedor-y-reap-limpia-dev-shm-pytes
+- atom-los-contenedores-de-scion-traen-pytest-xdist-y-la-suite-completa-corre-con-n-4
+- atom-los-gates-de-activación-de-cada-tipo-de-tarea-son-ruledoc-semilla
+- atom-los-rituales-context-review-y-phase-describen-la-revision-de-contexto-con-deskops-review-y-la-regla
+- atom-operational-primitives-model
+- atom-phase-closeout-reconciles-pills-and-next-work
+- atom-phase-gates-prevent-agent-skipping
+- atom-phases-are-dependency-layers-of-tasks
+- atom-pills-are-reusable-across-tasks
+- atom-pills-are-transient
+- atom-pills-carry-transitional-task-knowledge
+- atom-pills-end-as-atoms-docs-or-deletion
+- atom-pills-index-existing-and-bound-future-context
+- atom-pills-reference-not-copy
+- atom-primitives-encode-operational-rules
+- atom-promotion-flattens-structured-source-sections-into-task-fields
+- atom-promotion-needs-explicit-criteria
+- atom-queue-run-all-saltea-en-esa-corrida-el-trabajo-que-quedo-en-espera-por-retry-y-sigue-con-los-siguien
+- atom-queue-run-deja-en-pending-un-trabajo-cuyo-codigo-de-salida-esta-en-retry-exit-codes
+- atom-reap-no-pierde-los-commits-del-ejecutor
+- atom-reap-nombra-los-archivos-que-bloquean-el-cherry-pick-con-cualquier-idioma-de-git
+- atom-review-attestations-state-only-what-was-actually-read
+- atom-review-status-muestra-incomplete-para-un-recibo-dispuesto-como-incomplete
+- atom-review-status-preserves-current-dispositions
+- atom-rituals-precede-routines
+- atom-role-prompts-are-tracked-documents-agent-files-are-materializations
+- atom-role-tool-boundaries-and-evidence-surface
+- atom-routine-based-task-execution
+- atom-scion-coordinator-progresses-authorized-work
+- atom-sin-modelo-una-tarea-se-activa-con-un-revisor-stub-declarado-como-perfil-de-runtime-no-con-un-recibo
+- atom-subagent-runs-are-linked-to-session-logs-by-hash
+- atom-task-aggregate-cierra-con-el-recibo-evidence-de-commit-sin-clausula-de-hijos
+- atom-task-board-phases
+- atom-task-closeout-checks-pill-knowledge-graduation
+- atom-task-lifecycle-is-cli-runnable-end-to-end
+- atom-tasks-enable-zero-context-subagents
+- atom-un-dispatch-start-que-falla-antes-de-que-el-agente-arranque-no-gasta-intento
+- atom-un-integrate-exitoso-pasa-a-done-los-integrate-fallidos-ya-presentes-en-origin
+- atom-un-límite-de-intentos-no-autoriza-aceptar-una-contradicción
+- atom-un-pass-focal-no-prueba-el-resto-del-artefacto
+- atom-un-perfil-de-revisor-sin-instrucciones-de-sistema-se-rechaza-antes-de-correr
+- atom-un-repo-con-tests-en-otro-lenguaje-declara-su-evidencia-de-closeout-con-un-test-py-que-corre-la-suit
+- atom-una-disposicion-lee-toda-la-salida-del-revisor
+- atom-una-nota-del-inbox-no-va-al-drawer-la-skill-el-ritual-drawer-triage-la-ayuda-de-promote-y-los-docs-l
+- atom-una-revision-de-contexto-se-identifica-por-su-texto-y-su-motor
+- atom-used-source-artifacts-are-deleted
+- atom-work-is-board-routed-to-preserve-intent
+- atom-workflow-role-model-routing
+- atom-workflow-surfaces-have-operational-lifetimes
+atomos:
+- atom: atom-001-self-described-store-layout
+  grupo: definición
+- atom: atom-add-task-from-yaml-rechaza-un-item-de-lista-que-yaml-leyo-como-dict
+  grupo: capacidad
+- atom: atom-al-llegar-una-nota-al-inbox-deskops-despierta-a-la-identidad-scion-del-desk-si-su-config-lo-pide
+  grupo: capacidad
+- atom: atom-atom-candidates-come-from-durable-answers
+  grupo: definición
+- atom: atom-atom-folder-axis-is-one-configurable-tag-namespace
+  grupo: capacidad
+- atom: atom-atom-lifecycle-includes-validate-and-delete-with-inbound-reference-guard
+  grupo: capacidad
+- atom: atom-atom-lifecycle-is-complete-create-from-source-split-merge
+  grupo: capacidad
+- atom: atom-atom-references-carry-roles
+  grupo: estándar
+- atom: atom-atomdoc-e-inboxnotedoc-ganan-conversation-ref-add-atom-message-send-y-list-atoms-aceptan-conv
+  grupo: capacidad
+- atom: atom-atomos-pills-y-tareas-guardan-el-donde-como-punteros
+  grupo: estándar
+- atom: atom-atoms-answer-one-question
+  grupo: definición
+- atom: atom-atoms-are-stable-documentation-core
+  grupo: política
+- atom: atom-atoms-distill-project-knowledge
+  grupo: definición
+- atom: atom-auditoria-de-atomos-y-pills-con-las-tres-preguntas
+  grupo: no sé
+- atom: atom-big-documents-need-explicit-modeling-strategy
+  grupo: política
+- atom: atom-board-context-uses-portable-document-names
+  grupo: estándar
+- atom: atom-cada-seccion-de-los-docs-de-deskops-cita-el-atomo-del-que-se-materializa
+  grupo: política
+- atom: atom-canonical-project-identity-resolves-through-a-shared-registry-resolver
+  grupo: capacidad
+  segundo_grupo: política
+  duda: el "debe haber un solo resolvedor" es regla; el fallo por duplicado es comportamiento
+- atom: atom-cero-instancias-de-un-modelo-no-prueba-ausencia-de-la-capacidad
+  grupo: restricción
+- atom: atom-cerrar-una-tarea-que-implementa-elementos-del-spec-avisa-a-specir-por-su-inbox
+  grupo: capacidad
+  duda: 'nuevo, posterior al inventario: describe código de deskops (five_wh how); grupo propuesto por specIR el 2026-12-18, sin revisar'
+- atom: atom-clean-code-reduces-knowledge-drift
+  grupo: política
+- atom: atom-cli-is-thin-over-primitives-and-sldb
+  grupo: política
+- atom: atom-cli-should-match-spoken-workflow-language
+  grupo: política
+- atom: atom-codebase-surfaces-generate-atom-candidates
+  grupo: capacidad
+  segundo_grupo: definición
+  duda: no describe un comando; es un método conceptual y no tiene código
+- atom: atom-contenedores-scion-venv-propio-con-uv-python-3-12-via-a
+  grupo: decisión
+- atom: atom-create-operations-should-rollback-on-failure
+  grupo: restricción
+- atom: atom-cross-desk-inbox-delivery-is-verifiable-and-acknowledgeable
+  grupo: capacidad
+- atom: atom-decisiones-de-jp-del-2026-12-11-sobre-el-orden-de-e1-e3-el-board-e2-y-traderbot
+  grupo: decisión
+- atom: atom-declared-materialization-targets-are-graph-nodes
+  grupo: capacidad
+  segundo_grupo: definición
+  duda: regla del extractor de grafo, que no vive en deskops
+- atom: atom-desk-health-delegates-store-diagnostics-to-sldb
+  grupo: política
+  segundo_grupo: capacidad
+  duda: es regla de reparto, pero describe lo que hace `doctor` con el store
+- atom: atom-desk-health-is-measured-by-cli-diagnostics
+  grupo: capacidad
+  segundo_grupo: definición
+  duda: define qué es salud del desk (errores vs alertas) y describe `doctor`
+- atom: atom-desk-health-is-workspace-integrity-state
+  grupo: definición
+- atom: atom-desk-is-document-data-only
+  grupo: política
+  segundo_grupo: definición
+  duda: dice qué es `desk/` (solo datos de documentos), pero también prohíbe meter código ahí
+- atom: atom-desk-repair-is-owned-by-deskops
+  grupo: política
+- atom: atom-desk-test-root-precedence-is-explicit
+  grupo: estándar
+- atom: atom-desk-workspaces-classify-as-absent-empty-legacy-or-current
+  grupo: capacidad
+- atom: atom-deskops
+  grupo: definición
+- atom: atom-deskops-architecture
+  grupo: definición
+- atom: atom-deskops-automates-repeated-workflow-obligations
+  grupo: otro
+- atom: atom-deskops-declara-el-namespace-de-tags-host
+  grupo: estándar
+- atom: atom-deskops-es-un-paquete-sobre-sldb-api-y-no-importa-internos-de-sldb
+  grupo: política
+- atom: atom-deskops-es-un-plugin-sobre-sldb-no-una-reimplementacion
+  grupo: decisión
+- atom: atom-deskops-exige-git-en-cada-desk
+  grupo: decisión
+- atom: atom-deskops-init-agrega-deskops-log-al-gitignore-del-repo
+  grupo: capacidad
+- atom: atom-deskops-init-id-fija-la-project-identity-repo-whoami-set-la-cambia-por-cli-y-repo-register-avisa
+  grupo: capacidad
+- atom: atom-deskops-init-y-desk-update-apply-instalan-el-merge-driver-de-sldb-en-el-repo-del-desk
+  grupo: capacidad
+- atom: atom-deskops-listen-corre-los-hooks-que-disparan-las-escrituras-del-store
+  grupo: capacidad
+  duda: 'nuevo, posterior al inventario: describe código de deskops (five_wh how); grupo propuesto por specIR el 2026-12-18, sin revisar'
+- atom: atom-deskops-message-es-el-unico-comando-de-mensajeria-del-desk
+  grupo: política
+  segundo_grupo: capacidad
+  duda: '"único comando" es regla; el contenido es el comportamiento de `message`'
+- atom: atom-deskops-models-are-sldb-documents
+  grupo: política
+  segundo_grupo: definición
+  duda: afirma qué son los modelos de deskops, sin decir "debe"
+- atom: atom-deskops-owns-workflow-not-document-infrastructure
+  grupo: política
+- atom: atom-deskops-queue-job-set-edita-los-trabajos-de-la-cola
+  grupo: capacidad
+- atom: atom-deskops-reads-and-writes-through-sldb
+  grupo: política
+- atom: atom-deskops-resuelve-documentos-por-los-selectores-de-sldb
+  grupo: capacidad
+  segundo_grupo: política
+  duda: regla de que la resolución pasa por sldb, con ejemplos de comportamiento
+- atom: atom-deskops-should-read-through-sldb-compositions
+  grupo: política
+- atom: atom-deskops-still-reads-workflow-surfaces-as-files-where-it-could-compose-them
+  grupo: no sé
+- atom: atom-diagrams-generate-operational-models
+  grupo: política
+  segundo_grupo: definición
+  duda: dice qué es un diagrama en el sistema (genera modelos); poca norma
+- atom: atom-diagrams-project-knowledge-relations
+  grupo: definición
+  segundo_grupo: política
+  duda: define qué proyecta un diagrama; el "debe proyectar" es implícito
+- atom: atom-divide-and-conquer-persisted-operations
+  grupo: política
+- atom: atom-do-not-use-instructional-text-as-model-documentation
+  grupo: restricción
+- atom: atom-docs-are-human-facing-atom-materializations
+  grupo: definición
+- atom: atom-docs-configuration-md-explica-que-es-configuracion-en-deskops-y-como-se-declara-un-tipo-de-tarea
+  grupo: no sé
+- atom: atom-docs-materialize-atoms-for-humans
+  grupo: política
+  segundo_grupo: definición
+  duda: '"los docs son materializaciones de átomos" es a la vez regla y definición (hay otro de definición casi igual: `atom-docs-are-human-facing-atom-materializations`)'
+- atom: atom-doctor-e-init-reportan-el-layout-viejo-de-sldb-con-el-remedio-migrate-layout
+  grupo: capacidad
+- atom: atom-doctor-no-alerta-como-lost-los-recibos-de-una-tarea-cerrada
+  grupo: capacidad
+- atom: atom-doctor-separates-unmodeled-desk-surfaces-from-broken-tracking
+  grupo: capacidad
+- atom: atom-documents-point-to-atoms
+  grupo: política
+- atom: atom-domain-crossroads-are-mandatory-parents
+  grupo: restricción
+- atom: atom-drawer-remove-retira-un-plan-entero-los-assets-de-un-issue-y-entradas-no-md-por-stem-y-registra-reas
+  grupo: capacidad
+- atom: atom-drift-checks-are-review-surfaces-not-mutators
+  grupo: política
+- atom: atom-drift-checks-compare-atoms-materializations-implementation
+  grupo: política
+  segundo_grupo: capacidad
+  duda: dice qué compara `drift`, no cómo debe ser
+- atom: atom-ease-of-use-requires-progressive-disclosure
+  grupo: política
+- atom: atom-el-golden-de-help-de-deskops-drawer-refleja-la-descripcion-nueva-de-drawer-remove
+  grupo: otro
+- atom: atom-el-mcp-de-deskops-cubre-el-uso-diario-del-cli-y-deja-fuera-administracion-e-instalacion
+  grupo: capacidad
+- atom: atom-el-mecanismo-de-notaciones-queda-en-sldb-y-su-contenido-pasa-a-specir
+  grupo: decisión
+- atom: atom-el-runtime-profile-traduce-los-tools-del-roledoc-al-vocabulario-de-claude-y-deriva-el-alias-de-model
+  grupo: capacidad
+- atom: atom-el-snapshot-de-contratos-de-modelo-acepta-el-cambio-solo-de-descripcion-de-ruledoc
+  grupo: otro
+- atom: atom-el-store-de-deskops-no-federa-el-store-de-spec2viz
+  grupo: decisión
+- atom: atom-el-vocabulario-de-esquema-de-los-artefactos-de-deskops-vive-en-los-modelos-no-en-spec-artifacts-ni-s
+  grupo: política
+- atom: atom-en-deskops-el-store-de-sldb-se-versiona-entero-y-solo-la-caché-se-ignora
+  grupo: decisión
+- atom: atom-extensibility-is-a-contract
+  grupo: política
+- atom: atom-failed-sldb-paths-become-sldb-inbox-issues
+  grupo: política
+- atom: atom-field-oriented-document-composition
+  grupo: definición
+- atom: atom-git-history-is-the-past
+  grupo: política
+- atom: atom-git-ignored-skill-trees-need-tracked-drift-guards
+  grupo: política
+- atom: atom-git-is-explanatory-surface-for-changes
+  grupo: política
+- atom: atom-graph-missing-separa-los-archivos-que-una-tarea-abierta-va-a-crear-de-las-referencias-rotas
+  grupo: capacidad
+- atom: atom-implementation-feedback-refines-atoms
+  grupo: política
+- atom: atom-init-y-sus-tests-asumen-la-resolucion-por-nombre-de-enlaces-de-sldb-3
+  grupo: otro
+- atom: atom-instructional-text-makes-a-template-self-sufficient
+  grupo: política
+- atom: atom-kgdb-owns-relations-between-knowledge-surfaces
+  grupo: política
+  segundo_grupo: definición
+  duda: 'reparto de dueños (kgdb) que hoy es historia: sldb absorbió kgdb (ADR)'
+- atom: atom-knowledge-graph-connects-desk-and-source-files
+  grupo: política
+- atom: atom-la-alerta-lost-de-doctor-nombra-el-remedio-real
+  grupo: capacidad
+- atom: atom-la-copia-empaquetada-de-la-faq-deskops-data-faq-md-es-identica-a-docs-faq-md
+  grupo: otro
+- atom: atom-la-estructura-inicial-de-un-desk-se-declara-en-el-paquete-de-deskops-y-la-aplica-sldb
+  grupo: capacidad
+- atom: atom-la-ficha-de-repo-del-registro-declara-owns-paths-y-owns-topics-y-deskops-owner-responde-el-dueno
+  grupo: capacidad
+- atom: atom-la-forma-de-cada-artefacto-la-declara-su-modelo-y-el-registro-genera-add-edit-list-show
+  grupo: política
+  segundo_grupo: capacidad
+  duda: regla de diseño y descripción de cómo se generan los comandos (como `atom-self-generating-spec-derived-cli`)
+- atom: atom-la-suite-de-deskops-en-un-solo-proceso-cabe-en-memorymax-2g-gracias-a-una-fixture-autouse-que-limpia
+  grupo: otro
+- atom: atom-la-superficie-es-un-contrato-de-editores-texto-y-grafo-son-sus-dos-casos
+  grupo: decisión
+- atom: atom-las-capas-de-deskops-son-nucleo-operacion-y-mantenimiento-y-uso-en-paquetes-separados
+  grupo: definición
+  segundo_grupo: política
+  duda: define las tres capas y dice cómo deben separarse
+- atom: atom-las-vistas-de-deskops-declaran-gates-fases-y-herencia-en-su-viewdoc
+  grupo: capacidad
+  duda: 'nuevo, posterior al inventario: describe código de deskops (five_wh how); grupo propuesto por specIR el 2026-12-18, sin revisar'
+- atom: atom-los-4-atomos-de-salud-del-desk-dejan-de-dar-ruido-estructural-en-sldb-stores-check
+  grupo: otro
+- atom: atom-los-bloques-bash-runnable-del-manual-del-operador-se-ejecutan-en-orden-contra-el-cli-real
+  grupo: otro
+- atom: atom-los-ids-que-deskops-deriva-de-un-título-se-pliegan-a-ascii-y-los-ids-existentes-con-tilde-siguen-val
+  grupo: estándar
+- atom: atom-main-docs-are-composed-materializations
+  grupo: definición
+- atom: atom-materialization-contracts-bind-source-output-validation
+  grupo: definición
+- atom: atom-materialization-metadata-is-not-atom-content
+  grupo: restricción
+- atom: atom-materializations-are-projections-not-read-surfaces
+  grupo: definición
+  segundo_grupo: política
+  duda: define qué es una materialización pero también prohíbe leerlas como fuente
+- atom: atom-materializations-declare-source-atoms
+  grupo: política
+- atom: atom-message-is-the-cross-desk-transport-verb
+  grupo: política
+  segundo_grupo: definición
+  duda: dice qué es `message` en el sistema; solapa con `atom-cross-desk-inbox-delivery-is-verifiable-and-acknowledgeable`
+- atom: atom-multi-surface-drift-is-a-core-workflow-failure-mode
+  grupo: política
+- atom: atom-networkx-is-first-graph-runtime
+  grupo: decisión
+- atom: atom-ningun-documento-nombra-un-comando-flag-o-ruta-que-no-exista-en-el-codigo
+  grupo: restricción
+- atom: atom-non-durable-notes-do-not-become-atoms
+  grupo: política
+- atom: atom-operations-py-es-una-fachada-y-cada-artefacto-declara-su-forma-en-su-modelo
+  grupo: otro
+- atom: atom-orphan-artifacts-are-knowledge-system-failures
+  grupo: restricción
+- atom: atom-pron-queda-archivado-y-la-puerta-al-store-es-la-api-de-sldb
+  grupo: decisión
+- atom: atom-protoatoms-are-free-atoms-captured-before-typing
+  grupo: definición
+- atom: atom-raw-file-reads-flatten-knowledge-layers
+  grupo: restricción
+- atom: atom-raw-signals-need-distillation-before-formalization
+  grupo: política
+- atom: atom-real-cli-surfaces-prove-workflow-behavior
+  grupo: política
+- atom: atom-rendered-diagrams-are-projections
+  grupo: restricción
+- atom: atom-repo-artifacts-need-atom-traceability
+  grupo: política
+- atom: atom-repo-register-accepts-explicit-path-and-registry-errors-name-the-fix
+  grupo: capacidad
+- atom: atom-reports-capture-evidence-and-next-decision-surface
+  grupo: política
+- atom: atom-reports-carry-minimal-reproduction-evidence
+  grupo: estándar
+- atom: atom-reverse-traceability-is-derived
+  grupo: política
+  segundo_grupo: definición
+  duda: describe cómo es la trazabilidad inversa (derivada) más que lo que se debe hacer
+- atom: atom-runtime-template-de-scion-escribe-image-resources-volumes-kubernetes-y-telemetry-en-scion-env-yaml-y
+  grupo: capacidad
+- atom: atom-se-borra-el-detector-legacy-de-related-atoms-y-los-alias-scaffold-desk-y-ensure-lifecycle-graph
+  grupo: otro
+- atom: atom-se-borro-el-camino-legacy-de-deskops-message-sin-subcomando-es-un-error-de-uso
+  grupo: otro
+- atom: atom-self-generating-spec-derived-cli
+  grupo: capacidad
+  segundo_grupo: definición
+  duda: describe cómo se arma el CLI; el mecanismo ya cambió en deskops2 (se deriva de las operaciones)
+- atom: atom-self-reflection-is-a-feedback-loop
+  grupo: definición
+- atom: atom-separar-procedencia-exige-comparar-todas-las-columnas-contra-la-versión-previa
+  grupo: restricción
+- atom: atom-sin-dueno-lo-que-no-tiene-dueno-en-sldb-1-va-al-inbox-de-deskops
+  grupo: política
+- atom: atom-sldb-absorbe-kgdb-un-sustrato-con-dos-capas-internas
+  grupo: decisión
+- atom: atom-sldb-extraction-reads-values-relative-to-the-template-s-own-text
+  grupo: capacidad
+  segundo_grupo: definición
+  duda: describe código de sldb, no de deskops; no es capacidad de deskops
+- atom: atom-sldb-is-read-write-edit-surface
+  grupo: política
+  segundo_grupo: definición
+  duda: define el papel de sldb en deskops; el "debe" es implícito
+- atom: atom-sldb-semantics-are-graph-inputs
+  grupo: política
+- atom: atom-sldb-template-markers-declare-where-each-field-lives
+  grupo: estándar
+- atom: atom-source-file-relations-make-knowledge-actionable
+  grupo: política
+  segundo_grupo: definición
+  duda: explica para qué sirven las relaciones con archivos; no es regla clara
+- atom: atom-spec-driven-artifact-architecture
+  grupo: definición
+- atom: atom-spec-fields-compile-into-model-fields
+  grupo: definición
+- atom: atom-spec-to-visualization-pipeline
+  grupo: capacidad
+  segundo_grupo: definición
+  duda: media descripción de lo que hace `next --diagram` y media de una proyección que no está expuesta
+- atom: atom-spec2viz-mirrors-sldb-for-diagrams
+  grupo: definición
+  segundo_grupo: decisión
+  duda: spec2viz fue retirado; es un hecho histórico más que una definición
+- atom: atom-specir-cumple-capacidades-no-reproduce-el-codigo-de-spec2viz
+  grupo: decisión
+- atom: atom-specs-formalize-atoms-as-contracts
+  grupo: definición
+- atom: atom-stale-state-causes-agent-hallucination
+  grupo: política
+- atom: atom-task-bundles-are-tracked-in-the-store-at-creation-time
+  grupo: capacidad
+  segundo_grupo: política
+  duda: comportamiento de `add task` que también es invariante ("nunca una tarea sin trackear")
+- atom: atom-templates-are-defined-as-model-strings
+  grupo: estándar
+- atom: atom-the-deskops-ui-reads-the-desk-only-through-deskops-view-and-writes-only-through-deskops-operations
+  grupo: política
+- atom: atom-toda-escritura-de-deskops-pasa-por-la-transacción-de-sldb
+  grupo: política
+  segundo_grupo: capacidad
+  duda: regla de todo el código, pero con efecto observable (rollback)
+- atom: atom-todo-sustantivo-de-primer-nivel-del-cli-de-deskops-está-clasificado-una-sola-vez-en-su-gramática
+  grupo: estándar
+- atom: atom-typing-a-protoatom-keeps-a-redirect-stub
+  grupo: capacidad
+- atom: atom-un-agente-deja-una-pregunta-a-una-persona-sin-parar-y-una-decision-liviana-que-muere-con-su-tarea
+  grupo: capacidad
+  duda: 'nuevo, posterior al inventario: describe código de deskops (five_wh how); grupo propuesto por specIR el 2026-12-18, sin revisar'
+- atom: atom-un-archivo-de-codigo-cita-los-atomos-que-implementa-y-deskops-atoms-citations-lo-comprueba
+  grupo: estándar
+- atom: atom-un-cambio-de-contrato-de-un-modelo-se-registra-a-propósito-en-el-snapshot-y-en-el-store
+  grupo: otro
+- atom: atom-un-solo-vocabulario-de-tags-semanticos-en-deskops-resuelto-por-el-store-semantico-de-sldb
+  grupo: política
+- atom: atom-una-invariante-de-un-solo-documento-vive-como-validador-de-su-modelo
+  grupo: política
+- atom: atom-una-nota-del-inbox-sin-cuerpo-se-rechaza-antes-de-escribir-nada
+  grupo: capacidad
+  duda: 'nuevo, posterior al inventario: describe código de deskops (five_wh how); grupo propuesto por specIR el 2026-12-18, sin revisar'
+- atom: atom-una-taxonomia-de-comandos-servida-por-fastmcp
+  grupo: decisión
+- atom: atom-unwritten-knowledge-belongs-in-atoms-or-materializations
+  grupo: política
+- atom: atom-upstream-routing-needs-convenient-command
+  grupo: política
+- atom: atom-workflow-vocabulary-separates-knowledge-and-work
+  grupo: definición
+retirados_desde_el_inventario:
+- atom-build-neighbours-de-absolute-paths-resuelve-el-registro-con-resolve-registered-root
+- atom-deskops-imports-sldb-cli-helpers-from-their-current-modules
+- atom-graph-export-y-self-reflection-escriben-su-salida-derivada-en-sldb-cache

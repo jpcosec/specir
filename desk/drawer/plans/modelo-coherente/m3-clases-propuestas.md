@@ -16,6 +16,7 @@ de los que 101 son de proceso y se quedan allá como pills. Es una propuesta: la
 
 - **Materializaciones (398).** Las que apuntan a código pasan a ser el ancla `implemented-by` del elemento; las que apuntan
   a un test, su evidencia. Citan 93 átomos: esos enlaces se conservan, también cuando el átomo se parte o no se muda.
+- **La lista revisada que lee `migrate.sh`** es `m3-grupos.yaml`, en esta carpeta. Tiene grupo por átomo, segundo grupo y motivo de la duda, más los de proceso y los retirados. La cotejé el 2026-12-18 contra los 263 átomos de deskops: 162 de conocimiento, 101 de proceso y cinco nuevos que esperan revisión. Si la tabla cambia, cambia el destino de cada grupo; la lista de átomos por grupo sigue igual.
 - **Lo que no se muda** queda listado con su motivo. `migrate.sh` no borra nada en el repo de origen.
 - **La clasificación de deskops es un juicio por título y respuesta**, y 26 átomos podrían ir en el grupo vecino. Por
   eso el script toma el grupo de una lista revisada, no lo deduce.
