@@ -1,16 +1,18 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T03:05:32Z'
+  at: '2026-12-18T03:19:24Z'
   authority: generated
   via: save_document_payload
 id: task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10
-status: draft
+status: ready_for_closeout
 summary: ''
 tags:
 - topic:modelo-coherente
-current_node: ritual-execution
-history: []
+current_node: ritual-closeout
+history:
+- task_hands_to_testing
+- task_hands_to_closeout
 references:
 - task-specir-usa-la-direccion-canonica-de-sldb
 - e447cd7b

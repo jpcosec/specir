@@ -447,6 +447,8 @@ include:
     name: review-task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10-preflight-1
   - path: desk/reviews/task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10/preflight-2.md
     name: review-task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10-preflight-2
+  - path: desk/reviews/task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10/bundle-1.md
+    name: review-task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10-bundle-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
