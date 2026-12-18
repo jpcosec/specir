@@ -1,16 +1,26 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T19:35:53Z'
+  at: '2026-12-18T08:02:26Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m3-conocimiento-como-nodos-con-su-migracion
-status: draft
+status: ready_for_closeout
 summary: ''
 tags: []
-current_node: ritual-execution
-history: []
-references: []
+current_node: ritual-closeout
+history:
+- task_hands_to_testing
+- task_hands_to_closeout
+references:
+- bcfb3304
+- 37ca74d3
+- 3a67bd09
+- e8a4fac9
+- repo-kimun-plugin-specir:b8981f4
+- repo-kimun-plugin-specir:4508643
+- desk/drawer/plans/modelo-coherente/m3-grupos.yaml
+- desk/drawer/plans/modelo-coherente/m3-grupos-specir.yaml
 depends_on:
 - task-mc-m1-estado-del-spec-y-anclas
 pills: []
