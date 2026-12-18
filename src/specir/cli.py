@@ -88,6 +88,36 @@ def impact(files: tuple[str, ...], stores: tuple[Path, ...], other_stores: tuple
     click.echo(json.dumps({"files": answer["files"], "nodes": answer["nodes"], "documents": answer["documents"]}, indent=2, ensure_ascii=False))
 
 
+@main.command("closeout-notice", short_help="Check deskops' closeout notice and declare the verification in kimun.")
+@click.argument("note", type=click.Path(exists=True, dir_okay=False, path_type=Path))
+@click.option("--project", required=True, type=click.Path(exists=True, file_okay=False, path_type=Path), help="The kimun project that holds specir.spec.")
+@click.option("--repo", "repos", multiple=True, help="name=path of a repo checkout (repeatable); overrides desk/registry/repo-<name>.md.")
+def closeout_notice(note: Path, project: Path, repos: tuple[str, ...]):
+    """Read a closeout note (task, commit, tests, materializations, implements), check the commit and each
+    test with git, and declare in kimun, for each element of implements, verified-at and its evidence (PROV).
+    Prints one line per declared element and one per rejection with its reason: that text is the reason of
+    `deskops message ack`. Exit 0 if something was declared and nothing rejected, 1 if something was
+    rejected, 2 if the note is malformed."""
+    from specir.closeout_notice import check_and_declare, default_repos, read_notice
+
+    try:
+        notice = read_notice(note)
+    except ValueError as exc:
+        click.echo(f"nota mal formada: {exc}", err=True)
+        sys.exit(2)
+    root = Path.cwd()
+    mapping = default_repos(root)
+    for item in repos:
+        name, sep, path = item.partition("=")
+        if not sep or not name or not path:
+            raise click.BadParameter(f"{item!r}: se espera nombre=ruta", param_hint="--repo")
+        mapping[name] = Path(path).resolve()
+    local_name = next((n for n, p in mapping.items() if p == root.resolve()), root.name)
+    report = check_and_declare(notice, project=project, repos=mapping, local=(local_name, root))
+    click.echo(report.text())
+    sys.exit(report.exit_code)
+
+
 @main.command("about", short_help="Where diagrams live and how the flow reaches HTML.")
 def about():
     """Point to where the diagrams live and the full spec -> HTML flow, with sldb's commands for the store."""
