@@ -443,6 +443,10 @@ include:
     name: review-task-specir-usa-la-direccion-canonica-de-sldb-evidence-atom-4
   - path: desk/reviews/task-specir-usa-la-direccion-canonica-de-sldb/evidence-materialization-4.md
     name: review-task-specir-usa-la-direccion-canonica-de-sldb-evidence-materialization-4
+  - path: desk/reviews/task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10/preflight-1.md
+    name: review-task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10-preflight-1
+  - path: desk/reviews/task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10/preflight-2.md
+    name: review-task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10-preflight-2
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -880,6 +884,7 @@ include:
 - model: TaskCodeDoc
   paths:
   - desk/tasks/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita.md
+  - desk/tasks/task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10.md
 - model: CapabilityDoc
   paths:
   - specir/capabilities/capacidad-1-ver-los-8-tipos-de-diagrama.md
