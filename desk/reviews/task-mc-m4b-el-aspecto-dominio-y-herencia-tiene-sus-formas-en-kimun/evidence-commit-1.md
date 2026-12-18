@@ -1,19 +1,19 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T10:41:01Z'
+  at: '2026-12-18T10:50:29Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse-evidence-materialization-1
+id: review-task-mc-m4b-el-aspecto-dominio-y-herencia-tiene-sus-formas-en-kimun-evidence-commit-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
-fact: materialization
+fact: commit
 # kind evidence only: what the producer verified, one item per line
-value: desk/materializations/materialization-cada-nodo-extraido-nombra-sus-anclas.md
+value: repo-kimun-plugin-specir:0c2bf60
 # doc:st/<Model>/<id> or empty for reviews of plan nodes
-subject: doc:st/TaskCodeDoc/task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse@sha256:b5452aedd1447e5994d1ba2a758d482490f697ccd03d0e321d1a75573b446791
+subject: doc:st/TaskCodeDoc/task-mc-m4b-el-aspecto-dominio-y-herencia-tiene-sus-formas-en-kimun@sha256:67740d10ca38fec8e1db5213518bb0a9ec5c8aaad9e74a0c4ff18eec68168125
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -29,21 +29,21 @@ output_sha256: ''
 verdict: accepted
 reason: verified
 # ISO 8601 timestamp
-created_at: '2026-12-18T10:41:00+00:00'
+created_at: '2026-12-18T10:50:28+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-18T10:41:00+00:00'
+disposed_at: '2026-12-18T10:50:28+00:00'
 disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence materialization of task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse
+# Closeout evidence commit of task-mc-m4b-el-aspecto-dominio-y-herencia-tiene-sus-formas-en-kimun
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked materialization: desk/materializations/materialization-cada-nodo-extraido-nombra-sus-anclas.md
+closeout verify checked commit: repo-kimun-plugin-specir:0c2bf60
 
 ## Disposition
 
