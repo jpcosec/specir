@@ -1,19 +1,19 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T11:36:09Z'
+  at: '2026-12-18T11:57:06Z'
   authority: generated
   via: create_document
 # review-<task>-<kind>-<n>
-id: review-task-mc-m4f-el-aspecto-politicas-y-negocio-tiene-sus-formas-en-kimun-evidence-materialization-1
+id: review-task-mc-m4g-el-aspecto-procesos-genera-el-activity-desde-aristas-renderiza-un-spec-en-memoria-y-documenta-evidence-commit-1
 # preflight | bundle | reproduction | goldens | owner | node | doc | evidence
 kind: evidence
 # kind evidence only: tests | commit | atom | materialization | document | external
-fact: materialization
+fact: commit
 # kind evidence only: what the producer verified, one item per line
-value: desk/materializations/materialization-el-aspecto-politicas-y-negocio-tiene-sus-formas.md
+value: bba34a38
 # doc:st/<Model>/<id> or empty for reviews of plan nodes
-subject: doc:st/TaskCodeDoc/task-mc-m4f-el-aspecto-politicas-y-negocio-tiene-sus-formas-en-kimun@sha256:8a3060bc380afb8764aae898c8f876029a6cd7de19dc552284631e8593d46f9b
+subject: doc:st/TaskCodeDoc/task-mc-m4g-el-aspecto-procesos-genera-el-activity-desde-aristas-renderiza-un-spec-en-memoria-y-documenta@sha256:c932c5e415d0859078afaf3624d9f41cbc65a9695669b58784de8ec6a0d8b005
 # <plan>/dag.yaml#node:<ID>; empty when subject names a document
 subject_ref: ''
 # RuntimeProfileDoc name or "human"
@@ -29,21 +29,21 @@ output_sha256: ''
 verdict: accepted
 reason: verified
 # ISO 8601 timestamp
-created_at: '2026-12-18T11:36:08+00:00'
+created_at: '2026-12-18T11:57:05+00:00'
 # ISO 8601 timestamp, empty while pending
-disposed_at: '2026-12-18T11:36:08+00:00'
+disposed_at: '2026-12-18T11:57:05+00:00'
 disposed_by: deskops
 # e.g. system:deskops
 tags: []
 ---
 
-# Closeout evidence materialization of task-mc-m4f-el-aspecto-politicas-y-negocio-tiene-sus-formas-en-kimun
+# Closeout evidence commit of task-mc-m4g-el-aspecto-procesos-genera-el-activity-desde-aristas-renderiza-un-spec-en-memoria-y-documenta
 
 ## Summary
 
 _Summarize what was reviewed and the evidence this receipt records._
 
-closeout verify checked materialization: desk/materializations/materialization-el-aspecto-politicas-y-negocio-tiene-sus-formas.md
+closeout verify checked commit: bba34a38
 
 ## Disposition
 
