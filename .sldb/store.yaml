@@ -238,6 +238,7 @@ include:
   - specir/edges/capacidad-1-ver-los-8-tipos-de-diagrama-accepted-by.md
   - specir/edges/capacidad-2-navegar-el-catalogo-por-categoria-accepted-by.md
   - specir/edges/capacidad-3-abrir-un-nodo-y-ver-su-documento-accepted-by.md
+  - specir/edges/capacidad-5-editar-desde-el-diagrama-accepted-by.md
 - model: RelationTypeDoc
   paths:
   - desk/lifecycle/type-task_completes.md
@@ -428,6 +429,10 @@ include:
     name: review-task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase-preflight-2
   - path: desk/reviews/task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase/bundle-2.md
     name: review-task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase-bundle-2
+  - path: desk/reviews/task-la-capacidad-5-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui/preflight-1.md
+    name: review-task-la-capacidad-5-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui-preflight-1
+  - path: desk/reviews/task-la-capacidad-5-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui/bundle-1.md
+    name: review-task-la-capacidad-5-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui-bundle-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -866,6 +871,7 @@ include:
   paths:
   - desk/tasks/task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto.md
   - desk/tasks/task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase.md
+  - desk/tasks/task-la-capacidad-5-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui.md
 - model: CapabilityDoc
   paths:
   - specir/capabilities/capacidad-1-ver-los-8-tipos-de-diagrama.md
@@ -884,6 +890,7 @@ include:
   - specir/capabilities/materialization-capacidad-1-ver-los-8-tipos-de-diagrama.md
   - specir/capabilities/materialization-capacidad-2-navegar-el-catalogo-por-categoria.md
   - specir/capabilities/materialization-capacidad-3-abrir-un-nodo-y-ver-su-documento.md
+  - specir/capabilities/materialization-capacidad-5-editar-desde-el-diagrama.md
 - model: CodeAnchorDoc
   paths:
   - specir/capabilities/anchor-capacidad-7-test-validate-passes.md
