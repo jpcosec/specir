@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# migrate.sh: muda a un proyecto kimun los atomos de conocimiento de deskops (M3b).
+# migrate.sh: muda a un proyecto kimun los atomos de conocimiento de un checkout de origen
+# (deskops en M3b; specIR en M3e).
 #
-# Uso: scripts/migrate.sh --deskops <checkout de deskops> --project <proyecto kimun destino>
-#                         [--lista desk/drawer/plans/modelo-coherente/m3-grupos.yaml]
+# Uso: scripts/migrate.sh --checkout <checkout de origen> --project <proyecto kimun destino>
+#                         [--origen <nombre, por defecto deskops>] [--lista desk/drawer/plans/modelo-coherente/m3-grupos.yaml]
 #                         [--onto <ruta del paquete specir/onto>]
 #
-# Solo lee deskops. Escribe en el proyecto con `kimun declare add` (binario: $KIMUN_BIN,
+# --deskops es sinonimo de --checkout. Solo lee el checkout de origen. Escribe en el proyecto con `kimun declare add` (binario: $KIMUN_BIN,
 # o `kimun` del PATH) y deja el informe en <proyecto>/kimun/specir/migrate-informe.md.
 # Lo que hace y lo que no muda esta en docs/modelo/migrate.md.
 set -euo pipefail
@@ -49,22 +50,22 @@ ONTO_POR_DEFECTO = "/home/jp/proyectos/kimun-plugins/kimun-plugin-specir/package
 def uso(msg=None):
     if msg:
         print(f"migrate.sh: {msg}", file=sys.stderr)
-    print("uso: migrate.sh --deskops DIR --project DIR [--lista YAML] [--onto DIR]", file=sys.stderr)
+    print("uso: migrate.sh --checkout DIR --project DIR [--origen NOMBRE] [--lista YAML] [--onto DIR]  (--deskops = --checkout)", file=sys.stderr)
     sys.exit(2)
 
 
 def args():
     a = sys.argv[2:]
-    out = {"lista": None, "onto": os.environ.get("SPECIR_ONTO_PATH", ONTO_POR_DEFECTO)}
+    out = {"lista": None, "origen": "deskops", "onto": os.environ.get("SPECIR_ONTO_PATH", ONTO_POR_DEFECTO)}
     i = 0
     while i < len(a):
         k = a[i]
-        if k in ("--deskops", "--project", "--lista", "--onto") and i + 1 < len(a):
-            out[k[2:]] = a[i + 1]
+        if k in ("--checkout", "--deskops", "--project", "--lista", "--onto", "--origen") and i + 1 < len(a):
+            out["checkout" if k == "--deskops" else k[2:]] = a[i + 1]
             i += 2
         else:
             uso(f"argumento desconocido: {k}")
-    for k in ("deskops", "project"):
+    for k in ("checkout", "project"):
         if k not in out:
             uso(f"falta --{k}")
     if out["lista"] is None:
@@ -99,6 +100,16 @@ def term_id(atom):
     t = atom[len("atom-"):] if atom.startswith("atom-") else atom
     # un simbolo no puede empezar con digito: ahi se conserva el prefijo
     return atom if re.match(r"\d", t) else t
+
+
+def ids_existentes(proj):
+    """Ids de los terminos ya declarados en el proyecto (sujetos de rdf/type hacia specir.onto/...)."""
+    r = kimun(proj, "declare", "read")
+    if not r.get("ok"):
+        return set()
+    return {p["a"]["term"] for f in r["data"]["files"] for p in f["propositions"]
+            if p.get("context") == CONTEXTO and p["r"] == "vocab.rdf/type"
+            and str(p["b"].get("term", "") if isinstance(p["b"], dict) else p["b"]).startswith("specir.onto/")}
 
 
 def add(proj, form):
@@ -156,14 +167,17 @@ def leer_atomo(path):
 
 def main():
     o = args()
-    deskops, proj = Path(o["deskops"]).resolve(), Path(o["project"]).resolve()
+    deskops, proj = Path(o["checkout"]).resolve(), Path(o["project"]).resolve()
+    nombre = o["origen"]
+    informe = INFORME if nombre == "deskops" else INFORME.replace(".md", f"-{nombre}.md")
     lista = yaml.safe_load(Path(o["lista"]).read_text(encoding="utf-8"))
     t0 = time.time()
     sha = subprocess.run(["git", "-C", str(deskops), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     sucio = subprocess.run(["git", "-C", str(deskops), "status", "--short", "--", "desk/atoms"],
                            capture_output=True, text=True).stdout.strip()
-    print(f"deskops {deskops} @ {sha}" + (" (con cambios sin commitear en desk/atoms)" if sucio else ""))
+    print(f"{nombre} {deskops} @ {sha}" + (" (con cambios sin commitear en desk/atoms)" if sucio else ""))
     preparar(proj, o["onto"])
+    existentes = ids_existentes(proj)
 
     indice = {}
     for p in sorted((deskops / "desk" / "atoms").rglob("*.md")):
@@ -193,6 +207,10 @@ def main():
         if adr and clase != "specir.onto/Decision":
             clase = "specir.onto/Decision"  # un ADR se muda como Decision
         tid = term_id(atom)
+        if tid in existentes:
+            no_mudados.append((atom, "ya existe un término con ese id"))
+            print(f"NO  {atom}: ya existe un término con ese id", flush=True)
+            continue
         ruta = path.relative_to(deskops).as_posix()
         formas = [f"(rdf/type {tid} {clase})", f"(dcterms/title {tid} {edn(title)})"]
         if clase == "specir.onto/Term":
@@ -206,10 +224,10 @@ def main():
                     formas.append(f"(specir.onto/{rel} {tid} {edn(secs[sec])})")
         # Origen en PROV-O: el termino deriva de un nodo prov/Entity que es el atomo de deskops;
         # la ruta y el sha quedan como dcterms/identifier de ese nodo.
-        origen = f"deskops.atoms/{tid}"
+        origen = f"{nombre}.atoms/{tid}"
         formas.append(f"(prov/wasDerivedFrom {tid} {origen})")
         formas.append(f"(rdf/type {origen} prov/Entity)")
-        formas.append(f"(dcterms/identifier {origen} {edn(f'deskops:{ruta}@{sha}')})")
+        formas.append(f"(dcterms/identifier {origen} {edn(f'{nombre}:{ruta}@{sha}')})")
         formas.append(f"(specir.onto/spec-status {tid} specir.onto/por-implementar)")
         # `declare add` toma una sola forma y cada llamada evalua el proyecto entero (~5 s): las
         # formas de un atomo van juntas en un (do ...), que entra entero o no entra.
@@ -219,19 +237,20 @@ def main():
             print(f"NO  {atom}: {fallo}", flush=True)
         else:
             mudados.append(atom)
+            existentes.add(tid)
             por_clase[clase] += 1
             print(f"OK  {clase.split('/')[1]:<10} {tid}  ({time.time() - t0:.0f}s)", flush=True)
 
     # informe
-    L = ["# Informe de migrate.sh (M3b)", "",
-         f"- deskops: `{deskops}` @ `{sha}`" + (" (con cambios sin commitear en desk/atoms)" if sucio else ""),
+    L = [f"# Informe de migrate.sh ({nombre})", "",
+         f"- {nombre}: `{deskops}` @ `{sha}`" + (" (con cambios sin commitear en desk/atoms)" if sucio else ""),
          f"- lista: `{o['lista']}`", f"- proyecto: `{proj}`",
          f"- duracion: {time.time() - t0:.0f} s", "",
          f"## Mudados: {len(mudados)}", ""]
     L += [f"- {c.split('/')[1]}: {n}" for c, n in sorted(por_clase.items())]
     L += ["", f"## No mudados: {len(no_mudados)}", ""]
     L += [f"- `{a}`: {m}" for a, m in no_mudados] or ["- ninguno"]
-    L += ["", f"## De proceso (quedan como pills en deskops): {len(lista.get('de_proceso') or [])}", ""]
+    L += ["", f"## De proceso (quedan como pills en {nombre}): {len(lista.get('de_proceso') or [])}", ""]
     L += [f"- `{a}`" for a in lista.get("de_proceso") or []]
     dud = [f for f in lista["atomos"] if f.get("duda") or f.get("segundo_grupo")]
     L += ["", f"## Dudosos para revision de una persona: {len(dud)}", "",
@@ -240,8 +259,8 @@ def main():
     for f in dud:
         L.append(f"- `{f['atom']}`: {f['grupo']} / {f.get('segundo_grupo', '-')}"
                  + ("" if f['atom'] not in nm else " (no mudado)") + f" — {f.get('duda', '')}")
-    (proj / INFORME).write_text("\n".join(L) + "\n", encoding="utf-8")
-    print(f"informe: {proj / INFORME}")
+    (proj / informe).write_text("\n".join(L) + "\n", encoding="utf-8")
+    print(f"informe: {proj / informe}")
     print(f"mudados {len(mudados)}, no mudados {len(no_mudados)}, de proceso {len(lista.get('de_proceso') or [])}, "
           f"dudosos {len(dud)}, {time.time() - t0:.0f} s")
 

@@ -1,0 +1,125 @@
+fuente:
+- specir:desk/atoms
+nota: 'Los 42 átomos de specIR, clasificados leyendo cada uno entero con la regla de JP del 2026-12-18 (decisiones.md): cuenta lo que el átomo es en términos del W3C. Mismos grupos y mismo formato que m3-grupos.yaml.
+  Ninguno es de proceso. Un átomo que admite dos grupos lleva segundo_grupo y duda.'
+de_proceso: []
+atomos:
+- atom: atom-cambios-del-momento-del-retiro-de-spec2viz-bpmn-de-specir-y-clave-de-localstorage-de-specir-con-migr
+  grupo: otro
+- atom: atom-decisión-de-jp-2026-11-15-el-yaml-de-spec-queda-como-formato-de-autoría-e-intercambio-subordinado-al
+  grupo: decisión
+- atom: atom-el-cascaron-de-la-ui-de-specir-usa-los-tokens-de-papel-y-se-parece-a-la-maqueta
+  grupo: otro
+- atom: atom-el-consumidor-principal-de-specir-es-un-agente-por-mcp
+  grupo: política
+- atom: atom-el-deshacer-del-mcp-es-un-lote-inverso-con-guardas
+  grupo: capacidad
+- atom: atom-el-nivel-de-escritura-del-mcp-se-fija-al-arrancar-el-servidor
+  grupo: restricción
+  segundo_grupo: capacidad
+  duda: un tool de nivel superior al permitido responde error (se comprueba), pero también describe cómo se fija el nivel al arrancar
+- atom: atom-el-retiro-de-spec2viz-queda-declarado-el-2026-11-23-en-el-acta
+  grupo: decisión
+- atom: atom-el-vocabulario-visual-y-el-resolvedor-de-vistas-ya-viven-en-sldb
+  grupo: política
+  segundo_grupo: definición
+  duda: dice dónde viven las piezas (hecho) y que specIR no las redefine (regla)
+- atom: atom-entidad-aparición-proyección-y-notación-son-cosas-distintas
+  grupo: definición
+- atom: atom-ir04b-specir-deshace-por-mcp-aplicando-el-lote-inverso-de-sldb-con-guard-de-contenido
+  grupo: capacidad
+- atom: atom-ir-ignora-en-git-los-artefactos-de-instalación-editable-y-de-bytecode
+  grupo: otro
+- atom: atom-ir-no-tiene-goldens-de-spec2viz-la-paridad-se-acredita-por-pruebas-de-aceptacion
+  grupo: otro
+- atom: atom-la-aplicación-de-un-cambio-mcp-se-protege-con-guardas-por-documento-y-huella-global-en-nivel-2
+  grupo: capacidad
+  segundo_grupo: restricción
+  duda: describe el mecanismo de guardas; 'nunca el agente' es una regla que se comprueba
+- atom: atom-la-procedencia-en-specir-tiene-dos-ejes-y-la-autoridad-de-sldb-se-asigna-por-tabla
+  grupo: estándar
+- atom: atom-la-prueba-de-identidad-del-deshacer-por-mcp-compara-los-md-y-el-store-por-contenido-con-la-api-publi
+  grupo: otro
+- atom: atom-las-filas-de-validate-de-la-matriz-de-spec2viz-remiten-a-sldb-notations-validate
+  grupo: otro
+- atom: atom-la-skill-use-specir-describe-a-specir-como-quien-declara-y-extrae
+  grupo: definición
+  segundo_grupo: otro
+  duda: dice qué es specIR (declara y extrae, no dibuja), pero lo ancla al contenido de una skill
+- atom: atom-las-operaciones-de-api-de-un-backend-sin-drf-salen-de-una-tabla-de-rutas-declarada-en-yaml
+  grupo: capacidad
+- atom: atom-las-pruebas-de-ir-encuentran-el-workspace-por-specir-workspace
+  grupo: otro
+- atom: atom-las-pruebas-de-ir-no-dependen-de-spec2viz-el-marcador-parity-compara-contra-goldens
+  grupo: otro
+- atom: atom-las-pruebas-de-paridad-de-ir-comparan-contra-goldens-congelados-de-spec2viz
+  grupo: otro
+- atom: atom-la-ui-de-specir-vive-en-ir-ui-con-cascaron-de-pestanas-y-lentes-y-cliente-de-sldb-serve
+  grupo: otro
+  segundo_grupo: capacidad
+  duda: describe la estructura actual de la app de UI, no un comportamiento estable
+- atom: atom-lo-desconocido-se-nombra-y-solo-un-humano-fuera-del-mcp-o-un-chequeo-determinista-verifica
+  grupo: restricción
+  segundo_grupo: política
+  duda: el agente no puede escribir verificado (se comprueba); también es el principio de conservar lo desconocido
+- atom: atom-los-nombres-de-relacion-de-specir-quedan-acotados-con-un-resumen-con-hash
+  grupo: capacidad
+  segundo_grupo: estándar
+  duda: describe el recorte de edge_name; también fija una convención de nombres
+- atom: atom-omg-es-referencia-conceptual-no-dependencia
+  grupo: política
+  segundo_grupo: restricción
+  duda: dice qué toma de OMG y qué no adopta; el 'no adopta' es una restricción
+- atom: atom-por-qué-existe-specir-coherencia-entre-capas-para-agentes-de-código
+  grupo: definición
+  segundo_grupo: decisión
+  duda: dice para qué existe specIR; no lleva fecha ni decisor
+- atom: atom-propuesta-pendiente-de-jp-el-yaml-de-spec-queda-como-formato-de-autoría-e-intercambio-subordinado-al
+  grupo: otro
+- atom: atom-reglas-de-seguridad-de-la-superficie-mcp-de-specir
+  grupo: política
+- atom: atom-spec2viz-continua-como-ir-en-jpcosec-specir
+  grupo: decisión
+- atom: atom-specir-depende-solo-de-la-api-pública-de-sldb
+  grupo: restricción
+  segundo_grupo: política
+  duda: prohíbe reimplementar o alcanzar módulos internos de sldb; también es el reparto de responsabilidades
+- atom: atom-specir-es-un-repo-periférico-sobre-sldb-mcp-y-modelado-semántico
+  grupo: decisión
+  segundo_grupo: definición
+  duda: lleva 'Decisión del dueño del proyecto, 2026-11-11'; también define qué es specIR hoy
+- atom: atom-specir-extract-python-cli-describe-una-libreria-python-con-cli-con-los-tipos-existentes
+  grupo: capacidad
+- atom: atom-specir-mcp-delega-en-mcp-extension-y-cli-py-no-importa-sldb-mcp
+  grupo: capacidad
+  segundo_grupo: restricción
+  duda: describe el comando; 'solo mcp_extension importa sldb.mcp' es una regla comprobable
+- atom: atom-specir-mcp-levanta-el-server-mcp-de-sldb-con-la-extension-de-specir
+  grupo: capacidad
+- atom: atom-specir-no-depende-de-pron-adopta-contratos-no-código
+  grupo: decisión
+  segundo_grupo: restricción
+  duda: lleva 'Decisión del dueño del proyecto, 2026-11-11'; también prohíbe imports de pron
+- atom: atom-specir-reemplaza-a-spec2viz-y-cubre-todas-sus-funciones
+  grupo: decisión
+- atom: atom-specir-retirement-check-da-rc-0-spec2viz-sldb-fuera-del-inventario-y-sv-a17-acreditada-con-g5-opcion
+  grupo: otro
+- atom: atom-specir-ux-extract-extrae-la-interfaz-de-un-arbol-y-avisa-de-los-archivos-saltados
+  grupo: capacidad
+- atom: atom-una-capacidad-del-dominio-declara-su-audiencia-y-su-prueba-de-aceptacion
+  grupo: estándar
+  segundo_grupo: capacidad
+  duda: fija qué declara un CapabilityDoc (forma del modelo); también afirma qué capacidades hay en el store
+- atom: atom-una-propuesta-de-cambio-del-mcp-es-un-lote-efímero-prevalidado
+  grupo: capacidad
+  segundo_grupo: política
+  duda: describe el mecanismo del lote; también es el contrato de que proponer y validar no escriben
+- atom: atom-un-invariante-entre-piezas-es-una-regla-sobre-los-nodos-de-specir
+  grupo: capacidad
+  segundo_grupo: restricción
+  duda: describe cómo se deriva depends_on; la regla sembrada que prohíbe una dependencia es una restricción
+- atom: atom-un-nodo-extraído-se-ancla-con-sldb-y-la-divergencia-con-el-código-se-calcula-según-su-origen
+  grupo: política
+  segundo_grupo: capacidad
+  duda: dice quién manda ante una divergencia (regla); también describe cómo se ancla (comportamiento)
+retirados_desde_el_inventario: []

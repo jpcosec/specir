@@ -171,3 +171,62 @@ def test_migrate_declares_knowledge_and_reports(tmp_path: Path) -> None:
     assert "## Dudosos para revision de una persona: 1" in informe and "atom-camino`: definición / política" in informe
 
     assert _git(deskops, "status", "--short") == before
+
+
+def test_migrate_origen_specir_prefixes_the_origin_and_skips_id_clashes(tmp_path: Path) -> None:
+    deskops, proj, lista = _fake_deskops(tmp_path), _project(tmp_path), _lista(tmp_path)
+    specir = tmp_path / "specir"
+    (specir / "desk" / "atoms").mkdir(parents=True)
+    (specir / "desk" / "atoms" / "atom-camino.md").write_text(TERM, encoding="utf-8")
+    (specir / "desk" / "atoms" / "atom-otro-camino.md").write_text(
+        TERM.replace("atom-camino", "atom-otro-camino").replace("Camino", "Otro camino"), encoding="utf-8"
+    )
+    _git(specir, "init", "-q")
+    _git(specir, "add", "-A")
+    _git(specir, "commit", "-q", "-m", "atoms")
+    sha = _git(specir, "rev-parse", "HEAD")
+    lista_specir = tmp_path / "grupos-specir.yaml"
+    lista_specir.write_text(
+        yaml.safe_dump(
+            {
+                "de_proceso": [],
+                "atomos": [
+                    {"atom": "atom-camino", "grupo": "definición"},
+                    {"atom": "atom-otro-camino", "grupo": "definición"},
+                ],
+            },
+            allow_unicode=True,
+        ),
+        encoding="utf-8",
+    )
+    env = {**os.environ, "KIMUN_BIN": _kimun_bin(), "KIMUN_NO_RESIDENT": "1"}
+    first = subprocess.run(
+        [str(SCRIPT), "--checkout", str(deskops), "--project", str(proj), "--lista", str(lista)],
+        capture_output=True, text=True, env=env, check=False,
+    )
+    assert first.returncode == 0, first.stdout + first.stderr
+    second = subprocess.run(
+        [str(SCRIPT), "--checkout", str(specir), "--origen", "specir", "--project", str(proj),
+         "--lista", str(lista_specir)],
+        capture_output=True, text=True, env=env, check=False,
+    )
+    assert second.returncode == 0, second.stdout + second.stderr
+
+    read = subprocess.run(
+        [_kimun_bin(), "declare", "read", "--format", "json"], cwd=proj, capture_output=True, text=True, env=env
+    )
+    out = json.loads(read.stdout[read.stdout.find("{"):])
+    assert out["ok"] is True, out
+    props = [p for f in out["data"]["files"] for p in f["propositions"] if p["context"] == "specir.conocimiento"]
+    by = {(p["a"]["term"], p["r"]): p["b"] for p in props}
+    assert by[("otro-camino", "vocab.prov/wasDerivedFrom")] == {"term": "specir.atoms/otro-camino"}
+    assert by[("specir.atoms/otro-camino", "vocab.dcterms/identifier")] == (
+        f"specir:desk/atoms/atom-otro-camino.md@{sha}"
+    )
+    # the clash keeps what came first: deskops
+    assert by[("camino", "vocab.prov/wasDerivedFrom")] == {"term": "deskops.atoms/camino"}
+    assert ("specir.atoms/camino", "vocab.rdf/type") not in by
+
+    informe = (proj / "kimun" / "specir" / "migrate-informe-specir.md").read_text(encoding="utf-8")
+    assert "## Mudados: 1" in informe and "## No mudados: 1" in informe
+    assert "atom-camino`: ya existe un término con ese id" in informe

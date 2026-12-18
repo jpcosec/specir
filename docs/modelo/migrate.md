@@ -1,13 +1,13 @@
 # migrate.sh: de los átomos de deskops a kimun
 
-`scripts/migrate.sh` (M3b) muda a un proyecto kimun los átomos de conocimiento de deskops. Se ensaya sobre una copia; correrlo sobre specIR real es M3c.
+`scripts/migrate.sh` (M3b, M3e) muda a un proyecto kimun los átomos de conocimiento de un checkout de origen: deskops (lista `m3-grupos.yaml`) o specIR (lista `m3-grupos-specir.yaml`). Se ensaya sobre una copia; correrlo sobre specIR real es M3c.
 
 ```
-scripts/migrate.sh --deskops <checkout de deskops> --project <proyecto kimun>
-                   [--lista desk/drawer/plans/modelo-coherente/m3-grupos.yaml] [--onto <paquete specir/onto>]
+scripts/migrate.sh --checkout <checkout de origen> --project <proyecto kimun>
+                   [--origen <nombre, por defecto deskops>] [--lista desk/drawer/plans/modelo-coherente/m3-grupos.yaml] [--onto <paquete specir/onto>]
 ```
 
-Usa `$KIMUN_BIN` (o `kimun` del PATH) y siempre `KIMUN_NO_RESIDENT=1`. Solo lee deskops: no escribe nada en su checkout.
+Usa `$KIMUN_BIN` (o `kimun` del PATH) y siempre `KIMUN_NO_RESIDENT=1`. `--deskops` es sinónimo de `--checkout`. `--origen` solo nombra el origen: da el prefijo del nodo de origen (`<nombre>.atoms/<id>`) y el identificador (`<nombre>:desk/atoms/<ruta>@<sha>`); specIR usa `--origen specir`. Solo lee el checkout de origen: no escribe nada en él.
 
 ## Qué hace
 
@@ -25,7 +25,7 @@ De cada átomo se lee `desk/atoms/**/<id>.md` (frontmatter y sección `## Answer
 
 - `rdf/type` con su clase y `dcterms/title`.
 - El texto: `skos/definition` en un Term; `dcterms/description` en los demás. Un ADR se muda siempre como Decision, y su contexto y consecuencias van en `decision-context` y `decision-consequences`.
-- El origen en PROV-O: `(prov/wasDerivedFrom <id> deskops.atoms/<id>)`, con `deskops.atoms/<id>` declarado `prov/Entity` y su `dcterms/identifier` `deskops:desk/atoms/<ruta>@<sha>` (sha = `git rev-parse HEAD` del checkout; si hay cambios sin commitear en `desk/atoms`, el informe lo dice).
+- El origen en PROV-O: `(prov/wasDerivedFrom <id> <origen>.atoms/<id>)`, con `<origen>.atoms/<id>` declarado `prov/Entity` y su `dcterms/identifier` `<origen>:desk/atoms/<ruta>@<sha>` (sha = `git rev-parse HEAD` del checkout; si hay cambios sin commitear en `desk/atoms`, el informe lo dice).
 - Cada `Term` va en el esquema SKOS de specIR: `(skos/inScheme <id> specir.onto/Vocabulario)`.
 - `spec-status` en `por-implementar`: nada entra como implementado.
 
@@ -42,9 +42,10 @@ Como un archivo creado con `--context` trae un `(ns ...)` sin `:require`, el scr
 ## Qué no muda y por qué
 
 - Grupos `otro` y `no sé`: la tabla no los muda.
-- Los de `de_proceso`: quedan como pills en deskops.
+- Los de `de_proceso`: quedan como pills en su repo de origen.
+- Un id que ya existe en el proyecto (el mismo término mudado desde dos repos) no se pisa: se conserva el que entró primero y el otro va a no mudados con el motivo "ya existe un término con ese id". El choque se mide por el id del término sin prefijo.
 - Un átomo que no se encuentra, no se lee o no trae título o `## Answer`: no detiene el script; va a la lista de no mudados con su motivo.
 
 ## Informe
 
-`<proyecto>/kimun/specir/migrate-informe.md`: mudados por clase, no mudados con su motivo, los de proceso y los dudosos (fila con `duda` o `segundo_grupo`) con su segundo grupo, para revisión de una persona. Un dudoso se muda por su primer grupo.
+`<proyecto>/kimun/specir/migrate-informe.md` (para otro origen, `migrate-informe-<origen>.md`): mudados por clase, no mudados con su motivo, los de proceso y los dudosos (fila con `duda` o `segundo_grupo`) con su segundo grupo, para revisión de una persona. Un dudoso se muda por su primer grupo.
