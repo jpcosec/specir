@@ -1,26 +1,25 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-17T23:44:23Z'
+  at: '2026-12-18T13:00:18Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m6-aviso-de-deskops-a-specir
-status: draft
+status: ready_for_closeout
 summary: ''
 tags: []
-current_node: ritual-execution
-history: []
+current_node: ritual-closeout
+history:
+- task_hands_to_testing
+- task_hands_to_closeout
 references:
-- desk/drawer/plans/modelo-coherente/README.md
-- 'Contrato acordado con deskops el 2026-12-17 (propuesta: nota 20261217-204248 en
-  deskops; respuesta: nota 20261217-204352 en specIR, 5ac9ccd8): una tarea nombra
-  en references spec:<id> los elementos que implementa; al cerrarla (closeout commit
-  o closeout resolved-by), deskops manda una nota al inbox de specIR, título implementa:
-  <id>, con la tarea, el sha de cierre y los elementos, una por cierre; si el aviso
-  falla, el cierre no se deshace. specIR corre kimun declare anchors --since <verified-at>
-  y las formas de M1f; si cumple, escribe verified-at y avanza con kimun next <id>
-  --advance --event implement; si no, contesta por el inbox de deskops qué falta.
-  deskops no escribe en kimun ni decide el estado.'
+- 60fad14e
+- 50f57009
+- tests/test_closeout_notice_e2e.py
+- tests/test_closeout_notice.py
+- desk/materializations/materialization-aviso-de-cierre-de-punta-a-punta.md
+- task-mc-m6a-specir-comprueba-el-aviso-de-cierre-de-deskops-y-declara-en-kimun-la-verificacion-del-element
+- task-mc-m6b-prueba-de-punta-a-punta-del-aviso-de-cierre-de-deskops-a-kimun
 depends_on:
 - task-mc-m1-estado-del-spec-y-anclas
 pills: []
