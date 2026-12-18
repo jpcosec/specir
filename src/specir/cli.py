@@ -404,6 +404,26 @@ def extract_dependencies_cmd(root: Path, store: Path | None, paths: tuple[str, .
         click.echo(f"  {item}")
 
 
+@extract_group.command("kimun", short_help="Declare what an extracted store holds as kimun declarations in an ignored file.")
+@click.option("--store", type=click.Path(exists=True, file_okay=False, path_type=Path), required=True, help="Extracted sldb store (a tree with specir/extracted and .sldb/store.yaml).")
+@click.option("--project", type=click.Path(exists=True, file_okay=False, path_type=Path), required=True, help="kimun project that gets kimun/specir/extraido.clj.")
+@click.option("--commit", default=None, help="Commit of the extracted tree. Default: git HEAD of the store.")
+def extract_kimun_cmd(store: Path, project: Path, commit: str | None):
+    """Declare in PROJECT/kimun/specir/extraido.clj (git-ignored) what the readers read from STORE, plus
+    the pass as a prov:Activity. The file is regenerated whole each time."""
+    from specir.extract.to_kimun import declare_extracted
+
+    try:
+        report = declare_extracted(store, project, commit=commit)
+    except ValueError as exc:
+        click.echo(f"Error declaring: {exc}", err=True)
+        sys.exit(1)
+    click.echo(f"read: {report.read}, declared: {report.declared}, pending: {len(report.pending)}")
+    for form, why in report.pending:
+        click.echo(f"  {form}: {why}")
+    click.echo(f"path: {report.path}")
+
+
 __all__ = ["ALIASES", "main"]
 
 
