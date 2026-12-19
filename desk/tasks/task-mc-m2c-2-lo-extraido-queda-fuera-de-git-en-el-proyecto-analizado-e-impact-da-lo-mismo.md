@@ -1,7 +1,7 @@
 ---
 sldb:
   by: agent
-  at: '2026-12-18T13:24:36Z'
+  at: '2026-12-19T04:15:52Z'
   authority: generated
   via: save_document_payload
 id: task-mc-m2c-2-lo-extraido-queda-fuera-de-git-en-el-proyecto-analizado-e-impact-da-lo-mismo
@@ -14,10 +14,9 @@ history:
 - task_hands_to_testing
 - task_hands_to_closeout
 references:
-- task-mc-m2-extraccion-liviana
-- task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora
-- desk/drawer/plans/modelo-coherente/m2c-borrador.md
-- desk/drawer/plans/modelo-coherente/m2-lo-esencial.md
+- 20e31143
+- tests/extract/test_extracted_is_ignored.py
+- desk/materializations/materialization-lo-extraido-queda-fuera-de-git-e-impact-da-lo-mismo.md
 depends_on: []
 pills:
 - pill-guardrail-sin-mocks-ni-datos-fabricados-detenerse-ante-un-bloqueo
