@@ -398,22 +398,18 @@ include:
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-1
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-root/node-2.md
     name: review-specir-reemplazo-spec2viz-sobre-sldb-root-node-2
-  - path: desk/reviews/task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora/preflight-1.md
-    name: review-task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora-preflight-1
-  - path: desk/reviews/task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora/bundle-1.md
-    name: review-task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora-bundle-1
   - path: desk/reviews/task-mc-m2c-2-lo-extraido-queda-fuera-de-git-en-el-proyecto-analizado-e-impact-da-lo-mismo/preflight-1.md
     name: review-task-mc-m2c-2-lo-extraido-queda-fuera-de-git-en-el-proyecto-analizado-e-impact-da-lo-mismo-preflight-1
   - path: desk/reviews/task-mc-m2c-2-lo-extraido-queda-fuera-de-git-en-el-proyecto-analizado-e-impact-da-lo-mismo/bundle-1.md
     name: review-task-mc-m2c-2-lo-extraido-queda-fuera-de-git-en-el-proyecto-analizado-e-impact-da-lo-mismo-bundle-1
-  - path: desk/reviews/task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora/evidence-tests-1.md
-    name: review-task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora-evidence-tests-1
-  - path: desk/reviews/task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora/evidence-commit-1.md
-    name: review-task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora-evidence-commit-1
-  - path: desk/reviews/task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora/evidence-atom-1.md
-    name: review-task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora-evidence-atom-1
-  - path: desk/reviews/task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora/evidence-materialization-1.md
-    name: review-task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora-evidence-materialization-1
+  - path: desk/reviews/task-mc-m2c-2-lo-extraido-queda-fuera-de-git-en-el-proyecto-analizado-e-impact-da-lo-mismo/evidence-tests-1.md
+    name: review-task-mc-m2c-2-lo-extraido-queda-fuera-de-git-en-el-proyecto-analizado-e-impact-da-lo-mismo-evidence-tests-1
+  - path: desk/reviews/task-mc-m2c-2-lo-extraido-queda-fuera-de-git-en-el-proyecto-analizado-e-impact-da-lo-mismo/evidence-commit-1.md
+    name: review-task-mc-m2c-2-lo-extraido-queda-fuera-de-git-en-el-proyecto-analizado-e-impact-da-lo-mismo-evidence-commit-1
+  - path: desk/reviews/task-mc-m2c-2-lo-extraido-queda-fuera-de-git-en-el-proyecto-analizado-e-impact-da-lo-mismo/evidence-atom-1.md
+    name: review-task-mc-m2c-2-lo-extraido-queda-fuera-de-git-en-el-proyecto-analizado-e-impact-da-lo-mismo-evidence-atom-1
+  - path: desk/reviews/task-mc-m2c-2-lo-extraido-queda-fuera-de-git-en-el-proyecto-analizado-e-impact-da-lo-mismo/evidence-materialization-1.md
+    name: review-task-mc-m2c-2-lo-extraido-queda-fuera-de-git-en-el-proyecto-analizado-e-impact-da-lo-mismo-evidence-materialization-1
 - model: ReviewDoc
   paths:
   - path: desk/reviews/specir-reemplazo-spec2viz-sobre-sldb-ir02/node-1.md
@@ -935,9 +931,6 @@ include:
   glob: desk/steps/*.md
 - model: DeskFAQDoc
   glob: desk/faq/*.md
-- model: TaskCodeDoc
-  paths:
-  - desk/tasks/task-mc-m2c-2-lo-extraido-queda-fuera-de-git-en-el-proyecto-analizado-e-impact-da-lo-mismo.md
 graph_backend: networkx
 policy: {}
 seeds:

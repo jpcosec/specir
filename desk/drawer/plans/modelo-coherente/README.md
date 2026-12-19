@@ -82,6 +82,6 @@ Se retoman cuando kimun tenga los paquetes de la capa aspecto; no se hacen en sp
 
 - M2b cerrada (anclas por nodo).
 - M2c-1 cerrada (46c9b5d4): `specir extract kimun` declara lo extraído en `kimun/specir/extraido.clj`, ignorado por git, con su pasada en PROV. Sobre el blog: 60 leídas, 60 declaradas, 0 pendientes, mismo veredicto de shapes.
-- M2c-2 **a medias**: rama `m2c2-ignorado` (commit WIP d727462b, sin validar; falta correr la validación y la suite completa). La tarea sigue activa en el desk. Se retoma abriendo un worktree desde esa rama.
+- M2c-2 cerrada (20e31143): la extracción deja `specir/extracted/` y `specir/anchors/` en el `.gitignore` del proyecto analizado, e impact da lo mismo sin el respaldo por description. 111 passed.
 - M6 cerrada completa (contrato, M6a, M6b, aviso de cierre de deskops).
-- La macro M2 se cierra tras M2c-2. M4 espera a kimun (Hydra, EARL). M5 espera a M4. M7 es el traslado final.
+- La macro M2 ya cumple su criterio y falta cerrarla por su ritual. M4 espera a kimun (Hydra, EARL). M5 espera a M4. M7 es el traslado final.
