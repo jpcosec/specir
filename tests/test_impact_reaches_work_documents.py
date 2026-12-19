@@ -75,7 +75,7 @@ def stores(tmp_path):
     write_anchor(specir_store, py, specir_root / "specir" / "anchors" / f"{ANCHOR}.md", block, "Post is the posts table", ANCHOR)
     api.create_document(specir_store, "TableDoc", specir_root / "specir" / "posts.md",
                         {"title": "Posts", "origen": "observado", "columns": ["title"],
-                         "description": f"Observado sobre los facts de código {FILE}:3 Post [{ANCHOR}]."},
+                         "anchors": [ANCHOR]},
                         "posts", specir_py)
 
     work_root = tmp_path / "work-proj"

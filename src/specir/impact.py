@@ -12,7 +12,6 @@ justifies it, never what to edit."""
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass, field
 from importlib import resources
 from pathlib import Path
@@ -107,7 +106,7 @@ def affected(store_path: Any, node: str, direction: Direction = "dependents", ki
 # --- work documents that point at the affected nodes -------------------------------------------
 #
 # `specir impact <files...>`: the nodes a file change starts from are the specIR nodes whose code
-# anchor (`CodeAnchorDoc`, named in the node's description by the extractor) anchors that file;
+# anchor (`CodeAnchorDoc`, named in the node's `anchors` by the extractor) anchors that file;
 # sldb answers which anchors cover a file (`sldb.api.anchors_resolve`), specIR does not re-derive
 # it. On top of the nodes, the work documents of the *other* stores (decisions, pills, tasks)
 # that point at an affected node or at its layer are delivered too: their `pointers` are deskops'
@@ -123,9 +122,6 @@ WORK_MODEL_BASES = ("AtomAdrDoc", "PillDoc", "TaskDoc")
 #: holds the specIR project (plus the passed `--store`s): deskops, sldb, the graph UI and specIR
 #: itself, and `IR` where that older layout still exists.
 DEFAULT_DESKS = ("deskops", "sldb", "UIs/graph_ui", "specir", "IR")
-
-_ANCHOR_NAME = re.compile(r"\[(anchor-[0-9a-f]{16})\]|\[(anchor-[^\]]+)\]")
-
 
 def _store_path(store: Any) -> Path:
     try:
@@ -185,19 +181,13 @@ def _covering(store_path: Any, file: str, pythonpath: str | None = None) -> list
 
 
 def _anchor_names_of(payload: dict[str, Any]) -> set[str]:
-    named = payload.get("anchors")
-    if named:
-        return {str(name) for name in named}
-    # fallback for stores written before M2b; it goes away with M2c, when the extracted nodes are regenerated whole
-    text = str(payload.get("description") or "")
-    return {m.group(1) or m.group(2) for m in _ANCHOR_NAME.finditer(text)}
+    return {str(name) for name in payload.get("anchors") or []}
 
 
 def nodes_for_files(store_path: Any, files: list[str], pythonpath: str | None = None) -> dict[str, list[dict[str, Any]]]:
     """Per file, the specIR nodes anchored to it: a node counts when a `CodeAnchorDoc` covering the
-    file (sldb's `anchors_resolve`, `direct`) is named in its description (the extractor's
-    `[anchor-...]`), or when its description names the file as `path:line` of the fact it stands
-    on. A file without nodes maps to an empty list, never to an error."""
+    file (sldb's `anchors_resolve`, `direct`) is named in its `anchors` (the extractor's
+    `anchor-...`). A file without nodes maps to an empty list, never to an error."""
     models = {model.__name__: model for model in DOMAIN_MODELS if api.is_model_registered(store_path, model.__name__)}
     payloads: list[dict[str, Any]] = []
     for name in models:
@@ -205,38 +195,27 @@ def nodes_for_files(store_path: Any, files: list[str], pythonpath: str | None = 
             payloads.extend(api.indexed_payloads(_store_path(store_path), name))
         except Exception:
             continue
-    by_anchor, all_nodes = _nodes_by_anchor(payloads, models)
-    return {file: _public_hits(_hits_for_file(store_path, file, pythonpath, by_anchor, all_nodes))
+    by_anchor = _nodes_by_anchor(payloads, models)
+    return {file: _public_hits(_hits_for_file(store_path, file, pythonpath, by_anchor))
             for file in files}
 
 
 def _nodes_by_anchor(payloads, models):
     by_anchor: dict[str, list[dict[str, Any]]] = {}
-    all_nodes: list[dict[str, Any]] = []
     for row in payloads:
         node = {"export_id": doc_node_id(f"{row['model']}:{row['name']}"), "model": row["model"], "layer": layer_of(models[row["model"]]), "payload": row["payload"] or {}}
-        all_nodes.append(node)
         for anchor in _anchor_names_of(node["payload"]):
             by_anchor.setdefault(anchor, []).append(node)
-    return by_anchor, all_nodes
+    return by_anchor
 
 
-def _hits_for_file(store_path, file, pythonpath, by_anchor, all_nodes):
+def _hits_for_file(store_path, file, pythonpath, by_anchor):
     hits: dict[str, dict[str, Any]] = {}
     for row in _covering(store_path, file, pythonpath):
         anchor = _document_address(row["doc"])
         if row["via"] == "direct" and anchor is not None and anchor.model == "CodeAnchorDoc":
             for node in by_anchor.get(anchor.document, []):
                 hits[node["export_id"]] = node
-    if hits:
-        return hits
-    # fallback for stores written before M2b (goes away with M2c): the description of an extracted node
-    # names its facts as `path:line symbol [anchor]`
-    candidates = _path_candidates(store_path, file)
-    for node in all_nodes:
-        text = str(node["payload"].get("description") or "")
-        if any(re.search(rf"(?<![\w./-]){re.escape(candidate)}:\d+", text) for candidate in candidates):
-            hits[node["export_id"]] = node
     return hits
 
 

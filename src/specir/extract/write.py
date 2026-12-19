@@ -5,7 +5,7 @@ attempt already tracked."""
 
 from __future__ import annotations
 
-import re
+import subprocess
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -25,7 +25,8 @@ UNVERIFIED = "sin_verificar"
 # procedencia-y-divergencia.md): a derived claim is a theorem over the code, an observed one is
 # generated; `declarado` (extract_routes) keeps the model's own authority, `authored`.
 ORIGIN_AUTHORITY = {"derivado": "theorem", "observado": "generated"}
-ANCHOR_NAME = re.compile(r"\[(anchor-[0-9a-f]{16})\]")
+#: What a pass regenerates, so it stays out of git in the analysed project (paths relative to its root).
+IGNORED_PATHS = ("specir/extracted/", "specir/anchors/")
 
 
 @dataclass
@@ -168,8 +169,9 @@ def _flag_moved_legacy(key: tuple[str, str], old: Any, params: _ScanParams) -> N
     fields = old.payload.get("attributes") or old.payload if key[0] == "RelationDoc" else old.payload
     if export_id in params.planned_ids or fields.get("origen") not in ("observado", "derivado"):
         return
-    names = old.payload.get("anchors") or ANCHOR_NAME.findall(old.payload.get("description") or old.payload.get("notes") or "")  # the description fallback goes away with M2c
-    refs = [params.anchored[n] for n in names if n in params.anchored]
+    held = fields.get("anchors") or []
+    # A node names its CodeAnchorDocs; a relation holds the refs of its facts directly (M2b).
+    refs = list(held) if key[0] == "RelationDoc" else [params.anchored[n] for n in held if n in params.anchored]
     # Written by the extractor and anchored to code that moved, and the new plan no longer produces it:
     # flagged, never deleted nor modified.
     if refs and _anchors_moved(refs, params.states):
@@ -234,6 +236,22 @@ def _apply_by_authority(store: Path, anchor_changes: list[dict[str, Any]], chang
     api.apply_batch(store, [*anchor_changes, *changes], pythonpath, authority=authority)
 
 
+def ignore_extracted(root: Path) -> None:
+    """Add `specir/extracted/` and `specir/anchors/` to the `.gitignore` of `root` (the folder that
+    holds the `.sldb`) when it lies inside a git repository, and only those lines when missing.
+    Outside git, nothing. `.sldb/store.yaml` stays tracked."""
+    inside = subprocess.run(["git", "-C", str(root), "rev-parse", "--show-toplevel"], capture_output=True, text=True)
+    if inside.returncode != 0:
+        return
+    gitignore = root / ".gitignore"
+    text = gitignore.read_text(encoding="utf-8") if gitignore.exists() else ""
+    present = {line.strip() for line in text.splitlines()}
+    missing = [path for path in IGNORED_PATHS if path not in present]
+    if missing:
+        sep = "" if not text or text.endswith("\n") else "\n"
+        gitignore.write_text(text + sep + "\n".join(missing) + "\n", encoding="utf-8")
+
+
 def write_plan(params: WritePlanParams | Path, *args: Any, **kwargs: Any) -> ExtractionReport:
     """Write the plan. `retire` names a relation type whose observed, unverified edges are removed when
     the plan no longer produces them (the fact they stood on is gone); anything else is never deleted.
@@ -256,4 +274,5 @@ def write_plan(params: WritePlanParams | Path, *args: Any, **kwargs: Any) -> Ext
     _scan_current(current, _ScanParams(planned_ids, params.retire, anchored, states, report, changes))
     anchor_changes = _anchor_changes(_NewAnchorsParams(store, pythonpath, root, facts, blocks, states, held))
     _apply_by_authority(store, anchor_changes, changes, pythonpath)
+    ignore_extracted(store.parent)
     return report
