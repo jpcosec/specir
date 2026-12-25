@@ -1,0 +1,45 @@
+{
+  "key": "task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa/preflight",
+  "input_sha256": "4cf2409030677155749962283479113e2e782550d6ea69068666eca5a085758a",
+  "argv": [
+    "pi",
+    "--provider",
+    "local",
+    "--model",
+    "qwen36",
+    "--offline",
+    "--no-session",
+    "--no-context-files",
+    "--no-skills",
+    "--no-extensions",
+    "--no-prompt-templates",
+    "--no-tools",
+    "--print",
+    "@/home/jp/proyectos/SLDB_1/specir/runs/subagents/20261217-192012/context-review/task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa/preflight/4cf2409030677155749962283479113e2e782550d6ea69068666eca5a085758a/attempt-1/input.md"
+  ],
+  "binary": "pi",
+  "model": "local/qwen36",
+  "input_delivery": "file",
+  "isolation_flags": [
+    "--offline",
+    "--no-session",
+    "--no-context-files",
+    "--no-skills",
+    "--no-extensions",
+    "--no-prompt-templates",
+    "--no-tools"
+  ],
+  "profile": "runtime-pi-qwen36-local",
+  "selection_reason": "deepseek-flash: perfil barato verificado en esta máquina por ritual-context-review (D4)",
+  "sources": [
+    {
+      "path": "desk/tasks/task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa.md",
+      "sha256": "28758c5a5a50304533f17bb34b49095687e6698577e2caa976a58c8ecb5aeb37",
+      "projection": "whole_file"
+    }
+  ],
+  "omitted_sources": [],
+  "started": "2026-12-17T19:20:12Z",
+  "finished": "2026-12-17T19:24:11Z",
+  "retry_reason": "JP: el preflight debe correr con el modelo barato que ejecutaría la tarea (Qwen3.6 local)"
+}

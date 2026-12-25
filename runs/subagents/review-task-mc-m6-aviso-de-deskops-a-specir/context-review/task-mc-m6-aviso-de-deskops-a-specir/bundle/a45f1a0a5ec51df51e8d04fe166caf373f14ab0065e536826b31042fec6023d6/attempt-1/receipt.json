@@ -1,0 +1,9 @@
+{
+  "key": "task-mc-m6-aviso-de-deskops-a-specir",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "a45f1a0a5ec51df51e8d04fe166caf373f14ab0065e536826b31042fec6023d6",
+  "output_sha256": "e7309583ca5fedf26ae5f3b3437c16fc17137234d44ce8a01b8038cf5bd69ff0",
+  "start": "2026-12-18T12:58:34+00:00",
+  "end": "2026-12-18T12:58:40+00:00"
+}

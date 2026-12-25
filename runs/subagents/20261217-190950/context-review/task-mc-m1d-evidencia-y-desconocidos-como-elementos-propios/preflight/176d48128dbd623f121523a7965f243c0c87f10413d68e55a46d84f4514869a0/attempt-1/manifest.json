@@ -1,0 +1,45 @@
+{
+  "key": "task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios/preflight",
+  "input_sha256": "176d48128dbd623f121523a7965f243c0c87f10413d68e55a46d84f4514869a0",
+  "argv": [
+    "pi",
+    "--provider",
+    "local",
+    "--model",
+    "qwen36",
+    "--offline",
+    "--no-session",
+    "--no-context-files",
+    "--no-skills",
+    "--no-extensions",
+    "--no-prompt-templates",
+    "--no-tools",
+    "--print",
+    "@/home/jp/proyectos/SLDB_1/specir/runs/subagents/20261217-190950/context-review/task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios/preflight/176d48128dbd623f121523a7965f243c0c87f10413d68e55a46d84f4514869a0/attempt-1/input.md"
+  ],
+  "binary": "pi",
+  "model": "local/qwen36",
+  "input_delivery": "file",
+  "isolation_flags": [
+    "--offline",
+    "--no-session",
+    "--no-context-files",
+    "--no-skills",
+    "--no-extensions",
+    "--no-prompt-templates",
+    "--no-tools"
+  ],
+  "profile": "runtime-pi-qwen36-local",
+  "selection_reason": "deepseek-flash: perfil barato verificado en esta máquina por ritual-context-review (D4)",
+  "sources": [
+    {
+      "path": "desk/tasks/task-mc-m1d-evidencia-y-desconocidos-como-elementos-propios.md",
+      "sha256": "5965b0df774f90683148d65dbe22616b5462edb4a5a51b2890dfedf62d6e3279",
+      "projection": "whole_file"
+    }
+  ],
+  "omitted_sources": [],
+  "started": "2026-12-17T19:09:50Z",
+  "finished": "2026-12-17T19:19:59Z",
+  "retry_reason": "JP: el preflight debe correr con el modelo barato que ejecutaría la tarea (Qwen3.6 local)"
+}

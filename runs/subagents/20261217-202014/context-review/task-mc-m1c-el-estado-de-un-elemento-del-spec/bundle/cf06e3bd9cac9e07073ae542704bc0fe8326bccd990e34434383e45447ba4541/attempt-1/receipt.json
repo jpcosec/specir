@@ -1,0 +1,9 @@
+{
+  "key": "task-mc-m1c-el-estado-de-un-elemento-del-spec/bundle",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "cf06e3bd9cac9e07073ae542704bc0fe8326bccd990e34434383e45447ba4541",
+  "output_sha256": "9da9ebd0597fd073f53e393c6a08e9ce16e1cdc2fda4ecf1b7a20872482640b2",
+  "start": "2026-12-17T20:20:14Z",
+  "end": "2026-12-17T20:20:22Z"
+}

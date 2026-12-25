@@ -1,0 +1,9 @@
+{
+  "key": "task-mc-m0e-el-lector-de-kimun-lee-un-spec-real-completo/preflight",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "a251e7344876aa65f3579b0b15bb3ca97b37752069e1feacdc62a72b20171958",
+  "output_sha256": "2aa357c540ab76bbe1535c66f8e2cef24d7894f5e5e13ff4f6d6ec6d9928b354",
+  "start": "2026-12-17T19:02:27Z",
+  "end": "2026-12-17T19:02:45Z"
+}

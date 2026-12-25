@@ -1,0 +1,28 @@
+{
+  "key": "task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase",
+  "kind": "preflight",
+  "input_sha256": "59fa72ec6bfb32839942dee9fc1fbe48a3092b446ece4572271d9458e95a44aa",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [],
+  "omitted_sources": [],
+  "started": "2026-12-18T07:22:59+00:00",
+  "finished": "2026-12-18T07:23:19+00:00"
+}

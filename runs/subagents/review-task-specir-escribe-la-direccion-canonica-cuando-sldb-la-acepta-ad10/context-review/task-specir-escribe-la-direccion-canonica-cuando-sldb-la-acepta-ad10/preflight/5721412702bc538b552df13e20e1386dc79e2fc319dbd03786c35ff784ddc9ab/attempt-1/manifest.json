@@ -1,0 +1,28 @@
+{
+  "key": "task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10",
+  "kind": "preflight",
+  "input_sha256": "5721412702bc538b552df13e20e1386dc79e2fc319dbd03786c35ff784ddc9ab",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [],
+  "omitted_sources": [],
+  "started": "2026-12-18T03:05:39+00:00",
+  "finished": "2026-12-18T03:06:01+00:00"
+}

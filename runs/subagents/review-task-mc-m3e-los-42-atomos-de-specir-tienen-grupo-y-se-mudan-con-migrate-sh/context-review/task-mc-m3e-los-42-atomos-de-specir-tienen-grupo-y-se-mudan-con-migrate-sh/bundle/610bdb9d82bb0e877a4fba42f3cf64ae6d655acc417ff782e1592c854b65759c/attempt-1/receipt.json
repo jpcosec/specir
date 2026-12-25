@@ -1,0 +1,9 @@
+{
+  "key": "task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "610bdb9d82bb0e877a4fba42f3cf64ae6d655acc417ff782e1592c854b65759c",
+  "output_sha256": "0de7e83d63219db0da5159814081198cedc19d15cc7763924c05eca52c347e0e",
+  "start": "2026-12-18T06:39:12+00:00",
+  "end": "2026-12-18T06:39:38+00:00"
+}

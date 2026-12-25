@@ -1,0 +1,9 @@
+{
+  "key": "task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "107d89b5796fd56c09e5105be20ea9b4cb41b093ca80f740d50c12a93a57e610",
+  "output_sha256": "5c955d8becbb7c252e7a8e4524e7ae216cf71b397fd8bfb227881cba51ac914b",
+  "start": "2026-12-18T03:18:24+00:00",
+  "end": "2026-12-18T03:18:32+00:00"
+}

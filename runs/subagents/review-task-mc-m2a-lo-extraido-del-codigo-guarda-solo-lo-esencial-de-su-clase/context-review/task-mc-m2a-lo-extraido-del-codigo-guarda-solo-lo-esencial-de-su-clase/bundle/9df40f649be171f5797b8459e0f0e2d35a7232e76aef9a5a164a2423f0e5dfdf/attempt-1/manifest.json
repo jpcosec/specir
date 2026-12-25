@@ -1,0 +1,57 @@
+{
+  "key": "task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase",
+  "kind": "bundle",
+  "input_sha256": "9df40f649be171f5797b8459e0f0e2d35a7232e76aef9a5a164a2423f0e5dfdf",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [
+    {
+      "path": "desk/tasks/task-mc-m2a-lo-extraido-del-codigo-guarda-solo-lo-esencial-de-su-clase.md",
+      "sha256": "4c6a8cfba974a6b22cef1922d8d7cb3f452a4fd4ef2d263993a637e22118d08e"
+    },
+    {
+      "path": "desk/rituals/phase.md",
+      "sha256": "cc7f0b52d4153679b69fa0dccee57ec4ac915602a6dbd8d2ff226764c90a2e5f"
+    },
+    {
+      "path": "desk/rituals/execution.md",
+      "sha256": "a16c7c317f4eec9ce8659464625ae18b5fe94d790e3fdd3755296dcc51898bdc"
+    },
+    {
+      "path": "desk/rituals/testing.md",
+      "sha256": "e5b616e2d90b009c2cbac612d281727dbb0f13ad23fdd62a5dd8a6dbbb08aca6"
+    },
+    {
+      "path": "desk/rituals/closeout.md",
+      "sha256": "b8eed83052f326b72b3a33f4523e8f70068c7eb76bd270691425519019ca88c1"
+    },
+    {
+      "path": "src/specir/extract/plan.py",
+      "sha256": "7269c4c8a88f1dfad647f931acc3d4ded290c6a3f208b1d5fffc1c6ffdbdedd0"
+    },
+    {
+      "path": "src/specir/extract/write.py",
+      "sha256": "40e1fcdb7a28b6559efc97e06e2ed0fbed715c6bbd7e93bf616d57e22f743322"
+    }
+  ],
+  "omitted_sources": [],
+  "started": "2026-12-18T07:21:37+00:00",
+  "finished": "2026-12-18T07:21:58+00:00"
+}

@@ -1,0 +1,9 @@
+{
+  "key": "task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "ba80f948cabff661278391bda94ef51585fdecbfd0de426a2b8d1b9b1272efc7",
+  "output_sha256": "2286ba352aaa5133ddb938d77d41c1d6e7030b7dba5f1ee289b74880bf60106c",
+  "start": "2026-12-18T07:09:55+00:00",
+  "end": "2026-12-18T07:10:12+00:00"
+}

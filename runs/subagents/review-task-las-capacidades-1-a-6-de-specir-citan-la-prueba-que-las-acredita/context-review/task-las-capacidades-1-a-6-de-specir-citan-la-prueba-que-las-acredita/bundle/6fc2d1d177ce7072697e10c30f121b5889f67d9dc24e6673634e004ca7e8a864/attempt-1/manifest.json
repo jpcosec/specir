@@ -1,0 +1,49 @@
+{
+  "key": "task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita",
+  "kind": "bundle",
+  "input_sha256": "6fc2d1d177ce7072697e10c30f121b5889f67d9dc24e6673634e004ca7e8a864",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [
+    {
+      "path": "desk/tasks/task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita.md",
+      "sha256": "b492da78184ee9aa3376d59f11b665840e0c8fa4795d6e0e97e35be14784cfd8"
+    },
+    {
+      "path": "desk/rituals/phase.md",
+      "sha256": "cc7f0b52d4153679b69fa0dccee57ec4ac915602a6dbd8d2ff226764c90a2e5f"
+    },
+    {
+      "path": "desk/rituals/execution.md",
+      "sha256": "a16c7c317f4eec9ce8659464625ae18b5fe94d790e3fdd3755296dcc51898bdc"
+    },
+    {
+      "path": "desk/rituals/testing.md",
+      "sha256": "e5b616e2d90b009c2cbac612d281727dbb0f13ad23fdd62a5dd8a6dbbb08aca6"
+    },
+    {
+      "path": "desk/rituals/closeout.md",
+      "sha256": "b8eed83052f326b72b3a33f4523e8f70068c7eb76bd270691425519019ca88c1"
+    }
+  ],
+  "omitted_sources": [],
+  "started": "2026-12-18T01:37:52+00:00",
+  "finished": "2026-12-18T01:38:11+00:00"
+}

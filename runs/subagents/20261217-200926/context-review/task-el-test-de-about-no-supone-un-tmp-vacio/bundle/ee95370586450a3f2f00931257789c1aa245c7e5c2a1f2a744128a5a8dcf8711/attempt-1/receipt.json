@@ -1,0 +1,9 @@
+{
+  "key": "task-el-test-de-about-no-supone-un-tmp-vacio/bundle",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "ee95370586450a3f2f00931257789c1aa245c7e5c2a1f2a744128a5a8dcf8711",
+  "output_sha256": "e5593b4d1c987e3563abe78fcc5a19aaa617169b92fb3532eec30af50c7c7746",
+  "start": "2026-12-17T20:09:26Z",
+  "end": "2026-12-17T20:09:43Z"
+}

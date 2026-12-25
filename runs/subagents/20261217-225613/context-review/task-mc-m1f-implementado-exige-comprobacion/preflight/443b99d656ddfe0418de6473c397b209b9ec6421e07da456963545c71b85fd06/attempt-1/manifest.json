@@ -1,0 +1,47 @@
+{
+  "key": "task-mc-m1f-implementado-exige-comprobacion/preflight",
+  "input_sha256": "443b99d656ddfe0418de6473c397b209b9ec6421e07da456963545c71b85fd06",
+  "argv": [
+    "pi",
+    "--provider",
+    "local",
+    "--model",
+    "qwen36",
+    "--offline",
+    "--no-session",
+    "--no-context-files",
+    "--no-skills",
+    "--no-extensions",
+    "--no-prompt-templates",
+    "--no-tools",
+    "--print",
+    "--system-prompt",
+    "Revisor barato aislado de un encargo de planificación. Trabajas solo con el input explícito: sin herramientas, historial ni otras fuentes. No ejecutas nada. Responde en español con estas secciones exactas: REFORMULACION (propósito, resultado, repo, límites), AMBIGUEDADES (numeradas, cada una con cita textual del input y qué obligaría a inventar; escribe \"ninguna\" si no hay), DRY-RUN (lecturas, cambios previstos, dependencias y validaciones futuras, sin ejecutar), FUTURO (lo que produce otro nodo o decide un humano, no ambigüedad). REFORMULACION describe el encargo del nodo, no esta revisión. DRY-RUN describe cómo lo ejecutaría un ejecutor futuro, hipotéticamente y sin ejecutar nada. Si el nodo es un agregado o paquete no ejecutable, dilo y además recorre cómo lo cumplen sus hijos, qué transfiere cada uno al siguiente y cómo se valida el resultado conjunto. Máximo 350 palabras.",
+    "@/home/jp/proyectos/SLDB_1/specir/runs/subagents/20261217-225613/context-review/task-mc-m1f-implementado-exige-comprobacion/preflight/443b99d656ddfe0418de6473c397b209b9ec6421e07da456963545c71b85fd06/attempt-1/input.md"
+  ],
+  "binary": "pi",
+  "model": "local/qwen36",
+  "input_delivery": "file",
+  "isolation_flags": [
+    "--offline",
+    "--no-session",
+    "--no-context-files",
+    "--no-skills",
+    "--no-extensions",
+    "--no-prompt-templates",
+    "--no-tools"
+  ],
+  "profile": "runtime-pi-qwen36-local",
+  "selection_reason": "deepseek-flash: perfil barato verificado en esta máquina por ritual-context-review (D4)",
+  "sources": [
+    {
+      "path": "desk/tasks/task-mc-m1f-implementado-exige-comprobacion.md",
+      "sha256": "19405dd13017d6f2178442d7459ddbdc82a401e1052b36a1c2bc45f0aff6491f",
+      "projection": "whole_file"
+    }
+  ],
+  "omitted_sources": [],
+  "started": "2026-12-17T22:56:13Z",
+  "finished": "2026-12-17T23:03:59Z",
+  "retry_reason": "texto reescrito con las cuatro formas"
+}

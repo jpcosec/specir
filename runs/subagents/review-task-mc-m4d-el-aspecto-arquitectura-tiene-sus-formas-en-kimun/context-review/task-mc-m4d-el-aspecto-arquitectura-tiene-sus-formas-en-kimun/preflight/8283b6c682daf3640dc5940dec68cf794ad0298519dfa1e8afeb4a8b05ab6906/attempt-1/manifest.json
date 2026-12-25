@@ -1,0 +1,28 @@
+{
+  "key": "task-mc-m4d-el-aspecto-arquitectura-tiene-sus-formas-en-kimun",
+  "kind": "preflight",
+  "input_sha256": "8283b6c682daf3640dc5940dec68cf794ad0298519dfa1e8afeb4a8b05ab6906",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [],
+  "omitted_sources": [],
+  "started": "2026-12-18T11:01:20+00:00",
+  "finished": "2026-12-18T11:01:36+00:00"
+}

@@ -1,0 +1,28 @@
+{
+  "key": "task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse",
+  "kind": "preflight",
+  "input_sha256": "66a38e4ebeed82a35e1ac9a230675fae621eac2f4a5a05b1da4104e4ec500521",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [],
+  "omitted_sources": [],
+  "started": "2026-12-18T09:32:55+00:00",
+  "finished": "2026-12-18T09:33:17+00:00"
+}

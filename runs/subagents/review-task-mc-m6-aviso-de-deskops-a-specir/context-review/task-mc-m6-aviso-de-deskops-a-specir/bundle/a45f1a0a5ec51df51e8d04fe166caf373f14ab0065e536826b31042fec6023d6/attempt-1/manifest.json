@@ -1,0 +1,49 @@
+{
+  "key": "task-mc-m6-aviso-de-deskops-a-specir",
+  "kind": "bundle",
+  "input_sha256": "a45f1a0a5ec51df51e8d04fe166caf373f14ab0065e536826b31042fec6023d6",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [
+    {
+      "path": "desk/tasks/task-mc-m6-aviso-de-deskops-a-specir.md",
+      "sha256": "101459008b1af44a652e80e8b08b7ba0fe4396eb275ca51f481f3f6166cc3ebc"
+    },
+    {
+      "path": "desk/rituals/phase.md",
+      "sha256": "cc7f0b52d4153679b69fa0dccee57ec4ac915602a6dbd8d2ff226764c90a2e5f"
+    },
+    {
+      "path": "desk/rituals/execution.md",
+      "sha256": "a16c7c317f4eec9ce8659464625ae18b5fe94d790e3fdd3755296dcc51898bdc"
+    },
+    {
+      "path": "desk/rituals/testing.md",
+      "sha256": "e5b616e2d90b009c2cbac612d281727dbb0f13ad23fdd62a5dd8a6dbbb08aca6"
+    },
+    {
+      "path": "desk/rituals/closeout.md",
+      "sha256": "b8eed83052f326b72b3a33f4523e8f70068c7eb76bd270691425519019ca88c1"
+    }
+  ],
+  "omitted_sources": [],
+  "started": "2026-12-18T12:58:34+00:00",
+  "finished": "2026-12-18T12:58:40+00:00"
+}

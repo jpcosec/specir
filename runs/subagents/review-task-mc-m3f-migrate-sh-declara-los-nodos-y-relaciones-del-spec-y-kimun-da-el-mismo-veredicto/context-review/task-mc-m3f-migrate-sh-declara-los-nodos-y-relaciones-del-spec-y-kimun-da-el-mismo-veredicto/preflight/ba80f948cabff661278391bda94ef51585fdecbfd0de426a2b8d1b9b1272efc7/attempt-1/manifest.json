@@ -1,0 +1,28 @@
+{
+  "key": "task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto",
+  "kind": "preflight",
+  "input_sha256": "ba80f948cabff661278391bda94ef51585fdecbfd0de426a2b8d1b9b1272efc7",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [],
+  "omitted_sources": [],
+  "started": "2026-12-18T07:09:55+00:00",
+  "finished": "2026-12-18T07:10:12+00:00"
+}

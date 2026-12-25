@@ -1,0 +1,4 @@
+ok True reading-errors []
+proposiciones 747
+Counter({'specir.onto/Guideline': 53, 'specir.onto/Capability': 39, 'specir.onto/Term': 21, 'specir.onto/Constraint': 21, 'specir.onto/Decision': 13})
+Counter({'vocab.rdf/type': 147, 'vocab.dcterms/title': 147, 'vocab.dcterms/source': 147, 'specir.onto/spec-status': 147, 'vocab.dcterms/description': 126, 'vocab.skos/definition': 21, 'specir.onto/decision-context': 6, 'specir.onto/decision-consequences': 6})

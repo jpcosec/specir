@@ -1,0 +1,9 @@
+{
+  "key": "task-mc-m1g-versiones-y-migraciones-de-un-elemento/preflight",
+  "technical_ok": false,
+  "returncode": 0,
+  "input_sha256": "2e78baca7e0c2bdea579e645478263df538b0ff3f905b56c0ad66764da28e644",
+  "output_sha256": "d66e2fa223bb9f14f4a552aa31dcb663af2b43d08f0ad76f212bc321bb4151d1",
+  "start": "2026-12-17T19:24:24Z",
+  "end": "2026-12-17T19:31:19Z"
+}

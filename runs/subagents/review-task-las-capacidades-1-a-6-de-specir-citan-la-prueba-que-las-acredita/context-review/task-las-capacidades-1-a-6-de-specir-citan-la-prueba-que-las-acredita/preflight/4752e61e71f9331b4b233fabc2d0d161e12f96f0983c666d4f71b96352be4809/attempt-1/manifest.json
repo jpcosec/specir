@@ -1,0 +1,28 @@
+{
+  "key": "task-las-capacidades-1-a-6-de-specir-citan-la-prueba-que-las-acredita",
+  "kind": "preflight",
+  "input_sha256": "4752e61e71f9331b4b233fabc2d0d161e12f96f0983c666d4f71b96352be4809",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [],
+  "omitted_sources": [],
+  "started": "2026-12-18T01:36:54+00:00",
+  "finished": "2026-12-18T01:37:15+00:00"
+}

@@ -1,0 +1,9 @@
+{
+  "key": "task-un-control-que-no-se-alcanzo-a-mirar-no-queda-refutado/bundle",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "711be7b6671f3e2e6036a1bb337fca1531e39ea73b32fd1365f4f14ff3382243",
+  "output_sha256": "c80ed32db2d10e6d9f774198742d2814103a2faf9d7120dda3aba4c1dafd430b",
+  "start": "2026-12-17T21:17:21Z",
+  "end": "2026-12-17T21:17:45Z"
+}

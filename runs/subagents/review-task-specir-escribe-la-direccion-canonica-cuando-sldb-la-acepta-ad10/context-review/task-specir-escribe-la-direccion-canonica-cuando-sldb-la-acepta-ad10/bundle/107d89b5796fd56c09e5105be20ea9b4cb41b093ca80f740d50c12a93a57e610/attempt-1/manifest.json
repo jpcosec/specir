@@ -1,0 +1,105 @@
+{
+  "key": "task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10",
+  "kind": "bundle",
+  "input_sha256": "107d89b5796fd56c09e5105be20ea9b4cb41b093ca80f740d50c12a93a57e610",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [
+    {
+      "path": "desk/tasks/task-specir-escribe-la-direccion-canonica-cuando-sldb-la-acepta-ad10.md",
+      "sha256": "a34d047da8fb5e7d23d0e647d8626eed445213873e470543bd4eb693f0f78c25"
+    },
+    {
+      "path": "desk/rituals/phase.md",
+      "sha256": "cc7f0b52d4153679b69fa0dccee57ec4ac915602a6dbd8d2ff226764c90a2e5f"
+    },
+    {
+      "path": "desk/rituals/execution.md",
+      "sha256": "a16c7c317f4eec9ce8659464625ae18b5fe94d790e3fdd3755296dcc51898bdc"
+    },
+    {
+      "path": "desk/rituals/testing.md",
+      "sha256": "e5b616e2d90b009c2cbac612d281727dbb0f13ad23fdd62a5dd8a6dbbb08aca6"
+    },
+    {
+      "path": "desk/rituals/closeout.md",
+      "sha256": "b8eed83052f326b72b3a33f4523e8f70068c7eb76bd270691425519019ca88c1"
+    },
+    {
+      "path": "src/specir/extract/dependencies.py",
+      "sha256": "5de41e6e31e98221f6698353ac820c7f9e5be1305b16baa7f90d915b31fb7308"
+    },
+    {
+      "path": "src/specir/extract/django_drf.py",
+      "sha256": "42d5d9b8f8ff761b703b72c59e5e1b495eac43e88be9d9927524e02b8e391a80"
+    },
+    {
+      "path": "src/specir/extract/openapi.py",
+      "sha256": "bc2cea9b562c6203d4eda891edd8a0fd3e78b57e34bb42dbb709de38fbfef3d8"
+    },
+    {
+      "path": "src/specir/extract/plan.py",
+      "sha256": "da893a72148359f4cacae76def33843d80b54c0218055b8da8c1d5b826c2aa3a"
+    },
+    {
+      "path": "src/specir/extract/routes.py",
+      "sha256": "c3d57fdb6b3ec3f30a488802e7c58f46f6735fb5d4ca3eb95c4df6c266b7012f"
+    },
+    {
+      "path": "src/specir/extract/write.py",
+      "sha256": "1729ead936fa1d72b17337ad0644c9a6e9d519befa28f345f63e66d95ff2c8f6"
+    },
+    {
+      "path": "src/specir/extract/control_check.py",
+      "sha256": "1551f13fd39cf794627535dacb800725fcd4419434de3f71f4a25c37548759b8"
+    },
+    {
+      "path": "src/specir/install.py",
+      "sha256": "5351de3c74981146d2edef33720a415234456d6b18f589726d52ea3184025145"
+    },
+    {
+      "path": "src/specir/ux/graph.py",
+      "sha256": "1639c6b19ac5d7419160c298d43e63979fb903a09c51d01433477384b9900234"
+    },
+    {
+      "path": "src/specir/ux/dictionary.py",
+      "sha256": "b1c73b208cd5376e5949d81c7f633515fe4e7b69a5aa07dd6c33e7a25558e475"
+    },
+    {
+      "path": "src/specir/ux/matrix.py",
+      "sha256": "614be7352532b4275384c2d9b946d9f771cf981a224f82d36200a9d12243e81a"
+    },
+    {
+      "path": "src/specir/impact.py",
+      "sha256": "f50e9131bf93e818d162c0b8826a642d78a4687aa77ddc6becdca6237ee32c94"
+    },
+    {
+      "path": "src/specir/mcp_extension.py",
+      "sha256": "9cbca5066e17ac5d5d7b2d0dc1d0e336756c45455446cb82eeb194ddb5d77c03"
+    },
+    {
+      "path": "src/specir/data/views.yaml",
+      "sha256": "14589b542f91ca3f5e4fbb5b8a1956bce5c2a5ea0c01cd68f6ddc241a1a8d480"
+    }
+  ],
+  "omitted_sources": [],
+  "started": "2026-12-18T03:18:24+00:00",
+  "finished": "2026-12-18T03:18:32+00:00"
+}

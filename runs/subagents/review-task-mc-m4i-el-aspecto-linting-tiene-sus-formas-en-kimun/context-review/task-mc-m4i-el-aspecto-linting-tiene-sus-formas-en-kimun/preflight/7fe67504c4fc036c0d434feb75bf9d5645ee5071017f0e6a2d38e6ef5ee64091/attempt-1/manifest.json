@@ -1,0 +1,28 @@
+{
+  "key": "task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun",
+  "kind": "preflight",
+  "input_sha256": "7fe67504c4fc036c0d434feb75bf9d5645ee5071017f0e6a2d38e6ef5ee64091",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [],
+  "omitted_sources": [],
+  "started": "2026-12-18T12:03:28+00:00",
+  "finished": "2026-12-18T12:03:48+00:00"
+}

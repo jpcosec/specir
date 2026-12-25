@@ -1,0 +1,2515 @@
+/home/jp/anaconda3/lib/python3.13/site-packages/pytest_asyncio/plugin.py:252: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+/home/jp/anaconda3/lib/python3.13/site-packages/pytest_asyncio/plugin.py:252: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+/home/jp/anaconda3/lib/python3.13/site-packages/pytest_asyncio/plugin.py:252: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+/home/jp/anaconda3/lib/python3.13/site-packages/pytest_asyncio/plugin.py:252: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+/home/jp/anaconda3/lib/python3.13/site-packages/pytest_asyncio/plugin.py:252: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+/home/jp/anaconda3/lib/python3.13/site-packages/pytest_asyncio/plugin.py:252: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+/home/jp/anaconda3/lib/python3.13/site-packages/pytest_asyncio/plugin.py:252: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+/home/jp/anaconda3/lib/python3.13/site-packages/pytest_asyncio/plugin.py:252: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+/home/jp/anaconda3/lib/python3.13/site-packages/pytest_asyncio/plugin.py:252: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+bringing up nodes...
+bringing up nodes...
+
+.........sssss......................x..............................s.... [ 12%]
+........................................................................ [ 24%]
+........................................................................ [ 36%]
+..............s.....F.F.F.F................FFFFFFF...................... [ 48%]
+....F..................F..Fssss..........................FF...........F. [ 61%]
+....FF.FF..FF.F..FF.............................................F.FFF... [ 73%]
+................ss.....F.....FF.........F..F............................ [ 85%]
+......................................F..F.......F..F................... [ 97%]
+..FF.........                                                            [100%]
+=================================== FAILURES ===================================
+__________________________ test_the_api_lints_mermaid __________________________
+[gw5] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+    def test_the_api_lints_mermaid():
+        text = visual.render(_resolved_view(FIXTURES / "state.quotation.yml"), "mermaid")
+>       assert visual.lint_mermaid(text, check_html=True) == []
+
+tests/visual/test_api.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/specir/visual/lint_mermaid.py:246: in lint_mermaid
+    problems.extend(_mmdc_check(text))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'stateDiagram-v2\n    state "Browsing" as browsing\n    state "Client Selected" as client_selected\n    state "Complet...   browsing --> client_selected : select_client\n    client_selected --> completed : complete [all validations passed]'
+
+    def _mmdc_check(text: str) -> list[str]:
+        """Parse the mermaid text with the real mermaid-cli engine.
+    
+        Returns a list of problems (empty = clean). Si mmdc no está instalado o no puede
+        lanzar el navegador se levanta MermaidEngineUnavailable: el motor no está disponible,
+        el diagrama no fue rechazado. Con el motor desactivado a propósito se salta el chequeo
+        y devuelve []. This is the source of truth: it catches browser-breaking syntax the
+        regex heuristics miss (unescaped '()', '{}', nested quotes, HTML entities, etc.).
+        """
+        binary = mmdc_path()
+        if not binary:
+            if _mmdc_disabled():
+                return []
+            raise MermaidEngineUnavailable("mmdc no está instalado")
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "diagram.mmd"
+            out = Path(td) / "diagram.svg"
+            puppeteer_config = Path(td) / "puppeteer.json"
+            puppeteer_config.write_text(
+                json.dumps({"args": list(_PUPPETEER_NO_GPU_ARGS)}), encoding="utf-8"
+            )
+            src.write_text(text, encoding="utf-8")
+            try:
+                proc = subprocess.run(
+                    [binary, "-p", str(puppeteer_config), "-i", str(src), "-o", str(out)],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                # mmdc presente pero sin poder correr (timeout del navegador headless con la
+                # máquina cargada, binario roto): se salta el chequeo real, igual que sin mmdc;
+                # no es un problema del diagrama.
+                warnings.warn(f"mmdc could not run ({exc}); skipping real-parser check.", RuntimeWarning, stacklevel=2)
+                return []
+            if proc.returncode == 0 and out.exists():
+                return []
+            environment_cause = _mmdc_environment_error(proc.stdout, proc.stderr)
+            if environment_cause is not None:
+>               raise MermaidEngineUnavailable(environment_cause)
+E               specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome
+
+src/specir/visual/lint_mermaid.py:184: MermaidEngineUnavailable
+____ test_render_each_type[component.quotation.yml-component.quotation.mmd] ____
+[gw1] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw1/test_render_each_type_componen0')
+name = 'component.quotation.yml', output = 'component.quotation.mmd'
+
+    @pytest.mark.parametrize(
+        ("name", "output"),
+        [
+            ("sequence.create-quotation.yml", "sequence.create-quotation.puml"),
+            ("matrix.quotation-view.yml", "matrix.quotation-view.vega.json"),
+            ("state.quotation.yml", "state.quotation.puml"),
+            ("activity.validation.yml", "activity.validation.puml"),
+            ("deployment.runtime.yml", "deployment.runtime.puml"),
+            ("component.quotation.yml", "component.quotation.mmd"),
+        ],
+    )
+    def test_render_each_type(tmp_path, name, output):
+        """spec2viz's test_render_sequence, _matrix, _state, _activity, _deployment and _component."""
+        r = _render(str(FIXTURES / name), "--out", str(tmp_path))
+>       assert r.exit_code == 0, r.output
+E       AssertionError: Error: motor mermaid no disponible: Could not find Chrome; se escribió /tmp/pytest-of-jp/pytest-165/popen-gw1/test_render_each_type_componen0/component.quotation.mmd
+E         
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/visual/test_cli.py:82: AssertionError
+_____________________________ test_render_override _____________________________
+[gw1] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw1/test_render_override0')
+
+    def test_render_override(tmp_path):
+        r = _render(str(FIXTURES / "sequence.create-quotation.yml"), "--out", str(tmp_path), "--renderer", "mermaid")
+>       assert r.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/visual/test_cli.py:88: AssertionError
+__________________________ test_render_backend_alias ___________________________
+[gw1] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw1/test_render_backend_alias0')
+
+    def test_render_backend_alias(tmp_path):
+        r = _render(str(FIXTURES / "state.quotation.yml"), "--out", str(tmp_path), "--backend", "mermaid")
+>       assert r.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/visual/test_cli.py:94: AssertionError
+__________________ test_mmdc_catches_broken[paren-edge-label] __________________
+[gw5] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+case = 'paren-edge-label'
+
+    @requires_mmdc
+    @pytest.mark.parametrize("case", BROKEN)
+    def test_mmdc_catches_broken(case):
+>       problems = lint_mermaid(BROKEN[case])
+
+tests/visual/test_lint_mermaid.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/specir/visual/lint_mermaid.py:246: in lint_mermaid
+    problems.extend(_mmdc_check(text))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'graph TD\n    a -->|ask (paso 2)| b\n'
+
+    def _mmdc_check(text: str) -> list[str]:
+        """Parse the mermaid text with the real mermaid-cli engine.
+    
+        Returns a list of problems (empty = clean). Si mmdc no está instalado o no puede
+        lanzar el navegador se levanta MermaidEngineUnavailable: el motor no está disponible,
+        el diagrama no fue rechazado. Con el motor desactivado a propósito se salta el chequeo
+        y devuelve []. This is the source of truth: it catches browser-breaking syntax the
+        regex heuristics miss (unescaped '()', '{}', nested quotes, HTML entities, etc.).
+        """
+        binary = mmdc_path()
+        if not binary:
+            if _mmdc_disabled():
+                return []
+            raise MermaidEngineUnavailable("mmdc no está instalado")
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "diagram.mmd"
+            out = Path(td) / "diagram.svg"
+            puppeteer_config = Path(td) / "puppeteer.json"
+            puppeteer_config.write_text(
+                json.dumps({"args": list(_PUPPETEER_NO_GPU_ARGS)}), encoding="utf-8"
+            )
+            src.write_text(text, encoding="utf-8")
+            try:
+                proc = subprocess.run(
+                    [binary, "-p", str(puppeteer_config), "-i", str(src), "-o", str(out)],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                # mmdc presente pero sin poder correr (timeout del navegador headless con la
+                # máquina cargada, binario roto): se salta el chequeo real, igual que sin mmdc;
+                # no es un problema del diagrama.
+                warnings.warn(f"mmdc could not run ({exc}); skipping real-parser check.", RuntimeWarning, stacklevel=2)
+                return []
+            if proc.returncode == 0 and out.exists():
+                return []
+            environment_cause = _mmdc_environment_error(proc.stdout, proc.stderr)
+            if environment_cause is not None:
+>               raise MermaidEngineUnavailable(environment_cause)
+E               specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome
+
+src/specir/visual/lint_mermaid.py:184: MermaidEngineUnavailable
+__________________ test_mmdc_catches_broken[brace-edge-label] __________________
+[gw5] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+case = 'brace-edge-label'
+
+    @requires_mmdc
+    @pytest.mark.parametrize("case", BROKEN)
+    def test_mmdc_catches_broken(case):
+>       problems = lint_mermaid(BROKEN[case])
+
+tests/visual/test_lint_mermaid.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/specir/visual/lint_mermaid.py:246: in lint_mermaid
+    problems.extend(_mmdc_check(text))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'graph TD\n    a -->|fetch {id}| b\n'
+
+    def _mmdc_check(text: str) -> list[str]:
+        """Parse the mermaid text with the real mermaid-cli engine.
+    
+        Returns a list of problems (empty = clean). Si mmdc no está instalado o no puede
+        lanzar el navegador se levanta MermaidEngineUnavailable: el motor no está disponible,
+        el diagrama no fue rechazado. Con el motor desactivado a propósito se salta el chequeo
+        y devuelve []. This is the source of truth: it catches browser-breaking syntax the
+        regex heuristics miss (unescaped '()', '{}', nested quotes, HTML entities, etc.).
+        """
+        binary = mmdc_path()
+        if not binary:
+            if _mmdc_disabled():
+                return []
+            raise MermaidEngineUnavailable("mmdc no está instalado")
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "diagram.mmd"
+            out = Path(td) / "diagram.svg"
+            puppeteer_config = Path(td) / "puppeteer.json"
+            puppeteer_config.write_text(
+                json.dumps({"args": list(_PUPPETEER_NO_GPU_ARGS)}), encoding="utf-8"
+            )
+            src.write_text(text, encoding="utf-8")
+            try:
+                proc = subprocess.run(
+                    [binary, "-p", str(puppeteer_config), "-i", str(src), "-o", str(out)],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                # mmdc presente pero sin poder correr (timeout del navegador headless con la
+                # máquina cargada, binario roto): se salta el chequeo real, igual que sin mmdc;
+                # no es un problema del diagrama.
+                warnings.warn(f"mmdc could not run ({exc}); skipping real-parser check.", RuntimeWarning, stacklevel=2)
+                return []
+            if proc.returncode == 0 and out.exists():
+                return []
+            environment_cause = _mmdc_environment_error(proc.stdout, proc.stderr)
+            if environment_cause is not None:
+>               raise MermaidEngineUnavailable(environment_cause)
+E               specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome
+
+src/specir/visual/lint_mermaid.py:184: MermaidEngineUnavailable
+___________________ test_mmdc_catches_broken[nested-quotes] ____________________
+[gw5] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+case = 'nested-quotes'
+
+    @requires_mmdc
+    @pytest.mark.parametrize("case", BROKEN)
+    def test_mmdc_catches_broken(case):
+>       problems = lint_mermaid(BROKEN[case])
+
+tests/visual/test_lint_mermaid.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/specir/visual/lint_mermaid.py:246: in lint_mermaid
+    problems.extend(_mmdc_check(text))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'flowchart TD\n    e["mostrar "msg" fin"]\n'
+
+    def _mmdc_check(text: str) -> list[str]:
+        """Parse the mermaid text with the real mermaid-cli engine.
+    
+        Returns a list of problems (empty = clean). Si mmdc no está instalado o no puede
+        lanzar el navegador se levanta MermaidEngineUnavailable: el motor no está disponible,
+        el diagrama no fue rechazado. Con el motor desactivado a propósito se salta el chequeo
+        y devuelve []. This is the source of truth: it catches browser-breaking syntax the
+        regex heuristics miss (unescaped '()', '{}', nested quotes, HTML entities, etc.).
+        """
+        binary = mmdc_path()
+        if not binary:
+            if _mmdc_disabled():
+                return []
+            raise MermaidEngineUnavailable("mmdc no está instalado")
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "diagram.mmd"
+            out = Path(td) / "diagram.svg"
+            puppeteer_config = Path(td) / "puppeteer.json"
+            puppeteer_config.write_text(
+                json.dumps({"args": list(_PUPPETEER_NO_GPU_ARGS)}), encoding="utf-8"
+            )
+            src.write_text(text, encoding="utf-8")
+            try:
+                proc = subprocess.run(
+                    [binary, "-p", str(puppeteer_config), "-i", str(src), "-o", str(out)],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                # mmdc presente pero sin poder correr (timeout del navegador headless con la
+                # máquina cargada, binario roto): se salta el chequeo real, igual que sin mmdc;
+                # no es un problema del diagrama.
+                warnings.warn(f"mmdc could not run ({exc}); skipping real-parser check.", RuntimeWarning, stacklevel=2)
+                return []
+            if proc.returncode == 0 and out.exists():
+                return []
+            environment_cause = _mmdc_environment_error(proc.stdout, proc.stderr)
+            if environment_cause is not None:
+>               raise MermaidEngineUnavailable(environment_cause)
+E               specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome
+
+src/specir/visual/lint_mermaid.py:184: MermaidEngineUnavailable
+__________________ test_mmdc_catches_broken[html-entity-seq] ___________________
+[gw5] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+case = 'html-entity-seq'
+
+    @requires_mmdc
+    @pytest.mark.parametrize("case", BROKEN)
+    def test_mmdc_catches_broken(case):
+>       problems = lint_mermaid(BROKEN[case])
+
+tests/visual/test_lint_mermaid.py:54: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/specir/visual/lint_mermaid.py:246: in lint_mermaid
+    problems.extend(_mmdc_check(text))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'sequenceDiagram\n    A->>B: show &lt;name&gt;\n'
+
+    def _mmdc_check(text: str) -> list[str]:
+        """Parse the mermaid text with the real mermaid-cli engine.
+    
+        Returns a list of problems (empty = clean). Si mmdc no está instalado o no puede
+        lanzar el navegador se levanta MermaidEngineUnavailable: el motor no está disponible,
+        el diagrama no fue rechazado. Con el motor desactivado a propósito se salta el chequeo
+        y devuelve []. This is the source of truth: it catches browser-breaking syntax the
+        regex heuristics miss (unescaped '()', '{}', nested quotes, HTML entities, etc.).
+        """
+        binary = mmdc_path()
+        if not binary:
+            if _mmdc_disabled():
+                return []
+            raise MermaidEngineUnavailable("mmdc no está instalado")
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "diagram.mmd"
+            out = Path(td) / "diagram.svg"
+            puppeteer_config = Path(td) / "puppeteer.json"
+            puppeteer_config.write_text(
+                json.dumps({"args": list(_PUPPETEER_NO_GPU_ARGS)}), encoding="utf-8"
+            )
+            src.write_text(text, encoding="utf-8")
+            try:
+                proc = subprocess.run(
+                    [binary, "-p", str(puppeteer_config), "-i", str(src), "-o", str(out)],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                # mmdc presente pero sin poder correr (timeout del navegador headless con la
+                # máquina cargada, binario roto): se salta el chequeo real, igual que sin mmdc;
+                # no es un problema del diagrama.
+                warnings.warn(f"mmdc could not run ({exc}); skipping real-parser check.", RuntimeWarning, stacklevel=2)
+                return []
+            if proc.returncode == 0 and out.exists():
+                return []
+            environment_cause = _mmdc_environment_error(proc.stdout, proc.stderr)
+            if environment_cause is not None:
+>               raise MermaidEngineUnavailable(environment_cause)
+E               specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome
+
+src/specir/visual/lint_mermaid.py:184: MermaidEngineUnavailable
+_____________________ test_mmdc_passes_clean[simple-graph] _____________________
+[gw5] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+case = 'simple-graph'
+
+    @requires_mmdc
+    @pytest.mark.parametrize("case", CLEAN)
+    def test_mmdc_passes_clean(case):
+>       assert lint_mermaid(CLEAN[case]) == []
+
+tests/visual/test_lint_mermaid.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/specir/visual/lint_mermaid.py:246: in lint_mermaid
+    problems.extend(_mmdc_check(text))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'graph TD\n    a --> b\n'
+
+    def _mmdc_check(text: str) -> list[str]:
+        """Parse the mermaid text with the real mermaid-cli engine.
+    
+        Returns a list of problems (empty = clean). Si mmdc no está instalado o no puede
+        lanzar el navegador se levanta MermaidEngineUnavailable: el motor no está disponible,
+        el diagrama no fue rechazado. Con el motor desactivado a propósito se salta el chequeo
+        y devuelve []. This is the source of truth: it catches browser-breaking syntax the
+        regex heuristics miss (unescaped '()', '{}', nested quotes, HTML entities, etc.).
+        """
+        binary = mmdc_path()
+        if not binary:
+            if _mmdc_disabled():
+                return []
+            raise MermaidEngineUnavailable("mmdc no está instalado")
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "diagram.mmd"
+            out = Path(td) / "diagram.svg"
+            puppeteer_config = Path(td) / "puppeteer.json"
+            puppeteer_config.write_text(
+                json.dumps({"args": list(_PUPPETEER_NO_GPU_ARGS)}), encoding="utf-8"
+            )
+            src.write_text(text, encoding="utf-8")
+            try:
+                proc = subprocess.run(
+                    [binary, "-p", str(puppeteer_config), "-i", str(src), "-o", str(out)],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                # mmdc presente pero sin poder correr (timeout del navegador headless con la
+                # máquina cargada, binario roto): se salta el chequeo real, igual que sin mmdc;
+                # no es un problema del diagrama.
+                warnings.warn(f"mmdc could not run ({exc}); skipping real-parser check.", RuntimeWarning, stacklevel=2)
+                return []
+            if proc.returncode == 0 and out.exists():
+                return []
+            environment_cause = _mmdc_environment_error(proc.stdout, proc.stderr)
+            if environment_cause is not None:
+>               raise MermaidEngineUnavailable(environment_cause)
+E               specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome
+
+src/specir/visual/lint_mermaid.py:184: MermaidEngineUnavailable
+__________________ test_mmdc_passes_clean[quoted-paren-edge] ___________________
+[gw5] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+case = 'quoted-paren-edge'
+
+    @requires_mmdc
+    @pytest.mark.parametrize("case", CLEAN)
+    def test_mmdc_passes_clean(case):
+>       assert lint_mermaid(CLEAN[case]) == []
+
+tests/visual/test_lint_mermaid.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/specir/visual/lint_mermaid.py:246: in lint_mermaid
+    problems.extend(_mmdc_check(text))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'graph TD\n    a -->|"ask (paso 2)"| b\n'
+
+    def _mmdc_check(text: str) -> list[str]:
+        """Parse the mermaid text with the real mermaid-cli engine.
+    
+        Returns a list of problems (empty = clean). Si mmdc no está instalado o no puede
+        lanzar el navegador se levanta MermaidEngineUnavailable: el motor no está disponible,
+        el diagrama no fue rechazado. Con el motor desactivado a propósito se salta el chequeo
+        y devuelve []. This is the source of truth: it catches browser-breaking syntax the
+        regex heuristics miss (unescaped '()', '{}', nested quotes, HTML entities, etc.).
+        """
+        binary = mmdc_path()
+        if not binary:
+            if _mmdc_disabled():
+                return []
+            raise MermaidEngineUnavailable("mmdc no está instalado")
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "diagram.mmd"
+            out = Path(td) / "diagram.svg"
+            puppeteer_config = Path(td) / "puppeteer.json"
+            puppeteer_config.write_text(
+                json.dumps({"args": list(_PUPPETEER_NO_GPU_ARGS)}), encoding="utf-8"
+            )
+            src.write_text(text, encoding="utf-8")
+            try:
+                proc = subprocess.run(
+                    [binary, "-p", str(puppeteer_config), "-i", str(src), "-o", str(out)],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                # mmdc presente pero sin poder correr (timeout del navegador headless con la
+                # máquina cargada, binario roto): se salta el chequeo real, igual que sin mmdc;
+                # no es un problema del diagrama.
+                warnings.warn(f"mmdc could not run ({exc}); skipping real-parser check.", RuntimeWarning, stacklevel=2)
+                return []
+            if proc.returncode == 0 and out.exists():
+                return []
+            environment_cause = _mmdc_environment_error(proc.stdout, proc.stderr)
+            if environment_cause is not None:
+>               raise MermaidEngineUnavailable(environment_cause)
+E               specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome
+
+src/specir/visual/lint_mermaid.py:184: MermaidEngineUnavailable
+_____________________ test_mmdc_passes_clean[sequence-ok] ______________________
+[gw5] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+case = 'sequence-ok'
+
+    @requires_mmdc
+    @pytest.mark.parametrize("case", CLEAN)
+    def test_mmdc_passes_clean(case):
+>       assert lint_mermaid(CLEAN[case]) == []
+
+tests/visual/test_lint_mermaid.py:62: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/specir/visual/lint_mermaid.py:246: in lint_mermaid
+    problems.extend(_mmdc_check(text))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'sequenceDiagram\n    A->>B: hello\n'
+
+    def _mmdc_check(text: str) -> list[str]:
+        """Parse the mermaid text with the real mermaid-cli engine.
+    
+        Returns a list of problems (empty = clean). Si mmdc no está instalado o no puede
+        lanzar el navegador se levanta MermaidEngineUnavailable: el motor no está disponible,
+        el diagrama no fue rechazado. Con el motor desactivado a propósito se salta el chequeo
+        y devuelve []. This is the source of truth: it catches browser-breaking syntax the
+        regex heuristics miss (unescaped '()', '{}', nested quotes, HTML entities, etc.).
+        """
+        binary = mmdc_path()
+        if not binary:
+            if _mmdc_disabled():
+                return []
+            raise MermaidEngineUnavailable("mmdc no está instalado")
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "diagram.mmd"
+            out = Path(td) / "diagram.svg"
+            puppeteer_config = Path(td) / "puppeteer.json"
+            puppeteer_config.write_text(
+                json.dumps({"args": list(_PUPPETEER_NO_GPU_ARGS)}), encoding="utf-8"
+            )
+            src.write_text(text, encoding="utf-8")
+            try:
+                proc = subprocess.run(
+                    [binary, "-p", str(puppeteer_config), "-i", str(src), "-o", str(out)],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                # mmdc presente pero sin poder correr (timeout del navegador headless con la
+                # máquina cargada, binario roto): se salta el chequeo real, igual que sin mmdc;
+                # no es un problema del diagrama.
+                warnings.warn(f"mmdc could not run ({exc}); skipping real-parser check.", RuntimeWarning, stacklevel=2)
+                return []
+            if proc.returncode == 0 and out.exists():
+                return []
+            environment_cause = _mmdc_environment_error(proc.stdout, proc.stderr)
+            if environment_cause is not None:
+>               raise MermaidEngineUnavailable(environment_cause)
+E               specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome
+
+src/specir/visual/lint_mermaid.py:184: MermaidEngineUnavailable
+__________________ test_a_text_export_reads_the_resolved_view __________________
+[gw5] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw5/test_a_text_export_reads_the_r0')
+
+    def test_a_text_export_reads_the_resolved_view(tmp_path) -> None:
+>       out = render_to_file(FIXTURES / "component.quotation.yml", out=tmp_path)
+
+tests/visual/test_no_parallel_ir.py:69: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/home/jp/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/component.quotation.yml')
+out = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw5/test_a_text_export_reads_the_r0')
+renderer = None
+
+    def render_to_file(
+        path: str | Path,
+        out: str | Path = ".",
+        renderer: str | None = None,
+    ) -> Path:
+        path = Path(path)
+        out_dir = Path(out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+    
+        diagram = load_spec(path)
+        validate_spec(diagram)
+        diagram_type = _diagram_type(diagram)
+        renderer_name = renderer or DEFAULT_RENDERER.get(diagram_type)
+        if renderer_name is None:
+            raise RenderError(f"No default renderer for diagram type: {diagram_type}")
+        if renderer_name not in EXT_MAP:
+            raise RenderError(f"Unknown renderer: {renderer_name}")
+        ext = EXT_MAP[renderer_name]
+        output_path = out_dir / (path.stem + ext)
+    
+        if renderer_name == "reader-html":
+            # El modo lector de graph_ui se dibuja desde la vista resuelta del spec en un store
+            # temporal (resolve_view + notation-export.mjs vía node, sin servidor).
+            from specir.visual.renderers.reader_html import render_reader_html
+    
+            output_path.write_text(render_reader_html(path), encoding="utf-8")
+            return output_path
+    
+        if renderer_name == "json":
+            output_path.write_text(json.dumps(_json_payload(diagram), indent=2))
+            return output_path
+    
+        if diagram_type not in _SUPPORTED.get(renderer_name, frozenset()):
+            raise RenderError(f"{renderer_name} cannot render a {diagram_type!r} diagram")
+    
+        view = _resolved_view(path)
+        if (view.get("diagram_type") or "") != diagram_type:
+            raise RenderError(
+                f"resolved view is {(view.get('diagram_type') or '')!r}, expected {diagram_type!r} for {path.name}"
+            )
+        result = render(view, renderer_name)
+        if renderer_name == "bpmn":
+            return _write_bpmn(path, output_path, result)
+        if isinstance(result, dict):
+            output_path.write_text(json.dumps(result, indent=2))
+        else:
+            result = with_provenance(renderer_name, path, result)
+            # El texto se escribe antes de validarlo con el motor real (mmdc): el `.mmd`
+            # queda en disco aunque mmdc no esté o no pueda lanzar el navegador.
+            output_path.write_text(result, encoding="utf-8")
+            if renderer_name == "mermaid":
+                from specir.visual.lint_mermaid import MermaidEngineUnavailable, assert_mermaid_ok
+    
+                # la vista emite `<br/>` a proposito como separador de rotulos del flowchart
+                # (con htmlLabels se dibuja); el catalogo ya la linta con check_html=False.
+                try:
+                    assert_mermaid_ok(result, source=path.name, check_html=False)
+                except MermaidEngineUnavailable as exc:
+>                   raise MermaidEngineUnavailable(exc.cause, output_path=output_path) from None
+E                   specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome; se escribió /tmp/pytest-of-jp/pytest-165/popen-gw5/test_a_text_export_reads_the_r0/component.quotation.mmd
+
+src/specir/visual/render_file.py:355: MermaidEngineUnavailable
+_______ test_real_mermaid_engine_accepts_members_kinds_and_all_relations _______
+[gw1] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw1/test_real_mermaid_engine_accep0')
+
+    @requires_mmdc
+    def test_real_mermaid_engine_accepts_members_kinds_and_all_relations(tmp_path):
+        data = yaml.safe_load(EXAMPLE.read_text())
+        data["data"]["classes"]["DataNode"]["attributes"].append(
+            {"name": "instances", "type": "Integer", "static": True, "visibility": "protected"})
+        data["data"]["classes"]["DataNode"]["methods"].append(
+            {"name": "create", "static": True, "returns": "DataNode", "visibility": "package"})
+        for kind in ["class", "interface", "abstract", "record", "protocol", "enum"]:
+            data["data"]["classes"][f"Kind_{kind}"] = {"kind": kind}
+        for relation in ["inheritance", "composition", "aggregation", "association", "dependency"]:
+            edge = {"from": "DataNode", "to": "NodeSpec", "relation": relation, "label": "contract & data"}
+            if relation != "inheritance":
+                edge.update(from_multiplicity="1", to_multiplicity="0..*")
+            data["data"]["relations"].append(edge)
+        diagram = ClassDiagram.model_validate(data)
+        validate(diagram)
+>       assert lint_mermaid(render(_view_of(diagram, tmp_path))) == []
+
+tests/visual/test_render_cases.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/specir/visual/lint_mermaid.py:246: in lint_mermaid
+    problems.extend(_mmdc_check(text))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'classDiagram\n    direction LR\n    class DataNode["DataNode"]\n    class DataNode {\n        <<record>>\n        -No...c {\n        <<record>>\n        +NodeId id\n        +List~InputPort~ inputs\n        +List~OutputPort~ outputs\n    }'
+
+    def _mmdc_check(text: str) -> list[str]:
+        """Parse the mermaid text with the real mermaid-cli engine.
+    
+        Returns a list of problems (empty = clean). Si mmdc no está instalado o no puede
+        lanzar el navegador se levanta MermaidEngineUnavailable: el motor no está disponible,
+        el diagrama no fue rechazado. Con el motor desactivado a propósito se salta el chequeo
+        y devuelve []. This is the source of truth: it catches browser-breaking syntax the
+        regex heuristics miss (unescaped '()', '{}', nested quotes, HTML entities, etc.).
+        """
+        binary = mmdc_path()
+        if not binary:
+            if _mmdc_disabled():
+                return []
+            raise MermaidEngineUnavailable("mmdc no está instalado")
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "diagram.mmd"
+            out = Path(td) / "diagram.svg"
+            puppeteer_config = Path(td) / "puppeteer.json"
+            puppeteer_config.write_text(
+                json.dumps({"args": list(_PUPPETEER_NO_GPU_ARGS)}), encoding="utf-8"
+            )
+            src.write_text(text, encoding="utf-8")
+            try:
+                proc = subprocess.run(
+                    [binary, "-p", str(puppeteer_config), "-i", str(src), "-o", str(out)],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                # mmdc presente pero sin poder correr (timeout del navegador headless con la
+                # máquina cargada, binario roto): se salta el chequeo real, igual que sin mmdc;
+                # no es un problema del diagrama.
+                warnings.warn(f"mmdc could not run ({exc}); skipping real-parser check.", RuntimeWarning, stacklevel=2)
+                return []
+            if proc.returncode == 0 and out.exists():
+                return []
+            environment_cause = _mmdc_environment_error(proc.stdout, proc.stderr)
+            if environment_cause is not None:
+>               raise MermaidEngineUnavailable(environment_cause)
+E               specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome
+
+src/specir/visual/lint_mermaid.py:184: MermaidEngineUnavailable
+_ test_the_package_installs_in_a_clean_environment_and_starts_without_spec2viz _
+[gw5] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw5/test_the_package_installs_in_a0')
+
+    @pytest.mark.skipif(shutil.which("uv") is None, reason="uv is not installed: no backend to build the wheel and the venv")
+    @pytest.mark.skipif(not (SLDB_SOURCE / "pyproject.toml").is_file(), reason=f"sldb sources not found at {SLDB_SOURCE}")
+    def test_the_package_installs_in_a_clean_environment_and_starts_without_spec2viz(tmp_path):
+        project = tmp_path / "project"
+        project.mkdir()
+        shutil.copy(PROJECT / "pyproject.toml", project / "pyproject.toml")
+        shutil.copytree(PROJECT / "src" / "specir", project / "src" / "specir", ignore=shutil.ignore_patterns("__pycache__", "*.egg-info"))
+        built = _run(["uv", "build", "--wheel", "--offline", "--out-dir", str(tmp_path / "dist"), str(project)])
+        assert built.returncode == 0, built.stderr[-800:]
+        wheel = next((tmp_path / "dist").glob("specir-*.whl"))
+    
+        venv = tmp_path / "venv"
+        created = _run(["uv", "venv", "--offline", "--python", sys.executable, str(venv)])
+        assert created.returncode == 0, created.stderr[-800:]
+        python = venv / "bin" / "python"
+        install = ["uv", "pip", "install", "--python", str(python), str(SLDB_SOURCE), str(wheel)]
+        installed = _run([*install, "--offline"])  # from uv's cache when it holds every dependency
+        if installed.returncode != 0:
+            installed = _run(install)
+            if installed.returncode != 0 and "network" in installed.stderr.lower():
+                pytest.skip(f"the dependencies are neither in uv's cache nor reachable: {installed.stderr[-300:]}")
+        assert installed.returncode == 0, installed.stderr[-1500:]
+    
+        listed = _run(["uv", "pip", "list", "--python", str(python)])
+        assert "spec2viz" not in listed.stdout.lower(), listed.stdout
+        no_spec2viz = _run([str(python), "-c", "import spec2viz"], cwd=tmp_path)
+        assert no_spec2viz.returncode != 0 and "ModuleNotFoundError" in no_spec2viz.stderr
+    
+        specir = venv / "bin" / "specir"
+        for args in (["--help"], ["about"], ["diagram", "--help"], ["catalog", "export", "--help"]):
+            result = _run([str(specir), *args], cwd=tmp_path)
+            assert result.returncode == 0, (args, result.stderr[-800:])
+        assert "Taxonomy:" in _run([str(specir), "--help"], cwd=tmp_path).stdout
+    
+        out = tmp_path / "out"
+        rendered = _run([str(specir), "render", str(SPEC), "--out", str(out), "--renderer", "mermaid"], cwd=tmp_path)
+>       assert rendered.returncode == 0, rendered.stderr[-800:]
+E       AssertionError: Error: motor mermaid no disponible: Could not find Chrome; se escribió /tmp/pytest-of-jp/pytest-165/popen-gw5/test_the_package_installs_in_a0/out/state.quotation.mmd
+E         
+E       assert 2 == 0
+E        +  where 2 = CompletedProcess(args=['timeout', '600', '/tmp/pytest-of-jp/pytest-165/popen-gw5/test_the_package_installs_in_a0/venv/... Chrome; se escribió /tmp/pytest-of-jp/pytest-165/popen-gw5/test_the_package_installs_in_a0/out/state.quotation.mmd\n').returncode
+
+tests/visual/test_packaging.py:91: AssertionError
+________________________ test_render_to_file_component _________________________
+[gw5] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw5/test_render_to_file_component0')
+
+    def test_render_to_file_component(tmp_path):
+>       p = render_to_file(FIXTURES / "component.quotation.yml", out=tmp_path)
+
+tests/visual/test_render_commands.py:82: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/home/jp/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/component.quotation.yml')
+out = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw5/test_render_to_file_component0')
+renderer = None
+
+    def render_to_file(
+        path: str | Path,
+        out: str | Path = ".",
+        renderer: str | None = None,
+    ) -> Path:
+        path = Path(path)
+        out_dir = Path(out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+    
+        diagram = load_spec(path)
+        validate_spec(diagram)
+        diagram_type = _diagram_type(diagram)
+        renderer_name = renderer or DEFAULT_RENDERER.get(diagram_type)
+        if renderer_name is None:
+            raise RenderError(f"No default renderer for diagram type: {diagram_type}")
+        if renderer_name not in EXT_MAP:
+            raise RenderError(f"Unknown renderer: {renderer_name}")
+        ext = EXT_MAP[renderer_name]
+        output_path = out_dir / (path.stem + ext)
+    
+        if renderer_name == "reader-html":
+            # El modo lector de graph_ui se dibuja desde la vista resuelta del spec en un store
+            # temporal (resolve_view + notation-export.mjs vía node, sin servidor).
+            from specir.visual.renderers.reader_html import render_reader_html
+    
+            output_path.write_text(render_reader_html(path), encoding="utf-8")
+            return output_path
+    
+        if renderer_name == "json":
+            output_path.write_text(json.dumps(_json_payload(diagram), indent=2))
+            return output_path
+    
+        if diagram_type not in _SUPPORTED.get(renderer_name, frozenset()):
+            raise RenderError(f"{renderer_name} cannot render a {diagram_type!r} diagram")
+    
+        view = _resolved_view(path)
+        if (view.get("diagram_type") or "") != diagram_type:
+            raise RenderError(
+                f"resolved view is {(view.get('diagram_type') or '')!r}, expected {diagram_type!r} for {path.name}"
+            )
+        result = render(view, renderer_name)
+        if renderer_name == "bpmn":
+            return _write_bpmn(path, output_path, result)
+        if isinstance(result, dict):
+            output_path.write_text(json.dumps(result, indent=2))
+        else:
+            result = with_provenance(renderer_name, path, result)
+            # El texto se escribe antes de validarlo con el motor real (mmdc): el `.mmd`
+            # queda en disco aunque mmdc no esté o no pueda lanzar el navegador.
+            output_path.write_text(result, encoding="utf-8")
+            if renderer_name == "mermaid":
+                from specir.visual.lint_mermaid import MermaidEngineUnavailable, assert_mermaid_ok
+    
+                # la vista emite `<br/>` a proposito como separador de rotulos del flowchart
+                # (con htmlLabels se dibuja); el catalogo ya la linta con check_html=False.
+                try:
+                    assert_mermaid_ok(result, source=path.name, check_html=False)
+                except MermaidEngineUnavailable as exc:
+>                   raise MermaidEngineUnavailable(exc.cause, output_path=output_path) from None
+E                   specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome; se escribió /tmp/pytest-of-jp/pytest-165/popen-gw5/test_render_to_file_component0/component.quotation.mmd
+
+src/specir/visual/render_file.py:355: MermaidEngineUnavailable
+_________________________ test_render_to_file_override _________________________
+[gw5] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw5/test_render_to_file_override0')
+
+    def test_render_to_file_override(tmp_path):
+>       p = render_to_file(FIXTURES / "sequence.create-quotation.yml", out=tmp_path, renderer="mermaid")
+
+tests/visual/test_render_commands.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/home/jp/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/sequence.create-quotation.yml')
+out = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw5/test_render_to_file_override0')
+renderer = 'mermaid'
+
+    def render_to_file(
+        path: str | Path,
+        out: str | Path = ".",
+        renderer: str | None = None,
+    ) -> Path:
+        path = Path(path)
+        out_dir = Path(out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+    
+        diagram = load_spec(path)
+        validate_spec(diagram)
+        diagram_type = _diagram_type(diagram)
+        renderer_name = renderer or DEFAULT_RENDERER.get(diagram_type)
+        if renderer_name is None:
+            raise RenderError(f"No default renderer for diagram type: {diagram_type}")
+        if renderer_name not in EXT_MAP:
+            raise RenderError(f"Unknown renderer: {renderer_name}")
+        ext = EXT_MAP[renderer_name]
+        output_path = out_dir / (path.stem + ext)
+    
+        if renderer_name == "reader-html":
+            # El modo lector de graph_ui se dibuja desde la vista resuelta del spec en un store
+            # temporal (resolve_view + notation-export.mjs vía node, sin servidor).
+            from specir.visual.renderers.reader_html import render_reader_html
+    
+            output_path.write_text(render_reader_html(path), encoding="utf-8")
+            return output_path
+    
+        if renderer_name == "json":
+            output_path.write_text(json.dumps(_json_payload(diagram), indent=2))
+            return output_path
+    
+        if diagram_type not in _SUPPORTED.get(renderer_name, frozenset()):
+            raise RenderError(f"{renderer_name} cannot render a {diagram_type!r} diagram")
+    
+        view = _resolved_view(path)
+        if (view.get("diagram_type") or "") != diagram_type:
+            raise RenderError(
+                f"resolved view is {(view.get('diagram_type') or '')!r}, expected {diagram_type!r} for {path.name}"
+            )
+        result = render(view, renderer_name)
+        if renderer_name == "bpmn":
+            return _write_bpmn(path, output_path, result)
+        if isinstance(result, dict):
+            output_path.write_text(json.dumps(result, indent=2))
+        else:
+            result = with_provenance(renderer_name, path, result)
+            # El texto se escribe antes de validarlo con el motor real (mmdc): el `.mmd`
+            # queda en disco aunque mmdc no esté o no pueda lanzar el navegador.
+            output_path.write_text(result, encoding="utf-8")
+            if renderer_name == "mermaid":
+                from specir.visual.lint_mermaid import MermaidEngineUnavailable, assert_mermaid_ok
+    
+                # la vista emite `<br/>` a proposito como separador de rotulos del flowchart
+                # (con htmlLabels se dibuja); el catalogo ya la linta con check_html=False.
+                try:
+                    assert_mermaid_ok(result, source=path.name, check_html=False)
+                except MermaidEngineUnavailable as exc:
+>                   raise MermaidEngineUnavailable(exc.cause, output_path=output_path) from None
+E                   specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome; se escribió /tmp/pytest-of-jp/pytest-165/popen-gw5/test_render_to_file_override0/sequence.create-quotation.mmd
+
+src/specir/visual/render_file.py:355: MermaidEngineUnavailable
+____________________________ test_render_component _____________________________
+[gw5] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw5/test_render_component0')
+
+    def test_render_component(tmp_path):
+        r = _render(str(FIXTURES / "component.quotation.yml"), "--out", str(tmp_path))
+>       assert r.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/visual/test_render_commands.py:132: AssertionError
+_____________________________ test_render_override _____________________________
+[gw5] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw5/test_render_override0')
+
+    def test_render_override(tmp_path):
+        r = _render(str(FIXTURES / "sequence.create-quotation.yml"), "--out", str(tmp_path), "--renderer", "mermaid")
+>       assert r.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/visual/test_render_commands.py:138: AssertionError
+___________ test_rendered_text_projections_carry_a_provenance_header ___________
+[gw1] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw1/test_rendered_text_projections0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7996e23a0350>
+
+    def test_rendered_text_projections_carry_a_provenance_header(tmp_path, monkeypatch):
+        """Una proyeccion generada dice de que spec sale y como se valida; el JSON no lleva cabecera."""
+        monkeypatch.chdir(CORPUS)
+        spec = Path("examples/component/example.yml")
+        for renderer, prefix in (("mermaid", "%%"), ("plantuml", "'"), ("d2", "#")):
+>           text = render_to_file(spec, out=tmp_path, renderer=renderer).read_text(encoding="utf-8")
+
+/home/jp/proyectos/SLDB_1/specir/tests/visual/test_render_commands.py:195: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('examples/component/example.yml')
+out = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw1/test_rendered_text_projections0')
+renderer = 'mermaid'
+
+    def render_to_file(
+        path: str | Path,
+        out: str | Path = ".",
+        renderer: str | None = None,
+    ) -> Path:
+        path = Path(path)
+        out_dir = Path(out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+    
+        diagram = load_spec(path)
+        validate_spec(diagram)
+        diagram_type = _diagram_type(diagram)
+        renderer_name = renderer or DEFAULT_RENDERER.get(diagram_type)
+        if renderer_name is None:
+            raise RenderError(f"No default renderer for diagram type: {diagram_type}")
+        if renderer_name not in EXT_MAP:
+            raise RenderError(f"Unknown renderer: {renderer_name}")
+        ext = EXT_MAP[renderer_name]
+        output_path = out_dir / (path.stem + ext)
+    
+        if renderer_name == "reader-html":
+            # El modo lector de graph_ui se dibuja desde la vista resuelta del spec en un store
+            # temporal (resolve_view + notation-export.mjs vía node, sin servidor).
+            from specir.visual.renderers.reader_html import render_reader_html
+    
+            output_path.write_text(render_reader_html(path), encoding="utf-8")
+            return output_path
+    
+        if renderer_name == "json":
+            output_path.write_text(json.dumps(_json_payload(diagram), indent=2))
+            return output_path
+    
+        if diagram_type not in _SUPPORTED.get(renderer_name, frozenset()):
+            raise RenderError(f"{renderer_name} cannot render a {diagram_type!r} diagram")
+    
+        view = _resolved_view(path)
+        if (view.get("diagram_type") or "") != diagram_type:
+            raise RenderError(
+                f"resolved view is {(view.get('diagram_type') or '')!r}, expected {diagram_type!r} for {path.name}"
+            )
+        result = render(view, renderer_name)
+        if renderer_name == "bpmn":
+            return _write_bpmn(path, output_path, result)
+        if isinstance(result, dict):
+            output_path.write_text(json.dumps(result, indent=2))
+        else:
+            result = with_provenance(renderer_name, path, result)
+            # El texto se escribe antes de validarlo con el motor real (mmdc): el `.mmd`
+            # queda en disco aunque mmdc no esté o no pueda lanzar el navegador.
+            output_path.write_text(result, encoding="utf-8")
+            if renderer_name == "mermaid":
+                from specir.visual.lint_mermaid import MermaidEngineUnavailable, assert_mermaid_ok
+    
+                # la vista emite `<br/>` a proposito como separador de rotulos del flowchart
+                # (con htmlLabels se dibuja); el catalogo ya la linta con check_html=False.
+                try:
+                    assert_mermaid_ok(result, source=path.name, check_html=False)
+                except MermaidEngineUnavailable as exc:
+>                   raise MermaidEngineUnavailable(exc.cause, output_path=output_path) from None
+E                   specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome; se escribió /tmp/pytest-of-jp/pytest-165/popen-gw1/test_rendered_text_projections0/example.mmd
+
+/home/jp/proyectos/SLDB_1/specir/src/specir/visual/render_file.py:355: MermaidEngineUnavailable
+__________________________ test_render_backend_alias ___________________________
+[gw5] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw5/test_render_backend_alias0')
+
+    def test_render_backend_alias(tmp_path):
+        r = _render(str(FIXTURES / "state.quotation.yml"), "--out", str(tmp_path), "--backend", "mermaid")
+>       assert r.exit_code == 0
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+tests/visual/test_render_commands.py:144: AssertionError
+__________________________ test_direct_render_to_file __________________________
+[gw1] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw1/test_direct_render_to_file0')
+
+    def test_direct_render_to_file(tmp_path):
+        fixture_dir = tmp_path / "fixtures"
+        fixture_dir.mkdir()
+        fixture_path = fixture_dir / "canonical.yml"
+        fixture_path.write_text("""
+    id: canonical-arch
+    title: Canonical Architecture
+    type: component
+    version: "1.0"
+    data:
+      nodes:
+        core: {label: Core, kind: internal}
+        api: {label: API, kind: boundary}
+      edges:
+        - {from: api, to: core, relation: uses}
+    """)
+        out_dir = tmp_path / "out"
+>       output_path = render_to_file(fixture_path, out=out_dir, renderer="mermaid")
+
+tests/visual/test_render_commands.py:236: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw1/test_direct_render_to_file0/fixtures/canonical.yml')
+out = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw1/test_direct_render_to_file0/out')
+renderer = 'mermaid'
+
+    def render_to_file(
+        path: str | Path,
+        out: str | Path = ".",
+        renderer: str | None = None,
+    ) -> Path:
+        path = Path(path)
+        out_dir = Path(out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+    
+        diagram = load_spec(path)
+        validate_spec(diagram)
+        diagram_type = _diagram_type(diagram)
+        renderer_name = renderer or DEFAULT_RENDERER.get(diagram_type)
+        if renderer_name is None:
+            raise RenderError(f"No default renderer for diagram type: {diagram_type}")
+        if renderer_name not in EXT_MAP:
+            raise RenderError(f"Unknown renderer: {renderer_name}")
+        ext = EXT_MAP[renderer_name]
+        output_path = out_dir / (path.stem + ext)
+    
+        if renderer_name == "reader-html":
+            # El modo lector de graph_ui se dibuja desde la vista resuelta del spec en un store
+            # temporal (resolve_view + notation-export.mjs vía node, sin servidor).
+            from specir.visual.renderers.reader_html import render_reader_html
+    
+            output_path.write_text(render_reader_html(path), encoding="utf-8")
+            return output_path
+    
+        if renderer_name == "json":
+            output_path.write_text(json.dumps(_json_payload(diagram), indent=2))
+            return output_path
+    
+        if diagram_type not in _SUPPORTED.get(renderer_name, frozenset()):
+            raise RenderError(f"{renderer_name} cannot render a {diagram_type!r} diagram")
+    
+        view = _resolved_view(path)
+        if (view.get("diagram_type") or "") != diagram_type:
+            raise RenderError(
+                f"resolved view is {(view.get('diagram_type') or '')!r}, expected {diagram_type!r} for {path.name}"
+            )
+        result = render(view, renderer_name)
+        if renderer_name == "bpmn":
+            return _write_bpmn(path, output_path, result)
+        if isinstance(result, dict):
+            output_path.write_text(json.dumps(result, indent=2))
+        else:
+            result = with_provenance(renderer_name, path, result)
+            # El texto se escribe antes de validarlo con el motor real (mmdc): el `.mmd`
+            # queda en disco aunque mmdc no esté o no pueda lanzar el navegador.
+            output_path.write_text(result, encoding="utf-8")
+            if renderer_name == "mermaid":
+                from specir.visual.lint_mermaid import MermaidEngineUnavailable, assert_mermaid_ok
+    
+                # la vista emite `<br/>` a proposito como separador de rotulos del flowchart
+                # (con htmlLabels se dibuja); el catalogo ya la linta con check_html=False.
+                try:
+                    assert_mermaid_ok(result, source=path.name, check_html=False)
+                except MermaidEngineUnavailable as exc:
+>                   raise MermaidEngineUnavailable(exc.cause, output_path=output_path) from None
+E                   specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome; se escribió /tmp/pytest-of-jp/pytest-165/popen-gw1/test_direct_render_to_file0/out/canonical.mmd
+
+src/specir/visual/render_file.py:355: MermaidEngineUnavailable
+__________ test_render_to_file_component_mermaid_comes_from_the_view ___________
+[gw1] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw1/test_render_to_file_component_0')
+
+    def test_render_to_file_component_mermaid_comes_from_the_view(tmp_path):
+        spec = FIXTURES / "component.kinds.yml"
+>       text = _rendered(tmp_path, spec.name, "mermaid")
+
+tests/visual/test_render_from_view.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/visual/test_render_from_view.py:41: in _rendered
+    return render_to_file(spec, out=tmp_path, renderer=renderer).read_text(encoding="utf-8")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/home/jp/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/component.kinds.yml')
+out = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw1/test_render_to_file_component_0')
+renderer = 'mermaid'
+
+    def render_to_file(
+        path: str | Path,
+        out: str | Path = ".",
+        renderer: str | None = None,
+    ) -> Path:
+        path = Path(path)
+        out_dir = Path(out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+    
+        diagram = load_spec(path)
+        validate_spec(diagram)
+        diagram_type = _diagram_type(diagram)
+        renderer_name = renderer or DEFAULT_RENDERER.get(diagram_type)
+        if renderer_name is None:
+            raise RenderError(f"No default renderer for diagram type: {diagram_type}")
+        if renderer_name not in EXT_MAP:
+            raise RenderError(f"Unknown renderer: {renderer_name}")
+        ext = EXT_MAP[renderer_name]
+        output_path = out_dir / (path.stem + ext)
+    
+        if renderer_name == "reader-html":
+            # El modo lector de graph_ui se dibuja desde la vista resuelta del spec en un store
+            # temporal (resolve_view + notation-export.mjs vía node, sin servidor).
+            from specir.visual.renderers.reader_html import render_reader_html
+    
+            output_path.write_text(render_reader_html(path), encoding="utf-8")
+            return output_path
+    
+        if renderer_name == "json":
+            output_path.write_text(json.dumps(_json_payload(diagram), indent=2))
+            return output_path
+    
+        if diagram_type not in _SUPPORTED.get(renderer_name, frozenset()):
+            raise RenderError(f"{renderer_name} cannot render a {diagram_type!r} diagram")
+    
+        view = _resolved_view(path)
+        if (view.get("diagram_type") or "") != diagram_type:
+            raise RenderError(
+                f"resolved view is {(view.get('diagram_type') or '')!r}, expected {diagram_type!r} for {path.name}"
+            )
+        result = render(view, renderer_name)
+        if renderer_name == "bpmn":
+            return _write_bpmn(path, output_path, result)
+        if isinstance(result, dict):
+            output_path.write_text(json.dumps(result, indent=2))
+        else:
+            result = with_provenance(renderer_name, path, result)
+            # El texto se escribe antes de validarlo con el motor real (mmdc): el `.mmd`
+            # queda en disco aunque mmdc no esté o no pueda lanzar el navegador.
+            output_path.write_text(result, encoding="utf-8")
+            if renderer_name == "mermaid":
+                from specir.visual.lint_mermaid import MermaidEngineUnavailable, assert_mermaid_ok
+    
+                # la vista emite `<br/>` a proposito como separador de rotulos del flowchart
+                # (con htmlLabels se dibuja); el catalogo ya la linta con check_html=False.
+                try:
+                    assert_mermaid_ok(result, source=path.name, check_html=False)
+                except MermaidEngineUnavailable as exc:
+>                   raise MermaidEngineUnavailable(exc.cause, output_path=output_path) from None
+E                   specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome; se escribió /tmp/pytest-of-jp/pytest-165/popen-gw1/test_render_to_file_component_0/component.kinds.mmd
+
+src/specir/visual/render_file.py:355: MermaidEngineUnavailable
+___________ test_render_to_file_default_renderer_also_uses_the_view ____________
+[gw5] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw5/test_render_to_file_default_re0')
+
+    def test_render_to_file_default_renderer_also_uses_the_view(tmp_path):
+        # sin renderer explicito: el default de component es mermaid y debe salir de la vista
+>       text = _rendered(tmp_path, "component.kinds.yml", "mermaid")
+
+tests/visual/test_render_from_view.py:78: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/visual/test_render_from_view.py:41: in _rendered
+    return render_to_file(spec, out=tmp_path, renderer=renderer).read_text(encoding="utf-8")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/home/jp/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/component.kinds.yml')
+out = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw5/test_render_to_file_default_re0')
+renderer = 'mermaid'
+
+    def render_to_file(
+        path: str | Path,
+        out: str | Path = ".",
+        renderer: str | None = None,
+    ) -> Path:
+        path = Path(path)
+        out_dir = Path(out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+    
+        diagram = load_spec(path)
+        validate_spec(diagram)
+        diagram_type = _diagram_type(diagram)
+        renderer_name = renderer or DEFAULT_RENDERER.get(diagram_type)
+        if renderer_name is None:
+            raise RenderError(f"No default renderer for diagram type: {diagram_type}")
+        if renderer_name not in EXT_MAP:
+            raise RenderError(f"Unknown renderer: {renderer_name}")
+        ext = EXT_MAP[renderer_name]
+        output_path = out_dir / (path.stem + ext)
+    
+        if renderer_name == "reader-html":
+            # El modo lector de graph_ui se dibuja desde la vista resuelta del spec en un store
+            # temporal (resolve_view + notation-export.mjs vía node, sin servidor).
+            from specir.visual.renderers.reader_html import render_reader_html
+    
+            output_path.write_text(render_reader_html(path), encoding="utf-8")
+            return output_path
+    
+        if renderer_name == "json":
+            output_path.write_text(json.dumps(_json_payload(diagram), indent=2))
+            return output_path
+    
+        if diagram_type not in _SUPPORTED.get(renderer_name, frozenset()):
+            raise RenderError(f"{renderer_name} cannot render a {diagram_type!r} diagram")
+    
+        view = _resolved_view(path)
+        if (view.get("diagram_type") or "") != diagram_type:
+            raise RenderError(
+                f"resolved view is {(view.get('diagram_type') or '')!r}, expected {diagram_type!r} for {path.name}"
+            )
+        result = render(view, renderer_name)
+        if renderer_name == "bpmn":
+            return _write_bpmn(path, output_path, result)
+        if isinstance(result, dict):
+            output_path.write_text(json.dumps(result, indent=2))
+        else:
+            result = with_provenance(renderer_name, path, result)
+            # El texto se escribe antes de validarlo con el motor real (mmdc): el `.mmd`
+            # queda en disco aunque mmdc no esté o no pueda lanzar el navegador.
+            output_path.write_text(result, encoding="utf-8")
+            if renderer_name == "mermaid":
+                from specir.visual.lint_mermaid import MermaidEngineUnavailable, assert_mermaid_ok
+    
+                # la vista emite `<br/>` a proposito como separador de rotulos del flowchart
+                # (con htmlLabels se dibuja); el catalogo ya la linta con check_html=False.
+                try:
+                    assert_mermaid_ok(result, source=path.name, check_html=False)
+                except MermaidEngineUnavailable as exc:
+>                   raise MermaidEngineUnavailable(exc.cause, output_path=output_path) from None
+E                   specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome; se escribió /tmp/pytest-of-jp/pytest-165/popen-gw5/test_render_to_file_default_re0/component.kinds.mmd
+
+src/specir/visual/render_file.py:355: MermaidEngineUnavailable
+________________ test_render_to_file_class_comes_from_the_view _________________
+[gw5] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw5/test_render_to_file_class_come0')
+
+    def test_render_to_file_class_comes_from_the_view(tmp_path):
+        # el mermaid de clase es el classDiagram de la vista, no el flowchart generico
+        # del catalogo ni el de la IR (con la direction LR del spec, que la vista trae)
+        spec = FIXTURES / "class.packages.yml"
+>       text = _rendered(tmp_path, spec.name, "mermaid")
+
+tests/visual/test_render_from_view.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/visual/test_render_from_view.py:41: in _rendered
+    return render_to_file(spec, out=tmp_path, renderer=renderer).read_text(encoding="utf-8")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/home/jp/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/class.packages.yml')
+out = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw5/test_render_to_file_class_come0')
+renderer = 'mermaid'
+
+    def render_to_file(
+        path: str | Path,
+        out: str | Path = ".",
+        renderer: str | None = None,
+    ) -> Path:
+        path = Path(path)
+        out_dir = Path(out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+    
+        diagram = load_spec(path)
+        validate_spec(diagram)
+        diagram_type = _diagram_type(diagram)
+        renderer_name = renderer or DEFAULT_RENDERER.get(diagram_type)
+        if renderer_name is None:
+            raise RenderError(f"No default renderer for diagram type: {diagram_type}")
+        if renderer_name not in EXT_MAP:
+            raise RenderError(f"Unknown renderer: {renderer_name}")
+        ext = EXT_MAP[renderer_name]
+        output_path = out_dir / (path.stem + ext)
+    
+        if renderer_name == "reader-html":
+            # El modo lector de graph_ui se dibuja desde la vista resuelta del spec en un store
+            # temporal (resolve_view + notation-export.mjs vía node, sin servidor).
+            from specir.visual.renderers.reader_html import render_reader_html
+    
+            output_path.write_text(render_reader_html(path), encoding="utf-8")
+            return output_path
+    
+        if renderer_name == "json":
+            output_path.write_text(json.dumps(_json_payload(diagram), indent=2))
+            return output_path
+    
+        if diagram_type not in _SUPPORTED.get(renderer_name, frozenset()):
+            raise RenderError(f"{renderer_name} cannot render a {diagram_type!r} diagram")
+    
+        view = _resolved_view(path)
+        if (view.get("diagram_type") or "") != diagram_type:
+            raise RenderError(
+                f"resolved view is {(view.get('diagram_type') or '')!r}, expected {diagram_type!r} for {path.name}"
+            )
+        result = render(view, renderer_name)
+        if renderer_name == "bpmn":
+            return _write_bpmn(path, output_path, result)
+        if isinstance(result, dict):
+            output_path.write_text(json.dumps(result, indent=2))
+        else:
+            result = with_provenance(renderer_name, path, result)
+            # El texto se escribe antes de validarlo con el motor real (mmdc): el `.mmd`
+            # queda en disco aunque mmdc no esté o no pueda lanzar el navegador.
+            output_path.write_text(result, encoding="utf-8")
+            if renderer_name == "mermaid":
+                from specir.visual.lint_mermaid import MermaidEngineUnavailable, assert_mermaid_ok
+    
+                # la vista emite `<br/>` a proposito como separador de rotulos del flowchart
+                # (con htmlLabels se dibuja); el catalogo ya la linta con check_html=False.
+                try:
+                    assert_mermaid_ok(result, source=path.name, check_html=False)
+                except MermaidEngineUnavailable as exc:
+>                   raise MermaidEngineUnavailable(exc.cause, output_path=output_path) from None
+E                   specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome; se escribió /tmp/pytest-of-jp/pytest-165/popen-gw5/test_render_to_file_class_come0/class.packages.mmd
+
+src/specir/visual/render_file.py:355: MermaidEngineUnavailable
+___________ test_render_to_file_sequence_mermaid_comes_from_the_view ___________
+[gw1] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw1/test_render_to_file_sequence_m0')
+
+    def test_render_to_file_sequence_mermaid_comes_from_the_view(tmp_path):
+        spec = FIXTURES / "sequence.create-quotation.yml"
+>       text = _rendered(tmp_path, spec.name, "mermaid")
+
+tests/visual/test_render_from_view.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/visual/test_render_from_view.py:41: in _rendered
+    return render_to_file(spec, out=tmp_path, renderer=renderer).read_text(encoding="utf-8")
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/home/jp/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/sequence.create-quotation.yml')
+out = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw1/test_render_to_file_sequence_m0')
+renderer = 'mermaid'
+
+    def render_to_file(
+        path: str | Path,
+        out: str | Path = ".",
+        renderer: str | None = None,
+    ) -> Path:
+        path = Path(path)
+        out_dir = Path(out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+    
+        diagram = load_spec(path)
+        validate_spec(diagram)
+        diagram_type = _diagram_type(diagram)
+        renderer_name = renderer or DEFAULT_RENDERER.get(diagram_type)
+        if renderer_name is None:
+            raise RenderError(f"No default renderer for diagram type: {diagram_type}")
+        if renderer_name not in EXT_MAP:
+            raise RenderError(f"Unknown renderer: {renderer_name}")
+        ext = EXT_MAP[renderer_name]
+        output_path = out_dir / (path.stem + ext)
+    
+        if renderer_name == "reader-html":
+            # El modo lector de graph_ui se dibuja desde la vista resuelta del spec en un store
+            # temporal (resolve_view + notation-export.mjs vía node, sin servidor).
+            from specir.visual.renderers.reader_html import render_reader_html
+    
+            output_path.write_text(render_reader_html(path), encoding="utf-8")
+            return output_path
+    
+        if renderer_name == "json":
+            output_path.write_text(json.dumps(_json_payload(diagram), indent=2))
+            return output_path
+    
+        if diagram_type not in _SUPPORTED.get(renderer_name, frozenset()):
+            raise RenderError(f"{renderer_name} cannot render a {diagram_type!r} diagram")
+    
+        view = _resolved_view(path)
+        if (view.get("diagram_type") or "") != diagram_type:
+            raise RenderError(
+                f"resolved view is {(view.get('diagram_type') or '')!r}, expected {diagram_type!r} for {path.name}"
+            )
+        result = render(view, renderer_name)
+        if renderer_name == "bpmn":
+            return _write_bpmn(path, output_path, result)
+        if isinstance(result, dict):
+            output_path.write_text(json.dumps(result, indent=2))
+        else:
+            result = with_provenance(renderer_name, path, result)
+            # El texto se escribe antes de validarlo con el motor real (mmdc): el `.mmd`
+            # queda en disco aunque mmdc no esté o no pueda lanzar el navegador.
+            output_path.write_text(result, encoding="utf-8")
+            if renderer_name == "mermaid":
+                from specir.visual.lint_mermaid import MermaidEngineUnavailable, assert_mermaid_ok
+    
+                # la vista emite `<br/>` a proposito como separador de rotulos del flowchart
+                # (con htmlLabels se dibuja); el catalogo ya la linta con check_html=False.
+                try:
+                    assert_mermaid_ok(result, source=path.name, check_html=False)
+                except MermaidEngineUnavailable as exc:
+>                   raise MermaidEngineUnavailable(exc.cause, output_path=output_path) from None
+E                   specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome; se escribió /tmp/pytest-of-jp/pytest-165/popen-gw1/test_render_to_file_sequence_m0/sequence.create-quotation.mmd
+
+src/specir/visual/render_file.py:355: MermaidEngineUnavailable
+__________ test_a_resolved_state_view_draws_no_any_state_pseudostate ___________
+[gw1] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+    def test_a_resolved_state_view_draws_no_any_state_pseudostate():
+        view = _resolved_view(STATE)
+        for name in ("mermaid", "plantuml", "d2"):
+            out = render(view, name)
+            assert ANY_STATE_ID not in out, name
+        mermaid = render(view, "mermaid")
+        assert "stateDiagram-v2" in mermaid and "[*] -->" in mermaid
+>       assert lint_mermaid(mermaid, check_html=False) == []
+
+tests/visual/test_render_projections.py:55: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/specir/visual/lint_mermaid.py:246: in lint_mermaid
+    problems.extend(_mmdc_check(text))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'stateDiagram-v2\n    state "Browsing" as browsing\n    state "Client Selected" as client_selected\n    state "Complet...   browsing --> client_selected : select_client\n    client_selected --> completed : complete [all validations passed]'
+
+    def _mmdc_check(text: str) -> list[str]:
+        """Parse the mermaid text with the real mermaid-cli engine.
+    
+        Returns a list of problems (empty = clean). Si mmdc no está instalado o no puede
+        lanzar el navegador se levanta MermaidEngineUnavailable: el motor no está disponible,
+        el diagrama no fue rechazado. Con el motor desactivado a propósito se salta el chequeo
+        y devuelve []. This is the source of truth: it catches browser-breaking syntax the
+        regex heuristics miss (unescaped '()', '{}', nested quotes, HTML entities, etc.).
+        """
+        binary = mmdc_path()
+        if not binary:
+            if _mmdc_disabled():
+                return []
+            raise MermaidEngineUnavailable("mmdc no está instalado")
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "diagram.mmd"
+            out = Path(td) / "diagram.svg"
+            puppeteer_config = Path(td) / "puppeteer.json"
+            puppeteer_config.write_text(
+                json.dumps({"args": list(_PUPPETEER_NO_GPU_ARGS)}), encoding="utf-8"
+            )
+            src.write_text(text, encoding="utf-8")
+            try:
+                proc = subprocess.run(
+                    [binary, "-p", str(puppeteer_config), "-i", str(src), "-o", str(out)],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                # mmdc presente pero sin poder correr (timeout del navegador headless con la
+                # máquina cargada, binario roto): se salta el chequeo real, igual que sin mmdc;
+                # no es un problema del diagrama.
+                warnings.warn(f"mmdc could not run ({exc}); skipping real-parser check.", RuntimeWarning, stacklevel=2)
+                return []
+            if proc.returncode == 0 and out.exists():
+                return []
+            environment_cause = _mmdc_environment_error(proc.stdout, proc.stderr)
+            if environment_cause is not None:
+>               raise MermaidEngineUnavailable(environment_cause)
+E               specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome
+
+src/specir/visual/lint_mermaid.py:184: MermaidEngineUnavailable
+______________ test_mermaid_return_arrow_is_valid_and_lints_clean ______________
+[gw1] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+    def test_mermaid_return_arrow_is_valid_and_lints_clean():
+        from specir.visual.lint_mermaid import lint_mermaid
+    
+        out = MermaidRenderer().render(_view("sequence.create-quotation.yml"))
+        assert "<<--" not in out  # invalid mermaid must never be emitted
+>       assert lint_mermaid(out) == []
+
+tests/visual/test_renderers.py:425: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/specir/visual/lint_mermaid.py:246: in lint_mermaid
+    problems.extend(_mmdc_check(text))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'sequenceDiagram\n    actor User\n    participant QuotationFlow\n    participant Store\n    User->>QuotationFlow: open quotation flow\n    QuotationFlow->>Store: load catalog\n    User->>QuotationFlow: add item'
+
+    def _mmdc_check(text: str) -> list[str]:
+        """Parse the mermaid text with the real mermaid-cli engine.
+    
+        Returns a list of problems (empty = clean). Si mmdc no está instalado o no puede
+        lanzar el navegador se levanta MermaidEngineUnavailable: el motor no está disponible,
+        el diagrama no fue rechazado. Con el motor desactivado a propósito se salta el chequeo
+        y devuelve []. This is the source of truth: it catches browser-breaking syntax the
+        regex heuristics miss (unescaped '()', '{}', nested quotes, HTML entities, etc.).
+        """
+        binary = mmdc_path()
+        if not binary:
+            if _mmdc_disabled():
+                return []
+            raise MermaidEngineUnavailable("mmdc no está instalado")
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "diagram.mmd"
+            out = Path(td) / "diagram.svg"
+            puppeteer_config = Path(td) / "puppeteer.json"
+            puppeteer_config.write_text(
+                json.dumps({"args": list(_PUPPETEER_NO_GPU_ARGS)}), encoding="utf-8"
+            )
+            src.write_text(text, encoding="utf-8")
+            try:
+                proc = subprocess.run(
+                    [binary, "-p", str(puppeteer_config), "-i", str(src), "-o", str(out)],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                # mmdc presente pero sin poder correr (timeout del navegador headless con la
+                # máquina cargada, binario roto): se salta el chequeo real, igual que sin mmdc;
+                # no es un problema del diagrama.
+                warnings.warn(f"mmdc could not run ({exc}); skipping real-parser check.", RuntimeWarning, stacklevel=2)
+                return []
+            if proc.returncode == 0 and out.exists():
+                return []
+            environment_cause = _mmdc_environment_error(proc.stdout, proc.stderr)
+            if environment_cause is not None:
+>               raise MermaidEngineUnavailable(environment_cause)
+E               specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome
+
+src/specir/visual/lint_mermaid.py:184: MermaidEngineUnavailable
+____________________ test_linter_flags_invalid_return_arrow ____________________
+[gw1] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+    def test_linter_flags_invalid_return_arrow():
+        from specir.visual.lint_mermaid import lint_mermaid
+    
+        bad = "sequenceDiagram\n    A<<--B: reply"
+>       problems = lint_mermaid(bad)
+
+tests/visual/test_renderers.py:432: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/specir/visual/lint_mermaid.py:246: in lint_mermaid
+    problems.extend(_mmdc_check(text))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'sequenceDiagram\n    A<<--B: reply'
+
+    def _mmdc_check(text: str) -> list[str]:
+        """Parse the mermaid text with the real mermaid-cli engine.
+    
+        Returns a list of problems (empty = clean). Si mmdc no está instalado o no puede
+        lanzar el navegador se levanta MermaidEngineUnavailable: el motor no está disponible,
+        el diagrama no fue rechazado. Con el motor desactivado a propósito se salta el chequeo
+        y devuelve []. This is the source of truth: it catches browser-breaking syntax the
+        regex heuristics miss (unescaped '()', '{}', nested quotes, HTML entities, etc.).
+        """
+        binary = mmdc_path()
+        if not binary:
+            if _mmdc_disabled():
+                return []
+            raise MermaidEngineUnavailable("mmdc no está instalado")
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "diagram.mmd"
+            out = Path(td) / "diagram.svg"
+            puppeteer_config = Path(td) / "puppeteer.json"
+            puppeteer_config.write_text(
+                json.dumps({"args": list(_PUPPETEER_NO_GPU_ARGS)}), encoding="utf-8"
+            )
+            src.write_text(text, encoding="utf-8")
+            try:
+                proc = subprocess.run(
+                    [binary, "-p", str(puppeteer_config), "-i", str(src), "-o", str(out)],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                # mmdc presente pero sin poder correr (timeout del navegador headless con la
+                # máquina cargada, binario roto): se salta el chequeo real, igual que sin mmdc;
+                # no es un problema del diagrama.
+                warnings.warn(f"mmdc could not run ({exc}); skipping real-parser check.", RuntimeWarning, stacklevel=2)
+                return []
+            if proc.returncode == 0 and out.exists():
+                return []
+            environment_cause = _mmdc_environment_error(proc.stdout, proc.stderr)
+            if environment_cause is not None:
+>               raise MermaidEngineUnavailable(environment_cause)
+E               specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome
+
+src/specir/visual/lint_mermaid.py:184: MermaidEngineUnavailable
+_____________________ test_linter_flags_raw_angle_brackets _____________________
+[gw1] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+    def test_linter_flags_raw_angle_brackets():
+        from specir.visual.lint_mermaid import lint_mermaid
+    
+        bad = "sequenceDiagram\n    A->>B: GET path?x=<id>"
+>       assert lint_mermaid(bad, check_html=True)
+
+tests/visual/test_renderers.py:440: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/specir/visual/lint_mermaid.py:246: in lint_mermaid
+    problems.extend(_mmdc_check(text))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'sequenceDiagram\n    A->>B: GET path?x=<id>'
+
+    def _mmdc_check(text: str) -> list[str]:
+        """Parse the mermaid text with the real mermaid-cli engine.
+    
+        Returns a list of problems (empty = clean). Si mmdc no está instalado o no puede
+        lanzar el navegador se levanta MermaidEngineUnavailable: el motor no está disponible,
+        el diagrama no fue rechazado. Con el motor desactivado a propósito se salta el chequeo
+        y devuelve []. This is the source of truth: it catches browser-breaking syntax the
+        regex heuristics miss (unescaped '()', '{}', nested quotes, HTML entities, etc.).
+        """
+        binary = mmdc_path()
+        if not binary:
+            if _mmdc_disabled():
+                return []
+            raise MermaidEngineUnavailable("mmdc no está instalado")
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "diagram.mmd"
+            out = Path(td) / "diagram.svg"
+            puppeteer_config = Path(td) / "puppeteer.json"
+            puppeteer_config.write_text(
+                json.dumps({"args": list(_PUPPETEER_NO_GPU_ARGS)}), encoding="utf-8"
+            )
+            src.write_text(text, encoding="utf-8")
+            try:
+                proc = subprocess.run(
+                    [binary, "-p", str(puppeteer_config), "-i", str(src), "-o", str(out)],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                # mmdc presente pero sin poder correr (timeout del navegador headless con la
+                # máquina cargada, binario roto): se salta el chequeo real, igual que sin mmdc;
+                # no es un problema del diagrama.
+                warnings.warn(f"mmdc could not run ({exc}); skipping real-parser check.", RuntimeWarning, stacklevel=2)
+                return []
+            if proc.returncode == 0 and out.exists():
+                return []
+            environment_cause = _mmdc_environment_error(proc.stdout, proc.stderr)
+            if environment_cause is not None:
+>               raise MermaidEngineUnavailable(environment_cause)
+E               specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome
+
+src/specir/visual/lint_mermaid.py:184: MermaidEngineUnavailable
+________________ test_render_to_file_sanitizes_mermaid_messages ________________
+[gw5] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw5/test_render_to_file_sanitizes_0')
+
+    def test_render_to_file_sanitizes_mermaid_messages(tmp_path):
+        from specir.visual.render_file import render_to_file
+    
+        spec = tmp_path / "s.yml"
+        spec.write_text(
+            'id: s\ntitle: S\ntype: sequence\nversion: "0.1"\n'
+            "data:\n  participants:\n    - id: A\n      kind: actor\n"
+            "    - id: B\n      kind: component\n"
+            "  messages:\n    - from: A\n      to: B\n      message: get <id> now\n"
+        )
+>       out = render_to_file(spec, out=tmp_path, renderer="mermaid")
+
+tests/visual/test_renderers.py:454: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw5/test_render_to_file_sanitizes_0/s.yml')
+out = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw5/test_render_to_file_sanitizes_0')
+renderer = 'mermaid'
+
+    def render_to_file(
+        path: str | Path,
+        out: str | Path = ".",
+        renderer: str | None = None,
+    ) -> Path:
+        path = Path(path)
+        out_dir = Path(out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+    
+        diagram = load_spec(path)
+        validate_spec(diagram)
+        diagram_type = _diagram_type(diagram)
+        renderer_name = renderer or DEFAULT_RENDERER.get(diagram_type)
+        if renderer_name is None:
+            raise RenderError(f"No default renderer for diagram type: {diagram_type}")
+        if renderer_name not in EXT_MAP:
+            raise RenderError(f"Unknown renderer: {renderer_name}")
+        ext = EXT_MAP[renderer_name]
+        output_path = out_dir / (path.stem + ext)
+    
+        if renderer_name == "reader-html":
+            # El modo lector de graph_ui se dibuja desde la vista resuelta del spec en un store
+            # temporal (resolve_view + notation-export.mjs vía node, sin servidor).
+            from specir.visual.renderers.reader_html import render_reader_html
+    
+            output_path.write_text(render_reader_html(path), encoding="utf-8")
+            return output_path
+    
+        if renderer_name == "json":
+            output_path.write_text(json.dumps(_json_payload(diagram), indent=2))
+            return output_path
+    
+        if diagram_type not in _SUPPORTED.get(renderer_name, frozenset()):
+            raise RenderError(f"{renderer_name} cannot render a {diagram_type!r} diagram")
+    
+        view = _resolved_view(path)
+        if (view.get("diagram_type") or "") != diagram_type:
+            raise RenderError(
+                f"resolved view is {(view.get('diagram_type') or '')!r}, expected {diagram_type!r} for {path.name}"
+            )
+        result = render(view, renderer_name)
+        if renderer_name == "bpmn":
+            return _write_bpmn(path, output_path, result)
+        if isinstance(result, dict):
+            output_path.write_text(json.dumps(result, indent=2))
+        else:
+            result = with_provenance(renderer_name, path, result)
+            # El texto se escribe antes de validarlo con el motor real (mmdc): el `.mmd`
+            # queda en disco aunque mmdc no esté o no pueda lanzar el navegador.
+            output_path.write_text(result, encoding="utf-8")
+            if renderer_name == "mermaid":
+                from specir.visual.lint_mermaid import MermaidEngineUnavailable, assert_mermaid_ok
+    
+                # la vista emite `<br/>` a proposito como separador de rotulos del flowchart
+                # (con htmlLabels se dibuja); el catalogo ya la linta con check_html=False.
+                try:
+                    assert_mermaid_ok(result, source=path.name, check_html=False)
+                except MermaidEngineUnavailable as exc:
+>                   raise MermaidEngineUnavailable(exc.cause, output_path=output_path) from None
+E                   specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome; se escribió /tmp/pytest-of-jp/pytest-165/popen-gw5/test_render_to_file_sanitizes_0/s.mmd
+
+src/specir/visual/render_file.py:355: MermaidEngineUnavailable
+______________________ test_examples_render_successfully _______________________
+[gw5] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw5/test_examples_render_successfu0')
+
+    def test_examples_render_successfully(tmp_path):
+        example_paths = [
+            path
+            for path in sorted(EXAMPLES.glob("**/*.yml"))
+            if "/catalog/" not in path.as_posix() and path.name not in {"project.yml", "vistas.yml"}
+        ]
+    
+        assert example_paths
+    
+        for example_path in example_paths:
+>           output_path = render_to_file(example_path, out=tmp_path)
+
+tests/visual/test_resources.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/home/jp/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/examples/class/runtime.yml')
+out = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw5/test_examples_render_successfu0')
+renderer = None
+
+    def render_to_file(
+        path: str | Path,
+        out: str | Path = ".",
+        renderer: str | None = None,
+    ) -> Path:
+        path = Path(path)
+        out_dir = Path(out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+    
+        diagram = load_spec(path)
+        validate_spec(diagram)
+        diagram_type = _diagram_type(diagram)
+        renderer_name = renderer or DEFAULT_RENDERER.get(diagram_type)
+        if renderer_name is None:
+            raise RenderError(f"No default renderer for diagram type: {diagram_type}")
+        if renderer_name not in EXT_MAP:
+            raise RenderError(f"Unknown renderer: {renderer_name}")
+        ext = EXT_MAP[renderer_name]
+        output_path = out_dir / (path.stem + ext)
+    
+        if renderer_name == "reader-html":
+            # El modo lector de graph_ui se dibuja desde la vista resuelta del spec en un store
+            # temporal (resolve_view + notation-export.mjs vía node, sin servidor).
+            from specir.visual.renderers.reader_html import render_reader_html
+    
+            output_path.write_text(render_reader_html(path), encoding="utf-8")
+            return output_path
+    
+        if renderer_name == "json":
+            output_path.write_text(json.dumps(_json_payload(diagram), indent=2))
+            return output_path
+    
+        if diagram_type not in _SUPPORTED.get(renderer_name, frozenset()):
+            raise RenderError(f"{renderer_name} cannot render a {diagram_type!r} diagram")
+    
+        view = _resolved_view(path)
+        if (view.get("diagram_type") or "") != diagram_type:
+            raise RenderError(
+                f"resolved view is {(view.get('diagram_type') or '')!r}, expected {diagram_type!r} for {path.name}"
+            )
+        result = render(view, renderer_name)
+        if renderer_name == "bpmn":
+            return _write_bpmn(path, output_path, result)
+        if isinstance(result, dict):
+            output_path.write_text(json.dumps(result, indent=2))
+        else:
+            result = with_provenance(renderer_name, path, result)
+            # El texto se escribe antes de validarlo con el motor real (mmdc): el `.mmd`
+            # queda en disco aunque mmdc no esté o no pueda lanzar el navegador.
+            output_path.write_text(result, encoding="utf-8")
+            if renderer_name == "mermaid":
+                from specir.visual.lint_mermaid import MermaidEngineUnavailable, assert_mermaid_ok
+    
+                # la vista emite `<br/>` a proposito como separador de rotulos del flowchart
+                # (con htmlLabels se dibuja); el catalogo ya la linta con check_html=False.
+                try:
+                    assert_mermaid_ok(result, source=path.name, check_html=False)
+                except MermaidEngineUnavailable as exc:
+>                   raise MermaidEngineUnavailable(exc.cause, output_path=output_path) from None
+E                   specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome; se escribió /tmp/pytest-of-jp/pytest-165/popen-gw5/test_examples_render_successfu0/runtime.mmd
+
+src/specir/visual/render_file.py:355: MermaidEngineUnavailable
+__________________ test_mermaid_view_draws_action_and_initial __________________
+[gw1] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+spec = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw1/test_mermaid_view_draws_action0/state.yml')
+
+    def test_mermaid_view_draws_action_and_initial(spec):
+        out = view_to_mermaid(_resolved_view(spec))
+        assert "finish / notify_customer" in out
+        assert "approve [paid] / send_receipt" in out
+        assert "[*] --> open" in out
+>       assert lint_mermaid(out, check_html=False) == []
+
+tests/visual/test_state_exports.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/specir/visual/lint_mermaid.py:246: in lint_mermaid
+    problems.extend(_mmdc_check(text))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'stateDiagram-v2\n    state "Open" as open {\n        state "Pending" as pending\n        state "Done Inside" as done_... --> open\n    open --> closed : finish / notify_customer\n    pending --> done_inside : approve [paid] / send_receipt'
+
+    def _mmdc_check(text: str) -> list[str]:
+        """Parse the mermaid text with the real mermaid-cli engine.
+    
+        Returns a list of problems (empty = clean). Si mmdc no está instalado o no puede
+        lanzar el navegador se levanta MermaidEngineUnavailable: el motor no está disponible,
+        el diagrama no fue rechazado. Con el motor desactivado a propósito se salta el chequeo
+        y devuelve []. This is the source of truth: it catches browser-breaking syntax the
+        regex heuristics miss (unescaped '()', '{}', nested quotes, HTML entities, etc.).
+        """
+        binary = mmdc_path()
+        if not binary:
+            if _mmdc_disabled():
+                return []
+            raise MermaidEngineUnavailable("mmdc no está instalado")
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "diagram.mmd"
+            out = Path(td) / "diagram.svg"
+            puppeteer_config = Path(td) / "puppeteer.json"
+            puppeteer_config.write_text(
+                json.dumps({"args": list(_PUPPETEER_NO_GPU_ARGS)}), encoding="utf-8"
+            )
+            src.write_text(text, encoding="utf-8")
+            try:
+                proc = subprocess.run(
+                    [binary, "-p", str(puppeteer_config), "-i", str(src), "-o", str(out)],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                # mmdc presente pero sin poder correr (timeout del navegador headless con la
+                # máquina cargada, binario roto): se salta el chequeo real, igual que sin mmdc;
+                # no es un problema del diagrama.
+                warnings.warn(f"mmdc could not run ({exc}); skipping real-parser check.", RuntimeWarning, stacklevel=2)
+                return []
+            if proc.returncode == 0 and out.exists():
+                return []
+            environment_cause = _mmdc_environment_error(proc.stdout, proc.stderr)
+            if environment_cause is not None:
+>               raise MermaidEngineUnavailable(environment_cause)
+E               specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome
+
+src/specir/visual/lint_mermaid.py:184: MermaidEngineUnavailable
+___________ test_view_plantuml_and_mermaid_draw_the_internal_initial ___________
+[gw1] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+    def test_view_plantuml_and_mermaid_draw_the_internal_initial():
+        view = _view_with_internal_initial()
+        for out in (view_to_plantuml(view), view_to_mermaid(view)):
+            block = out.split("as open {")[1].split("}")[0]
+            assert "[*] --> pending" in block, out
+            assert "send_receipt" in out  # la accion no se pierde camino a mermaid/plantuml
+>       assert lint_mermaid(view_to_mermaid(view)) == []
+
+tests/visual/test_state_exports.py:142: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/specir/visual/lint_mermaid.py:246: in lint_mermaid
+    problems.extend(_mmdc_check(text))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'stateDiagram-v2\n    state "Open" as open {\n        state "Pending" as pending\n        state "Done Inside" as done_...ng\n    }\n    state "Closed" as closed\n    [*] --> open\n    pending --> done_inside : approve [paid] / send_receipt'
+
+    def _mmdc_check(text: str) -> list[str]:
+        """Parse the mermaid text with the real mermaid-cli engine.
+    
+        Returns a list of problems (empty = clean). Si mmdc no está instalado o no puede
+        lanzar el navegador se levanta MermaidEngineUnavailable: el motor no está disponible,
+        el diagrama no fue rechazado. Con el motor desactivado a propósito se salta el chequeo
+        y devuelve []. This is the source of truth: it catches browser-breaking syntax the
+        regex heuristics miss (unescaped '()', '{}', nested quotes, HTML entities, etc.).
+        """
+        binary = mmdc_path()
+        if not binary:
+            if _mmdc_disabled():
+                return []
+            raise MermaidEngineUnavailable("mmdc no está instalado")
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "diagram.mmd"
+            out = Path(td) / "diagram.svg"
+            puppeteer_config = Path(td) / "puppeteer.json"
+            puppeteer_config.write_text(
+                json.dumps({"args": list(_PUPPETEER_NO_GPU_ARGS)}), encoding="utf-8"
+            )
+            src.write_text(text, encoding="utf-8")
+            try:
+                proc = subprocess.run(
+                    [binary, "-p", str(puppeteer_config), "-i", str(src), "-o", str(out)],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                # mmdc presente pero sin poder correr (timeout del navegador headless con la
+                # máquina cargada, binario roto): se salta el chequeo real, igual que sin mmdc;
+                # no es un problema del diagrama.
+                warnings.warn(f"mmdc could not run ({exc}); skipping real-parser check.", RuntimeWarning, stacklevel=2)
+                return []
+            if proc.returncode == 0 and out.exists():
+                return []
+            environment_cause = _mmdc_environment_error(proc.stdout, proc.stderr)
+            if environment_cause is not None:
+>               raise MermaidEngineUnavailable(environment_cause)
+E               specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome
+
+src/specir/visual/lint_mermaid.py:184: MermaidEngineUnavailable
+_________ test_mermaid_from_view_state_is_a_state_diagram_with_initial _________
+[gw1] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw1/test_mermaid_from_view_state_i0')
+
+    def test_mermaid_from_view_state_is_a_state_diagram_with_initial(tmp_path):
+        out = view_to_mermaid(resolved_view(tmp_path, FIXTURES / "state.quotation.yml"))
+        assert out.startswith("stateDiagram-v2")
+        assert 'state "Browsing" as browsing' in out
+        assert "[*] --> browsing" in out
+        assert "browsing --> client_selected : select_client" in out
+        assert "client_selected --> completed : complete [all validations passed]" in out
+>       assert lint_mermaid(out) == []
+
+tests/visual/test_view_mermaid.py:85: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/specir/visual/lint_mermaid.py:246: in lint_mermaid
+    problems.extend(_mmdc_check(text))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'stateDiagram-v2\n    state "Browsing" as browsing\n    state "Client Selected" as client_selected\n    state "Complet...   browsing --> client_selected : select_client\n    client_selected --> completed : complete [all validations passed]'
+
+    def _mmdc_check(text: str) -> list[str]:
+        """Parse the mermaid text with the real mermaid-cli engine.
+    
+        Returns a list of problems (empty = clean). Si mmdc no está instalado o no puede
+        lanzar el navegador se levanta MermaidEngineUnavailable: el motor no está disponible,
+        el diagrama no fue rechazado. Con el motor desactivado a propósito se salta el chequeo
+        y devuelve []. This is the source of truth: it catches browser-breaking syntax the
+        regex heuristics miss (unescaped '()', '{}', nested quotes, HTML entities, etc.).
+        """
+        binary = mmdc_path()
+        if not binary:
+            if _mmdc_disabled():
+                return []
+            raise MermaidEngineUnavailable("mmdc no está instalado")
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "diagram.mmd"
+            out = Path(td) / "diagram.svg"
+            puppeteer_config = Path(td) / "puppeteer.json"
+            puppeteer_config.write_text(
+                json.dumps({"args": list(_PUPPETEER_NO_GPU_ARGS)}), encoding="utf-8"
+            )
+            src.write_text(text, encoding="utf-8")
+            try:
+                proc = subprocess.run(
+                    [binary, "-p", str(puppeteer_config), "-i", str(src), "-o", str(out)],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                # mmdc presente pero sin poder correr (timeout del navegador headless con la
+                # máquina cargada, binario roto): se salta el chequeo real, igual que sin mmdc;
+                # no es un problema del diagrama.
+                warnings.warn(f"mmdc could not run ({exc}); skipping real-parser check.", RuntimeWarning, stacklevel=2)
+                return []
+            if proc.returncode == 0 and out.exists():
+                return []
+            environment_cause = _mmdc_environment_error(proc.stdout, proc.stderr)
+            if environment_cause is not None:
+>               raise MermaidEngineUnavailable(environment_cause)
+E               specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome
+
+src/specir/visual/lint_mermaid.py:184: MermaidEngineUnavailable
+_______ test_mermaid_from_view_sequence_names_participants_and_messages ________
+[gw1] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw1/test_mermaid_from_view_sequenc0')
+
+    def test_mermaid_from_view_sequence_names_participants_and_messages(tmp_path):
+        out = view_to_mermaid(resolved_view(tmp_path, FIXTURES / "sequence.create-quotation.yml"))
+        assert out.startswith("sequenceDiagram")
+        assert "actor User" in out
+        assert "participant QuotationFlow" in out
+        assert "participant Store" in out
+        assert "User->>QuotationFlow: open quotation flow" in out
+        assert "QuotationFlow->>Store: load catalog" in out
+>       assert lint_mermaid(out) == []
+
+tests/visual/test_view_mermaid.py:96: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/specir/visual/lint_mermaid.py:246: in lint_mermaid
+    problems.extend(_mmdc_check(text))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = 'sequenceDiagram\n    actor User\n    participant QuotationFlow\n    participant Store\n    User->>QuotationFlow: open quotation flow\n    QuotationFlow->>Store: load catalog\n    User->>QuotationFlow: add item'
+
+    def _mmdc_check(text: str) -> list[str]:
+        """Parse the mermaid text with the real mermaid-cli engine.
+    
+        Returns a list of problems (empty = clean). Si mmdc no está instalado o no puede
+        lanzar el navegador se levanta MermaidEngineUnavailable: el motor no está disponible,
+        el diagrama no fue rechazado. Con el motor desactivado a propósito se salta el chequeo
+        y devuelve []. This is the source of truth: it catches browser-breaking syntax the
+        regex heuristics miss (unescaped '()', '{}', nested quotes, HTML entities, etc.).
+        """
+        binary = mmdc_path()
+        if not binary:
+            if _mmdc_disabled():
+                return []
+            raise MermaidEngineUnavailable("mmdc no está instalado")
+        with tempfile.TemporaryDirectory() as td:
+            src = Path(td) / "diagram.mmd"
+            out = Path(td) / "diagram.svg"
+            puppeteer_config = Path(td) / "puppeteer.json"
+            puppeteer_config.write_text(
+                json.dumps({"args": list(_PUPPETEER_NO_GPU_ARGS)}), encoding="utf-8"
+            )
+            src.write_text(text, encoding="utf-8")
+            try:
+                proc = subprocess.run(
+                    [binary, "-p", str(puppeteer_config), "-i", str(src), "-o", str(out)],
+                    capture_output=True,
+                    text=True,
+                    timeout=60,
+                )
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                # mmdc presente pero sin poder correr (timeout del navegador headless con la
+                # máquina cargada, binario roto): se salta el chequeo real, igual que sin mmdc;
+                # no es un problema del diagrama.
+                warnings.warn(f"mmdc could not run ({exc}); skipping real-parser check.", RuntimeWarning, stacklevel=2)
+                return []
+            if proc.returncode == 0 and out.exists():
+                return []
+            environment_cause = _mmdc_environment_error(proc.stdout, proc.stderr)
+            if environment_cause is not None:
+>               raise MermaidEngineUnavailable(environment_cause)
+E               specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome
+
+src/specir/visual/lint_mermaid.py:184: MermaidEngineUnavailable
+_____________ test_a_composed_view_projects_like_a_projection_view _____________
+[gw3] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+blog = <conftest.McpSession object at 0x7fbfaba616a0>
+blog_store = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw3/specir-blog0/blog/.sldb')
+blog_root = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw3/specir-blog0/blog')
+
+    def test_a_composed_view_projects_like_a_projection_view(blog, blog_store: Path, blog_root: Path) -> None:
+        """A ViewDoc with sections (run by `run_view`) and a projection ViewDoc of the same documents
+        and relation give the same component spec but for the title."""
+        composed = {"action": "create", "model": "ViewDoc", "name": COMPOSED, "path": f"blog/views/{COMPOSED}.md", "payload": {
+            "id": COMPOSED, "name": COMPOSED, "title": "Persistencia de Post",
+            "sections": [
+                {"key": "entities", "select": {"model": "DomainEntityDoc"}, "edges": [{"relation": "persisted_in", "direction": "out"}]},
+                {"key": "tables", "select": {"model": "TableDoc"}},
+            ],
+            "description": "Where the entities of the blog are persisted.",
+        }}
+        plain = {"action": "create", "model": "ViewDoc", "name": f"{COMPOSED}-projection", "path": f"blog/views/{COMPOSED}-projection.md", "payload": {
+            "id": f"{COMPOSED}-projection", "name": f"{COMPOSED}-projection", "title": "Persistencia de Post",
+            "nodes": [{"model": "DomainEntityDoc"}, {"model": "TableDoc"}], "relations": ["persisted_in"],
+            "description": "Where the entities of the blog are persisted.",
+        }}
+        written = apply(blog, [composed, plain])
+        assert written["applied"] is True, written
+        try:
+            from_sections = ComponentDiagram.model_validate(
+>               component_spec_of(view_graph(blog_store, f"ViewDoc:{COMPOSED}"), COMPOSED)
+            )
+
+tests/visual/test_visual_projections.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/specir/visual/projections.py:88: in view_graph
+    payload = _view_payload(store, ref)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+store = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw3/specir-blog0/blog/.sldb')
+ref = 'ViewDoc:post-persistence'
+
+    def _view_payload(store: Path, ref: str) -> dict[str, Any]:
+        """The payload of the ViewDoc `ref` (`ViewDoc:<name>` or `<name>`)."""
+        name = ref.split(":", 1)[-1]
+        for view in list_projection_views(store):
+            if view["ref"] == f"ViewDoc:{name}":
+                return dict(view["payload"] or {})
+>       raise CompileError(f"ViewDoc:{name} is not in the store {store}")
+E       specir.visual.exceptions.CompileError: ViewDoc:post-persistence is not in the store /tmp/pytest-of-jp/pytest-165/popen-gw3/specir-blog0/blog/.sldb
+
+src/specir/visual/projections.py:43: CompileError
+____________ test_the_eight_spec_models_are_sldb_classes_and_render ____________
+[gw0] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw0/test_the_eight_spec_models_are0')
+
+    def test_the_eight_spec_models_are_sldb_classes_and_render(tmp_path) -> None:
+        assert {m.__name__ for m in SPEC_MODELS} == EIGHT
+        assert all(m.__module__.startswith("sldb.") for m in (*SPEC_MODELS, BaseDiagram, EnforcementArtifact, EnforcementFact))
+        examples = REPO / "tests" / "visual" / "fixtures" / "spec2viz" / "examples"
+        paths = sorted(examples.rglob("*.yml"))
+        diagrams = [load_spec(path) for path in paths]
+        assert {type(d) for d in diagrams} == set(SPEC_MODELS)
+        for path in paths:
+>           assert render_to_file(path, out=tmp_path).stat().st_size > 0, path
+
+tests/visual/test_visual_names.py:98: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/home/jp/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/examples/catalog/leaves/sample-component.yml')
+out = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw0/test_the_eight_spec_models_are0')
+renderer = None
+
+    def render_to_file(
+        path: str | Path,
+        out: str | Path = ".",
+        renderer: str | None = None,
+    ) -> Path:
+        path = Path(path)
+        out_dir = Path(out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+    
+        diagram = load_spec(path)
+        validate_spec(diagram)
+        diagram_type = _diagram_type(diagram)
+        renderer_name = renderer or DEFAULT_RENDERER.get(diagram_type)
+        if renderer_name is None:
+            raise RenderError(f"No default renderer for diagram type: {diagram_type}")
+        if renderer_name not in EXT_MAP:
+            raise RenderError(f"Unknown renderer: {renderer_name}")
+        ext = EXT_MAP[renderer_name]
+        output_path = out_dir / (path.stem + ext)
+    
+        if renderer_name == "reader-html":
+            # El modo lector de graph_ui se dibuja desde la vista resuelta del spec en un store
+            # temporal (resolve_view + notation-export.mjs vía node, sin servidor).
+            from specir.visual.renderers.reader_html import render_reader_html
+    
+            output_path.write_text(render_reader_html(path), encoding="utf-8")
+            return output_path
+    
+        if renderer_name == "json":
+            output_path.write_text(json.dumps(_json_payload(diagram), indent=2))
+            return output_path
+    
+        if diagram_type not in _SUPPORTED.get(renderer_name, frozenset()):
+            raise RenderError(f"{renderer_name} cannot render a {diagram_type!r} diagram")
+    
+        view = _resolved_view(path)
+        if (view.get("diagram_type") or "") != diagram_type:
+            raise RenderError(
+                f"resolved view is {(view.get('diagram_type') or '')!r}, expected {diagram_type!r} for {path.name}"
+            )
+        result = render(view, renderer_name)
+        if renderer_name == "bpmn":
+            return _write_bpmn(path, output_path, result)
+        if isinstance(result, dict):
+            output_path.write_text(json.dumps(result, indent=2))
+        else:
+            result = with_provenance(renderer_name, path, result)
+            # El texto se escribe antes de validarlo con el motor real (mmdc): el `.mmd`
+            # queda en disco aunque mmdc no esté o no pueda lanzar el navegador.
+            output_path.write_text(result, encoding="utf-8")
+            if renderer_name == "mermaid":
+                from specir.visual.lint_mermaid import MermaidEngineUnavailable, assert_mermaid_ok
+    
+                # la vista emite `<br/>` a proposito como separador de rotulos del flowchart
+                # (con htmlLabels se dibuja); el catalogo ya la linta con check_html=False.
+                try:
+                    assert_mermaid_ok(result, source=path.name, check_html=False)
+                except MermaidEngineUnavailable as exc:
+>                   raise MermaidEngineUnavailable(exc.cause, output_path=output_path) from None
+E                   specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome; se escribió /tmp/pytest-of-jp/pytest-165/popen-gw0/test_the_eight_spec_models_are0/sample-component.mmd
+
+src/specir/visual/render_file.py:355: MermaidEngineUnavailable
+________________________ test_render_to_file_component _________________________
+[gw7] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw7/test_render_to_file_component0')
+
+    def test_render_to_file_component(tmp_path):
+>       p = render_to_file(FIXTURES / "component.quotation.yml", out=tmp_path)
+
+tests/visual/test_api.py:152: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/home/jp/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/component.quotation.yml')
+out = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw7/test_render_to_file_component0')
+renderer = None
+
+    def render_to_file(
+        path: str | Path,
+        out: str | Path = ".",
+        renderer: str | None = None,
+    ) -> Path:
+        path = Path(path)
+        out_dir = Path(out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+    
+        diagram = load_spec(path)
+        validate_spec(diagram)
+        diagram_type = _diagram_type(diagram)
+        renderer_name = renderer or DEFAULT_RENDERER.get(diagram_type)
+        if renderer_name is None:
+            raise RenderError(f"No default renderer for diagram type: {diagram_type}")
+        if renderer_name not in EXT_MAP:
+            raise RenderError(f"Unknown renderer: {renderer_name}")
+        ext = EXT_MAP[renderer_name]
+        output_path = out_dir / (path.stem + ext)
+    
+        if renderer_name == "reader-html":
+            # El modo lector de graph_ui se dibuja desde la vista resuelta del spec en un store
+            # temporal (resolve_view + notation-export.mjs vía node, sin servidor).
+            from specir.visual.renderers.reader_html import render_reader_html
+    
+            output_path.write_text(render_reader_html(path), encoding="utf-8")
+            return output_path
+    
+        if renderer_name == "json":
+            output_path.write_text(json.dumps(_json_payload(diagram), indent=2))
+            return output_path
+    
+        if diagram_type not in _SUPPORTED.get(renderer_name, frozenset()):
+            raise RenderError(f"{renderer_name} cannot render a {diagram_type!r} diagram")
+    
+        view = _resolved_view(path)
+        if (view.get("diagram_type") or "") != diagram_type:
+            raise RenderError(
+                f"resolved view is {(view.get('diagram_type') or '')!r}, expected {diagram_type!r} for {path.name}"
+            )
+        result = render(view, renderer_name)
+        if renderer_name == "bpmn":
+            return _write_bpmn(path, output_path, result)
+        if isinstance(result, dict):
+            output_path.write_text(json.dumps(result, indent=2))
+        else:
+            result = with_provenance(renderer_name, path, result)
+            # El texto se escribe antes de validarlo con el motor real (mmdc): el `.mmd`
+            # queda en disco aunque mmdc no esté o no pueda lanzar el navegador.
+            output_path.write_text(result, encoding="utf-8")
+            if renderer_name == "mermaid":
+                from specir.visual.lint_mermaid import MermaidEngineUnavailable, assert_mermaid_ok
+    
+                # la vista emite `<br/>` a proposito como separador de rotulos del flowchart
+                # (con htmlLabels se dibuja); el catalogo ya la linta con check_html=False.
+                try:
+                    assert_mermaid_ok(result, source=path.name, check_html=False)
+                except MermaidEngineUnavailable as exc:
+>                   raise MermaidEngineUnavailable(exc.cause, output_path=output_path) from None
+E                   specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome; se escribió /tmp/pytest-of-jp/pytest-165/popen-gw7/test_render_to_file_component0/component.quotation.mmd
+
+src/specir/visual/render_file.py:355: MermaidEngineUnavailable
+_________________________ test_render_to_file_override _________________________
+[gw7] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw7/test_render_to_file_override0')
+
+    def test_render_to_file_override(tmp_path):
+>       p = render_to_file(FIXTURES / "sequence.create-quotation.yml", out=tmp_path, renderer="mermaid")
+
+tests/visual/test_api.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/home/jp/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/sequence.create-quotation.yml')
+out = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw7/test_render_to_file_override0')
+renderer = 'mermaid'
+
+    def render_to_file(
+        path: str | Path,
+        out: str | Path = ".",
+        renderer: str | None = None,
+    ) -> Path:
+        path = Path(path)
+        out_dir = Path(out)
+        out_dir.mkdir(parents=True, exist_ok=True)
+    
+        diagram = load_spec(path)
+        validate_spec(diagram)
+        diagram_type = _diagram_type(diagram)
+        renderer_name = renderer or DEFAULT_RENDERER.get(diagram_type)
+        if renderer_name is None:
+            raise RenderError(f"No default renderer for diagram type: {diagram_type}")
+        if renderer_name not in EXT_MAP:
+            raise RenderError(f"Unknown renderer: {renderer_name}")
+        ext = EXT_MAP[renderer_name]
+        output_path = out_dir / (path.stem + ext)
+    
+        if renderer_name == "reader-html":
+            # El modo lector de graph_ui se dibuja desde la vista resuelta del spec en un store
+            # temporal (resolve_view + notation-export.mjs vía node, sin servidor).
+            from specir.visual.renderers.reader_html import render_reader_html
+    
+            output_path.write_text(render_reader_html(path), encoding="utf-8")
+            return output_path
+    
+        if renderer_name == "json":
+            output_path.write_text(json.dumps(_json_payload(diagram), indent=2))
+            return output_path
+    
+        if diagram_type not in _SUPPORTED.get(renderer_name, frozenset()):
+            raise RenderError(f"{renderer_name} cannot render a {diagram_type!r} diagram")
+    
+        view = _resolved_view(path)
+        if (view.get("diagram_type") or "") != diagram_type:
+            raise RenderError(
+                f"resolved view is {(view.get('diagram_type') or '')!r}, expected {diagram_type!r} for {path.name}"
+            )
+        result = render(view, renderer_name)
+        if renderer_name == "bpmn":
+            return _write_bpmn(path, output_path, result)
+        if isinstance(result, dict):
+            output_path.write_text(json.dumps(result, indent=2))
+        else:
+            result = with_provenance(renderer_name, path, result)
+            # El texto se escribe antes de validarlo con el motor real (mmdc): el `.mmd`
+            # queda en disco aunque mmdc no esté o no pueda lanzar el navegador.
+            output_path.write_text(result, encoding="utf-8")
+            if renderer_name == "mermaid":
+                from specir.visual.lint_mermaid import MermaidEngineUnavailable, assert_mermaid_ok
+    
+                # la vista emite `<br/>` a proposito como separador de rotulos del flowchart
+                # (con htmlLabels se dibuja); el catalogo ya la linta con check_html=False.
+                try:
+                    assert_mermaid_ok(result, source=path.name, check_html=False)
+                except MermaidEngineUnavailable as exc:
+>                   raise MermaidEngineUnavailable(exc.cause, output_path=output_path) from None
+E                   specir.visual.lint_mermaid.MermaidEngineUnavailable: motor mermaid no disponible: Could not find Chrome; se escribió /tmp/pytest-of-jp/pytest-165/popen-gw7/test_render_to_file_override0/sequence.create-quotation.mmd
+
+src/specir/visual/render_file.py:355: MermaidEngineUnavailable
+___________ test_the_render_alias_writes_what_diagram_render_writes ____________
+[gw2] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw2/test_the_render_alias_writes_w0')
+
+    def test_the_render_alias_writes_what_diagram_render_writes(tmp_path):
+        for renderer in ("plantuml", "mermaid", "d2"):
+            a, b = tmp_path / f"alias-{renderer}", tmp_path / f"group-{renderer}"
+            spec = str(FIXTURES / "component.quotation.yml")
+>           assert runner.invoke(main, ["render", spec, "--out", str(a), "--renderer", renderer]).exit_code == 0
+E           AssertionError: assert 2 == 0
+E            +  where 2 = <Result SystemExit(2)>.exit_code
+E            +    where <Result SystemExit(2)> = invoke(main, ['render', '/home/jp/proyectos/SLDB_1/specir/tests/visual/fixtures/spec2viz/tests/fixtures/component.quotation.yml', '--out', '/tmp/pytest-of-jp/pytest-165/popen-gw2/test_the_render_alias_writes_w0/alias-mermaid', '--renderer', 'mermaid'])
+E            +      where invoke = <click.testing.CliRunner object at 0x7367365942f0>.invoke
+
+tests/visual/test_cli.py:132: AssertionError
+_____________________ test_lint_alias_matches_diagram_lint _____________________
+[gw2] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+tmp_path = PosixPath('/tmp/pytest-of-jp/pytest-165/popen-gw2/test_lint_alias_matches_diagra0')
+
+    def test_lint_alias_matches_diagram_lint(tmp_path):
+        good = tmp_path / "good.mmd"
+        good.write_text("graph TD\nA-->B\n", encoding="utf-8")
+        bad = tmp_path / "bad.mmd"
+        bad.write_text("graph TD\nA[<b>x</b>]-->B\n", encoding="utf-8")
+        spec = str(FIXTURES / "state.quotation.yml")
+        for args in ([str(good)], [str(bad)], [spec], [str(good), str(bad)]):
+            alias, group = runner.invoke(main, ["lint", *args]), runner.invoke(main, ["diagram", "lint", *args])
+            assert (alias.exit_code, alias.output) == (group.exit_code, group.output), args
+>       assert runner.invoke(main, ["lint", str(good)]).exit_code == 0
+E       AssertionError: assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+E        +    where <Result SystemExit(2)> = invoke(main, ['lint', '/tmp/pytest-of-jp/pytest-165/popen-gw2/test_lint_alias_matches_diagra0/good.mmd'])
+E        +      where invoke = <click.testing.CliRunner object at 0x7367365942f0>.invoke
+
+tests/visual/test_cli.py:150: AssertionError
+=========================== short test summary info ============================
+FAILED tests/visual/test_api.py::test_the_api_lints_mermaid - specir.visual.l...
+FAILED tests/visual/test_cli.py::test_render_each_type[component.quotation.yml-component.quotation.mmd]
+FAILED tests/visual/test_cli.py::test_render_override - assert 2 == 0
+FAILED tests/visual/test_cli.py::test_render_backend_alias - assert 2 == 0
+FAILED tests/visual/test_lint_mermaid.py::test_mmdc_catches_broken[paren-edge-label]
+FAILED tests/visual/test_lint_mermaid.py::test_mmdc_catches_broken[brace-edge-label]
+FAILED tests/visual/test_lint_mermaid.py::test_mmdc_catches_broken[nested-quotes]
+FAILED tests/visual/test_lint_mermaid.py::test_mmdc_catches_broken[html-entity-seq]
+FAILED tests/visual/test_lint_mermaid.py::test_mmdc_passes_clean[simple-graph]
+FAILED tests/visual/test_lint_mermaid.py::test_mmdc_passes_clean[quoted-paren-edge]
+FAILED tests/visual/test_lint_mermaid.py::test_mmdc_passes_clean[sequence-ok]
+FAILED tests/visual/test_no_parallel_ir.py::test_a_text_export_reads_the_resolved_view
+FAILED tests/visual/test_render_cases.py::test_real_mermaid_engine_accepts_members_kinds_and_all_relations
+FAILED tests/visual/test_packaging.py::test_the_package_installs_in_a_clean_environment_and_starts_without_spec2viz
+FAILED tests/visual/test_render_commands.py::test_render_to_file_component - ...
+FAILED tests/visual/test_render_commands.py::test_render_to_file_override - s...
+FAILED tests/visual/test_render_commands.py::test_render_component - assert 2...
+FAILED tests/visual/test_render_commands.py::test_render_override - assert 2 ...
+FAILED tests/visual/test_render_commands.py::test_rendered_text_projections_carry_a_provenance_header
+FAILED tests/visual/test_render_commands.py::test_render_backend_alias - asse...
+FAILED tests/visual/test_render_commands.py::test_direct_render_to_file - spe...
+FAILED tests/visual/test_render_from_view.py::test_render_to_file_component_mermaid_comes_from_the_view
+FAILED tests/visual/test_render_from_view.py::test_render_to_file_default_renderer_also_uses_the_view
+FAILED tests/visual/test_render_from_view.py::test_render_to_file_class_comes_from_the_view
+FAILED tests/visual/test_render_from_view.py::test_render_to_file_sequence_mermaid_comes_from_the_view
+FAILED tests/visual/test_render_projections.py::test_a_resolved_state_view_draws_no_any_state_pseudostate
+FAILED tests/visual/test_renderers.py::test_mermaid_return_arrow_is_valid_and_lints_clean
+FAILED tests/visual/test_renderers.py::test_linter_flags_invalid_return_arrow
+FAILED tests/visual/test_renderers.py::test_linter_flags_raw_angle_brackets
+FAILED tests/visual/test_renderers.py::test_render_to_file_sanitizes_mermaid_messages
+FAILED tests/visual/test_resources.py::test_examples_render_successfully - sp...
+FAILED tests/visual/test_state_exports.py::test_mermaid_view_draws_action_and_initial
+FAILED tests/visual/test_state_exports.py::test_view_plantuml_and_mermaid_draw_the_internal_initial
+FAILED tests/visual/test_view_mermaid.py::test_mermaid_from_view_state_is_a_state_diagram_with_initial
+FAILED tests/visual/test_view_mermaid.py::test_mermaid_from_view_sequence_names_participants_and_messages
+FAILED tests/visual/test_visual_projections.py::test_a_composed_view_projects_like_a_projection_view
+FAILED tests/visual/test_visual_names.py::test_the_eight_spec_models_are_sldb_classes_and_render
+FAILED tests/visual/test_api.py::test_render_to_file_component - specir.visua...
+FAILED tests/visual/test_api.py::test_render_to_file_override - specir.visual...
+FAILED tests/visual/test_cli.py::test_the_render_alias_writes_what_diagram_render_writes
+FAILED tests/visual/test_cli.py::test_lint_alias_matches_diagram_lint - Asser...
+41 failed, 534 passed, 13 skipped, 1 xfailed in 950.29s (0:15:50)
+SALIDA=1

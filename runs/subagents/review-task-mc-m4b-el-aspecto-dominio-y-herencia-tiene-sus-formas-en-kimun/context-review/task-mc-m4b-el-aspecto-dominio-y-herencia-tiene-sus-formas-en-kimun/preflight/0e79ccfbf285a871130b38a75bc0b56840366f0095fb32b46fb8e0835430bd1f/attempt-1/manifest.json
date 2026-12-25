@@ -1,0 +1,28 @@
+{
+  "key": "task-mc-m4b-el-aspecto-dominio-y-herencia-tiene-sus-formas-en-kimun",
+  "kind": "preflight",
+  "input_sha256": "0e79ccfbf285a871130b38a75bc0b56840366f0095fb32b46fb8e0835430bd1f",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [],
+  "omitted_sources": [],
+  "started": "2026-12-18T10:44:00+00:00",
+  "finished": "2026-12-18T10:44:24+00:00"
+}

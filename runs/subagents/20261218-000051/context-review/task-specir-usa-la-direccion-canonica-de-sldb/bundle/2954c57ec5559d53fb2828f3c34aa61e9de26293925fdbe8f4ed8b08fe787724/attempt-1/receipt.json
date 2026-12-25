@@ -1,0 +1,9 @@
+{
+  "key": "task-specir-usa-la-direccion-canonica-de-sldb/bundle",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "2954c57ec5559d53fb2828f3c34aa61e9de26293925fdbe8f4ed8b08fe787724",
+  "output_sha256": "9224f4dd339016045a040b9095b812389b3199eeff02d944e5fbafa38bf68f75",
+  "start": "2026-12-18T00:00:51Z",
+  "end": "2026-12-18T00:01:14Z"
+}

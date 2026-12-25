@@ -1,0 +1,61 @@
+{
+  "key": "task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c",
+  "kind": "bundle",
+  "input_sha256": "17bcc89a1f87e8b9044e8b7a2ac2e1e5d3dec0650c748fd6bbdfd74b7d0555ed",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [
+    {
+      "path": "desk/tasks/task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c.md",
+      "sha256": "6b7bcf83eacfb29b5ffccb6e60924a4361256e9830d75d58e3bf73ea6d27dd0f"
+    },
+    {
+      "path": "desk/rituals/phase.md",
+      "sha256": "cc7f0b52d4153679b69fa0dccee57ec4ac915602a6dbd8d2ff226764c90a2e5f"
+    },
+    {
+      "path": "desk/rituals/execution.md",
+      "sha256": "a16c7c317f4eec9ce8659464625ae18b5fe94d790e3fdd3755296dcc51898bdc"
+    },
+    {
+      "path": "desk/rituals/testing.md",
+      "sha256": "e5b616e2d90b009c2cbac612d281727dbb0f13ad23fdd62a5dd8a6dbbb08aca6"
+    },
+    {
+      "path": "desk/rituals/closeout.md",
+      "sha256": "b8eed83052f326b72b3a33f4523e8f70068c7eb76bd270691425519019ca88c1"
+    },
+    {
+      "path": "scripts/migrate.sh",
+      "sha256": "c320af35bca1f7b8618b85926ef2eede8395e5f258021849ccc3f024174d0677"
+    },
+    {
+      "path": "tests/test_migrate.py",
+      "sha256": "2eb377ad17bf1f9322b809aa39268eefb2d42def92ce0668b58854dbcbd2ffec"
+    },
+    {
+      "path": "docs/modelo/migrate.md",
+      "sha256": "20312453177f7aa2b7fe4ae0542707073f5d5faf0566793d83e25791d8bd8c2d"
+    }
+  ],
+  "omitted_sources": [],
+  "started": "2026-12-18T06:17:21+00:00",
+  "finished": "2026-12-18T06:17:46+00:00"
+}

@@ -1,0 +1,28 @@
+{
+  "key": "task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora",
+  "kind": "preflight",
+  "input_sha256": "686cd1e985cb2b2d371994a6963a0429093ca36d0963e45aa3b49473065071dc",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [],
+  "omitted_sources": [],
+  "started": "2026-12-18T13:05:41+00:00",
+  "finished": "2026-12-18T13:05:56+00:00"
+}

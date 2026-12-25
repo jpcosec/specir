@@ -1,0 +1,57 @@
+{
+  "key": "task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora",
+  "kind": "bundle",
+  "input_sha256": "66e4dcfb2c86f351731021318e6635776f2d4d1dbdf5cee808b63c144c427b2b",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [
+    {
+      "path": "desk/tasks/task-mc-m2c-1-lo-extraido-queda-como-declaraciones-de-kimun-en-un-archivo-que-git-ignora.md",
+      "sha256": "7c469c90765ec1da3ad35a6eb6805496fc2dea8accc376fd553f5adc1ba58512"
+    },
+    {
+      "path": "desk/rituals/phase.md",
+      "sha256": "cc7f0b52d4153679b69fa0dccee57ec4ac915602a6dbd8d2ff226764c90a2e5f"
+    },
+    {
+      "path": "desk/rituals/execution.md",
+      "sha256": "a16c7c317f4eec9ce8659464625ae18b5fe94d790e3fdd3755296dcc51898bdc"
+    },
+    {
+      "path": "desk/rituals/testing.md",
+      "sha256": "e5b616e2d90b009c2cbac612d281727dbb0f13ad23fdd62a5dd8a6dbbb08aca6"
+    },
+    {
+      "path": "desk/rituals/closeout.md",
+      "sha256": "b8eed83052f326b72b3a33f4523e8f70068c7eb76bd270691425519019ca88c1"
+    },
+    {
+      "path": "desk/contexts/pill-guardrail-sin-mocks-ni-datos-fabricados-detenerse-ante-un-bloqueo.md",
+      "sha256": "712542c268882c2be2e42d9e1322fa156e603b31de86934a5a4be8ccd528e4de"
+    },
+    {
+      "path": "src/specir/cli.py",
+      "sha256": "a0bab9234b20d1c40075869f05bb82691c9e0d459ad70f777fc1de98f15faf87"
+    }
+  ],
+  "omitted_sources": [],
+  "started": "2026-12-18T13:06:33+00:00",
+  "finished": "2026-12-18T13:06:56+00:00"
+}

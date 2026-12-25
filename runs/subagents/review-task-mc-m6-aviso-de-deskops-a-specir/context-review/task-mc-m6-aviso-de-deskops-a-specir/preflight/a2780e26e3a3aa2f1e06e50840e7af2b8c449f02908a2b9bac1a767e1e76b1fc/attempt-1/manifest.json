@@ -1,0 +1,28 @@
+{
+  "key": "task-mc-m6-aviso-de-deskops-a-specir",
+  "kind": "preflight",
+  "input_sha256": "a2780e26e3a3aa2f1e06e50840e7af2b8c449f02908a2b9bac1a767e1e76b1fc",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [],
+  "omitted_sources": [],
+  "started": "2026-12-18T12:57:48+00:00",
+  "finished": "2026-12-18T12:58:01+00:00"
+}

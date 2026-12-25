@@ -1,0 +1,57 @@
+{
+  "key": "task-mc-m4h-el-aspecto-estilo-y-componentes-tiene-sus-formas-en-kimun",
+  "kind": "bundle",
+  "input_sha256": "3fc29630fc85d52c6b77ba5449f8f9c7467c4f4302b72ed8d114b10bc8e119eb",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [
+    {
+      "path": "desk/tasks/task-mc-m4h-el-aspecto-estilo-y-componentes-tiene-sus-formas-en-kimun.md",
+      "sha256": "e70cae0c65ab963df794f10aa8e7e2ec39a3657fbfbdf80d773c79ed78e0bc31"
+    },
+    {
+      "path": "desk/rituals/phase.md",
+      "sha256": "cc7f0b52d4153679b69fa0dccee57ec4ac915602a6dbd8d2ff226764c90a2e5f"
+    },
+    {
+      "path": "desk/rituals/execution.md",
+      "sha256": "a16c7c317f4eec9ce8659464625ae18b5fe94d790e3fdd3755296dcc51898bdc"
+    },
+    {
+      "path": "desk/rituals/testing.md",
+      "sha256": "e5b616e2d90b009c2cbac612d281727dbb0f13ad23fdd62a5dd8a6dbbb08aca6"
+    },
+    {
+      "path": "desk/rituals/closeout.md",
+      "sha256": "b8eed83052f326b72b3a33f4523e8f70068c7eb76bd270691425519019ca88c1"
+    },
+    {
+      "path": "desk/contexts/pill-guardrail-sin-mocks-ni-datos-fabricados-detenerse-ante-un-bloqueo.md",
+      "sha256": "712542c268882c2be2e42d9e1322fa156e603b31de86934a5a4be8ccd528e4de"
+    },
+    {
+      "path": "desk/contexts/pill-pattern-trabajar-en-kimun-plugin-specir.md",
+      "sha256": "0476953e56dfc5bc946c29e34e15231e34846d035ecc6d28dccc23f4b56392b5"
+    }
+  ],
+  "omitted_sources": [],
+  "started": "2026-12-18T11:58:50+00:00",
+  "finished": "2026-12-18T11:59:12+00:00"
+}

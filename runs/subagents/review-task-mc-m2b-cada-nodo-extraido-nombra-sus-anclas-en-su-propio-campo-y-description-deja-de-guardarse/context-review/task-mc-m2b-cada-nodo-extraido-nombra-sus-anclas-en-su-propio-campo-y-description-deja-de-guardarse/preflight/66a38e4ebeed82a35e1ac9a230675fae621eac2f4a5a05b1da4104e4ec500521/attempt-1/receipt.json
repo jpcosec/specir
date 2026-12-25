@@ -1,0 +1,9 @@
+{
+  "key": "task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "66a38e4ebeed82a35e1ac9a230675fae621eac2f4a5a05b1da4104e4ec500521",
+  "output_sha256": "45be39df8f45b6557b1ba1839b131a2f49640519985542fdbfa55144995ed948",
+  "start": "2026-12-18T09:32:55+00:00",
+  "end": "2026-12-18T09:33:17+00:00"
+}

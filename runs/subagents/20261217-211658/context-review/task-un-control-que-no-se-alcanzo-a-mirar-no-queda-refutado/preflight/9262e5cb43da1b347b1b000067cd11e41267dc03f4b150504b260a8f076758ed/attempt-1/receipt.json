@@ -1,0 +1,9 @@
+{
+  "key": "task-un-control-que-no-se-alcanzo-a-mirar-no-queda-refutado/preflight",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "9262e5cb43da1b347b1b000067cd11e41267dc03f4b150504b260a8f076758ed",
+  "output_sha256": "a37ad008c677f2679f7e18087fe8945e432b71c2e9fa09605951816c11258f3c",
+  "start": "2026-12-17T21:16:58Z",
+  "end": "2026-12-17T21:17:11Z"
+}

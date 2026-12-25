@@ -1,0 +1,49 @@
+{
+  "key": "task-mc-m4d-el-aspecto-arquitectura-tiene-sus-formas-en-kimun",
+  "kind": "bundle",
+  "input_sha256": "ef0cead3c12a768612ac19690930a0452de1d36a7ffd8dd7c5164e0a01ba8826",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [
+    {
+      "path": "desk/tasks/task-mc-m4d-el-aspecto-arquitectura-tiene-sus-formas-en-kimun.md",
+      "sha256": "ae26cb713d957157790e2fdd939f6b8f13f8bf87dbe69a69b64f1aa3bb76b459"
+    },
+    {
+      "path": "desk/rituals/phase.md",
+      "sha256": "cc7f0b52d4153679b69fa0dccee57ec4ac915602a6dbd8d2ff226764c90a2e5f"
+    },
+    {
+      "path": "desk/rituals/execution.md",
+      "sha256": "a16c7c317f4eec9ce8659464625ae18b5fe94d790e3fdd3755296dcc51898bdc"
+    },
+    {
+      "path": "desk/rituals/testing.md",
+      "sha256": "e5b616e2d90b009c2cbac612d281727dbb0f13ad23fdd62a5dd8a6dbbb08aca6"
+    },
+    {
+      "path": "desk/rituals/closeout.md",
+      "sha256": "b8eed83052f326b72b3a33f4523e8f70068c7eb76bd270691425519019ca88c1"
+    }
+  ],
+  "omitted_sources": [],
+  "started": "2026-12-18T11:01:47+00:00",
+  "finished": "2026-12-18T11:02:10+00:00"
+}

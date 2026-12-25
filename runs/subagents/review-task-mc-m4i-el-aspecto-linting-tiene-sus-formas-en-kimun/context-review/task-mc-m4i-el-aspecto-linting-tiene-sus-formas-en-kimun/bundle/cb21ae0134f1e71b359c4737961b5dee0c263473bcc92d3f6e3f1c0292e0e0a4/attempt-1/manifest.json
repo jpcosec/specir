@@ -1,0 +1,57 @@
+{
+  "key": "task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun",
+  "kind": "bundle",
+  "input_sha256": "cb21ae0134f1e71b359c4737961b5dee0c263473bcc92d3f6e3f1c0292e0e0a4",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [
+    {
+      "path": "desk/tasks/task-mc-m4i-el-aspecto-linting-tiene-sus-formas-en-kimun.md",
+      "sha256": "b8f163e30666bd4eb8e9621adaba873effac88fa06795a2dc18c64a46f78f039"
+    },
+    {
+      "path": "desk/rituals/phase.md",
+      "sha256": "cc7f0b52d4153679b69fa0dccee57ec4ac915602a6dbd8d2ff226764c90a2e5f"
+    },
+    {
+      "path": "desk/rituals/execution.md",
+      "sha256": "a16c7c317f4eec9ce8659464625ae18b5fe94d790e3fdd3755296dcc51898bdc"
+    },
+    {
+      "path": "desk/rituals/testing.md",
+      "sha256": "e5b616e2d90b009c2cbac612d281727dbb0f13ad23fdd62a5dd8a6dbbb08aca6"
+    },
+    {
+      "path": "desk/rituals/closeout.md",
+      "sha256": "b8eed83052f326b72b3a33f4523e8f70068c7eb76bd270691425519019ca88c1"
+    },
+    {
+      "path": "desk/contexts/pill-guardrail-sin-mocks-ni-datos-fabricados-detenerse-ante-un-bloqueo.md",
+      "sha256": "712542c268882c2be2e42d9e1322fa156e603b31de86934a5a4be8ccd528e4de"
+    },
+    {
+      "path": "desk/contexts/pill-pattern-trabajar-en-kimun-plugin-specir.md",
+      "sha256": "0476953e56dfc5bc946c29e34e15231e34846d035ecc6d28dccc23f4b56392b5"
+    }
+  ],
+  "omitted_sources": [],
+  "started": "2026-12-18T12:04:16+00:00",
+  "finished": "2026-12-18T12:04:39+00:00"
+}

@@ -1,0 +1,28 @@
+{
+  "key": "task-mc-m3e-los-42-atomos-de-specir-tienen-grupo-y-se-mudan-con-migrate-sh",
+  "kind": "preflight",
+  "input_sha256": "6c82525f310bbe9b3716201715781bc27fcd65c5c355b39e721ab53e44f2883d",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [],
+  "omitted_sources": [],
+  "started": "2026-12-18T06:38:29+00:00",
+  "finished": "2026-12-18T06:38:51+00:00"
+}

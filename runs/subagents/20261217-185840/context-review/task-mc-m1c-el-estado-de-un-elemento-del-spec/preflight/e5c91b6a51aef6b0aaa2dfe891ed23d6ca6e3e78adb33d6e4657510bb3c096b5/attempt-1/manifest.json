@@ -1,0 +1,45 @@
+{
+  "key": "task-mc-m1c-el-estado-de-un-elemento-del-spec/preflight",
+  "input_sha256": "e5c91b6a51aef6b0aaa2dfe891ed23d6ca6e3e78adb33d6e4657510bb3c096b5",
+  "argv": [
+    "pi",
+    "--provider",
+    "local",
+    "--model",
+    "qwen36",
+    "--offline",
+    "--no-session",
+    "--no-context-files",
+    "--no-skills",
+    "--no-extensions",
+    "--no-prompt-templates",
+    "--no-tools",
+    "--print",
+    "@/home/jp/proyectos/SLDB_1/specir/runs/subagents/20261217-185840/context-review/task-mc-m1c-el-estado-de-un-elemento-del-spec/preflight/e5c91b6a51aef6b0aaa2dfe891ed23d6ca6e3e78adb33d6e4657510bb3c096b5/attempt-1/input.md"
+  ],
+  "binary": "pi",
+  "model": "local/qwen36",
+  "input_delivery": "file",
+  "isolation_flags": [
+    "--offline",
+    "--no-session",
+    "--no-context-files",
+    "--no-skills",
+    "--no-extensions",
+    "--no-prompt-templates",
+    "--no-tools"
+  ],
+  "profile": "runtime-pi-qwen36-local",
+  "selection_reason": "deepseek-flash: perfil barato verificado en esta máquina por ritual-context-review (D4)",
+  "sources": [
+    {
+      "path": "desk/tasks/task-mc-m1c-el-estado-de-un-elemento-del-spec.md",
+      "sha256": "3e47565517a3c87002b81159904743384b58b847cd7c66504678e445ec1192ad",
+      "projection": "whole_file"
+    }
+  ],
+  "omitted_sources": [],
+  "started": "2026-12-17T18:58:43Z",
+  "finished": "2026-12-17T19:09:35Z",
+  "retry_reason": "JP: el preflight debe correr con el modelo barato que ejecutaría la tarea (Qwen3.6 local)"
+}

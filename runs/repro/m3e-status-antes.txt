@@ -1,0 +1,3 @@
+antes /home/jp/proyectos/SLDB_1/deskops: []
+antes /home/jp/proyectos/SLDB_1/specir: []
+antes /home/jp/proyectos/SLDB_1/specir-m3e: []

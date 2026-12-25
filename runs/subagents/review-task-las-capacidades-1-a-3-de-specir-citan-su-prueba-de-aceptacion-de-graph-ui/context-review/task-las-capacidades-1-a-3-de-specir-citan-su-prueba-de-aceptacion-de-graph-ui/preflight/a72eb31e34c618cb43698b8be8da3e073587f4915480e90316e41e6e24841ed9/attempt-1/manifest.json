@@ -1,0 +1,28 @@
+{
+  "key": "task-las-capacidades-1-a-3-de-specir-citan-su-prueba-de-aceptacion-de-graph-ui",
+  "kind": "preflight",
+  "input_sha256": "a72eb31e34c618cb43698b8be8da3e073587f4915480e90316e41e6e24841ed9",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [],
+  "omitted_sources": [],
+  "started": "2026-12-18T06:49:10+00:00",
+  "finished": "2026-12-18T06:49:26+00:00"
+}

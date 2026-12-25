@@ -1,0 +1,9 @@
+{
+  "key": "task-mc-m1e-un-elemento-se-ancla-al-docstring-que-lo-implementa/bundle",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "37d9f21a25720ebfa36c55a55b0288d618a9ce83290406cdd47981eb935afa57",
+  "output_sha256": "69a31339629c58550f894ab2cf92ff45254048ed7bb342df8ae464b80a73137c",
+  "start": "2026-12-17T20:21:07Z",
+  "end": "2026-12-17T20:21:27Z"
+}

@@ -1,0 +1,28 @@
+{
+  "key": "task-mc-m4e-el-aspecto-datos-y-etl-tiene-sus-formas-en-kimun",
+  "kind": "preflight",
+  "input_sha256": "2dad46d82afc342d72867ba88243eda6189446bd78473512e705908330bd1a26",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [],
+  "omitted_sources": [],
+  "started": "2026-12-18T11:15:55+00:00",
+  "finished": "2026-12-18T11:16:09+00:00"
+}

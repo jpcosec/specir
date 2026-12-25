@@ -1,0 +1,28 @@
+{
+  "key": "task-mc-m4z-cada-aspecto-de-m4-tiene-un-caso-del-blog-que-cumple-y-otro-que-viola",
+  "kind": "preflight",
+  "input_sha256": "4f1effd475ccc26c925b1ae22d39dd3535453d0e22f4c09adb4bee652859764e",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [],
+  "omitted_sources": [],
+  "started": "2026-12-18T12:16:10+00:00",
+  "finished": "2026-12-18T12:16:31+00:00"
+}

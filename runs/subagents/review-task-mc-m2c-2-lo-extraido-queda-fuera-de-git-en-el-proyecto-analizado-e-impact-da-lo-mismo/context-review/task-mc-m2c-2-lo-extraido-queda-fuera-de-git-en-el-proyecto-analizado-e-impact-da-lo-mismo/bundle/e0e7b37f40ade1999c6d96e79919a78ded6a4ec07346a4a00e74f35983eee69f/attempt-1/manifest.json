@@ -1,0 +1,61 @@
+{
+  "key": "task-mc-m2c-2-lo-extraido-queda-fuera-de-git-en-el-proyecto-analizado-e-impact-da-lo-mismo",
+  "kind": "bundle",
+  "input_sha256": "e0e7b37f40ade1999c6d96e79919a78ded6a4ec07346a4a00e74f35983eee69f",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [
+    {
+      "path": "desk/tasks/task-mc-m2c-2-lo-extraido-queda-fuera-de-git-en-el-proyecto-analizado-e-impact-da-lo-mismo.md",
+      "sha256": "91e19dd99b477928ffa5384548d25e7b23ab6b210e4bc953129deda2bc041d61"
+    },
+    {
+      "path": "desk/rituals/phase.md",
+      "sha256": "cc7f0b52d4153679b69fa0dccee57ec4ac915602a6dbd8d2ff226764c90a2e5f"
+    },
+    {
+      "path": "desk/rituals/execution.md",
+      "sha256": "a16c7c317f4eec9ce8659464625ae18b5fe94d790e3fdd3755296dcc51898bdc"
+    },
+    {
+      "path": "desk/rituals/testing.md",
+      "sha256": "e5b616e2d90b009c2cbac612d281727dbb0f13ad23fdd62a5dd8a6dbbb08aca6"
+    },
+    {
+      "path": "desk/rituals/closeout.md",
+      "sha256": "b8eed83052f326b72b3a33f4523e8f70068c7eb76bd270691425519019ca88c1"
+    },
+    {
+      "path": "desk/contexts/pill-guardrail-sin-mocks-ni-datos-fabricados-detenerse-ante-un-bloqueo.md",
+      "sha256": "712542c268882c2be2e42d9e1322fa156e603b31de86934a5a4be8ccd528e4de"
+    },
+    {
+      "path": "src/specir/extract/write.py",
+      "sha256": "bf550683ce0aadac742a8c010053bdea8288c8d083e3fc80e3ca7e2e5d28979d"
+    },
+    {
+      "path": "src/specir/impact.py",
+      "sha256": "503874077f8078f32f25eb1fa50fa35fa97abb264849723d46bdeb29435a731c"
+    }
+  ],
+  "omitted_sources": [],
+  "started": "2026-12-18T13:21:53+00:00",
+  "finished": "2026-12-18T13:22:16+00:00"
+}

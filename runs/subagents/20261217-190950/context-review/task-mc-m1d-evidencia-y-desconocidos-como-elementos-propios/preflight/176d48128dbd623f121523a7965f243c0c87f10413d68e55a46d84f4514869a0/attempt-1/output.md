@@ -1,0 +1,11 @@
+- **Conclusión**: La tarea está bien estructurada pero presenta 3 ambigüedades críticas (esquema de relaciones, estado del comando CLI y validación de cierre) que requieren aclaración antes de iniciar.
+- **Ambigüedad 1 (Esquema)**: El paso 3 menciona relaciones `{:kind :object}` pero no especifica si `evidenced-by` es inversa a `evidences` (de Evidence a hecho) o directa. *Cita*: "relaciones {:kind :object}: evidenced-by (elemento a Evidence)".
+- **Ambigüedad 2 (Comando CLI)**: El paso 6 requiere una consulta `d-q` específica, pero no define cómo debe serializarse la salida JSON ni qué campos debe incluir la respuesta `{:count ... :unknowns ...}`. *Cita*: "responde {:count n :unknowns [{:id u :about e}]}".
+- **Ambigüedad 3 (Cierre)**: El "Done When" exige un `MaterializationContractDoc` con `target_identity kimun-plugin-specir:tests/test_plugin.py`, pero el paso de implementación solo menciona correr tests, no crear el artefacto de contrato en el desk. *Cita*: "un MaterializationContractDoc ... con target_identity ...".
+- **Dry-Run**:
+    - 1. Editar `packages/specir/onto/pkg.edn` para agregar `vocab/prov "1.0.0"`.
+    - 2. Editar `packages/specir/onto.clj` para definir clases `Evidence`, `Unknown` (subclases de `prov/Entity`) y formas SHACL `UnknownIsComplete`, `ResolvedUnknownHasEvidence`.
+    - 3. Editar `packages/specir/cli/src/specir/cli.clj` para añadir `def-command specir unknowns` con la consulta d-q definida.
+    - 4. Ejecutar `python3 scripts/refresh_manifests.py`.
+    - 5. Ejecutar `pytest -q tests/test_plugin.py` y `kimun pkg check --lean`.
+    - 6. *Falta en el plan*: Crear el `MaterializationContractDoc` requerido por el cierre.

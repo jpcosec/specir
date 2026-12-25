@@ -1,0 +1,28 @@
+{
+  "key": "task-la-capacidad-4-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui",
+  "kind": "preflight",
+  "input_sha256": "9ec4ecedea86282e528ba6cdd180a36977496b7d9321f3cbd64336fd259176cf",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [],
+  "omitted_sources": [],
+  "started": "2026-12-18T08:09:30+00:00",
+  "finished": "2026-12-18T08:09:38+00:00"
+}

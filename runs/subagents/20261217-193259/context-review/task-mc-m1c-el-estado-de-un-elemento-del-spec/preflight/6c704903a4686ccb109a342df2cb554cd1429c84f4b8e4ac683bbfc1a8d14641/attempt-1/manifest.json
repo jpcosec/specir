@@ -1,0 +1,47 @@
+{
+  "key": "task-mc-m1c-el-estado-de-un-elemento-del-spec/preflight",
+  "input_sha256": "6c704903a4686ccb109a342df2cb554cd1429c84f4b8e4ac683bbfc1a8d14641",
+  "argv": [
+    "pi",
+    "--provider",
+    "local",
+    "--model",
+    "qwen36",
+    "--offline",
+    "--no-session",
+    "--no-context-files",
+    "--no-skills",
+    "--no-extensions",
+    "--no-prompt-templates",
+    "--no-tools",
+    "--print",
+    "--system-prompt",
+    "Revisor barato aislado de un encargo de planificación. Trabajas solo con el input explícito: sin herramientas, historial ni otras fuentes. No ejecutas nada. Responde en español con estas secciones exactas: REFORMULACION (propósito, resultado, repo, límites), AMBIGUEDADES (numeradas, cada una con cita textual del input y qué obligaría a inventar; escribe \"ninguna\" si no hay), DRY-RUN (lecturas, cambios previstos, dependencias y validaciones futuras, sin ejecutar), FUTURO (lo que produce otro nodo o decide un humano, no ambigüedad). REFORMULACION describe el encargo del nodo, no esta revisión. DRY-RUN describe cómo lo ejecutaría un ejecutor futuro, hipotéticamente y sin ejecutar nada. Si el nodo es un agregado o paquete no ejecutable, dilo y además recorre cómo lo cumplen sus hijos, qué transfiere cada uno al siguiente y cómo se valida el resultado conjunto. Máximo 350 palabras.",
+    "@/home/jp/proyectos/SLDB_1/specir/runs/subagents/20261217-193259/context-review/task-mc-m1c-el-estado-de-un-elemento-del-spec/preflight/6c704903a4686ccb109a342df2cb554cd1429c84f4b8e4ac683bbfc1a8d14641/attempt-1/input.md"
+  ],
+  "binary": "pi",
+  "model": "local/qwen36",
+  "input_delivery": "file",
+  "isolation_flags": [
+    "--offline",
+    "--no-session",
+    "--no-context-files",
+    "--no-skills",
+    "--no-extensions",
+    "--no-prompt-templates",
+    "--no-tools"
+  ],
+  "profile": "runtime-pi-qwen36-local",
+  "selection_reason": "deepseek-flash: perfil barato verificado en esta máquina por ritual-context-review (D4)",
+  "sources": [
+    {
+      "path": "desk/tasks/task-mc-m1c-el-estado-de-un-elemento-del-spec.md",
+      "sha256": "05ad51d85dbacf67d2e0d3a95a05fb62d062c7f944e0d6b8c867b832d30b5b2e",
+      "projection": "whole_file"
+    }
+  ],
+  "omitted_sources": [],
+  "started": "2026-12-17T19:32:59Z",
+  "finished": "2026-12-17T19:50:34Z",
+  "retry_reason": "las revisiones anteriores corrieron sin las instrucciones: al perfil le faltaba system_prompt_flag"
+}

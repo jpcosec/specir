@@ -1,0 +1,136 @@
+diff --git a/packages/specir/onto/pkg.edn b/packages/specir/onto/pkg.edn
+index dac95af..b8ae1c2 100644
+--- a/packages/specir/onto/pkg.edn
++++ b/packages/specir/onto/pkg.edn
+@@ -1 +1 @@
+-{:id specir/onto, :ring 1, :version "0.2.0", :iri "urn:kimun:pkg:specir:onto:", :entry "src/specir/onto.clj", :default-prefix "specir", :governance {:lint {:rings? true :docstrings? true}, :lean {:required? true, :project "formal/lean", :modules ["Specir/Trace.lean"]}}, :requires #:vocab{rdf "1.0.0", rdfs "1.0.0", sh "1.0.0", skos "1.0.0", schema "1.0.0", odrl "1.0.0"}, :provides {:ontologies [specir.onto], :shapes [specir.onto/ControlBelongsToAScreen specir.onto/ControlTriggersAnAction specir.onto/ActionHasAnEffect specir.onto/ApiOperationIsHandled specir.onto/HandlerExecutesAnOperation specir.onto/InterfaceFieldIsServed specir.onto/EntityIsPersisted specir.onto/EntityHasAttributes specir.onto/PolicyReachesTheInterface specir.onto/PolicyHasAnOrder specir.onto/PolicyGovernsSomething specir.onto/CapabilityHasAnAcceptanceTest specir.onto/InstanceIsOfAComponent specir.onto/ViewSaysWhatItAnswers specir.onto/LinkCarriesItsProvenance]}, :sha256 "67857a9f85b9fde0a45dd90c08fceb33b484d0bde1477fae8a3371e511f7886a"}
++{:id specir/onto, :ring 1, :version "0.2.0", :iri "urn:kimun:pkg:specir:onto:", :entry "src/specir/onto.clj", :default-prefix "specir", :governance {:lint {:rings? true :docstrings? true}, :lean {:required? true, :project "formal/lean", :modules ["Specir/Trace.lean"]}}, :requires #:vocab{rdf "1.0.0", rdfs "1.0.0", sh "1.0.0", skos "1.0.0", schema "1.0.0", odrl "1.0.0", scxml "1.0.0"}, :provides {:ontologies [specir.onto], :shapes [specir.onto/ControlBelongsToAScreen specir.onto/ControlTriggersAnAction specir.onto/ActionHasAnEffect specir.onto/ApiOperationIsHandled specir.onto/HandlerExecutesAnOperation specir.onto/InterfaceFieldIsServed specir.onto/EntityIsPersisted specir.onto/EntityHasAttributes specir.onto/PolicyReachesTheInterface specir.onto/PolicyHasAnOrder specir.onto/PolicyGovernsSomething specir.onto/CapabilityHasAnAcceptanceTest specir.onto/InstanceIsOfAComponent specir.onto/ViewSaysWhatItAnswers specir.onto/LinkCarriesItsProvenance specir.onto/SpecStatusIsKnown specir.onto/DeclaredElementHasAStatus specir.onto/IsNotDeclared specir.onto/HasAStatus]}, :sha256 "d016a1620d88cda69898f9e794fb289b7b7855464cd6901ab316333266d7e031"}
+diff --git a/packages/specir/onto/src/specir/onto.clj b/packages/specir/onto/src/specir/onto.clj
+index f19366d..6014983 100644
+--- a/packages/specir/onto/src/specir/onto.clj
++++ b/packages/specir/onto/src/specir/onto.clj
+@@ -14,7 +14,8 @@
+             [vocab.sh :as sh]
+             [vocab.skos :as skos]
+             [vocab.schema :as schema]
+-            [vocab.odrl :as odrl]))
++            [vocab.odrl :as odrl]
++            [vocab.scxml :as scxml]))
+ 
+ ;; ---------------------------------------------------------------------------
+ ;; Classes: one per kind of thing in a system, grouped by layer
+@@ -228,3 +229,69 @@
+                  sh/in ["observado" "derivado" "inferido" "declarado"]}
+                 {sh/path specir.onto/verificacion sh/minCount 1 sh/maxCount 1
+                  sh/in ["sin_verificar" "verificado" "refutado"]}]})
++
++;; ---------------------------------------------------------------------------
++;; The state of an element of the spec: declared before the code, implemented when checked
++
++(relation spec-status "Where the element is in its life." {:kind :object})
++
++(rdf/type specir.onto/SpecStatus skos/ConceptScheme)
++(rdf/type specir.onto/por-implementar skos/Concept)
++(skos/inScheme specir.onto/por-implementar specir.onto/SpecStatus)
++(rdf/type specir.onto/implementado skos/Concept)
++(skos/inScheme specir.onto/implementado specir.onto/SpecStatus)
++(rdf/type specir.onto/retirado skos/Concept)
++(skos/inScheme specir.onto/retirado specir.onto/SpecStatus)
++
++;; <scxml initial="por-implementar" datamodel="datalog">, bound to every SpecElement
++;; and holding its state in spec-status
++(rdf/type specir.onto/SpecLifecycle scxml/scxml)
++(sh/targetClass specir.onto/SpecLifecycle specir.onto/SpecElement)
++(sh/path specir.onto/SpecLifecycle specir.onto/spec-status)
++(scxml/datamodel specir.onto/SpecLifecycle "datalog")
++(scxml/initial specir.onto/SpecLifecycle specir.onto/por-implementar)
++(scxml/state specir.onto/SpecLifecycle specir.onto/por-implementar)
++(scxml/state specir.onto/SpecLifecycle specir.onto/implementado)
++(scxml/final specir.onto/SpecLifecycle specir.onto/retirado)
++
++;; por-implementar --implement--> implementado
++(scxml/transition specir.onto/por-implementar specir.onto/t-implement)
++(scxml/event specir.onto/t-implement "implement")
++(scxml/target specir.onto/t-implement specir.onto/implementado)
++
++;; implementado --reopen--> por-implementar
++(scxml/transition specir.onto/implementado specir.onto/t-reopen)
++(scxml/event specir.onto/t-reopen "reopen")
++(scxml/target specir.onto/t-reopen specir.onto/por-implementar)
++
++;; por-implementar --retire--> retirado (final)
++(scxml/transition specir.onto/por-implementar specir.onto/t-retire-declared)
++(scxml/event specir.onto/t-retire-declared "retire")
++(scxml/target specir.onto/t-retire-declared specir.onto/retirado)
++
++;; implementado --retire--> retirado (final)
++(scxml/transition specir.onto/implementado specir.onto/t-retire-implemented)
++(scxml/event specir.onto/t-retire-implemented "retire")
++(scxml/target specir.onto/t-retire-implemented specir.onto/retirado)
++
++;; A state is one of the three concepts of SpecStatus; anything else is a violation
++(sh/NodeShape specir.onto/SpecStatusIsKnown
++  {sh/targetClass specir.onto/SpecElement
++   sh/property [{sh/path specir.onto/spec-status
++                 sh/maxCount 1
++                 sh/in [specir.onto/por-implementar specir.onto/implementado specir.onto/retirado]}]})
++
++;; An element a person declares says where it is in its life; observed, derived or
++;; inferred elements are exempt (IsNotDeclared), and any element with a status is fine
++(sh/NodeShape specir.onto/DeclaredElementHasAStatus
++  {sh/targetClass specir.onto/SpecElement
++   sh/severity sh/Warning
++   sh/or [specir.onto/IsNotDeclared specir.onto/HasAStatus]})
++
++(sh/NodeShape specir.onto/IsNotDeclared
++  {sh/property [{sh/path specir.onto/origen
++                 sh/in ["observado" "derivado" "inferido"]}]})
++
++(sh/NodeShape specir.onto/HasAStatus
++  {sh/property [{sh/path specir.onto/spec-status
++                 sh/minCount 1}]})
+diff --git a/tests/test_plugin.py b/tests/test_plugin.py
+index 18e132e..7a26657 100644
+--- a/tests/test_plugin.py
++++ b/tests/test_plugin.py
+@@ -240,3 +240,40 @@ def test_readers_take_a_spec_kept_outside_the_specir_folder(tmp_path: Path) -> N
+     assert ("origen", "state-closed", "declarado") in facts
+     assert not [f for f in facts if f[1] == "m-1"]
+     assert ("depends-on", "a", "b") not in facts
++
++
++@needs_kimun
++def test_a_spec_element_has_a_state(tmp_path: Path) -> None:
++    """An element of the spec says where it is in its life: `next` reads its state from
++    `SpecLifecycle`, `--advance` moves it, and the shapes hold the state inside the scheme
++    while warning about an element a person declares without one."""
++    proj = _declared_workspace(
++        tmp_path,
++        "lifecycle",
++        "(ns app.specir (:require [specir.onto :as s] [vocab.rdf :as rdf]))\n"
++        "(rdf/type op-ok specir.onto/ApiOperation)\n"
++        "(s/spec-status op-ok s/por-implementar)\n"
++        "(rdf/type op-bad specir.onto/ApiOperation)\n"
++        "(s/spec-status op-bad specir.onto/inventado)\n"
++        "(rdf/type op-nostatus specir.onto/ApiOperation)\n"
++        '(s/origen op-nostatus "declarado")\n',
++    )
++
++    before = _ok(proj, "next", "op-ok")
++    assert before["state"] == "specir.onto/por-implementar"
++    assert "implement" in before["events"]
++
++    advanced = _ok(proj, "next", "op-ok", "--advance", "--event", "implement")
++    assert (advanced["from"], advanced["to"]) == ("specir.onto/por-implementar", "specir.onto/implementado")
++    assert _ok(proj, "next", "op-ok")["state"] == "specir.onto/implementado"
++
++    found = _shape_findings(proj)
++
++    def shape(finding: dict) -> str:
++        return finding["detail"].split("(")[-1].rstrip(")")
++
++    violations = {(f["doc"], shape(f)) for f in found if f["code"] == "shapes/Violation"}
++    assert ("op-bad", "specir.onto/SpecStatusIsKnown") in violations
++
++    warnings = {(f["doc"], shape(f)) for f in found if f["code"] == "shapes/Warning"}
++    assert ("op-nostatus", "specir.onto/DeclaredElementHasAStatus") in warnings

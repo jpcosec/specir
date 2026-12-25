@@ -1,0 +1,61 @@
+{
+  "key": "task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto",
+  "kind": "bundle",
+  "input_sha256": "f2c327dc93029197917573e4f92e1c417158e3dda69f8f7d99b8bda215f22cc3",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [
+    {
+      "path": "desk/tasks/task-mc-m3f-migrate-sh-declara-los-nodos-y-relaciones-del-spec-y-kimun-da-el-mismo-veredicto.md",
+      "sha256": "0d3a04186478f150e94b08bbeb626d47284ba1dba5e254eebf9576be941421f6"
+    },
+    {
+      "path": "desk/rituals/phase.md",
+      "sha256": "cc7f0b52d4153679b69fa0dccee57ec4ac915602a6dbd8d2ff226764c90a2e5f"
+    },
+    {
+      "path": "desk/rituals/execution.md",
+      "sha256": "a16c7c317f4eec9ce8659464625ae18b5fe94d790e3fdd3755296dcc51898bdc"
+    },
+    {
+      "path": "desk/rituals/testing.md",
+      "sha256": "e5b616e2d90b009c2cbac612d281727dbb0f13ad23fdd62a5dd8a6dbbb08aca6"
+    },
+    {
+      "path": "desk/rituals/closeout.md",
+      "sha256": "b8eed83052f326b72b3a33f4523e8f70068c7eb76bd270691425519019ca88c1"
+    },
+    {
+      "path": "scripts/migrate.sh",
+      "sha256": "3e836b79739abd1d212d62ea60e9ed2f1d4b6525671e0411aea690677095450f"
+    },
+    {
+      "path": "docs/modelo/migrate.md",
+      "sha256": "c6af668d2a81815a8fe0fe9f1d714661a5be6629c8488450ab17d8b99ce137ec"
+    },
+    {
+      "path": "tests/test_migrate.py",
+      "sha256": "3c7ea89fca6fd49304e2255aca0034c2dc53fee16c358af65f801feed70e1743"
+    }
+  ],
+  "omitted_sources": [],
+  "started": "2026-12-18T07:08:22+00:00",
+  "finished": "2026-12-18T07:08:30+00:00"
+}

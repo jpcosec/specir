@@ -1,0 +1,28 @@
+{
+  "key": "task-mc-m6b-prueba-de-punta-a-punta-del-aviso-de-cierre-de-deskops-a-kimun",
+  "kind": "preflight",
+  "input_sha256": "132cab3e4df00a9a281f48a4cae3965e41f2920b68ecac109dfaf71f9a30ea42",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [],
+  "omitted_sources": [],
+  "started": "2026-12-18T12:48:18+00:00",
+  "finished": "2026-12-18T12:48:37+00:00"
+}

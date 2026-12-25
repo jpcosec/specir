@@ -1,0 +1,28 @@
+{
+  "key": "task-mc-m4f-el-aspecto-politicas-y-negocio-tiene-sus-formas-en-kimun",
+  "kind": "preflight",
+  "input_sha256": "b467761d4f80b839854b777755280963245515ca2fa067a2d09d651e520faf9f",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [],
+  "omitted_sources": [],
+  "started": "2026-12-18T11:18:51+00:00",
+  "finished": "2026-12-18T11:19:09+00:00"
+}

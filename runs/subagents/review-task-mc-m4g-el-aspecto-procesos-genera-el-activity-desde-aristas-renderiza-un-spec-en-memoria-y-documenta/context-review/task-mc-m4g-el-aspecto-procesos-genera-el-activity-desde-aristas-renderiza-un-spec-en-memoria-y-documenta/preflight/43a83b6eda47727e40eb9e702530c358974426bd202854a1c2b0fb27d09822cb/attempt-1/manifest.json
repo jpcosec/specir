@@ -1,0 +1,28 @@
+{
+  "key": "task-mc-m4g-el-aspecto-procesos-genera-el-activity-desde-aristas-renderiza-un-spec-en-memoria-y-documenta",
+  "kind": "preflight",
+  "input_sha256": "43a83b6eda47727e40eb9e702530c358974426bd202854a1c2b0fb27d09822cb",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [],
+  "omitted_sources": [],
+  "started": "2026-12-18T11:37:00+00:00",
+  "finished": "2026-12-18T11:37:23+00:00"
+}

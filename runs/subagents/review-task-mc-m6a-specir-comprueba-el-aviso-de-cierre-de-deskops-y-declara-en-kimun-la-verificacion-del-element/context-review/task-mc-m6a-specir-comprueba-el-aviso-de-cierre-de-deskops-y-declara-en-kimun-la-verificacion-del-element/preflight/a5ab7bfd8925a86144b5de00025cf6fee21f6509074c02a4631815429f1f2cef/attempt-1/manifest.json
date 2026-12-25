@@ -1,0 +1,28 @@
+{
+  "key": "task-mc-m6a-specir-comprueba-el-aviso-de-cierre-de-deskops-y-declara-en-kimun-la-verificacion-del-element",
+  "kind": "preflight",
+  "input_sha256": "a5ab7bfd8925a86144b5de00025cf6fee21f6509074c02a4631815429f1f2cef",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [],
+  "omitted_sources": [],
+  "started": "2026-12-18T12:25:35+00:00",
+  "finished": "2026-12-18T12:25:43+00:00"
+}

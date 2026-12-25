@@ -1,0 +1,28 @@
+{
+  "key": "task-mc-m4h-el-aspecto-estilo-y-componentes-tiene-sus-formas-en-kimun",
+  "kind": "preflight",
+  "input_sha256": "eb22f975bc7c7a30e6dcb674631f3d651dfb2966d0a47cc530aad025461b2fac",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [],
+  "omitted_sources": [],
+  "started": "2026-12-18T11:40:57+00:00",
+  "finished": "2026-12-18T11:41:12+00:00"
+}

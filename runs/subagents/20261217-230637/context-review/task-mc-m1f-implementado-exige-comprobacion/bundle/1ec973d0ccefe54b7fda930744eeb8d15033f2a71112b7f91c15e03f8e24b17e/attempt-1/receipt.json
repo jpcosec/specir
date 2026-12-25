@@ -1,0 +1,9 @@
+{
+  "key": "task-mc-m1f-implementado-exige-comprobacion/bundle",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "1ec973d0ccefe54b7fda930744eeb8d15033f2a71112b7f91c15e03f8e24b17e",
+  "output_sha256": "0a1e91825415d0bd08840c774be324f8303781773c0deca5d054bbaafa638137",
+  "start": "2026-12-17T23:06:37Z",
+  "end": "2026-12-17T23:06:45Z"
+}

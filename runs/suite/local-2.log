@@ -1,0 +1,104 @@
+/home/jp/anaconda3/lib/python3.13/site-packages/pytest_asyncio/plugin.py:252: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+/home/jp/anaconda3/lib/python3.13/site-packages/pytest_asyncio/plugin.py:252: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+/home/jp/anaconda3/lib/python3.13/site-packages/pytest_asyncio/plugin.py:252: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+/home/jp/anaconda3/lib/python3.13/site-packages/pytest_asyncio/plugin.py:252: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+/home/jp/anaconda3/lib/python3.13/site-packages/pytest_asyncio/plugin.py:252: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+/home/jp/anaconda3/lib/python3.13/site-packages/pytest_asyncio/plugin.py:252: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+/home/jp/anaconda3/lib/python3.13/site-packages/pytest_asyncio/plugin.py:252: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+/home/jp/anaconda3/lib/python3.13/site-packages/pytest_asyncio/plugin.py:252: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+/home/jp/anaconda3/lib/python3.13/site-packages/pytest_asyncio/plugin.py:252: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture caching scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to function scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session"
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+bringing up nodes...
+bringing up nodes...
+
+........................................F                                [100%]
+=================================== FAILURES ===================================
+_____________ test_a_composed_view_projects_like_a_projection_view _____________
+[gw6] linux -- Python 3.13.5 /home/jp/anaconda3/bin/python
+
+blog = <conftest.McpSession object at 0x7fb5ffebe3c0>
+blog_store = PosixPath('/tmp/pytest-of-jp/pytest-171/popen-gw6/specir-blog0/blog/.sldb')
+blog_root = PosixPath('/tmp/pytest-of-jp/pytest-171/popen-gw6/specir-blog0/blog')
+
+    def test_a_composed_view_projects_like_a_projection_view(blog, blog_store: Path, blog_root: Path) -> None:
+        """A ViewDoc with sections (run by `run_view`) and a projection ViewDoc of the same documents
+        and relation give the same component spec but for the title."""
+        composed = {"action": "create", "model": "ViewDoc", "name": COMPOSED, "path": f"blog/views/{COMPOSED}.md", "payload": {
+            "id": COMPOSED, "name": COMPOSED, "title": "Persistencia de Post",
+            "sections": [
+                {"key": "entities", "select": {"model": "DomainEntityDoc"}, "edges": [{"relation": "persisted_in", "direction": "out"}]},
+                {"key": "tables", "select": {"model": "TableDoc"}},
+            ],
+            "description": "Where the entities of the blog are persisted.",
+        }}
+        plain = {"action": "create", "model": "ViewDoc", "name": f"{COMPOSED}-projection", "path": f"blog/views/{COMPOSED}-projection.md", "payload": {
+            "id": f"{COMPOSED}-projection", "name": f"{COMPOSED}-projection", "title": "Persistencia de Post",
+            "nodes": [{"model": "DomainEntityDoc"}, {"model": "TableDoc"}], "relations": ["persisted_in"],
+            "description": "Where the entities of the blog are persisted.",
+        }}
+        written = apply(blog, [composed, plain])
+        assert written["applied"] is True, written
+        try:
+            from_sections = ComponentDiagram.model_validate(
+>               component_spec_of(view_graph(blog_store, f"ViewDoc:{COMPOSED}"), COMPOSED)
+            )
+
+tests/visual/test_visual_projections.py:119: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/specir/visual/projections.py:88: in view_graph
+    payload = _view_payload(store, ref)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+store = PosixPath('/tmp/pytest-of-jp/pytest-171/popen-gw6/specir-blog0/blog/.sldb')
+ref = 'ViewDoc:post-persistence'
+
+    def _view_payload(store: Path, ref: str) -> dict[str, Any]:
+        """The payload of the ViewDoc `ref` (`ViewDoc:<name>` or `<name>`)."""
+        name = ref.split(":", 1)[-1]
+        for view in list_projection_views(store):
+            if view["ref"] == f"ViewDoc:{name}":
+                return dict(view["payload"] or {})
+>       raise CompileError(f"ViewDoc:{name} is not in the store {store}")
+E       specir.visual.exceptions.CompileError: ViewDoc:post-persistence is not in the store /tmp/pytest-of-jp/pytest-171/popen-gw6/specir-blog0/blog/.sldb
+
+src/specir/visual/projections.py:43: CompileError
+---------------------------- Captured stderr setup -----------------------------
+[12/17/26 19:14:32] WARNING  Tool already exists:             tool_manager.py:64
+                             specir_types                                       
+                    WARNING  Tool already exists:             tool_manager.py:64
+                             specir_nodes                                       
+                    WARNING  Tool already exists:             tool_manager.py:64
+                             specir_controls                                    
+                    WARNING  Tool already exists:             tool_manager.py:64
+                             specir_rules                                       
+                    WARNING  Tool already exists:             tool_manager.py:64
+                             specir_impact                                      
+=========================== short test summary info ============================
+FAILED tests/visual/test_visual_projections.py::test_a_composed_view_projects_like_a_projection_view
+1 failed, 40 passed in 79.57s (0:01:19)

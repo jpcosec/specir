@@ -1,0 +1,9 @@
+{
+  "key": "task-las-capacidades-1-a-3-de-specir-citan-su-prueba-de-aceptacion-de-graph-ui",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "b24e141ab682f9ed77bb17be90a413b75a6109ad365dc6af58a3ccb37a74c130",
+  "output_sha256": "16132a427aaec7d3088c0726ecc3ff88a36bd415ee1047917976a2142d0885cd",
+  "start": "2026-12-18T06:49:40+00:00",
+  "end": "2026-12-18T06:49:46+00:00"
+}

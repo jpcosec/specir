@@ -1,0 +1,9 @@
+{
+  "key": "task-specir-usa-la-direccion-canonica-de-sldb/preflight",
+  "technical_ok": false,
+  "returncode": 0,
+  "input_sha256": "c8ccd88ce7b07f46e92fdd2515d5aca1bb92825cff54d50910c150fd8dac9188",
+  "output_sha256": "13f0105965898f2445aebb76a6c7c7a40abeec5e72c18c8fe5db8780b435f562",
+  "start": "2026-12-18T00:00:18Z",
+  "end": "2026-12-18T00:00:36Z"
+}

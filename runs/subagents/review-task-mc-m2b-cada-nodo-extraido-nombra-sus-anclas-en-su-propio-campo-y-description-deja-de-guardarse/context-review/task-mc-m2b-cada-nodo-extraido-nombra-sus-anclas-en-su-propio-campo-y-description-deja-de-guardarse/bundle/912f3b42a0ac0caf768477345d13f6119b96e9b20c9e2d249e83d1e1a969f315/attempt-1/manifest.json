@@ -1,0 +1,69 @@
+{
+  "key": "task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse",
+  "kind": "bundle",
+  "input_sha256": "912f3b42a0ac0caf768477345d13f6119b96e9b20c9e2d249e83d1e1a969f315",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [
+    {
+      "path": "desk/tasks/task-mc-m2b-cada-nodo-extraido-nombra-sus-anclas-en-su-propio-campo-y-description-deja-de-guardarse.md",
+      "sha256": "6ba9314abfbe5a5cbd730017c37e8b6382c59b68241263208c7323fdb2ff49d3"
+    },
+    {
+      "path": "desk/rituals/phase.md",
+      "sha256": "cc7f0b52d4153679b69fa0dccee57ec4ac915602a6dbd8d2ff226764c90a2e5f"
+    },
+    {
+      "path": "desk/rituals/execution.md",
+      "sha256": "a16c7c317f4eec9ce8659464625ae18b5fe94d790e3fdd3755296dcc51898bdc"
+    },
+    {
+      "path": "desk/rituals/testing.md",
+      "sha256": "e5b616e2d90b009c2cbac612d281727dbb0f13ad23fdd62a5dd8a6dbbb08aca6"
+    },
+    {
+      "path": "desk/rituals/closeout.md",
+      "sha256": "b8eed83052f326b72b3a33f4523e8f70068c7eb76bd270691425519019ca88c1"
+    },
+    {
+      "path": "src/specir/models/domain.py",
+      "sha256": "46a93aca1efeaa6c1e54f12a7d768fae95b6c9c108603bfc678f69576b9a687d"
+    },
+    {
+      "path": "src/specir/extract/plan.py",
+      "sha256": "555496503354b97d0850f41874ac261e7dda1b4025f72acc4e622a6cbd84b1d5"
+    },
+    {
+      "path": "src/specir/extract/write.py",
+      "sha256": "40e1fcdb7a28b6559efc97e06e2ed0fbed715c6bbd7e93bf616d57e22f743322"
+    },
+    {
+      "path": "src/specir/impact.py",
+      "sha256": "af373345d247a66ff688fd7fab9f9b6efa1fe904fc029e9e91cc2bb57b00a7e3"
+    },
+    {
+      "path": "tests/extract/test_essential_fields.py",
+      "sha256": "7182b4447f2755953790fd5ea0167ef86e0dce08beaa8d7c99717b3462f9d3bb"
+    }
+  ],
+  "omitted_sources": [],
+  "started": "2026-12-18T09:30:18+00:00",
+  "finished": "2026-12-18T09:30:48+00:00"
+}

@@ -1,0 +1,9 @@
+{
+  "key": "task-la-suite-de-robocop2-encuentra-mmdc/bundle",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "1a5f24da030f3b058b3d59f61585291e3114ffcd3de4f703ffeeaad87ca5baa2",
+  "output_sha256": "4bbd563177b72f50368bc759f21f47a2cacebcf966471a200e5ce7ff0965fe84",
+  "start": "2026-12-17T20:10:41Z",
+  "end": "2026-12-17T20:11:03Z"
+}

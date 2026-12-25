@@ -1,0 +1,45 @@
+{
+  "key": "task-mc-m1g-versiones-y-migraciones-de-un-elemento/preflight",
+  "input_sha256": "2e78baca7e0c2bdea579e645478263df538b0ff3f905b56c0ad66764da28e644",
+  "argv": [
+    "pi",
+    "--provider",
+    "local",
+    "--model",
+    "qwen36",
+    "--offline",
+    "--no-session",
+    "--no-context-files",
+    "--no-skills",
+    "--no-extensions",
+    "--no-prompt-templates",
+    "--no-tools",
+    "--print",
+    "@/home/jp/proyectos/SLDB_1/specir/runs/subagents/20261217-192424/context-review/task-mc-m1g-versiones-y-migraciones-de-un-elemento/preflight/2e78baca7e0c2bdea579e645478263df538b0ff3f905b56c0ad66764da28e644/attempt-1/input.md"
+  ],
+  "binary": "pi",
+  "model": "local/qwen36",
+  "input_delivery": "file",
+  "isolation_flags": [
+    "--offline",
+    "--no-session",
+    "--no-context-files",
+    "--no-skills",
+    "--no-extensions",
+    "--no-prompt-templates",
+    "--no-tools"
+  ],
+  "profile": "runtime-pi-qwen36-local",
+  "selection_reason": "deepseek-flash: perfil barato verificado en esta máquina por ritual-context-review (D4)",
+  "sources": [
+    {
+      "path": "desk/tasks/task-mc-m1g-versiones-y-migraciones-de-un-elemento.md",
+      "sha256": "75be24619be45b92d2c8f261a79c7f44b303b816362f595bd64db965cfbfcf34",
+      "projection": "whole_file"
+    }
+  ],
+  "omitted_sources": [],
+  "started": "2026-12-17T19:24:24Z",
+  "finished": "2026-12-17T19:31:19Z",
+  "retry_reason": "JP: el preflight debe correr con el modelo barato que ejecutaría la tarea (Qwen3.6 local)"
+}

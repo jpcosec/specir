@@ -1,0 +1,28 @@
+{
+  "key": "task-mc-m3d-las-clases-de-conocimiento-y-migrate-sh-usan-los-terminos-del-w3c",
+  "kind": "preflight",
+  "input_sha256": "733354d565b2d6c20655885405d47a7b46c6279aee86502b8430a8de8413e792",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [],
+  "omitted_sources": [],
+  "started": "2026-12-18T06:33:53+00:00",
+  "finished": "2026-12-18T06:34:11+00:00"
+}

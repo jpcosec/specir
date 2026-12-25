@@ -1,0 +1,28 @@
+spec /tmp/m3f-ensayo
+leidas 68, hallazgos de shapes antes: 10 (32s)
+OK  capacidad-1-ver-los-8-tipos-de-diagrama (66s)
+OK  capacidad-2-navegar-el-catalogo-por-categoria (71s)
+OK  capacidad-3-abrir-un-nodo-y-ver-su-documento (76s)
+OK  capacidad-4-anotar-un-diagrama-o-un-nodo (81s)
+OK  capacidad-5-editar-desde-el-diagrama (86s)
+OK  capacidad-6-incrustar-un-diagrama-como-svg-o-html (90s)
+OK  capacidad-7-validar-una-spec-y-sincronizarla-al-store (95s)
+OK  capacidad-8-exportar-a-plantuml-mermaid-d2-o-bpmn-xml (99s)
+OK  capacidad-1-ver-los-8-tipos-de-diagrama-accepted-by (103s)
+OK  materialization-capacidad-1-ver-los-8-tipos-de-diagrama (107s)
+OK  capacidad-2-navegar-el-catalogo-por-categoria-accepted-by (112s)
+OK  materialization-capacidad-2-navegar-el-catalogo-por-categoria (117s)
+OK  capacidad-3-abrir-un-nodo-y-ver-su-documento-accepted-by (122s)
+OK  materialization-capacidad-3-abrir-un-nodo-y-ver-su-documento (126s)
+OK  capacidad-6-incrustar-un-diagrama-como-svg-o-html-accepted-by (131s)
+OK  materialization-capacidad-6-incrustar-un-diagrama-como-svg-o-html (136s)
+OK  capacidad-7-validar-una-spec-y-sincronizarla-al-store-accepted-by (141s)
+OK  materialization-capacidad-7-validar-una-spec-y-sincronizarla-al-store (146s)
+OK  capacidad-8-exportar-a-plantuml-mermaid-d2-o-bpmn-xml-accepted-by (150s)
+OK  materialization-capacidad-8-exportar-a-plantuml-mermaid-d2-o-bpmn-xml (154s)
+informe: /tmp/m3f-ensayo/kimun/specir/migrate-informe-spec.md
+leidas 68, declaradas 68, pendientes 0, shapes iguales, 181 s
+
+real	3m0.981s
+user	2m48.934s
+sys	0m9.863s

@@ -1,0 +1,49 @@
+{
+  "key": "task-la-capacidad-4-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui",
+  "kind": "bundle",
+  "input_sha256": "028eceb1f53457db3dab34a0c949a72f7f81cc6df88b4cf9e15436400e9f5110",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [
+    {
+      "path": "desk/tasks/task-la-capacidad-4-de-specir-cita-su-prueba-de-aceptacion-de-graph-ui.md",
+      "sha256": "8511449267efb0347d12bc358c3f2c0fb16dae7c258a33cf7dd881a84e1c85a5"
+    },
+    {
+      "path": "desk/rituals/phase.md",
+      "sha256": "cc7f0b52d4153679b69fa0dccee57ec4ac915602a6dbd8d2ff226764c90a2e5f"
+    },
+    {
+      "path": "desk/rituals/execution.md",
+      "sha256": "a16c7c317f4eec9ce8659464625ae18b5fe94d790e3fdd3755296dcc51898bdc"
+    },
+    {
+      "path": "desk/rituals/testing.md",
+      "sha256": "e5b616e2d90b009c2cbac612d281727dbb0f13ad23fdd62a5dd8a6dbbb08aca6"
+    },
+    {
+      "path": "desk/rituals/closeout.md",
+      "sha256": "b8eed83052f326b72b3a33f4523e8f70068c7eb76bd270691425519019ca88c1"
+    }
+  ],
+  "omitted_sources": [],
+  "started": "2026-12-18T08:10:06+00:00",
+  "finished": "2026-12-18T08:10:27+00:00"
+}

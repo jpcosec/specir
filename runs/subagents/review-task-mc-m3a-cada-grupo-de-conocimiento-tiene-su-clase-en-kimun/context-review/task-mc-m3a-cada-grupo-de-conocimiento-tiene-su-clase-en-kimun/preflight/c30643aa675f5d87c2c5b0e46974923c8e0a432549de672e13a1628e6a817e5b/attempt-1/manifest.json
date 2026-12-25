@@ -1,0 +1,28 @@
+{
+  "key": "task-mc-m3a-cada-grupo-de-conocimiento-tiene-su-clase-en-kimun",
+  "kind": "preflight",
+  "input_sha256": "c30643aa675f5d87c2c5b0e46974923c8e0a432549de672e13a1628e6a817e5b",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [],
+  "omitted_sources": [],
+  "started": "2026-12-18T05:20:17+00:00",
+  "finished": "2026-12-18T05:20:38+00:00"
+}

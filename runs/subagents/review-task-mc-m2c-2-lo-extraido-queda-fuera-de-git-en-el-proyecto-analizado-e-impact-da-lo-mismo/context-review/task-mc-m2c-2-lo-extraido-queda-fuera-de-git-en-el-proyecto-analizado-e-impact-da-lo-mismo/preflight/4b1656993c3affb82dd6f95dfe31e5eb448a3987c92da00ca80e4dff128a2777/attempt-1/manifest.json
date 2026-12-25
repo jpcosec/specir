@@ -1,0 +1,28 @@
+{
+  "key": "task-mc-m2c-2-lo-extraido-queda-fuera-de-git-en-el-proyecto-analizado-e-impact-da-lo-mismo",
+  "kind": "preflight",
+  "input_sha256": "4b1656993c3affb82dd6f95dfe31e5eb448a3987c92da00ca80e4dff128a2777",
+  "argv": [
+    "claude",
+    "--print",
+    "--model",
+    "haiku",
+    "--tools",
+    "",
+    "--strict-mcp-config",
+    "--setting-sources",
+    "",
+    "--system-prompt",
+    "<system prompt>"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [],
+  "profile": "runtime-claude-haiku-reviewer",
+  "selection_reason": "default context reviewer",
+  "sources": [],
+  "omitted_sources": [],
+  "started": "2026-12-18T13:21:08+00:00",
+  "finished": "2026-12-18T13:21:20+00:00"
+}

@@ -1,0 +1,25 @@
+kimun 8e68f41e desk: nota 20261217-204624-suggestion-specir-pide-una-guarda-scxml-que-pregunte-si-el-sujeto-cumple-sus-formas-shacl para kimun [skip ci], 2026-12-17
+== kimun/domain.clj
+(ns app.specir (:require [specir.onto :as s] [vocab.rdf :as rdf]))
+(rdf/type ev-1 specir.onto/Evidence)
+(rdf/type op-ok specir.onto/ApiOperation)
+(s/spec-status op-ok s/por-implementar)
+(s/origen op-ok "declarado")
+(s/implemented-by op-ok (at "blog/views.py" {:docstring "PostViewSet.publish"}))
+(s/evidenced-by op-ok ev-1)
+(rdf/type op-bad specir.onto/ApiOperation)
+(s/spec-status op-bad s/por-implementar)
+(s/origen op-bad "declarado")
+(s/implemented-by op-bad (at "blog/views.py" {:docstring "PostViewSet.archive"}))
+(s/verified-at op-ok "d046c85dd20f4a08c8165c836d74a292d316d585")
+(s/verified-at op-bad "d046c85dd20f4a08c8165c836d74a292d316d585")
+== kimun/specir/onto.clj (escrito por kimun next --advance)
+(ns kimun.specir.onto "Propositions asserted from a session with assert! in context kimun.specir.onto." (:require [specir.onto]))
+^{:by "Juan Pablo Ruiz" :at "2026-12-17T23:55:40Z" :reason "kimun next --advance: implement (specir.onto/por-implementar -> specir.onto/implementado)" :replaces "159b62e3e96d4aa3b1a786bf572b81f4101d70c7dfcc5bf1165f76e2447b54a4"} (specir.onto/spec-status op-ok specir.onto/implementado)
+^{:by "Juan Pablo Ruiz" :at "2026-12-17T23:55:52Z" :reason "kimun next --advance: implement (specir.onto/por-implementar -> specir.onto/implementado)" :replaces "f1f1deb335d89d22ea7e6805c220f1a4422e89c5adec7339be4ef9db8d3a8835"} (specir.onto/spec-status op-bad specir.onto/implementado)
+^{:by "Juan Pablo Ruiz" :at "2026-12-17T23:56:33Z" :reason "kimun next --advance: reopen (specir.onto/implementado -> specir.onto/por-implementar)" :replaces "44f0f04ee8c88cfa6ce9d3f583ffc1a32fb3b01f9df22e51d02531905732d38b"} (specir.onto/spec-status op-bad specir.onto/por-implementar)
+== kimun next op-ok
+specir.onto/implementado
+== kimun doctor, findings de spec-status
+shapes/Violation op-bad More than 1 values on <urn:kimun:term:op-bad>-><urn:kimun:pkg:specir:onto:spec-status> (specir.onto/SpecStatusIsKnown)
+shapes/Violation op-ok More than 1 values on <urn:kimun:term:op-ok>-><urn:kimun:pkg:specir:onto:spec-status> (specir.onto/SpecStatusIsKnown)

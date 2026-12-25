@@ -1,0 +1,142 @@
+{
+  "key": "task-specir-usa-la-direccion-canonica-de-sldb/bundle",
+  "input_sha256": "f656be8f1616f28515a9987e48d849a5e54469864de359a6a919da36374fd82a",
+  "argv": [
+    "claude",
+    "-p",
+    "--model",
+    "haiku",
+    "--system-prompt",
+    "Revisor barato aislado de un encargo de planificación. Trabajas solo con el input explícito: sin herramientas, historial ni otras fuentes. No ejecutas nada. Responde en español con estas secciones exactas: REFORMULACION (propósito, resultado, repo, límites), AMBIGUEDADES (numeradas, cada una con cita textual del input y qué obligaría a inventar; escribe \"ninguna\" si no hay), DRY-RUN (lecturas, cambios previstos, dependencias y validaciones futuras, sin ejecutar), FUTURO (lo que produce otro nodo o decide un humano, no ambigüedad). REFORMULACION describe el encargo del nodo, no esta revisión. DRY-RUN describe cómo lo ejecutaría un ejecutor futuro, hipotéticamente y sin ejecutar nada. Si el nodo es un agregado o paquete no ejecutable, dilo y además recorre cómo lo cumplen sus hijos, qué transfiere cada uno al siguiente y cómo se valida el resultado conjunto. Máximo 350 palabras.",
+    "--tools",
+    "",
+    "--no-session-persistence",
+    "--strict-mcp-config",
+    "--disable-slash-commands",
+    "--setting-sources",
+    "",
+    "--settings",
+    "{\"autoMemoryEnabled\":false}"
+  ],
+  "binary": "claude",
+  "model": "haiku",
+  "input_delivery": "stdin",
+  "isolation_flags": [
+    "--tools",
+    "",
+    "--no-session-persistence",
+    "--strict-mcp-config",
+    "--disable-slash-commands",
+    "--setting-sources",
+    "",
+    "--settings",
+    "{\"autoMemoryEnabled\":false}"
+  ],
+  "profile": "runtime-claude-haiku-revisor",
+  "selection_reason": "claude: perfil RuntimeProfileDoc de claude para cuando pi no está disponible",
+  "sources": [
+    {
+      "path": "desk/tasks/task-specir-usa-la-direccion-canonica-de-sldb.md",
+      "sha256": "da8faa861c9e5218020ff6ba55f7229ba0b5c29b3acf707c8af00fb8932c6499",
+      "projection": "whole_file"
+    },
+    {
+      "path": "desk/rituals/phase.md",
+      "sha256": "cc7f0b52d4153679b69fa0dccee57ec4ac915602a6dbd8d2ff226764c90a2e5f",
+      "projection": "whole_file"
+    },
+    {
+      "path": "desk/rituals/execution.md",
+      "sha256": "a16c7c317f4eec9ce8659464625ae18b5fe94d790e3fdd3755296dcc51898bdc",
+      "projection": "whole_file"
+    },
+    {
+      "path": "desk/rituals/testing.md",
+      "sha256": "e5b616e2d90b009c2cbac612d281727dbb0f13ad23fdd62a5dd8a6dbbb08aca6",
+      "projection": "whole_file"
+    },
+    {
+      "path": "desk/rituals/closeout.md",
+      "sha256": "b8eed83052f326b72b3a33f4523e8f70068c7eb76bd270691425519019ca88c1",
+      "projection": "whole_file"
+    },
+    {
+      "path": "desk/contexts/pill-guardrail-primero-el-estandar-y-lo-que-ya-existe.md",
+      "sha256": "31b93cba00129a3302391d8bc7449b6132ebc8c5622e8dd95f965e50bd64a42d",
+      "projection": "whole_file"
+    },
+    {
+      "path": "desk/contexts/pill-guardrail-pruebas-por-nivel.md",
+      "sha256": "842c0f929fa2efb52c0a6df30bf54f9d704aee92a41df57b3914ca080a50523f",
+      "projection": "whole_file"
+    },
+    {
+      "path": "src/specir/impact.py",
+      "sha256": "c2b0eb5c8d6323e0a650ef4914c321ef26defbb193cc36d672e370bf4edf0be5",
+      "projection": "whole_file"
+    },
+    {
+      "path": "src/specir/install.py",
+      "sha256": "42f2b09e01af495eae69d874c6b44713ae00f07cdd23b7fa020251103e5a96a6",
+      "projection": "whole_file"
+    },
+    {
+      "path": "src/specir/extract/routes.py",
+      "sha256": "c3d57fdb6b3ec3f30a488802e7c58f46f6735fb5d4ca3eb95c4df6c266b7012f",
+      "projection": "whole_file"
+    },
+    {
+      "path": "src/specir/extract/django_drf.py",
+      "sha256": "42d5d9b8f8ff761b703b72c59e5e1b495eac43e88be9d9927524e02b8e391a80",
+      "projection": "whole_file"
+    },
+    {
+      "path": "src/specir/extract/plan.py",
+      "sha256": "0db13ae01a93f47bc2fce04145b3daa19eac845c30de56c1c72290d6c9af7605",
+      "projection": "whole_file"
+    },
+    {
+      "path": "src/specir/extract/control_check.py",
+      "sha256": "7bfb88250a7e2043d44e562b9782335ad67b23ae453edeb2b52c287a7c7aa404",
+      "projection": "whole_file"
+    },
+    {
+      "path": "src/specir/extract/openapi.py",
+      "sha256": "cae7ba05599bcb913f84088013982516d654d4c7e25dc0f18eead742e7823f55",
+      "projection": "whole_file"
+    },
+    {
+      "path": "src/specir/extract/dependencies.py",
+      "sha256": "5de41e6e31e98221f6698353ac820c7f9e5be1305b16baa7f90d915b31fb7308",
+      "projection": "whole_file"
+    },
+    {
+      "path": "src/specir/ux/dictionary.py",
+      "sha256": "1ef75307ed2d0e87de18a8a0eb4cd6a5d6273a3660c1a45c6b9d9991aab1aba4",
+      "projection": "whole_file"
+    },
+    {
+      "path": "src/specir/ux/matrix.py",
+      "sha256": "16046ba6a52b3e5881c35502e469dd480400ceaa518676b976f3c6e2304d39b1",
+      "projection": "whole_file"
+    },
+    {
+      "path": "src/specir/mcp_extension.py",
+      "sha256": "772690fcc0d9abbdb9fbd0438b2e98c938bede93613dfdec15ba79c94b89cd09",
+      "projection": "whole_file"
+    }
+  ],
+  "omitted_sources": [
+    {
+      "path": "kimun-plugin-specir:packages/specir/readers/src/specir/readers.clj",
+      "reason": "missing"
+    },
+    {
+      "path": "kimun-plugin-specir:tests/test_plugin.py",
+      "reason": "missing"
+    }
+  ],
+  "started": "2026-12-18T00:02:37Z",
+  "finished": "2026-12-18T00:02:47Z",
+  "retry_reason": "texto completado con la versión de sldb, el comportamiento de las funciones y los sufijos"
+}

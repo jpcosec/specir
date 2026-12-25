@@ -1,0 +1,6 @@
+**Conclusión:** El preflight detecta ambigüedades de implementación en las reglas de anclaje y validación. Se requiere especificación técnica exacta para `implemented-by`, la semántica de `other-ref` y la lógica de validación.
+
+*   **Ambigüedad en el esquema ontológico:** La tarea define `implemented-by` con `{:kind :object}` pero el ejemplo usa una estructura compleja `(s/implemented-by op-publish (at "blog/views.py" {:docstring "..."}))` que incluye ruta y docstring; no queda claro si el valor es un ID de objeto, un mapa estructurado o un término de regla.
+*   **Indefinición de `other-ref`:** El texto afirma que cada ancla trae `other-ref (el elemento)`, pero no se especifica el formato (IRI, hash, ruta relativa), el namespace ni si `other-ref` es estático o dinámico.
+*   **Semántica de validación inexacta:** El enunciado "el elemento está verificado si tiene al menos un ancla y todas dan anchored" contradice la expectativa de `missing` tras renombrar; no queda claro si la verificación requiere que *todos* los elementos tengan anclas o si la ausencia de anclas se maneja por un mecanismo distinto a la evaluación de anclas existentes.
+*   **Dependencias de herramienta no verificadas:** El paso 3 invoca `kimun declare anchors --since SHA --format json`; el preflight no confirma que este subcomando exista actualmente ni su contrato de CLI.

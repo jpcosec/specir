@@ -1,0 +1,9 @@
+{
+  "key": "task-mc-m1c-el-estado-de-un-elemento-del-spec/preflight",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "6c704903a4686ccb109a342df2cb554cd1429c84f4b8e4ac683bbfc1a8d14641",
+  "output_sha256": "b1aab2d49a96dedeab9c947b4fa79e93d33a796c89f3cc775b66b6ca6137fb81",
+  "start": "2026-12-17T19:32:59Z",
+  "end": "2026-12-17T19:50:34Z"
+}

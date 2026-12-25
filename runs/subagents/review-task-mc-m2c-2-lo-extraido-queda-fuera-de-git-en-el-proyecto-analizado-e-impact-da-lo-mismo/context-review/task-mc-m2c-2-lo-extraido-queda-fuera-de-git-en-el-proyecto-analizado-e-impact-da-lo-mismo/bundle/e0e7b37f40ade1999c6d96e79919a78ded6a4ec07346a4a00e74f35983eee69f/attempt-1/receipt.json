@@ -1,0 +1,9 @@
+{
+  "key": "task-mc-m2c-2-lo-extraido-queda-fuera-de-git-en-el-proyecto-analizado-e-impact-da-lo-mismo",
+  "technical_ok": true,
+  "returncode": 0,
+  "input_sha256": "e0e7b37f40ade1999c6d96e79919a78ded6a4ec07346a4a00e74f35983eee69f",
+  "output_sha256": "299bf8b34b3bb1f17c70f3dac863ae0e1631fef03ddb2371dd58d21ef44abfc7",
+  "start": "2026-12-18T13:21:53+00:00",
+  "end": "2026-12-18T13:22:16+00:00"
+}
